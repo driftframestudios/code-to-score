@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One note early · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <span class="meter">120 BPM · 4/4</span>
+    <output aria-live="off" id="position"></output>
+  </div>
+</header>
+<main>
+  <div class="heading"><h1>One note early</h1><span>Python lists</span></div>
+  <nav aria-label="Compare the first bar of each take" id="takes"></nav>
+  <div class="pair">
+    <section class="ink">
+      <h2>Python <small id="read"></small></h2>
+      <pre id="source"></pre>
+    </section>
+    <section class="deck">
+      <h2>Player <small id="sounding"></small></h2>
+      <div id="notes"></div>
+      <h3>Drums · four beats</h3>
+      <div id="drums" aria-label="Eighth notes"></div>
+    </section>
+  </div>
+  <section class="transport">
+    <button id="prev" aria-label="Previous eighth">‹</button>
+    <input type="range" min="0" step="1" value="0" id="scrub" aria-label="Move by one eighth">
+    <button id="next" aria-label="Next eighth">›</button>
+    <button id="mute" aria-pressed="false">Mute</button>
+    <button id="start">Restart</button>
+  </section>
+  <p role="status" id="status"></p>
+  <details>
+    <summary>Follow the change without sound</summary>
+    <p>Choose a take, then step to the last offbeat. The dot follows the list. The triangle follows the drums. After <code>pop()</code>, the melody repeats while the drums finish the bar.</p>
+    <div class="scroll"><table><thead><tr><th>Seconds</th><th>Bar</th><th>Slot</th><th>Python</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+  </details>
+</main>
+<audio preload="auto"></audio>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

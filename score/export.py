@@ -1,0 +1,65 @@
+"""Stage complete playable files beside their destination before publishing."""
+
+import base64
+import io
+import json
+import os
+import wave
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import numpy as np
+
+from .reference.lesson import RATE
+
+ROOT = Path(__file__).parent
+WEB = ROOT / "web"
+
+
+def pcm(audio):
+    if not np.isfinite(audio).all() or np.max(np.abs(audio)) > 1:
+        raise ValueError("Check the peak level before exporting.")
+    return np.rint(audio * 32767).astype("<i2").tobytes()
+
+
+def wav(audio):
+    out = io.BytesIO()
+    with wave.open(out, "wb") as stream:
+        stream.setparams((2, 2, RATE, 0, "NONE", "PCM"))
+        stream.writeframes(pcm(audio))
+    return out.getvalue()
+
+
+def encode(data):
+    return base64.b64encode(data).decode("ascii")
+
+
+def page(name, data):
+    # Keep the score inert even when a title contains an HTML closing tag.
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
+        "<", r"\u003c"
+    )
+    template = (WEB / f"{name}.html").read_text(encoding="utf8")
+    style = (WEB / "base.css").read_text(encoding="utf8") + (WEB / f"{name}.css").read_text(
+        encoding="utf8"
+    )
+    script = (WEB / f"{name}.js").read_text(encoding="utf8")
+    return (
+        template.replace("/* style */", style)
+        .replace("/* player */", script)
+        .replace("<!-- score -->", payload)
+        .encode()
+    )
+
+
+def publish(target: Path, content: bytes):
+    """Expose only a closed, complete file. An interruption keeps the old take."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=target.parent, delete=False) as stream:
+        staged = Path(stream.name)
+        try:
+            stream.write(content)
+            stream.close()
+            os.replace(staged, target)
+        finally:
+            staged.unlink(missing_ok=True)
