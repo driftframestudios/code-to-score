@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Window Seat · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <button id="mode" aria-pressed="true">↻ Loop 9–10</button>
+    <span class="meter">120 BPM · 4/4 · F♯ major</span>
+    <output aria-live="off" id="position"></output>
+  </div>
+</header>
+<main>
+  <aside>
+    <h2>Sections <small>3:12</small></h2>
+    <div class="tape" aria-hidden="true">
+      <div class="sticker"><strong>Window Seat</strong><span>01</span></div>
+      <div class="wheels"><i></i><b></b><i></i></div>
+      <div class="notch"></div>
+    </div>
+    <nav id="sections" aria-label="Song sections"></nav>
+    <button class="full" id="full">▶ Play from start</button>
+  </aside>
+  <article>
+    <section class="ink timeline">
+      <div class="heading">
+        <h1>Window Seat</h1>
+        <label class="compact">Section <select id="choose"></select></label>
+        <span id="chapter"></span>
+        <button id="back" aria-label="Previous pair of bars">‹</button>
+        <button id="forward" aria-label="Next pair of bars">›</button>
+      </div>
+      <div class="tracks">
+        <div class="labels"><b>Bar</b><b>Guitar</b><b>Plucks</b><b>Drums</b></div>
+        <div id="lanes"></div>
+      </div>
+      <div class="jump">
+        <button id="begin">From start</button>
+        <input type="range" min="1" max="96" value="9" id="seek" aria-label="Seek to bar">
+        <span id="chord"></span>
+      </div>
+    </section>
+    <div class="switch" aria-label="Choose an instrument view" role="group">
+      <button data-panel="record" aria-pressed="true">Rings</button>
+      <button data-panel="code" aria-pressed="false">Python</button>
+      <button data-panel="console" aria-pressed="false">Audition</button>
+    </div>
+    <div class="rack" data-view="record">
+      <section class="record">
+        <h2>One bar <small>8 eighths</small></h2>
+        <div id="disc" role="group" aria-label="Toggle guitar squares and pluck circles. Slots run clockwise from zero.">
+          <div id="sweep" aria-hidden="true"></div>
+          <svg viewBox="0 0 100 100" id="sun" aria-hidden="true"></svg>
+        </div>
+        <div class="nudge"><b>■ Guitar</b><button id="gLeft" aria-label="Move guitar one eighth earlier">←</button><button id="gRight" aria-label="Move guitar one eighth later">→</button></div>
+        <div class="nudge"><b>● Plucks</b><button id="pLeft" aria-label="Move plucks one eighth earlier">←</button><button id="pRight" aria-label="Move plucks one eighth later">→</button></div>
+      </section>
+      <section class="ink code">
+        <h2>Python <small id="range"></small></h2>
+        <label for="guitar">guitar = <input id="guitar" autocomplete="off" spellcheck="false" maxlength="32"></label>
+        <label for="plucks">plucks = <input id="plucks" autocomplete="off" spellcheck="false" maxlength="32"></label>
+        <pre id="source"></pre>
+        <div id="rules" class="split" aria-label="Second condition" role="group">
+          <button id="both">if</button><button id="first">elif</button>
+        </div>
+        <p id="reason"></p>
+        <p id="error" role="alert"></p>
+      </section>
+      <section class="console">
+        <h2>Audition <small id="version"></small></h2>
+        <div class="mix">
+          <label>Attack ramp
+            <span class="knob" aria-hidden="true"><i></i></span>
+            <input type="range" id="attack" min="0" max="80" step="2" value="0" aria-label="Pluck attack in milliseconds">
+            <span id="ms"></span>
+          </label>
+          <label>Pluck level
+            <span class="knob" aria-hidden="true"><i></i></span>
+            <input type="range" id="level" min="-18" max="6" step="1" value="0" aria-label="Pluck gain in decibels">
+            <span id="db"></span>
+          </label>
+        </div>
+        <div class="split">
+          <button id="solo" aria-pressed="false">Solo plucks</button><button id="dry" aria-pressed="false">Dry pair</button>
+        </div>
+        <button id="align">Move plucks earlier</button>
+        <div class="split">
+          <button id="keep">Keep</button><button id="undo">Undo</button>
+        </div>
+        <button id="restore">Restore original</button>
+        <p id="message" role="status"></p>
+      </section>
+    </div>
+    <details><summary>How the rings play Python</summary>
+      <p>Start on bars 9–10. Move the plucks one step earlier. Both rings now play on 0, 3 and 6. Switch the second test to <code>elif</code> and listen for the missing plucks. Switch back to <code>if</code> to hear both voices.</p>
+      <p>Tap a square or circle to change one eighth. Drag a ring or use the arrows to rotate it. Enter an ordered tuple of slots from 0 through 7. An empty tuple <code>()</code> rests. The player uses the outcomes of the Python functions for each combination of hits.</p>
+      <p>The selected bars share a rhythm. Each chord has its own pitches. The dials shape the glass plucks. Dry pair isolates the guitar and plucks without echoes. Solo plays just the plucks. Keep saves the preview in this open page. Undo discards a preview first, then steps back through kept edits. Restore original returns the selected pair to its written settings.</p>
+    </details>
+  </article>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

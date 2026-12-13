@@ -2,6 +2,18 @@
 
 Learn Python by changing the music. In **One note early**, the same melody plays through a list reassignment and a removal. Watch the player index as the drums finish the bar.
 
+## Play Window Seat
+
+Open a full song on the glass plucks at bars 9–10. Run the command with [uv](https://docs.astral.sh/uv/) and open the printed address. The page plays offline.
+
+```sh
+uv run --locked python -m score window-seat
+```
+
+Press **Play** and move the plucks one step earlier. Now the guitar and plucks hit together. Switch the second Python condition to **elif**. The guitar takes the shared steps. Switch back to **if** to hear both parts.
+
+[Edit the record or export the whole song](score/README.md)
+
 ## Try the first comparison
 
 From this checkout with [uv](https://docs.astral.sh/uv/) installed, run the command below and open the printed HTML address in your browser.

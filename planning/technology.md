@@ -1,6 +1,6 @@
 # Choose the local stack by rehearsing one edit
 
-Use **Python for the score and local agent, TypeScript with native ES modules for the first interface, Web Audio for playback and SQLite for projects and retrieval**. Start with a local browser and one Python application. Keep the reviewed offline renderer for film exports and timing comparisons. These are proposed choices. The repository currently holds plans and contributor tools.
+Use **Python for the score and local agent, TypeScript with native ES modules for the first interface, Web Audio for playback and SQLite for projects and retrieval**. Start with a local browser and one Python application. Keep the reviewed offline renderer for film exports and timing comparisons. These are proposed choices. The [first instrument](../score/README.md) ships as a standalone page with native JavaScript checked by TypeScript. The service and project store are future work.
 
 ## A thin path from a checkout to a song
 

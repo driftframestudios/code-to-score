@@ -2,7 +2,7 @@
 
 Offer a shelf of full arrangements. Open the selected song at its first playable section, with **Play**, **Loop selection**, **Solo**, **Edit** and **Start empty** nearby. Sound begins on a deliberate gesture. While the verse plays, the musician can prepare a reply for a later section. A small form strip keeps the entire song within reach.
 
-These are original briefs for the [starting library](https://github.com/driftframestudios/code-to-score/issues/20). Durations describe one complete pass at the written tempo. The arrangements can repeat indefinitely. They still need scoring, listening and seam checks.
+These are original briefs for the [starting library](https://github.com/driftframestudios/code-to-score/issues/20). Durations describe one complete pass at the written tempo. [Play Window Seat](../score/README.md) or use the other briefs to score the next tapes.
 
 ## Four starting tapes
 

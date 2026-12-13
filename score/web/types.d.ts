@@ -1,0 +1,20 @@
+type Hit = [offset: number, key: string, left: number, right: number];
+type Voice = "guitar" | "pluck";
+type Lane = "guitar" | "plucks";
+type Branch = "if" | "elif";
+type Pattern = { guitar: number[]; plucks: number[]; branch: Branch };
+type Patch = Pattern & { attack: number; level: number };
+type Bar = { name: string; guitar: string[]; plucks: string[]; drums: Hit[]; bed: Hit[] };
+type Score = {
+  rate: number;
+  bar: number;
+  drive: number;
+  form: [number, string][];
+  bars: Bar[];
+  patterns: Pattern[];
+  bank: Record<string, string>;
+  gains: Record<Voice, Hit[]>;
+  rules: Record<Branch, { body: string; outcomes: Voice[][] }>;
+};
+type Take = { bar: number; patch: Patch; solo: boolean; dry: boolean };
+type Cue = { take: Take; at: number; source: AudioBufferSourceNode; gain: GainNode };
