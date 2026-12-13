@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local music, model state and review material
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+models/
+rehearsals/
+renders/
+recordings/
+traces/
+*.gguf
+*.safetensors
+*.wav
+*.flac
+*.mp3
+*.mov
+*.mp4
+*.mid
