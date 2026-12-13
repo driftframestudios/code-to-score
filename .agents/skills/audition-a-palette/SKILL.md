@@ -22,6 +22,8 @@ A local example uses a 250 ms grid. First round 460 ms to the nearest mark, then
 
 ## Hand the decision back
 
+Record the listener’s preference beside the local take IDs. Keep the editor’s choice separate. A sample listening note might read “I like the softer lead in B. I heard the 100 ms gap more clearly in A. The editor kept A for the lesson and saved B for the outro.”
+
 - Give the editor the two cue positions, the plain recovery route and a question they can answer by ear. Keep the current take available until the editor chooses another.
 - Use [rehearse-a-change](../rehearse-a-change/SKILL.md) when the event itself moved unexpectedly. Use [review-a-proposal](../review-a-proposal/SKILL.md) when an agent suggests an edit.
 - Share a small synthetic example with reproducible settings. Keep recordings, local paths, prompts and model output in the local session.
