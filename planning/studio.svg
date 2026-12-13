@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" width="1440" height="900" role="img" aria-labelledby="title desc">
+  <title id="title">Window Seat · Studio design study</title>
+  <desc id="desc">A tape shelf opens into a guitar and pluck arrangement. Two rings show the eighth notes defined in Python. An isolated reply is ready to audition over the saved drums.</desc>
+  <defs>
+    <style>
+      text{font:22px Arial,sans-serif;fill:#10162c}
+      .title{font:bold 34px Arial,sans-serif;letter-spacing:-1px}
+      .sub{font:bold 24px Arial,sans-serif}
+      .small{font:bold 18px Arial,sans-serif}
+      .code{font:21px Menlo,monospace;white-space:pre}
+      .num{font:bold 17px Menlo,monospace}
+      .paper{fill:#fff6db}.ink{fill:#10162c}.mint{fill:#4fe5cc}.red{fill:#ff633a}.gold{fill:#ffc743}.purple{fill:#b29bff}.white{fill:#fffcf3}.blue{fill:#233aca}
+    </style>
+    <linearGradient id="knob" x2=".75" y2="1"><stop stop-color="#425677"/><stop offset="1" stop-color="#10162c"/></linearGradient>
+    <g id="spool" stroke="#fff6db" stroke-width="5">
+      <circle r="13" class="ink"/><path d="M0-13V-7M0 7V13M-13 0H-7M7 0H13"/>
+    </g>
+    <g id="tape">
+      <rect x="0" y="0" width="232" height="150" rx="10" class="ink"/>
+      <rect x="5" y="5" width="222" height="126" rx="6" fill="currentColor"/>
+      <rect x="17" y="56" width="198" height="52" rx="26" class="ink"/>
+      <use xlink:href="#spool" x="47" y="82"/><use xlink:href="#spool" x="185" y="82"/>
+      <rect x="78" y="71" width="76" height="22" rx="3" class="paper"/>
+      <path d="M80 82H152" stroke="#10162c" stroke-width="4"/>
+      <path d="M101 71V93" stroke="#ff633a" stroke-width="5"/>
+      <path d="M33 145L45 118H187L199 145Z" class="ink"/>
+      <circle cx="54" cy="134" r="4" class="paper"/><circle cx="178" cy="134" r="4" class="paper"/>
+    </g>
+    <g id="guitar" class="red">
+      <rect width="27" height="10" rx="3" y="12"/><rect width="27" height="9" rx="3" x="42" y="2"/><rect x="84" width="25" height="10" y="18" rx="3"/>
+    </g>
+    <g id="answer" class="mint">
+      <circle cx="19" cy="7" r="7"/><circle cx="61" cy="22" r="7"/><circle cx="103" cy="13" r="7"/>
+    </g>
+    <g id="kit" class="gold">
+      <path d="M0 7h11v20H0zM28 7h11v20H28zM56 7h11v20H56zM84 7h11v20H84z"/>
+      <path d="M14 17h8v10h-8zM42 17h8v10h-8zM70 17h8v10h-8zM98 17h8v10h-8z"/>
+    </g>
+    <g id="bar">
+      <rect width="108" height="174" rx="5" fill="#202a4a"/>
+      <use xlink:href="#kit" y="133"/>
+    </g>
+    <g id="ticks">
+      <circle cy="-143" r="8" fill="#3f5071"/><circle cy="-103" r="8" fill="#3f5071"/>
+    </g>
+    <path id="petal" d="M0-9L-12-54L10-73L8-31Z"/>
+    <g id="burst">
+      <use xlink:href="#petal" class="red"/><use xlink:href="#petal" transform="rotate(22.5)" class="gold"/>
+      <use xlink:href="#petal" transform="rotate(45)" class="mint"/><use xlink:href="#petal" transform="rotate(67.5)" class="paper"/>
+    </g>
+    <g id="dial">
+      <circle r="46" fill="none" stroke="#10162c" stroke-width="9" stroke-dasharray="2 10"/>
+      <circle cy="4" r="37" class="ink"/><circle r="37" fill="url(#knob)"/>
+      <path d="M0-26V-9" stroke="#fff6db" stroke-width="7" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="1440" height="900" class="blue"/>
+  <rect width="1440" height="94" class="ink"/>
+  <g transform="translate(28,24)">
+    <rect width="21" height="21" class="red" rx="6"/><rect x="25" width="21" height="21" rx="6" class="gold"/>
+    <rect y="25" width="21" height="21" rx="6" class="mint"/><circle cx="35" cy="35" r="11" class="purple"/>
+    <text x="62" y="34" class="title paper">Code to Score</text>
+  </g>
+  <rect x="360" y="18" width="160" height="58" rx="29" class="gold"/>
+  <path class="ink" d="M388 36L406 47L388 58Z"/><text x="420" y="55" class="sub">Play</text>
+  <text x="551" y="55" class="code white">120 BPM   ·   4/4   ·   F♯ major</text>
+  <text x="1402" y="54" text-anchor="end" class="code mint">Bar 9 / 96</text>
+  <rect x="22" y="116" width="278" height="762" rx="18" class="paper"/>
+  <text x="48" y="161" class="title">Tapes</text>
+  <g transform="translate(45,189)">
+    <rect x="-7" y="-7" width="246" height="164" rx="13" stroke="#233aca" stroke-width="5" fill="none"/>
+    <use xlink:href="#tape" color="#4fe5cc"/><text x="19" y="40" class="sub">Window Seat</text>
+    <path d="M189 29l8 8 14-17" fill="none" stroke="#10162c" stroke-width="5"/>
+  </g>
+  <g transform="translate(45,363) rotate(-3 116 75)">
+    <use xlink:href="#tape" color="#b29bff"/><text x="19" y="40" class="sub">Night Ferry</text>
+  </g>
+  <g transform="translate(45,535) rotate(3 116 75)">
+    <use xlink:href="#tape" color="#ff8963"/><text x="19" y="40" class="sub">Glass Signal</text>
+  </g>
+  <g transform="translate(45,706) rotate(-2 116 75)">
+    <use xlink:href="#tape" color="#ffc743"/><text x="19" y="40" class="sub">Long Exposure</text>
+  </g>
+  <g transform="translate(320,116)">
+    <rect width="1098" height="310" rx="18" class="ink"/>
+    <text x="28" y="49" class="title white">Window Seat</text>
+    <text x="1058" y="48" text-anchor="end" class="small mint">Loop bars 9–10</text>
+    <text x="28" y="140" class="sub red">Guitar</text><text x="28" y="201" class="sub mint">Reply</text>
+    <text x="28" y="263" class="sub gold">Drums</text>
+    <g transform="translate(166,99)">
+      <text y="-12" class="num paper" x="5">5</text><text y="-12" class="num paper" x="117">6</text>
+      <text y="-12" class="num paper" x="229">7</text><text y="-12" class="num paper" x="341">8</text>
+      <text y="-12" class="num mint" x="453">9</text><text y="-12" class="num mint" x="565">10</text>
+      <text y="-12" class="num paper" x="677">11</text><text y="-12" class="num paper" x="789">12</text>
+      <use xlink:href="#bar"/><use xlink:href="#bar" x="112"/><use xlink:href="#bar" x="224"/><use xlink:href="#bar" x="336"/>
+      <use xlink:href="#bar" x="448"/><use xlink:href="#bar" x="560"/><use xlink:href="#bar" x="672"/><use xlink:href="#bar" x="784"/>
+      <g transform="translate(0,19)">
+        <use xlink:href="#guitar"/><use xlink:href="#guitar" x="112"/><use xlink:href="#guitar" x="224"/><use xlink:href="#guitar" x="336"/>
+        <use xlink:href="#guitar" x="448"/><use xlink:href="#guitar" x="560"/><use xlink:href="#guitar" x="672"/><use xlink:href="#guitar" x="784"/>
+      </g>
+      <rect x="448" y="60" width="220" height="57" rx="8" stroke="#4fe5cc" stroke-width="3" stroke-dasharray="8 5" fill="#1b464f"/>
+      <use xlink:href="#answer" x="448" y="74"/><use xlink:href="#answer" x="560" y="74"/>
+      <path d="M448 183v9h220v-9" stroke="#4fe5cc" fill="none" stroke-width="4"/>
+      <path d="M467-4v178" stroke="#fff6db" stroke-width="3"/><path d="M457-10h20l-10 14Z" class="paper"/>
+    </g>
+  </g>
+  <g transform="translate(320,446)">
+    <rect width="390" height="432" rx="18" fill="#14269b"/>
+    <text x="26" y="41" class="sub paper">One bar</text>
+    <text x="365" y="41" text-anchor="end" class="small mint">8 eighths</text>
+    <g transform="translate(195,242)">
+      <circle r="168" class="ink" stroke="#fff6db" stroke-width="3"/>
+      <circle r="143" fill="none" stroke="#53658c" stroke-width="2"/>
+      <circle r="103" fill="none" stroke="#53658c" stroke-width="2"/>
+      <use xlink:href="#ticks"/><use xlink:href="#ticks" transform="rotate(45)"/><use xlink:href="#ticks" transform="rotate(90)"/>
+      <use xlink:href="#ticks" transform="rotate(135)"/><use xlink:href="#ticks" transform="rotate(180)"/>
+      <use xlink:href="#ticks" transform="rotate(225)"/><use xlink:href="#ticks" transform="rotate(270)"/><use xlink:href="#ticks" transform="rotate(315)"/>
+      <g class="red"><rect x="-15" y="-158" width="30" height="30" rx="5"/><rect x="86" y="86" width="30" height="30" rx="5"/><rect x="-158" y="-15" width="30" height="30" rx="5"/></g>
+      <g class="mint"><circle cx="73" cy="-73" r="15"/><circle cy="103" r="15"/><circle cx="-73" cy="-73" r="15"/></g>
+      <use xlink:href="#burst"/><use xlink:href="#burst" transform="rotate(90)"/><use xlink:href="#burst" transform="rotate(180)"/><use xlink:href="#burst" transform="rotate(270)"/>
+      <circle r="21" class="ink"/><circle r="10" class="paper"/>
+      <path d="M-13-175h26L0-154Z" transform="rotate(45)" class="gold"/>
+    </g>
+  </g>
+  <g transform="translate(730,446)">
+    <rect width="338" height="432" rx="18" class="ink"/>
+    <text x="22" y="43" class="sub paper">Python</text>
+    <text x="314" y="43" class="num mint" text-anchor="end">duet.py</text>
+    <text x="22" y="97" class="code red">guitar = (0, 3, 6)</text>
+    <text x="22" y="134" class="code mint">plucks = (1, 4, 7)</text>
+    <text x="22" y="201" class="code white">if slot in guitar:</text>
+    <text x="70" y="238" class="code white">yield "guitar"</text>
+    <rect x="14" y="263" width="310" height="43" rx="6" class="gold"/>
+    <text x="22" y="292" class="code">if slot in plucks:</text>
+    <text x="70" y="332" class="code white">yield "pluck"</text>
+    <path d="M22 363h292" stroke="#586181"/>
+    <text x="22" y="404" class="small mint">Move plucks one step earlier</text>
+  </g>
+  <g transform="translate(1088,446)">
+    <rect width="330" height="432" rx="18" class="paper"/>
+    <text x="22" y="44" class="sub">Audition reply</text>
+    <text x="22" y="87">Bars 9–10</text>
+    <text x="22" y="121" class="small">Keep guitar and drums</text>
+    <path d="M22 143h286" stroke="#10162c" opacity=".25"/>
+    <use xlink:href="#dial" transform="translate(82 212) rotate(-42)"/>
+    <use xlink:href="#dial" transform="translate(246 212) rotate(62)"/>
+    <g text-anchor="middle">
+      <text x="82" y="294" class="small">Attack</text><text x="246" y="294" class="small">Level</text>
+      <text x="82" y="325" class="code">18 ms</text><text x="246" y="325" class="code">−6 dB</text>
+      <rect x="18" y="353" width="141" height="58" rx="9" class="mint"/><text x="88" y="390" class="sub">Keep</text>
+      <rect x="170" y="353" width="142" height="58" rx="9" class="ink"/><text x="241" y="390" class="sub white">Vary</text>
+    </g>
+  </g>
+</svg>

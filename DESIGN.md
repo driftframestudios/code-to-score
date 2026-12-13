@@ -1,5 +1,7 @@
 # From film to local rehearsal
 
+Start with the [studio plan](planning/README.md) for the sequence of work. These decisions guide the first transfer. The [technology comparison](planning/technology.md) covers the browser and [the agent design](planning/agent.md) follows a request into an editable track.
+
 ## What carries over
 
 An editor first reviews a short film in [Audible Patterns](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/84e2493842a883d54a33909728300f8b938a4bbc/planning/audible-patterns). Record its source revision and the expected result of a deliberate change. Use the reference lesson, cue generator, synthesis settings, camera composition and recovery checks together. Review the source license and preserve required notices on imported files. Keep upstream code under its original terms. Prefer a pinned source reference until a second experiment clarifies what should move.

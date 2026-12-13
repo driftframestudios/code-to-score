@@ -1,0 +1,42 @@
+# Plan the local music studio
+
+Open a complete song, play a section and change a part. A musician can reach the same edit from a drawing, a Python expression or a request to a local model. The track keeps playing while they decide which version to keep.
+
+[See the instrument studies](studio.md) · [Explore the pattern catalog](patterns.md) · [Follow the studio issues](https://github.com/driftframestudios/code-to-score/issues/17)
+
+![Window Seat with two selected bars, a Python operation and controls for auditioning the answer](studio.svg)
+
+## The first rehearsal
+
+Start with [One note early](../README.md#try-the-first-comparison). [#3](https://github.com/driftframestudios/code-to-score/issues/3) defines the editor's handoff and a second person's replay. Record the accepted source and the heard and visible cue. [#4](https://github.com/driftframestudios/code-to-score/issues/4) then brings that exact comparison to a local command. The [film inventory](pilots.md) gives later transfers the same starting point.
+
+For the first interactive session, load **Window Seat**. Loop bars 9–10. Move the plucks one eighth earlier on the record and watch the source change from `(1, 4, 7)` to `(0, 3, 6)`. Both parts now strike together. Switch the second `if` to `elif` on a copy. The guitar takes the shared slots and the plucks disappear. Restore both parts. This combines a proven film cue with a proposed full-length song.
+
+Select the two bars again. Ask the local agent to vary only the reply. Audition the candidate, discard it and keep playing. Repeat with the model disconnected. A musician should still have the track, the manual edit and an explanation of the affected notes. Invite a listener to make a variation of their own.
+
+## Where to work
+
+| Start with | Design and implementation issues | Evidence to bring back |
+| --- | --- | --- |
+| A reviewed phrase | [Pilot transfers](pilots.md) · [#18](https://github.com/driftframestudios/code-to-score/issues/18) and [#38](https://github.com/driftframestudios/code-to-score/issues/38) | The original instrument, operation, changed event and undo path travel together. |
+| A working loop | [Playback and score](score.md) · [#5](https://github.com/driftframestudios/code-to-score/issues/5) [#6](https://github.com/driftframestudios/code-to-score/issues/6) [#7](https://github.com/driftframestudios/code-to-score/issues/7) [#8](https://github.com/driftframestudios/code-to-score/issues/8) [#9](https://github.com/driftframestudios/code-to-score/issues/9) [#19](https://github.com/driftframestudios/code-to-score/issues/19) | Changing a phrase preserves its neighbors. A retry adds one edit. A missed frame leaves the beat intact. |
+| An instrument | [Studio views](studio.md) · [#12](https://github.com/driftframestudios/code-to-score/issues/12) [#21](https://github.com/driftframestudios/code-to-score/issues/21) [#23](https://github.com/driftframestudios/code-to-score/issues/23) | A dial, exact input and Python call agree on one value. A selection survives the trip between views. |
+| A full arrangement | [Soundscapes](soundscapes.md) · [#20](https://github.com/driftframestudios/code-to-score/issues/20) [#44](https://github.com/driftframestudios/code-to-score/issues/44) | The opening survives the second loop. A musician can lift a part and shape its voice. |
+| An empty lane | [Pattern catalog](patterns.md) · [#22](https://github.com/driftframestudios/code-to-score/issues/22) [#39](https://github.com/driftframestudios/code-to-score/issues/39) [#40](https://github.com/driftframestudios/code-to-score/issues/40) [#41](https://github.com/driftframestudios/code-to-score/issues/41) [#42](https://github.com/driftframestudios/code-to-score/issues/42) [#43](https://github.com/driftframestudios/code-to-score/issues/43) | Adding a pattern makes music. Change its argument, compare its effect and recover the starting phrase. |
+| A local collaborator | [Agent and workers](agent.md) · [#10](https://github.com/driftframestudios/code-to-score/issues/10) [#24](https://github.com/driftframestudios/code-to-score/issues/24) [#25](https://github.com/driftframestudios/code-to-score/issues/25) [#26](https://github.com/driftframestudios/code-to-score/issues/26) [#30](https://github.com/driftframestudios/code-to-score/issues/30) [#31](https://github.com/driftframestudios/code-to-score/issues/31) | A real offline model returns an editable part. A late answer leaves the current groove intact. |
+| An example to borrow | [Search and memory](retrieval.md) · [#27](https://github.com/driftframestudios/code-to-score/issues/27) [#28](https://github.com/driftframestudios/code-to-score/issues/28) [#29](https://github.com/driftframestudios/code-to-score/issues/29) | A permitted passage plays from the right revision. A musician can remove it from the request. |
+| An unexpected reply | [Evaluation](retrieval.md#measure-a-musical-outcome) · [#11](https://github.com/driftframestudios/code-to-score/issues/11) [#32](https://github.com/driftframestudios/code-to-score/issues/32) [#33](https://github.com/driftframestudios/code-to-score/issues/33) | Trace the first decision that changed the result. Edit that choice and compare the next take. |
+| A possible extension | [Stack choices](technology.md) · [#13](https://github.com/driftframestudios/code-to-score/issues/13) [#34](https://github.com/driftframestudios/code-to-score/issues/34) [#35](https://github.com/driftframestudios/code-to-score/issues/35) [#36](https://github.com/driftframestudios/code-to-score/issues/36) [#37](https://github.com/driftframestudios/code-to-score/issues/37) | Compare a second language, hybrid search, MCP, parallel arrangers or a full REPL with the working baseline. |
+
+## What can run together
+
+- After [#3](https://github.com/driftframestudios/code-to-score/issues/3), one contributor can catalog instruments while another reproduces the first command. The approved examples can feed local indexing while the player grows.
+- After [#4](https://github.com/driftframestudios/code-to-score/issues/4), split the work across motif data, scheduling and the visible trace. Use a single revision and event fixture across all three. Once a human can keep or undo an edit, test the same operation with a recorded model response.
+- Build the gateway and coordinator against the same tool contract. Develop the search and context path alongside them. Join those paths in a free composition, then try a live exchange. Finish transferring the other pilot families in parallel.
+- Use the GitHub dependency links for prerequisites. [#1](https://github.com/driftframestudios/code-to-score/issues/1) records the handoff. [#17](https://github.com/driftframestudios/code-to-score/issues/17) tracks the studio outcome. Keep experiments in their own milestone until they demonstrate a useful improvement.
+
+## Review one change
+
+Use [rehearse a change](../.agents/skills/rehearse-a-change/SKILL.md) to compare a cue, [audition a palette](../.agents/skills/audition-a-palette/SKILL.md) to compare instruments and [review a proposal](../.agents/skills/review-a-proposal/SKILL.md) to check an agent turn. For a new input format, check [expansion before allocation](https://github.com/driftframestudios/gist-registry/tree/main/.agents/skills/bounded-representation-admission). For a cancelled render, trace [resource ownership](https://github.com/driftframestudios/gist-registry/tree/main/.agents/skills/interruption-safe-resource-ownership) through cleanup.
+
+Keep one small synthetic example in the review. Give the next contributor the input, the affected event, what stayed put and how to replay it. A listener's preference and a musician's decision to keep a take are separate observations.
