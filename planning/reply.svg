@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 664" width="1440" height="664" role="img" aria-labelledby="title desc">
+  <title id="title">Window Seat · Two views of the same reply</title>
+  <desc id="desc">Twin decks move the reply one eighth earlier. A second view changes which examples and settings a local agent can use to propose a variation.</desc>
+  <defs>
+    <style>
+      text{font:24px Arial,sans-serif;fill:#10162c}
+      .title{font:bold 39px Arial,sans-serif;letter-spacing:-1px}
+      .label{font:bold 21px Arial,sans-serif}
+      .code{font:22px Menlo,monospace}
+      .paper{fill:#fff6db}.ink{fill:#10162c}.mint{fill:#4fe5cc}.red{fill:#ff633a}.gold{fill:#ffc743}.purple{fill:#b29bff}.blue{fill:#233aca}
+    </style>
+    <g id="axis"><circle cy="-101" r="16" fill="#3b4666"/><circle cy="101" r="16" fill="#3b4666"/></g>
+    <path id="blade" d="M-5-12L-13-59L7-77L9-36Z"/>
+    <g id="pair"><use xlink:href="#blade" class="gold"/><use xlink:href="#blade" transform="rotate(22.5)" class="paper"/></g>
+    <g id="deck">
+      <circle r="135" class="ink" stroke="#fff6db" stroke-width="3"/>
+      <circle r="128" class="ink" stroke="#536284" stroke-width="2"/>
+      <circle r="101" class="ink" stroke="#536284" stroke-width="2"/>
+      <use xlink:href="#axis"/><use xlink:href="#axis" transform="rotate(45)"/><use xlink:href="#axis" transform="rotate(90)"/><use xlink:href="#axis" transform="rotate(135)"/>
+      <g fill="currentColor">
+        <use xlink:href="#pair"/><use xlink:href="#blade" transform="rotate(45)"/><use xlink:href="#blade" transform="rotate(67.5)"/>
+        <use xlink:href="#pair" transform="rotate(90)"/><use xlink:href="#blade" transform="rotate(135)"/><use xlink:href="#blade" transform="rotate(157.5)"/>
+        <use xlink:href="#pair" transform="rotate(180)"/><use xlink:href="#blade" transform="rotate(225)"/><use xlink:href="#blade" transform="rotate(247.5)"/>
+        <use xlink:href="#pair" transform="rotate(270)"/><use xlink:href="#blade" transform="rotate(315)"/><use xlink:href="#blade" transform="rotate(337.5)"/>
+        <circle r="17"/><circle r="7" class="ink"/>
+        <circle cy="-101" r="17"/><circle cx="71.4" cy="71.4" r="17"/><circle cx="-101" r="17"/>
+      </g>
+    </g>
+    <g id="notes">
+      <rect width="108" height="47" rx="7"/><rect x="115" width="108" height="47" rx="7"/>
+      <rect x="230" width="108" height="47" rx="7"/><rect x="345" width="108" height="47" rx="7"/>
+    </g>
+    <g id="check">
+      <rect width="29" height="29" rx="5" class="ink"/>
+      <path d="M6 14l6 7L24 7" stroke="#4fe5cc" fill="none" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="1440" height="664" class="ink"/>
+  <g transform="translate(16,16)">
+    <rect width="696" height="632" rx="18" class="blue"/>
+    <text x="30" y="58" class="title paper">Move the reply</text>
+    <text x="30" y="101" class="paper">Window Seat · Bars 9–10</text>
+    <g transform="translate(186,281)">
+      <use xlink:href="#deck" color="#ff633a"/>
+      <path d="M-13-142h26L0-121Z" class="gold"/>
+      <text text-anchor="middle" y="174" class="label paper">Guitar · held</text>
+    </g>
+    <g transform="translate(510,281)">
+      <use xlink:href="#deck" color="#4fe5cc"/>
+      <g fill="none" stroke="#fff6db" stroke-width="2" stroke-dasharray="4 4">
+        <circle r="16" cx="71.4" cy="-71.4"/><circle r="16" cy="101"/><circle r="16" cx="-71.4" cy="-71.4"/>
+      </g>
+      <path d="M-13-142h26L0-121Z" class="gold"/>
+      <text text-anchor="middle" y="174" class="label mint">Plucks · draft</text>
+    </g>
+    <rect x="24" y="483" width="648" height="126" rx="14" class="ink"/>
+    <text x="46" y="526" class="code paper">earlier((1, 4, 7))</text>
+    <text x="46" y="574" class="code mint">→ (0, 3, 6)</text>
+    <rect x="439" y="515" width="205" height="62" rx="10" class="gold"/>
+    <text x="541" y="554" class="label" text-anchor="middle">Play together</text>
+  </g>
+  <g transform="translate(728,16)">
+    <rect width="696" height="632" rx="18" class="paper"/>
+    <text x="30" y="58" class="title">Shape a variation</text>
+    <text x="30" y="101">Window Seat · Bars 9–10</text>
+    <rect x="26" y="132" width="644" height="204" rx="14" class="ink"/>
+    <text x="50" y="173" class="label paper">Reference ending</text>
+    <use xlink:href="#notes" x="50" y="193" class="mint"/>
+    <use xlink:href="#notes" x="50" y="259" class="purple"/>
+    <g class="label">
+      <text x="94" y="225">G</text><text x="209" y="225">B</text><text x="324" y="225">D</text><text x="439" y="225">E</text>
+      <text x="94" y="291">G</text><text x="209" y="291">B</text><text x="324" y="291">E</text><text x="439" y="291">D</text>
+    </g>
+    <text x="530" y="225" class="label mint">✓ Use</text><text x="530" y="291" class="label paper">Listen</text>
+    <use xlink:href="#check" x="32" y="366"/><text x="78" y="389">Borrow the intervals in this order</text>
+    <use xlink:href="#check" x="32" y="419"/><text x="78" y="442">Fit the notes to F♯ major</text>
+    <use xlink:href="#check" x="32" y="472"/><text x="78" y="495">Keep the guitar and drums</text>
+    <text x="32" y="582" class="label">Local agent</text>
+    <rect x="364" y="544" width="300" height="62" rx="10" class="ink"/>
+    <text x="514" y="583" class="label mint" text-anchor="middle">Suggest a variation</text>
+  </g>
+</svg>
