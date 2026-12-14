@@ -6,11 +6,12 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from score import freeplay
+from score import cloud_music, freeplay
 
 
 def load_tests(loader, tests, pattern):
     tests.addTests(doctest.DocTestSuite(freeplay))
+    tests.addTests(doctest.DocTestSuite(cloud_music))
     return tests
 
 

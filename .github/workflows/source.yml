@@ -53,4 +53,7 @@ jobs:
           python -m pip install --only-binary=:all: numpy==2.5.5 langchain-core==1.9.4 langchain-ollama==1.2.0 pydantic==2.14.4
       - name: Check the mix and local reply with fixed inputs
         if: steps.scope.outputs.docs_only != 'true'
-        run: python -m unittest discover -s tests
+        run: |
+          python -m unittest discover -s tests
+          python -m score.cloud_music
+          node --test cloudflare/*.test.mjs

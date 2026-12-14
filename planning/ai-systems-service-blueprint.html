@@ -107,6 +107,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <main>
 <details><summary>Play the examples and follow a request</summary>
 <p>Build the <a href="learning.md">listening room</a> to compare five engineering decisions. The buttons play fixed audio. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
+<p>Try the <a href="../docs/cloudflare.md">hosted arranger</a>. Compare two takes when one place remains in the daily allowance. The studio keeps that place available for a single reply.</p>
 <p>Start <a href="../score/freeplay.md">Free Play</a> with the local server. The musician chooses the rhythm and palette. A model can return four musical decisions. Python limits each field to known choices. The same gateway serves the duet, voicing, sketch and listening rooms. Opening a room leaves inference idle.</p>
 <p>Open <a href="../score/diagnostics.md">the local request report</a> to check capacity, recent failures and when to try again. In Free Play, the musician decides when to send the rhythm and brief to the local model.</p>
 <p>Run <a href="../score/ensemble.md">two arrangers</a> against one score. Each gets its own ranked phrases. A shared gateway pauses repeated calls after two transient failures, then lets a single request test recovery. The reviewer stages one take from a complete comparison.</p>
@@ -165,7 +166,7 @@ const stages=[
  cells:[
  "o Leave space after the second pluck while the guitar keeps its rhythm.",
  "o The local run identifies the chosen source bar and destination.",
- "c The musician explicitly chooses an example or a local model.",
+ "c The musician chooses rules, a fixed example or the named AI provider.",
  "c The command accepts sparse, together or push. The model receives a musical brief.",
  "c The source is the written Window Seat arrangement. Open browser edits stay in the page.",
  "c Python owns the request. The studio plays independently in the browser.",
@@ -215,8 +216,8 @@ const stages=[
  "o Checking pickup positions raised bar 57 above 49 in the combined search for this ending.",
  "m Compare lexical and hybrid retrieval after changing the phrase boundary, paraphrasing a request or withdrawing a source."
  ]},
- {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146],
- handoff:"The installed model proposes a reference, gain and attack. Trusted Python reads the actual phrase. The optional read-only MCP client verifies its local server, discovery data and current grants. The studio uses direct calls by default.",
+ {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146,154],
+ handoff:"The installed model proposes a reference, gain and attack. Trusted Python reads the actual phrase. The optional read-only MCP client verifies its local server, discovery data and current grants. In the hosted studio the Worker checks musical inputs and reserves one or two places in a daily counter. Workers AI chooses among the permitted values. Playback stays in the browser.",
  check:"Give the receiver a valid bar outside the returned matches. It must reject the request before compiling any sound.",
  cells:[
  "o Soften the answer and leave the backing untouched.",

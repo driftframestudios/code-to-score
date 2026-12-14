@@ -1,0 +1,23 @@
+{
+  "name": "code-to-score-studio",
+  "main": "index.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../rehearsals/cloud/site",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "ai": { "binding": "AI", "remote": true },
+  "ratelimits": [
+    { "name": "PACE", "namespace_id": "15326", "simple": { "limit": 6, "period": 60 } }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "BUDGET", "class_name": "DailyBudget" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyBudget"] }],
+  "vars": { "DAILY_CALLS": "100" },
+  "observability": { "enabled": false }
+}

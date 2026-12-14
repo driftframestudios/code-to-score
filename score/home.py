@@ -143,7 +143,10 @@ def comparisons(*, write_to: Path | None = None):
     }
 
 
-def build(*, local=False):
+def build(*, local=False, hosted=False):
+    if local and hosted:
+        raise ValueError("Choose one reply provider per build.")
+    live = local or hosted
     desks = {
         "sketch": sketch.desk,
         "voicing": voicing.desk,
@@ -159,18 +162,20 @@ def build(*, local=False):
         }.get(room, ("score." + room,))
         player = path.with_name(room + ".html")
         if room == "freeplay":
-            freeplay.publish_desk(local=local)
+            freeplay.publish_desk(local=live)
         elif room in desks:
-            publish(player, desks[room](local=local))
+            publish(player, desks[room](local=live))
         else:
             subprocess.run([sys.executable, "-B", "-m", *command], check=True)
-        publish(player, link_home(player.read_bytes(), local=local))
+        publish(player, link_home(player.read_bytes(), local=local, hosted=hosted))
     data = comparisons(write_to=path.parent)
-    publish(path, link_home(page("home", {**data, "local": local}), local=local))
+    publish(
+        path, link_home(page("home", {**data, "local": live}), local=local, hosted=hosted)
+    )
     install_identity(path.parent)
     guides(path.parent)
     print(path.resolve().as_uri())
 
 
 if __name__ == "__main__":
-    build()
+    build(hosted=sys.argv[1:] == ["--cloudflare"])

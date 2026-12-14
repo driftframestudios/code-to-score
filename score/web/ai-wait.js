@@ -39,12 +39,14 @@ function showAIWait(container, role) {
       <path d="M96 11v27L78 56" stroke="#fff6db" stroke-linecap="round" stroke-width="5" fill="none"/>
       <circle cx="96" cy="11" r="7" fill="#ff714b"/>
     </svg>
-    <div role="status"><b>Waiting for local AI</b> · Qwen3 8B<br><span></span></div>
+    <div role="status"><b>Waiting for ${proposals.hosted ? proposals.provider : "local AI"}</b>${proposals.hosted ? "" : " · Qwen3 8B"}<br><span></span></div>
     <span role="timer" aria-label="Elapsed time"></span>`;
   const detail = container.querySelector("span");
   const timer = container.querySelector('[role="timer"]');
   if (!detail || !timer) return;
-  detail.textContent = aiChoices[role];
+  detail.textContent = proposals.hosted && role === "listening"
+    ? "Choosing two source bars. Your browser plays the matching takes."
+    : aiChoices[role];
   container.hidden = false;
   aiTimers.set(container, window.setInterval(() => {
     if (!container.isConnected || container.hidden) return hideAIWait(container);

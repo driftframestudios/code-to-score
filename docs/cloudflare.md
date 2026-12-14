@@ -1,0 +1,65 @@
+# Play with Cloudflare AI
+
+Choose **Ask Cloudflare AI** to try an arrangement. You can keep playing while you wait. In **Write a piece**, select the AI option and choose **Send to Cloudflare AI**. Edit the preview or discard it.
+
+Each request sends a small set of musical choices to Cloudflare. Use a musical description you’re comfortable sharing. Leave names, private lyrics and other personal details out of the brief. **Use rules** in Free Play works in the browser, even after the studio uses its daily AI allowance.
+
+| Room | What leaves the browser | What the model can choose |
+| --- | --- | --- |
+| Free Play | Brief, lead palette and occupied steps | Harmony, direction, groove and a reply rhythm |
+| Duet | Instructions, pad positions, timing and reply settings | Repeat, mirror, rise or fall |
+| Write a piece | Brief, section limits, chords, parts, locks and optional reference | One rhythm per section |
+| Voicing | Chord, register, revision and approved source identifiers and digests | A single available arpeggio |
+| Listening | Whether to exclude the pickup | One source for each of two takes |
+
+The Worker adds the relevant choices from a catalog built by Python. A short selection travels back. The browser plays the instruments, checks which request still owns the preview and keeps the original. For a part from the floating record, only the guide informs the AI. Audio stays on the device.
+
+## Run the checks
+
+Use the [setup instructions](setup.md) for Python and uv. Use Node 22.18 or later for the Worker tests. Run these commands at the repository root.
+
+```sh
+uv run --locked python -B -m unittest discover -s tests -p test_freeplay.py -v
+uv run --locked python -B -m score.cloud_music
+node --test cloudflare/*.test.mjs
+```
+
+These checks use fixed choices and SQLite. Try changing the call mask in the example in `score/cloud_music.py` from `0b01001001` to `0b11001001`. The last occupied step takes 7 out of the offbeat reply. Restore the example before building.
+
+## Ship the site and arranger together
+
+Build from a clean checkout. Start in a fresh directory for each release. The default Worker configuration looks for `rehearsals/cloud/site`. Choose a unique Worker name for a separate installation. Keep the existing name and migration history to update a running studio.
+
+```sh
+uv run --locked python -m score.delivery --release --cloudflare --output rehearsals/cloud
+npx --yes wrangler@4.173.1 deploy --dry-run -c cloudflare/wrangler.jsonc
+npx --yes wrangler@4.173.1 whoami
+```
+
+The delivery command regenerates the catalog and builds the public players, readings and sound banks. Add `--origin` with the approved HTTPS root for absolute link previews. The ordinary offline and Node releases use their own build and have no remote model path.
+
+Check the account, Worker name, Workers AI access, rate-limit namespace and daily cap. Run `wrangler login` if the account needs fresh authorization. Use Wrangler’s own login store. The Worker uses a platform binding. Browser files, build materials and pull request jobs need no API key.
+
+After review and approval, deploy the Worker with the same checkout and assets.
+
+```sh
+npx --yes wrangler@4.173.1 deploy -c cloudflare/wrangler.jsonc
+```
+
+Check `/release.json` against the reviewed commit. Open Free Play at the root and confirm that the record opens a second player inside an instrument. Ask for one arrangement, listen to its first answer and restore the previous mix. A comparison takes two model calls. Confirm that a missing sound returns 404. Keep a previous [Worker version for rollback](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/) and its matching assets. Keep the quota database and its binding intact across releases.
+
+## Control the allowance
+
+The default budget admits 100 model calls per UTC day across the studio. One [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) stores the day and count. A single SQL statement reserves both comparison calls together. If one place remains, a musician can still ask for a single reply. Failed or cancelled requests after reservation count toward the limit. A provider may finish an already dispatched call. Set `DAILY_CALLS` to `"0"` and redeploy to pause new inference while keeping the players available.
+
+An additional [rate limit](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) allows roughly six requests per minute per IP at each Cloudflare location. People on shared connections share that allowance. The origin check limits browser use to this site. Anyone can use the public studio and could use up its allowance. For a private class, restrict the entire host with access controls.
+
+Cloudflare [prices inference in Neurons](https://developers.cloudflare.com/workers-ai/platform/pricing/). The model, input length and output length affect cost. A count of requests limits activity. It cannot guarantee a total bill for the account. Check the dashboard for inference, Worker and storage usage. Even [local Wrangler previews](https://developers.cloudflare.com/workers-ai/configuration/bindings/) with the AI binding consume real inference outside the production counter.
+
+## Why this design
+
+The browser already owns the performance and the undo history. A single same-origin POST per action avoids sending note-by-note events or opening a session for every player. A shared live room would need a separate owner for ordered edits, reconnects and participant access. A room-scoped Durable Object with hibernating WebSockets would fit that use.
+
+The Worker admits up to 2,048 bytes, checks the request against the score, then asks [Llama 3.3 70B](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/) for at most 96 output tokens. It checks every returned field and value because [JSON mode](https://developers.cloudflare.com/workers-ai/features/json-mode/) can still fail. The model has no tool access. A timeout, unsupported value or provider failure leaves the previous music available. The Worker returns a short error code. The browser supplies the recovery text.
+
+The Worker uses the AI binding directly. Its code logs no prompts, IP addresses or model replies. Review [Cloudflare’s data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/) before entering a brief. Adding AI Gateway later would require a separate decision about [logging and retention](https://developers.cloudflare.com/ai-gateway/observability/logging/), cache boundaries and how retries count toward the allowance. Hosting the site and API together keeps the same browser requests valid on a future custom domain.

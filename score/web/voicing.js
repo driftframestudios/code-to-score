@@ -32,7 +32,7 @@
     nearest: "Nearest motif",
     rule: "Local rule",
     recorded: "Recorded example",
-    model: "AI answer",
+    model: proposals.hosted ? proposals.provider : "AI answer",
   };
   /** @typedef {keyof typeof roles} Route */
   /** @type {Source|undefined} */
@@ -264,7 +264,7 @@
   function scope() {
     return {
       scope: score.scope,
-      pin: score.pin,
+      pin: proposals.hosted ? "score-cloud/v1" : score.pin,
       revision,
       chord: chord.value,
       register: register.value,
@@ -311,7 +311,7 @@
   function change() {
     revision++;
     cache = undefined;
-    write("model", "Ask local AI");
+    write("model", proposals.ask);
     let rank = 0;
     for (const { row, allowed, rank: label } of pool) {
       label.textContent = allowed.checked ? `#${++rank} · ${row.matches}/8` : "Off";
@@ -336,6 +336,7 @@
   }
   button("cancel").onclick = () => keepPlaying("Request cancelled.");
   button("model").hidden = !score.local;
+  proposals.disclose("model", "your chord, register, score revision and allowed source IDs");
 
   /** @param {boolean} live */
   async function ask(live) {
@@ -360,7 +361,9 @@
       show(live ? "model" : "recorded", row, label);
     }
     if (live && cache?.key === key) {
-      accept(cache.id, "Replaying this tab’s local model choice.");
+      accept(cache.id, proposals.hosted
+        ? "Replaying the Cloudflare choice saved in this tab."
+        : "Replaying this tab’s local model choice.");
       return;
     }
     const controller = new AbortController();
@@ -383,7 +386,7 @@
         const result = await proposals.send("/voicing", key, controller.signal);
         if (controller !== pending) return;
         if (Object.keys(result).length !== 1 || typeof result.source !== "string") throw new Error();
-        accept(result.source, "Local AI chose the pattern. Press Local rule to compare.");
+        accept(result.source, proposals.provider + " chose the pattern. Press Local rule to compare.");
       }
     } catch (error) {
       if (controller === pending) keepPlaying(proposals.recovery(error));
