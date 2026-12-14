@@ -1,6 +1,6 @@
 // Serve only files in the generated site. No model, user session or filesystem endpoint.
 const { createHash } = require("node:crypto");
-const { createGzip } = require("node:zlib");
+const { brotliCompressSync, createGzip } = require("node:zlib");
 const { createServer } = require("node:http");
 const { createReadStream, readFileSync } = require("node:fs");
 const { join, extname } = require("node:path");
@@ -26,7 +26,9 @@ for (const [name, digest] of Object.entries(inventory)) {
   if (createHash("sha256").update(data).digest("hex") !== digest) {
     throw new Error(`Restore ${name} from the same release before starting the studio.`);
   }
-  files.set("/" + name, { path, type, size: data.length });
+  // Keep just the two opening documents compressed in memory across cold visits.
+  const br = name === "index.html" || name === "freeplay.html" ? brotliCompressSync(data) : null;
+  files.set("/" + name, { path, type, size: data.length, br });
 }
 if (!files.has("/index.html") || !files.has("/release.json")) {
   throw new Error("The studio entry or release marker is missing.");
@@ -65,7 +67,13 @@ const server = createServer((req, res) => {
   }
   const text = type.startsWith("text/");
   if (text) res.setHeader("Vary", "Accept-Encoding");
-  const gzip = text && (req.headers["accept-encoding"] || "").split(",").some((v) => v.trim() === "gzip");
+  const accepts = (req.headers["accept-encoding"] || "").toLowerCase().split(",").map(v => v.trim());
+  if (file.br && accepts.includes("br")) {
+    res.setHeader("Content-Encoding", "br");
+    res.setHeader("Content-Length", file.br.length);
+    return res.end(req.method === "HEAD" ? undefined : file.br);
+  }
+  const gzip = text && accepts.includes("gzip");
   if (gzip) res.setHeader("Content-Encoding", "gzip");
   else res.setHeader("Content-Length", end - start + 1);
   if (req.method === "HEAD") return res.end();

@@ -53,6 +53,12 @@ The studio runs on the visitor’s device. The home page requests an excerpt whe
 
 **Optional films.** [Render just one study](../score/tapes.md#add-the-original-recordings-and-artwork) when you want its soundtrack and original views. The editable studies ship by default. The studio can rebuild the originals from source. A fixed film can preserve a chosen camera edit and final mix. For public examples, store approved movies, posters and captions under versioned keys in [R2](https://developers.cloudflare.com/r2/data-access/public-buckets/). Request a movie on demand. A public bucket exposes its objects, so keep working files separate. The studio has no dependency on an external film service.
 
+## Check the first mobile screen
+
+Open a fresh browser profile with a phone viewport and disable the cache. Check the homepage and a shared rhythm. The heading and introduction arrive in the HTML. The turntable covers the workbench until Free Play confirms it can receive input. Try Play separately to measure the first audio download.
+
+Node compresses the homepage and Free Play with Brotli once at startup. Browsers that request gzip can still use it. The proxy can choose another encoding, so check the response headers on the deployed site. Compare first contentful paint, the largest visible content and the time to the workbench’s `workbench-ready` message on the same network and CPU settings. Keep the browser open through a delayed request and check that Retry preserves the selected rhythm.
+
 ## Measure like for like
 
 I used a clean build of the studio before compact delivery and a fresh build of the same 26 players. I measured files in bytes with decimal units, gzip level 9 for each standalone HTML file and DEFLATE level 6 inside each ZIP. The earlier ZIP contained player HTML and the lazy Patchbay sample. I left out the standalone Seven WAV, optional recordings and development tools. The compact build in this comparison included the portable readings and artwork. Later releases also include Free Play and the listening desk.

@@ -40,8 +40,9 @@
 .pressing.failed :is(.sleeves,.record-deck){display:none}
 .pressing.leaving {position:fixed;inset:0;z-index:6;margin:0;pointer-events:none}
 #studio-window {position:relative;isolation:isolate}
+#studio-window #preparing:not(.failed) {display:none}
 #studio-window .pressing.failed button {pointer-events:auto}
-#studio-window .pressing:not(.leaving) + iframe {visibility:hidden}
+#studio-window .pressing:not(.leaving) ~ iframe {visibility:hidden}
 #studio-window .pressing {position:absolute;inset:0 0 auto;min-height:0;height:clamp(340px,65svh,660px);
   z-index:2;pointer-events:none;border-radius:20px}
 @media(max-width:670px) {

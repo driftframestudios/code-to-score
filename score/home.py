@@ -143,6 +143,22 @@ def comparisons(*, write_to: Path | None = None):
     }
 
 
+def introduction(*, local: bool, hosted: bool) -> str:
+    """Name the available arranger in the HTML the browser paints first."""
+    if hosted:
+        return (
+            "Tap a rhythm and try the browser rules. Choose “Ask Cloudflare AI” to send "
+            "your brief, sound palette and rhythm to Cloudflare Workers AI. "
+            "Recordings stay in your browser."
+        )
+    if local:
+        return (
+            "Tap a rhythm. Choose Ask local AI for an answer from the model selected "
+            "on this computer, or use the offline rules."
+        )
+    return "Write your part and hear a rule-based answer. Start the local Python studio to ask AI."
+
+
 def build(*, local=False, hosted=False):
     if local and hosted:
         raise ValueError("Choose one reply provider per build.")
@@ -169,9 +185,9 @@ def build(*, local=False, hosted=False):
             subprocess.run([sys.executable, "-B", "-m", *command], check=True)
         publish(player, link_home(player.read_bytes(), local=local, hosted=hosted))
     data = comparisons(write_to=path.parent)
-    publish(
-        path, link_home(page("home", {**data, "local": live}), local=local, hosted=hosted)
-    )
+    intro = introduction(local=local, hosted=hosted)
+    home = page("home", data).replace(b"<!-- agency -->", intro.encode(), 1)
+    publish(path, link_home(home, local=local, hosted=hosted))
     install_identity(path.parent)
     guides(path.parent)
     print(path.resolve().as_uri())

@@ -55,7 +55,8 @@
   (() => {
     const panel = document.getElementById("preparing");
     const started = performance.now();
-    panel.querySelector("strong").textContent = document.title.split(" · ")[0];
+    const stage = panel.closest("#studio-window");
+    panel.querySelector("strong").textContent = stage ? "Free Play" : document.title.split(" · ")[0];
     const label = panel.querySelector("p");
     const progress = panel.querySelector("progress");
     const retry = panel.querySelector("button");
@@ -103,11 +104,7 @@
     }
     panel.addEventListener("studio-ready", () => {
       panel.removeAttribute("id");
-      const stage = document.getElementById("studio-window");
       if (!stage) return reveal();
-      // The home document arrives before its first instrument. Keep navigation available.
-      stage.prepend(panel);
-      panel.querySelector("strong").textContent = "Free Play";
       // An iframe can emit load for a browser error page. Wait for the player itself.
       const frame = stage.querySelector("iframe");
       function waiting() {
