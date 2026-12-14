@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <output id="position" aria-live="off"></output>
+  </div>
+</header>
+<main>
+  <h1>Seven</h1>
+  <p id="meter"></p>
+  <section class="ink">
+    <h2>Guitar and glass <small id="version"></small></h2>
+    <div id="slots" aria-hidden="true"></div>
+    <p>Squares mark guitar attacks. Circles show when the glass plucks sound.</p>
+    <pre id="score"></pre>
+  </section>
+  <section>
+    <h2>Move the last pluck</h2>
+    <p>Try the earlier pickup. The last pluck lands with the guitar and leaves the final eighth open.</p>
+    <div role="group" aria-label="Last pluck">
+      <button id="early" aria-pressed="false">One eighth earlier</button>
+      <button id="written" aria-pressed="true">Original</button>
+    </div>
+    <p id="message" role="status">Press Play to start the two-bar loop.</p>
+  </section>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

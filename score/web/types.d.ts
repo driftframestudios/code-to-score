@@ -4,11 +4,11 @@ type Lane = "guitar" | "plucks";
 type Branch = "if" | "elif";
 type Pattern = { guitar: number[]; plucks: number[]; branch: Branch };
 type Patch = Pattern & { attack: number; level: number };
-type Bar = { name: string; guitar: string[]; plucks: string[]; drums: Hit[]; bed: Hit[] };
+type Bar = { edges: number[]; name: string; guitar: string[]; plucks: string[]; drums: Hit[]; bed: Hit[] };
 type Score = {
   proposal?: { source: number; origin: string; slots: number[]; level: number; attack: number };
   rate: number;
-  bar: number;
+  meter: [number, number];
   drive: number;
   form: [number, string][];
   bars: Bar[];
@@ -18,4 +18,12 @@ type Score = {
   rules: Record<Branch, { body: string; outcomes: Voice[][] }>;
 };
 type Take = { bar: number; patch: Patch; solo: boolean; dry: boolean };
-type Cue = { take: Take; at: number; source: AudioBufferSourceNode; gain: GainNode };
+type Prepared = { take: Take; audio: AudioBuffer };
+type Cue = Prepared & {
+  at: number;
+  end: number;
+  seek: number;
+  locked: boolean;
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+};

@@ -49,10 +49,8 @@ function selectPair(index) {
   if (pair !== index) selection++;
   pair = index;
 }
-let currentSlot = 0,
-  frame = 0;
+let currentSlot = 0;
 const barCount = song.bars.length;
-const duration = song.bar / song.rate;
 const playhead = document.createElement("div");
 playhead.id = "playhead";
 
@@ -74,11 +72,10 @@ function adjacent(bar, direction) {
   return loop ? pair * 2 + ((bar + 1) % 2) : (bar + barCount + direction) % barCount;
 }
 const deck = transport(song, snapshot, adjacent, (running, message) => {
-  el("play").textContent = running ? "Ⅱ Pause" : "▶ Play";
-  if (message) el("message").textContent = message;
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(paint);
-});
+  el("play").textContent = running ? "Ⅱ Pause" : message ? "▶ Resume" : "▶ Play";
+  if (message || running) el("message").textContent = message || "Drag a ring or tap a step.";
+  deck.draw(paint);
+}, 8);
 
 /** @param {number} index */
 function section(index) {
@@ -336,7 +333,7 @@ function column(index) {
   for (const [time, , left] of song.bars[index].drums) {
     const hit = document.createElementNS("http://www.w3.org/2000/svg", "rect");
     const height = 5 + left * 51;
-    hit.setAttribute("x", String((time * 80) / song.bar));
+    hit.setAttribute("x", String((time * 80) / barFrames(song, index)));
     hit.setAttribute("y", String(85 - height));
     hit.setAttribute("width", "3");
     hit.setAttribute("height", String(height));
@@ -443,8 +440,7 @@ function update(message = "") {
   paint();
 }
 function paint() {
-  cancelAnimationFrame(frame);
-  const { bar, offset, take } = deck.position();
+  const { bar, progress, slot: step, take } = deck.position();
   if (Math.floor(bar / 2) !== pair) {
     if (document.activeElement === input("guitar") || document.activeElement === input("plucks")) {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -453,8 +449,7 @@ function paint() {
     update();
     return;
   }
-  const progress = offset / duration;
-  currentSlot = Math.floor(progress * 8);
+  currentSlot = step;
   input("seek").value = String(bar + 1);
   const readout = "Bar " + (bar + 1) + " / " + barCount;
   if (el("position").textContent !== readout) el("position").textContent = readout;
@@ -481,6 +476,6 @@ function paint() {
         : !second || take.patch.branch === "if" || !active.includes("guitar");
     row.classList.toggle("active", !pending && line && (i % 2 === 1 || (!active.length && i === 2)));
   });
-  if (deck.playing()) frame = requestAnimationFrame(paint);
+  if (deck.playing()) deck.draw(paint);
 }
 update();

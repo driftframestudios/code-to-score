@@ -6,20 +6,19 @@ import numpy as np
 
 from .band import instruments
 from .export import encode, page, pcm, wav
-from .reference.lesson import STEP_SAMPLES
-from .window_seat import BAR, RULES, Rhythm
+from .window_seat import RULES, Rhythm
 
 
 def parts(bar, pattern: Rhythm, gains):
     """Index the contour by the written rhythm, including a skipped pluck."""
-    for slot in range(8):
+    for slot, onset in enumerate(bar["edges"][:-1]):
         for voice in RULES[pattern.branch](slot, pattern.guitar, pattern.plucks):
             lane = "guitar" if voice == "guitar" else "plucks"
             notes = bar[lane]
             ordinal = getattr(pattern, lane).index(slot)
             for offset, _, left, right in gains[voice]:
                 yield (
-                    slot * STEP_SAMPLES + offset,
+                    onset + offset,
                     notes[ordinal % len(notes)],
                     left,
                     right,
@@ -33,7 +32,9 @@ def samples(bank):
 
 def render(data, bank):
     """Wrap tails at the seam, including the last rim tap over the opening."""
-    audio = np.zeros((len(data["bars"]) * BAR, 2), dtype=np.float32)
+    frames = sum(bar["edges"][-1] for bar in data["bars"])
+    audio = np.zeros((frames, 2), dtype=np.float32)
+    start = 0
     waves = {
         name: np.frombuffer(raw, "<i2").astype(np.float32) / 32767
         for name, raw in bank.items()
@@ -42,11 +43,12 @@ def render(data, bank):
         rhythm = Rhythm(**data["patterns"][index // 2])
         hits = parts(bar, rhythm, data["gains"])
         for offset, name, left, right in chain(bar["bed"], bar["drums"], hits):
-            begin = index * BAR + offset
+            begin = (start + offset) % frames
             sound = waves[name][:, None] * np.array([left, right], dtype=np.float32)
             stop = min(len(audio), begin + len(sound))
             audio[begin:stop] += sound[: stop - begin]
             audio[: begin + len(sound) - stop] += sound[stop - begin :]
+        start += bar["edges"][-1]
     return np.tanh(audio * data["drive"])
 
 

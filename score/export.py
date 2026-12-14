@@ -44,7 +44,7 @@ def page(name, data):
         encoding="utf8"
     )
     script = (WEB / f"{name}.js").read_text(encoding="utf8")
-    if name == "studio":
+    if name in ("studio", "seven"):
         script = (WEB / "transport.js").read_text(encoding="utf8") + "\n" + script
     return (
         template.replace("/* style */", style)
