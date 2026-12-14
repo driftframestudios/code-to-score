@@ -28,6 +28,10 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | --- | --- | --- |
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
 | One note early | See how changing a shared list shifts a melody against steady drums. | [Player, timing and transcript](score/reference/README.md) |
+| One space left | Hear what a queue does when it fills. Compare waiting, dropping, cancellation and priority. | [Queue player and plain mix](score/queue.md) |
+| Motifs | Play one melody over two grooves or move a whole chord by the same interval. | [Phrase catalog](score/motifs.md) |
+| Night Train | Build a full song from reusable parts. Hear how an echo changes when you move a gate. | [Editable score and renderer](scores/README.md) |
+| Saved sessions | Compare a rhythm over a whole song, keep a revision and reopen it later. | [Window Seat sessions](score/session.md) |
 | Local musician | Audition a rhythm from another part of the song. Try a fixed example first, then use LangChain and a locally installed model. | [Set up a reply](planning/local-reply.md) |
 | Studio development | Follow a Python event into browser playback, audio export and testing. | [Code map and checks](docs/development.md) |
 | Design and research | Explore plans for whole scores, live duets, musical search and agent coordination. | [Studio roadmap](planning/README.md) · [Engineering findings](planning/engineering-evidence.md) |
@@ -42,6 +46,16 @@ uv run --locked python -m score window-seat -o rehearsals/window-seat.wav
 ```
 
 The WAV contains the written arrangement. Browser edits stay in the open page. Choose a new output name to keep an earlier render. For setup help, see [local playback and recovery](docs/development.md#local-playback-and-recovery).
+
+## Build a track
+
+Edit a copy of [Night Train](scores/night-train.json) to change the order of the parts. The [score guide](scores/README.md) shows how to place two phrases side by side or play them together. Render the written score first for comparison.
+
+```sh
+uv run --locked python -m score.compose scores/night-train.json
+```
+
+For Window Seat, [save a proposed rhythm](score/session.md) from the command line to compare two full tracks and keep the version you prefer. The local session has its own history, separate from the browser tab.
 
 ## Make a contribution
 
