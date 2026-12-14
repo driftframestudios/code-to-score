@@ -563,3 +563,47 @@ summary {
 .call small {
   font-size: clamp(13px, 1.15vw, 16px);
 }
+.pitch-desk {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  gap: 16px;
+}
+.pitch-desk > div {
+  padding: 16px;
+  background: #202c4b;
+  border-radius: 14px;
+}
+.pitch-desk pre,
+#pitch-diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 600 15px/1.5 var(--mono);
+}
+.pitch-desk pre {
+  font-size: clamp(14px, 4.3vw, 15px);
+  margin-top: 8px;
+  color: var(--mint);
+}
+#proposal {
+  display: block;
+  margin: 8px 0;
+  font: 16px/1.45 var(--mono);
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--paper);
+  resize: vertical;
+}
+#pitch-diff {
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.ink #audition,
+.ink #snapshot {
+  background: var(--mint);
+  color: var(--ink);
+}
+#snapshot {
+  margin-block: 10px;
+}
