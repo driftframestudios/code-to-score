@@ -299,10 +299,19 @@
     }
   }
   play.onclick = () => (playing ? reset("Playback stopped.") : start());
+  function discardQueued() {
+    if (!queued) return;
+    trace.value = activeTrace;
+    auto.checked = activeAuto;
+    selected = player;
+    queued = false;
+    controls();
+  }
   cancel.onclick = () => {
     if (!context || !bed || accepted) return;
     const now = Math.max(0, (context.currentTime - origin) * 1000);
     if (!keys.some(({ ms }) => ms > now && ms <= cutoff)) return;
+    discardQueued();
     muted = true;
     cutoff = now;
     for (const { node, ms } of keys) if (ms > cutoff) node.stop();
@@ -332,12 +341,7 @@
   loop.onchange = () => {
     advance();
     if (bed) bed.loop = loop.checked;
-    if (!loop.checked && queued) {
-      trace.value = activeTrace;
-      auto.checked = activeAuto;
-      selected = player;
-      queued = false;
-    }
+    if (!loop.checked) discardQueued();
     if (playing)
       el("status").textContent = loop.checked
         ? "Changes enter on the next pass."
