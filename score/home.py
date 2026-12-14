@@ -14,6 +14,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "stream": (
+        "First note in",
+        "Hear when a streamed note is ready and when the whole phrase can start.",
+    ),
     "arpeggio": (
         "Turnaround",
         "Break a chord into notes and decide whether a rest spends a step.",

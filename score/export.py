@@ -56,6 +56,7 @@ def page(name, data):
         "atlas",
         "relay",
         "arpeggio",
+        "stream",
         "studio",
         "seven",
         "rack",

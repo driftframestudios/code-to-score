@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First note in · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <label><input type="checkbox" id="loop">Loop</label>
+    <span class="meter">120 BPM · Two bars · 4/4</span>
+    <output aria-live="off" id="position">0 ms</output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="title">
+    <div>
+      <h1>First note in</h1>
+      <p>When can the keys join the guitar? Play each part against the same groove.</p>
+    </div>
+    <label>Response trace<select id="trace"></select></label>
+  </div>
+  <section class="ink" id="desk" aria-label="Playback">
+    <div class="strip">
+      <div class="controls" role="group" aria-label="Listen to">
+        <button data-lane="stream" aria-pressed="true">Stream</button>
+        <button data-lane="batch" aria-pressed="false">Batch</button>
+      </div>
+      <p id="explain"></p>
+    </div>
+    <div id="grid" aria-label="Beat grid">
+      <div class="row beats"><span>Beat</span><div class="rail"></div></div>
+      <div class="row" id="stream"><strong>Stream</strong><div class="rail"></div></div>
+      <div class="row" id="batch"><strong>Batch</strong><div class="rail"></div></div>
+      <div class="row" id="guitar"><strong>Guitar</strong><div class="rail"></div></div>
+      <div id="track" aria-hidden="true"><i></i></div>
+    </div>
+    <div class="strip">
+      <label><input type="checkbox" id="auto">Cancel after two notes</label>
+      <button id="cancel" disabled>Cancel preview</button>
+      <p id="status" role="status"></p>
+    </div>
+  </section>
+  <div class="receipt">
+    <strong id="revision">r1 · Guitar</strong>
+    <p id="edit">Keep a complete preview to add all four keys in one edit for this page.</p>
+    <button id="keep" disabled>Keep phrase</button>
+    <button id="restore" hidden>Restore r1</button>
+  </div>
+  <section id="timing">
+    <div class="strip"><h2>From request to sound</h2><p>Recorded inputs · Times in milliseconds</p></div>
+    <dl id="clocks"></dl>
+    <p id="policy"></p>
+  </section>
+  <div class="panels">
+    <section>
+      <h2>What arrived?</h2>
+      <p>Each newline (↵) ends one note. Follow the split across the first two chunks.</p>
+      <ol id="wire"></ol>
+      <p>Each recording holds up to six chunks of 128 bytes each. The reader holds up to 48 bytes per note and checks sequence, score revision and pitch.</p>
+    </section>
+    <section class="ink">
+      <div class="strip">
+        <h2>Python</h2>
+        <select id="source" aria-label="Python function">
+          <option value="slot">Find a beat</option>
+          <option value="schedule">Release the notes</option>
+          <option value="validate">Check a note</option>
+          <option value="replay">Read the chunks</option>
+        </select>
+      </div>
+      <pre id="call"></pre>
+      <pre id="code" tabindex="0"></pre>
+      <p>This player buffers one response. A model server can also group several requests for inference. That happens before these chunks reach the player.</p>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
