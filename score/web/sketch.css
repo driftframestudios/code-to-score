@@ -20,7 +20,7 @@ header button:not(.primary),
   min-width: 0;
 }
 .desk {
-  grid-template-columns: minmax(263px, 1fr) minmax(0, 3fr);
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 3fr);
   align-items: start;
 }
 .brief {
@@ -49,9 +49,6 @@ textarea {
   border-radius: 8px;
   min-height: 44px;
   max-width: 100%;
-}
-select {
-  padding-right: 22px;
 }
 textarea {
   resize: vertical;

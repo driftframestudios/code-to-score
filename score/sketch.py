@@ -138,7 +138,7 @@ def read_request(raw):
         ):
             raise ValueError("Choose each track once.")
     if not data["parts"] or set(data["parts"]).intersection(data["locks"]):
-        raise ValueError("Choose an unlocked track.")
+        raise ValueError("Choose an editable track.")
     if (
         type(data["chords"]) is not list
         or len(data["chords"]) != 8

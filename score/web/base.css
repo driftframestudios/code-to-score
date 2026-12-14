@@ -209,3 +209,27 @@ p {
 #preparing ~ main {
   display: none;
 }
+
+/* The player owns the fill. A 12 px inset leaves the end of the label clear. */
+body select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: 36px;
+  min-height: 44px;
+  text-overflow: ellipsis;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  background-position: right 18px center, right 12px center;
+}
+body select:not([multiple]):not([size]):dir(rtl) {
+  background-position: left 12px center, left 18px center;
+}
+@media (forced-colors: active) {
+  body select:not([multiple]):not([size]) {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: 8px;
+  }
+}

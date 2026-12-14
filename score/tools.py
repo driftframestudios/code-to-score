@@ -74,7 +74,7 @@ class Grants:
 
 def _check_move(move, tool):
     if move.track != tool.track:
-        raise ValueError("Choose the unlocked plucks track.")
+        raise ValueError("Choose the editable plucks track.")
     if type(move.motif) is not str or len(move.motif) > 40 or move.motif not in BOOK:
         raise ValueError("Select a named studio motif.")
     if type(move.semitones) is not int or abs(move.semitones) > 12:
