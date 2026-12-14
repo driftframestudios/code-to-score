@@ -73,6 +73,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Night Train | Build a full song from reusable parts. Hear how an echo changes when you move a gate. | [Editable score and renderer](scores/README.md) |
 | Saved sessions | Compare a rhythm over a whole song, keep a revision and reopen it later. | [Window Seat sessions](score/session.md) |
 | Phrase search | Find an ending by note order or hear a pickup in the bar before it. | [Search](score/search.md) · [Source library](score/library.md) · [Compare rankings](score/ranking.md) |
+| Two arrangers | Hear space and a pickup against the same guitar. Stage the one you want to keep. | [Compare two takes](score/ensemble.md) |
 | Recorded arranger | Inspect the selection, choose a mood and hear a suggestion against your saved take. | [First reply](score/suggestion.md) · [Preferences](score/context.md) · [Request controls](score/orchestrator.md) |
 | Listening comparisons | Compare takes in both orders. Follow a missing note back to the choice that changed it. | [Compare two takes](score/compare.md) · [Trace a note](score/trace.md) |
 | Blind listening | Compare a written rule, one arranger and two workers on the same phrase. Check whether the extra request changed the music. | [Compare the routes](score/workers.md) |

@@ -6,6 +6,10 @@ A musician selects two bars of guitar and the empty region that follows. They as
 
 The optional LangChain command can already select a rhythm with an installed model. Replay a fixed suggestion in tests. The [local gateway experiment](https://github.com/driftframestudios/code-to-score/issues/26) also requires an actual offline run with installed weights. The film demonstrations supply examples of timing and review. Measure inference separately on the receiving machine.
 
+## Compare answers to the same guitar
+
+[Two arrangers](../score/ensemble.md) retrieve separate examples for a sparse answer and a pickup. They share one accepted version and one inference budget. The reviewer can stage one proposal after hearing both. Changing the score during review invalidates that comparison.
+
 ## Propose an edit from a picture
 
 In the [planned visual studio](visual-instruments.md#free-play-with-a-local-agent), a musician selects a note, cable or search window. The local agent can show another view of that selection or propose a Python operation. Keep the selection and playing bar intact while the musician compares the two versions.

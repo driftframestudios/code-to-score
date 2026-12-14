@@ -14,6 +14,10 @@ For a deadline or a missing note, [trace the reply from the source to the speake
 
 Start with `uv run --locked python -m score.workers` for the [scripted comparison](../score/workers.md). Listen before reading the reveal. For separate coding agents, use the same source revision and independent scratch directories. For a local model, follow the [gateway checks](../score/gateway.md) and verify the approved model identity. The coordinator owns the shared session. Give workers only the inputs each needs.
 
+## Compare two live proposals
+
+Run `uv run --locked python -m score.ensemble bridge --base 0 --review` on a fresh session. The [two-arranger command](../score/ensemble.md) gives each worker a separate shortlist and a shared deadline. Compare the last eighth before staging a take. Add `--model` with the optional packages for two real requests through the same gateway.
+
 ## Replay the handoff
 
 These commands assume a fresh session. Use the current revision from status and new proposal names on later visits. This example runs two independent recorded requests in sequence. The coordinator can also compare suggestions developed in parallel.
