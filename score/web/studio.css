@@ -39,17 +39,17 @@ main {
   padding: var(--gap);
 }
 section,
-aside {
+main > aside {
   border-radius: 20px;
   padding: var(--panel);
 }
-aside {
+main > aside {
   background: var(--paper);
   align-self: stretch;
   display: flex;
   flex-direction: column;
 }
-aside small,
+main > aside small,
 .console small {
   color: #0d6559;
 }
@@ -559,7 +559,7 @@ details p {
   main {
     grid-template-columns: 1fr;
   }
-  aside {
+  main > aside {
     display: none;
   }
   .compact {
