@@ -1,0 +1,28 @@
+// A link can set musical values. Brief text, model use and playback stay with their owner.
+const studioLink = (() => {
+  const keys = ["call", "palette", "direction", "harmony", "groove", "reply", "camera", "display", "mute"];
+  /** @param {URLSearchParams} input */
+  function music(input) {
+    const clean = new URLSearchParams();
+    for (const key of keys) {
+      const items = input.getAll(key);
+      if (items.length === 1 && /^[a-zA-Z0-9-]{1,24}$/.test(items[0])) clean.set(key, items[0]);
+    }
+    return clean;
+  }
+  /** @param {URLSearchParams} selection */
+  function replace(selection) {
+    // File URLs can restrict history changes. The room link still carries the music.
+    if (location.protocol === "file:") return;
+    const url = new URL(location.href);
+    url.search = selection.toString();
+    if (url.href !== location.href) {
+      try {
+        history.replaceState(history.state, "", url);
+      } catch {
+        /* The browser may throttle very rapid edits. The full-view link stays current. */
+      }
+    }
+  }
+  return { music, replace };
+})();

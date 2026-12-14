@@ -34,6 +34,8 @@ Choose [**Take the studio tour**](score/tour.md) to hear six Python decisions. F
 
 Listen to **Window Seat** or **Glass reply** and open its editor. Compare two answers to an AI engineering question or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. Open **Developer docs** for the playback clock, editable Python examples, local inference and release instructions. The service blueprint and reading notes travel with the players.
 
+To share a mix, copy the browser address on a hosted studio or use **Full view**. Local links work on a machine with the same studio running. The [musical settings](score/freeplay.md#send-a-mix) travel without your written brief.
+
 Select **Loop** to hear edits on each return. Clear it to finish the pass. In Window Seat, switch between a pair of bars and the song. Soundscapes can loop a passage or play through to the closing chord.
 
 [Add the original film soundtracks and pictures](score/tapes.md#add-the-original-recordings-and-artwork) from this same checkout. The studio opens with editable studies even when you skip the recordings.
