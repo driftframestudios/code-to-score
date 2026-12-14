@@ -49,6 +49,10 @@ button[aria-pressed="true"] { color: var(--ink); background: var(--mint); box-sh
 #compare b { display: block; color: var(--gold); margin-top: .15rem; font: 700 1rem var(--mono) }
 #compare { margin: .7rem 0 }
 #compare button { flex: 1; background: var(--deep); padding: .5rem; font-size: .95rem }
+.arranger { background: var(--mint) }
+.arranger p { margin-block: .55rem }
+.arranger div { display: flex; flex-wrap: wrap; gap: .5rem }
+.arranger #return { background: var(--deep) }
 .ink pre { margin: .6em 0; font-size: clamp(.85rem,1.4vw,1.16rem); color: var(--mint); white-space: pre-wrap; overflow-wrap: anywhere }
 @media (max-width: 940px) {
   .bench { grid-template-columns: 1fr }

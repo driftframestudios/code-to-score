@@ -1,6 +1,6 @@
 (() => {
   /** @typedef {{start:number,stride:number,query:string}} Selection */
-  /** @typedef {{tape:string,windows:Record<number,Record<number,string>>,hits:Record<number,Hit[]>}} Library */
+  /** @typedef {{tape:string,windows:Record<number,Record<number,string>>,shorter:Record<number,Record<number,number|null>>,hits:Record<number,Hit[]>}} Library */
   /** @typedef {Patch & {start:number}} Cut */
   /** @param {string} id */
   const el = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -121,11 +121,16 @@
     if (deck.playing()) deck.draw(paint);
   }
 
+  /** @param {Selection} state */
+  function occurrence({ start, query }) {
+    return all[start] === query ? start : cuts.findIndex((_, i) => all[i] === query);
+  }
+
   function search() {
     const { start, stride, query } = selection;
     const clips = song.windows[stride];
     const starts = Object.keys(clips).map(Number);
-    const hit = cuts.findIndex((_, i) => all[i] === query);
+    const hit = occurrence(selection);
     const outcome =
       hit < 0
         ? query + " is absent from the tape."
@@ -167,9 +172,86 @@
       (start in clips ? "The search checks this slice." : "The frame is on a slice this stride skips.");
   }
 
+  const ask = /** @type {HTMLButtonElement} */ (el("ask"));
+  const back = el("return");
+  const advice = el("advice");
+  /** @type {{original: Selection, proposed: Selection, phase: "offered"|"preview"|"kept"} | null} */
+  let offer = null;
+
+  function clearOffer() {
+    offer = null;
+    ask.textContent = "Find fewer windows";
+    back.hidden = true;
+    advice.textContent = "";
+  }
+
+  function suggest() {
+    const { query, stride } = selection;
+    const target = occurrence(selection);
+    if (target < 0) {
+      advice.textContent = query + " is missing. Try four notes from the tape.";
+      return;
+    }
+    const step = song.shorter[target][stride];
+    if (step === null) {
+      advice.textContent = "No smaller search keeps " + query + " at " + target + ".";
+      return;
+    }
+    const before = Object.keys(song.windows[stride]).join(", ");
+    const after = Object.keys(song.windows[step]).join(", ");
+    offer = { original: selection, proposed: { start: target, query, stride: step }, phase: "offered" };
+    advice.textContent =
+      "Now [" +
+      before +
+      "]. Stride " +
+      step +
+      " checks [" +
+      after +
+      "] and finds " +
+      query +
+      " at " +
+      slice(target) +
+      ". The backing stays the same.";
+    ask.textContent = "Preview stride " + step;
+    back.textContent = "Dismiss";
+    back.hidden = false;
+  }
+
+  ask.onclick = () => {
+    if (!offer) {
+      clearOffer();
+      suggest();
+    } else if (offer.phase === "offered") {
+      offer.phase = "preview";
+      render(offer.proposed);
+      ask.textContent = "Keep search";
+      back.textContent = "Cancel preview";
+    } else {
+      offer.phase = "kept";
+      advice.textContent = "Kept stride " + selection.stride + " in this tab.";
+      ask.textContent = "Search kept";
+      ask.disabled = true;
+      back.textContent = "Undo";
+      back.focus();
+    }
+  };
+  back.onclick = () => {
+    if (offer && offer.phase !== "offered") render(offer.original);
+    clearOffer();
+    ask.focus();
+  };
+
+  // A manual edit replaces a pending audition. Only Keep changes its starting point.
   /** @param {Partial<Selection>} edit */
   function apply(edit) {
-    const { start, stride, query } = { ...selection, ...edit };
+    const base = offer?.phase === "preview" ? offer.original : selection;
+    clearOffer();
+    render({ ...base, ...edit });
+  }
+
+  /** @param {Selection} next */
+  function render(next) {
+    const { start, stride, query } = next;
     if (
       !Number.isInteger(start) ||
       !(start in all) ||
@@ -182,8 +264,8 @@
     }
     const moved = start !== selection.start;
     selection = { start, stride, query };
-    if (edit.query !== undefined && field.value.toUpperCase() !== query) field.value = query;
-    field.setAttribute("aria-invalid", String(field.value.toUpperCase() !== query));
+    ask.disabled = field.value.toUpperCase() !== query;
+    field.setAttribute("aria-invalid", String(ask.disabled));
     frame.value = String(start);
     frame.setAttribute("aria-valuetext", start + ", " + all[start]);
     el("position").textContent = "Start " + start;
@@ -203,10 +285,7 @@
   field.oninput = () => {
     const query = field.value.toUpperCase();
     if (/^[A-G]{4}$/.test(query)) apply({ query });
-    else {
-      field.setAttribute("aria-invalid", "true");
-      search();
-    }
+    else apply({});
   };
   frame.oninput = () => apply({ start: frame.valueAsNumber });
   el("previous").onclick = () => apply({ start: selection.start - 1 });
@@ -225,6 +304,9 @@
     el("band").setAttribute("aria-pressed", String(backing));
     revise();
   };
-  el("restore").onclick = () => apply(initial);
+  el("restore").onclick = () => {
+    field.value = initial.query;
+    apply(initial);
+  };
   apply(initial);
 })();

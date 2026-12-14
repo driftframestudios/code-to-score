@@ -12,6 +12,11 @@ def load_tests(loader, suite, pattern):
 
 
 class TapeTest(unittest.TestCase):
+    def test_preserve_the_selected_repeat_or_decline(self):
+        tape = "GBDEGAGBDEGA"
+        self.assertEqual(windows.fewer_windows(tape, "GBDE", start=6, stride=2), (6, 3))
+        self.assertIsNone(windows.fewer_windows(tape, "AAAA", start=6, stride=2))
+
     def test_crossing_the_bar_swaps_the_last_two_attacks(self):
         song = windows.studio()
 

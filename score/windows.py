@@ -11,6 +11,7 @@ from .reference.instruments import string
 from .reference.lesson import RATE, STEP_SAMPLES
 
 TAPE = "GBEDBAGBDEGA"
+STRIDES = range(1, 5)
 PITCH = {"G": 67, "A": 69, "B": 71, "D": 74, "E": 76}
 
 
@@ -24,9 +25,50 @@ def windows(tape: str, stride: int) -> dict[int, str]:
     >>> windows("GBDEGBDE", 4)
     {0: 'GBDE', 4: 'GBDE'}
     """
-    if type(stride) is not int or not 1 <= stride <= 4:
+    if type(stride) is not int or stride not in STRIDES:
         raise ValueError("Move by one to four notes.")
     return {i: tape[i : i + 4] for i in range(0, len(tape) - 3, stride)}
+
+
+def fewer_windows(
+    tape: str, query: str, *, start: int, stride: int
+) -> tuple[int, int] | None:
+    """Return (matching start, smaller search's stride) or decline.
+
+    Prefer the selected occurrence. Otherwise find the first exact phrase.
+
+    >>> fewer_windows(TAPE, "GBDE", start=0, stride=2)
+    (6, 3)
+    >>> fewer_windows(TAPE, "GBDE", start=0, stride=4) is None
+    True
+    """
+    if (
+        not isinstance(tape, str)
+        or type(start) is not int
+        or not 0 <= start <= len(tape) - 4
+    ):
+        raise ValueError("Start where four notes fit on the tape.")
+    if (
+        not isinstance(query, str)
+        or len(query) != 4
+        or any(note not in "ABCDEFG" for note in query)
+    ):
+        raise ValueError("Choose four notes from A to G.")
+    if type(stride) is not int or stride not in STRIDES:
+        raise ValueError("Move by one to four notes.")
+    target = start if tape.startswith(query, start) else tape.find(query)
+    if target == -1:
+        return None
+    step = _smaller_stride(len(tape), target, stride)
+    return (target, step) if step is not None else None
+
+
+def _smaller_stride(length: int, target: int, stride: int) -> int | None:
+    """Compare range lengths without copying any slices of the tape."""
+    starts = range(length - 3)
+    eligible = (step for step in STRIDES if target in starts[::step])
+    best = min(eligible, key=lambda step: len(starts[::step]))
+    return best if len(starts[::best]) < len(starts[::stride]) else None
 
 
 def studio():
@@ -59,7 +101,11 @@ def studio():
         "bars": [bar],
         "bank": {k: encode(pcm(w / np.max(np.abs(w)))) for k, w in bank.items()},
         "tape": TAPE,
-        "windows": {step: windows(TAPE, step) for step in range(1, 5)},
+        "windows": {step: windows(TAPE, step) for step in STRIDES},
+        "shorter": {
+            i: {step: _smaller_stride(len(TAPE), i, step) for step in STRIDES}
+            for i in range(len(TAPE) - 3)
+        },
         "hits": {
             start: [event(i * 2, name, 0.32, 0.12) for i, name in enumerate(clip)]
             for start, clip in windows(TAPE, 1).items()
