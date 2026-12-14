@@ -175,6 +175,11 @@ function registerTake(read, pause) {
   stage.setAttribute("aria-label", "Free Play");
   stage.innerHTML = '<button type="button">← Back to instrument</button>';
   const back = /** @type {HTMLButtonElement} */ (stage.firstElementChild);
+  const opening = document.createElement("div");
+  opening.className = "studio-status is-loading";
+  opening.setAttribute("role", "status");
+  opening.textContent = "Opening Free Play…";
+  stage.append(opening);
   document.body.append(stage);
   let frame = document.createElement("iframe");
   const origin = location.protocol === "file:" ? "*" : location.origin;
@@ -208,6 +213,11 @@ function registerTake(read, pause) {
     frame.remove();
     frame = document.createElement("iframe");
     frame.title = "Free Play workbench";
+    opening.hidden = false;
+    const incoming = frame;
+    frame.onload = () => {
+      if (incoming === frame) opening.hidden = true;
+    };
     frame.src = "freeplay.html?" + query;
     stage.append(frame);
     resume.hidden = false;

@@ -39,8 +39,11 @@ function showAIWait(container, role) {
       <path d="M96 11v27L78 56" stroke="#fff6db" stroke-linecap="round" stroke-width="5" fill="none"/>
       <circle cx="96" cy="11" r="7" fill="#ff714b"/>
     </svg>
-    <div role="status"><b></b><br><span></span></div>
+    <div role="status"><b></b><br><span></span>
+      <div class="reply-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
     <span role="timer" aria-label="Elapsed time"></span>`;
+  container.dataset.room = role;
   const title = container.querySelector("b");
   if (title) title.textContent = "Waiting for " + proposals.provider;
   const detail = container.querySelector("span");

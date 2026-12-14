@@ -48,18 +48,6 @@ form { flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 .feedback { font-size: 15px; line-height: 1.35; }
 #origin { white-space: nowrap; }
 #status { line-height: inherit; }
-.studio-status.is-loading::before {
-  content: "";
-  display: inline-block;
-  width: .8em;
-  height: .8em;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  margin-right: 8px;
-  animation: turn .75s linear infinite;
-}
-@keyframes turn { to { transform: rotate(360deg); } }
 .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 #call-panel { background: var(--coral); }
 #answer-panel { background: var(--mint); }

@@ -1,14 +1,61 @@
-<div id="preparing" data-banks="0">
-  <div class="loading-tape" aria-hidden="true"><span></span><span></span></div>
-  <p role="status">Opening the score…</p>
-  <progress aria-label="Sound bank transfers and preparations complete" hidden value="0"></progress>
-  <div class="bank-steps" aria-hidden="true"><span>Transfer</span><span>Prepare</span></div>
-  <button type="button" class="primary" hidden>Try again</button>
+<div id="preparing" class="pressing" data-banks="0">
+  <div class="sleeves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="pressing-face">
+    <svg class="record-deck" aria-hidden="true" viewBox="0 0 416 256">
+      <rect x="4" y="6" width="408" height="244" rx="23" fill="#090e22" stroke="#0a1026" stroke-width="7"/>
+      <rect x="4" y="2" width="408" height="232" rx="22" fill="#fff5da"/>
+      <rect x="14" y="12" width="208" height="212" rx="15" fill="#ff714b"/>
+      <rect x="229" y="12" width="173" height="138" rx="15" fill="#11182f"/>
+      <g fill="#11182f">
+        <circle cx="118" cy="117" r="91"/>
+        <circle cx="118" cy="117" r="83" stroke="#536182" stroke-width="2"/>
+        <circle cx="118" cy="117" r="70" stroke="#536182" stroke-width="1"/>
+        <circle cx="118" cy="117" r="59" stroke="#536182" stroke-width="2"/>
+      </g>
+      <g class="vinyl">
+        <path d="M44 133a76 76 0 0 1 44-86M192 101a76 76 0 0 1-44 86" fill="none" stroke="#fff5da" stroke-width="4" opacity=".63"/>
+        <circle cx="118" cy="117" r="42" fill="#57e3c8"/>
+        <path d="M76 117a42 42 0 0 1 84 0" fill="#ffca48"/>
+        <path d="M89 108h12m-6-8v16m36 11h13" stroke="#11182f" stroke-width="4"/>
+        <circle cx="118" cy="117" r="7" fill="#11182f" stroke="#fff5da" stroke-width="3"/>
+      </g>
+      <circle cx="200" cy="33" r="14" fill="#11182f"/>
+      <path d="M200 33v50l-34 34" fill="none" stroke="#11182f" stroke-width="12" stroke-linecap="round"/>
+      <path d="M200 33v50l-34 34" fill="none" stroke="#fff5da" stroke-width="6" stroke-linecap="round"/>
+      <rect x="158" y="104" width="15" height="28" rx="4" transform="rotate(45 166 118)" fill="#b59aff" stroke="#11182f" stroke-width="3"/>
+      <g class="meter-bars">
+        <path d="M248 75V48"/><path d="M267 75V28"/><path d="M286 75V36"/><path d="M305 75V21"/>
+        <path d="M324 75V39"/><path d="M343 75V54"/><path d="M362 75V34"/><path d="M381 75V46"/>
+      </g>
+      <g stroke="#11182f" stroke-width="4">
+        <rect x="239" y="87" width="153" height="55" rx="6" fill="#fff5da"/>
+        <path d="M261 88v54m22-54v54m22-54v54m22-54v54m22-54v54m22-54v54"/>
+        <path d="M261 87v30m22-30v30m44-30v30m22-30v30m22-30v30" stroke-width="12"/>
+        <path class="key-press" d="M295 98v41" stroke-width="18" stroke="#ffca48"/>
+      </g>
+      <path d="M238 164h153" stroke="#11182f" stroke-width="4"/>
+      <g fill="#2440ca" stroke="#11182f" stroke-width="4">
+        <rect x="231" y="178" width="36" height="43" rx="7" fill="#b59aff"/>
+        <rect x="275" y="178" width="36" height="43" rx="7" fill="#57e3c8"/>
+        <rect x="319" y="178" width="36" height="43" rx="7" fill="#ffca48"/>
+        <rect x="363" y="178" width="36" height="43" rx="7"/>
+      </g>
+      <path d="M243 200h12m32-7 13 7-13 7zm43-6h14v14h-14z" fill="#11182f" stroke="#11182f" stroke-width="3"/>
+      <circle cx="381" cy="200" r="7" fill="#fff5da"/>
+    </svg>
+    <strong></strong>
+    <p role="status">Opening the score…</p>
+    <progress aria-label="Sound bank transfers and preparations complete" hidden value="0"></progress>
+    <div class="bank-steps" aria-hidden="true"><span>Transfer</span><span>Prepare</span></div>
+    <button type="button" class="primary" hidden>Try again</button>
+  </div>
 </div>
 <noscript><style>#preparing { display: none }</style>Enable JavaScript to play this score.</noscript>
 <script>
   (() => {
     const panel = document.getElementById("preparing");
+    const started = performance.now();
+    panel.querySelector("strong").textContent = document.title.split(" · ")[0];
     const label = panel.querySelector("p");
     const progress = panel.querySelector("progress");
     const retry = panel.querySelector("button");
@@ -27,7 +74,7 @@
       document.addEventListener("load", received, true);
     }
     function failed(message) {
-      panel.querySelector(".loading-tape").hidden = true;
+      panel.classList.add("failed");
       progress.hidden = true;
       retry.hidden = false;
       label.textContent = message;
@@ -35,10 +82,40 @@
     panel.addEventListener("bank-error", () =>
       failed("Check that the sounds folder is beside this player. Open it in a recent browser and try again.")
     );
+    // Release the controls immediately. Only the artwork follows the animation.
+    function reveal() {
+      if (window !== top || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        panel.remove();
+      } else if (performance.now() - started < 130) {
+        panel.remove();
+        document.body.classList.add("quick-entry");
+      } else {
+        panel.setAttribute("aria-hidden", "true");
+        panel.inert = true;
+        panel.classList.add("leaving");
+        const fallback = setTimeout(() => panel.remove(), 650);
+        panel.onanimationend = event => {
+          if (event.target !== panel) return;
+          clearTimeout(fallback);
+          panel.remove();
+        };
+      }
+    }
+    panel.addEventListener("studio-ready", () => {
+      panel.removeAttribute("id");
+      const stage = document.getElementById("studio-window");
+      if (!stage) return reveal();
+      // The home document arrives before its first instrument. Keep navigation available.
+      stage.prepend(panel);
+      panel.querySelector("strong").textContent = "Free Play";
+      label.textContent = "Opening the workbench…";
+      const frame = stage.querySelector("iframe");
+      frame.addEventListener("load", reveal, {once:true});
+    }, {once:true});
     // The page can finish loading before the last bank finishes decoding.
     window.addEventListener("load", () => {
       document.removeEventListener("load", received, true);
-      if (panel.isConnected && !panel.dataset.loading && retry.hidden)
+      if (panel.id && !panel.dataset.loading && retry.hidden)
         failed("The player stopped during startup. Try again or rebuild the score.");
     }, {once: true});
   })();

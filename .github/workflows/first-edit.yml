@@ -13,7 +13,7 @@ on:
       - "score/web/patterns.*"
       - "score/web/selector.*"
       - "score/web/note.js"
-      - "score/web/opening.html"
+      - "score/web/opening.*"
       - "score/web/base.css"
       - "score/web/transport.js"
       # These modules build the three players and their sample banks.
