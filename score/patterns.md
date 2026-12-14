@@ -34,7 +34,7 @@ take = build("reply", "Visitor", "Octave down")
 print([(n.step, n.pitch) for n in take.notes if n.lane == "answer"])
 ```
 
-[Trace a note to Python](note.md) to transpose one occurrence or both linked notes while the loop plays.
+[Trace a note to Python](note.md) to transpose one occurrence or both linked notes while the loop plays. [Reshape a whole answer](exchange.md) in your own Python session and bring the proposed pitches back for a preview.
 
 ## Keep a particular note
 

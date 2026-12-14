@@ -105,9 +105,12 @@
   }
 
   let revision = 0;
-  const editor = noteEditor(song, pads, (values) => {
+  /** @param {Record<string,number>} values */
+  function preview(values) {
     update({ changes: { ...draft.changes, ...values } }, useNew);
-  });
+  }
+  const editor = noteEditor(song, pads, preview);
+  const showExchange = pitchExchange(song, preview);
 
   /** @returns {Passage} */
   function generated() {
@@ -307,6 +310,7 @@
     button("undo").disabled = !history.length && !commits.length;
     button("clear").disabled = !Object.keys(pins).length && !Object.keys(changes).length;
     editor.refresh(notes, !!copy);
+    showExchange(notes, revision);
     pressed(get("solo"), solo);
     showPython(original, passage);
     if (deck.playing()) deck.revise();
@@ -378,3 +382,143 @@
   };
   refresh(false);
 })();
+
+/** Pass a snapshot to a musician's own interpreter. Only the answer's pitches can return.
+ * @param {NoteLibrary} library
+ * @param {(changes:Record<string,number>)=>void} preview
+ */
+function pitchExchange(library, preview) {
+  const schema = "pattern-pitches/1";
+  const snapshot = /** @type {HTMLButtonElement} */ (document.getElementById("snapshot"));
+  const audition = /** @type {HTMLButtonElement} */ (document.getElementById("audition"));
+  const field = /** @type {HTMLTextAreaElement} */ (document.getElementById("proposal"));
+  const report = /** @type {HTMLElement} */ (document.getElementById("pitch-diff"));
+  let revision = 0,
+    digest = "",
+    session = "";
+  /** @type {Trace[]} */
+  let pitched = [];
+  /** @type {Trace[]} */
+  let answer = [];
+
+  /** @param {number} lane */
+  const line = (lane) =>
+    pitched
+      .filter((n) => n.lane === lane)
+      .map((n) => {
+        const [voice, base] = n.source.split("-");
+        return [n.step, voice, Number(base), Number(base) + n.current.value];
+      });
+
+  snapshot.onclick = async () => {
+    const base = revision;
+    snapshot.disabled = true;
+    try {
+      session ||= crypto.getRandomValues(new Uint32Array(4)).join("-");
+      const bytes = new TextEncoder().encode(JSON.stringify([schema, base, session, line(0), line(1)]));
+      const hash = await crypto.subtle.digest("SHA-256", bytes);
+      if (revision !== base) return;
+      digest = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
+      const link = document.createElement("a");
+      link.download = "notes-r" + base + ".json";
+      link.href = URL.createObjectURL(new Blob([bytes], { type: "application/json" }));
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      inspect();
+    } catch {
+      report.textContent = "Open the local player in a browser with Web Crypto and file downloads.";
+    } finally {
+      snapshot.disabled = !answer.length;
+    }
+  };
+
+  /** @param {string} message */
+  function explain(message) {
+    report.textContent = message;
+    return null;
+  }
+
+  function inspect() {
+    audition.disabled = true;
+    const format = "Paste the single line printed by take.propose, up to 256 characters.";
+    if (field.value.length > 256) return explain(format);
+    if (!field.value.trim())
+      return explain(
+        !answer.length
+          ? "Choose Composite, Visitor or Factory to add a pitched answer."
+          : "Revision " +
+              revision +
+              " · Return one pitch for each answer note. Guitar and timing stay fixed.",
+      );
+    let data;
+    try {
+      data = JSON.parse(field.value);
+    } catch {
+      return explain(format);
+    }
+    if (!Array.isArray(data) || data.length !== 4 || data[0] !== schema) return explain(format);
+    if (JSON.stringify(data) !== field.value.trim()) return explain(format);
+    const [, base, hash, pitches] = data;
+    if (!Number.isSafeInteger(base) || base < 0 || typeof hash !== "string" || !Array.isArray(pitches))
+      return explain(format);
+    if (!digest || digest !== hash || revision !== base)
+      return explain(
+        "Draft from revision " +
+          base +
+          " belongs to a different snapshot. Download this tab’s notes and run the edit again.",
+      );
+    if (pitches.length !== answer.length) return explain("Return one pitch per answer note.");
+    /** @type {Record<string,number>} */
+    const changes = {};
+    const summary = [];
+    for (const [index, note] of answer.entries()) {
+      const pitch = pitches[index];
+      const basePitch = Number(note.source.split("-")[1]);
+      if (!Number.isInteger(pitch)) return explain(format);
+      const delta = pitch - basePitch;
+      if (!library.edits[note.source].some((c) => c.value === delta))
+        return explain("Step " + note.step + " needs a MIDI pitch within an octave of " + basePitch + ".");
+      if (delta === note.current.value) continue;
+      changes[note.id] = delta;
+      summary.push("Step " + note.step + " · " + (basePitch + note.current.value) + " → " + pitch);
+    }
+    if (!summary.length) return explain("These pitches already match the answer.");
+    report.textContent = "Revision " + base + " · Answer only\n" + summary.join("\n");
+    audition.disabled = false;
+    return changes;
+  }
+
+  field.oninput = inspect;
+  audition.onclick = () => {
+    const changes = inspect();
+    if (!changes) return;
+    preview(changes);
+    report.textContent = "Preview ready. Keep accepts the pitches. Undo restores the previous answer.";
+  };
+  document.getElementById("clear-proposal")?.addEventListener("click", () => {
+    field.value = "";
+    inspect();
+    field.focus();
+  });
+
+  /** @param {Trace[]} notes @param {number} current */
+  return function refresh(notes, current) {
+    if (revision !== current) digest = "";
+    revision = current;
+    pitched = notes.filter((n) => n.source.includes("-"));
+    answer = pitched.filter((n) => n.lane === 1);
+    snapshot.disabled = !answer.length;
+    snapshot.textContent = "Download notes · r" + current;
+    const recipe = /** @type {HTMLElement} */ (document.getElementById("recipe"));
+    recipe.textContent = [
+      "from score import exchange",
+      "take = exchange.load(",
+      '    "~/Downloads/"',
+      '    "notes-r' + current + '.json"',
+      ")",
+      "line = take.pitches[::-1]",
+      "print(take.propose(line))",
+    ].join("\n");
+    inspect();
+  };
+}

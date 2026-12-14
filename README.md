@@ -33,6 +33,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Motif and order | Audition a melody as a queue or a stack. Follow each note out of the deque. | [Lists and cubes](score/selector.md) · [Python and Java](docs/deques.md) |
 | Soundscapes | Loop four arrangements, edit a passage and reopen your take. | [Four tapes and source scores](score/soundscapes.md) |
 | Where did the plucks go? | Hear how the same rhythm changes when Python reaches a second condition. Compare two source bars and isolate the glass part. | [Compare takes](score/decisions.md) |
+| Python session | Reverse a complete phrase in your own Python interpreter and preview the returned notes while the browser plays. | [Reshape an answer](score/exchange.md) |
 | Trade phrases | Record two bars on the pads. Audition an echo or a local model’s harmony, then edit either part. | [Play a duet](score/duet.md) |
 | Arrangement desk | Write eight bars from a brief, lock a part and rewrite the ending by hand or with the local model. | [Write a piece](score/sketch.md) |
 | Studio rack | Tap a rhythm, adjust a delay and compare the next bar with the kept take. | [Tape and dial controls](score/rack.md) |
