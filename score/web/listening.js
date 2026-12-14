@@ -112,7 +112,7 @@
       : "Python chose the highest ranked alternative during export. " +
         (data.local
           ? "Ask local AI to choose from the same sources."
-          : "Run score.live from the checkout to ask a local model.");
+          : "Use the local evaluation command in score/listening.md to ask Qwen3.");
     get("choices").replaceChildren();
     get("reports").replaceChildren();
     names.forEach((name, i) => {
