@@ -474,3 +474,10 @@ h1 {
   #instrument {width:calc(100% + 28px);margin-inline:-14px;border-radius:0}
 }
 @media (max-width:380px){.bar nav{font-size:13px;gap:6px 10px}}
+
+/* Reserve the record's space before the browser reaches the end of the page. */
+@media (max-width:600px) {
+  header .bar {padding-inline-end:60px}
+}
+/* Only offer interactive controls once their handlers are connected. */
+main:has(#preparing) :is(.bench,#filters,#players,#full-play) {visibility:hidden}

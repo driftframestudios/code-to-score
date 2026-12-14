@@ -80,9 +80,13 @@ def page(name, data):
     )
     template = (WEB / f"{name}.html").read_text(encoding="utf8")
     # Keep keyboard and pointer input out of the page until the module finishes.
-    header = template.index("<header>")
     opening = (WEB / "opening.html").read_text(encoding="utf8")
-    template = template[:header] + opening + template[header:]
+    if name == "home":
+        # Keep the navigation and Free Play introduction in their final positions.
+        template = template.replace("<!-- workbench -->", opening)
+    else:
+        header = template.index("<header>")
+        template = template[:header] + opening + template[header:]
     style = (WEB / "base.css").read_text(encoding="utf8") + (WEB / f"{name}.css").read_text(
         encoding="utf8"
     )

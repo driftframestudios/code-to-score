@@ -2,7 +2,7 @@
   /** @param {string} id */
   const get = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
   /** @typedef {{beats:number[],audio:string}} Clip */
-  /** @type {{local:boolean,clips:Record<string,Clip>,rooms:Record<string,[string,string]>,arrival:Record<string,string>,guides:Record<string,string>}} */
+  /** @type {{clips:Record<string,Clip>,rooms:Record<string,[string,string]>,arrival:Record<string,string>,guides:Record<string,string>}} */
   const data = JSON.parse(get("data").textContent || "");
   /** @typedef {[name:string, sample:string, result:string]} Option */
   /** @type {{topic:string,title:string,badge:string,task:string,guide:string,options:Option[]}[]} */
@@ -331,11 +331,6 @@
     studioLink.replace(query);
   }
   const studio = /** @type {HTMLIFrameElement} */ (get("instrument"));
-  get("agency").textContent = document.querySelector('meta[name="hosted-ai"][content="cloudflare"]')
-    ? "Tap a rhythm and try the browser rules. Choose “Ask Cloudflare AI” to send your brief, sound palette and rhythm to Cloudflare Workers AI. Recordings stay in your browser."
-    : data.local
-      ? "Tap a rhythm. Choose Ask local AI for an answer from the model selected on this computer, or use the offline rules."
-      : "Write your part and hear a rule-based answer. Start the local Python studio to ask AI.";
   function pauseStudio() {
     studio.contentWindow?.postMessage({ kind: "studio-pause" }, "*");
   }
