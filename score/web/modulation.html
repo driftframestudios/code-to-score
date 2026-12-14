@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal rack · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Signal rack</strong>
+    <button id="play" class="primary">▶ Play</button>
+    <output id="position" aria-live="off">F♯maj7</output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="head">
+    <h1>From queue to chord</h1>
+    <button type="button" id="reset">Restore score</button>
+  </div>
+  <p id="status" role="status">Press Play. Add an item and listen for a brighter chord.</p>
+  <div class="rack">
+    <section class="ink">
+      <div class="head">
+        <h2>Queue depth</h2>
+        <div class="buttons">
+          <button id="take">− Take</button>
+          <button id="add">+ Add</button>
+        </div>
+      </div>
+      <div id="plot">
+        <canvas id="curve" width="900" height="224" aria-hidden="true"></canvas>
+        <div id="nodes" role="group" aria-label="Choose the number of items"></div>
+      </div>
+      <div class="mapping">
+        <label>Pad control<select id="target"></select></label>
+        <div><b id="value"></b><span id="range"></span></div>
+      </div>
+      <div class="sliders">
+        <label>Amount <span id="amount-out"></span>
+          <input type="range" id="amount" min="0" max="100" step="5" value="100">
+        </label>
+        <label>Smoothing <span id="smooth-out"></span>
+          <input type="range" id="smooth" min="0" max="120" step="5" value="25">
+        </label>
+      </div>
+      <div class="buttons">
+        <button id="reverse" aria-pressed="false">Reverse</button>
+        <button id="bypass" aria-pressed="false">Bypass</button>
+        <button id="clear">Reset mapping</button>
+      </div>
+    </section>
+    <section class="editor">
+      <div class="head"><h2>Python</h2><button id="inspect" aria-pressed="false">Inspect a copy</button></div>
+      <pre id="code"></pre>
+      <p id="purpose"></p>
+      <details><summary>How the mapping works</summary><pre id="source"></pre></details>
+    </section>
+    <section class="strip">
+      <div class="head">
+        <h2>Two bars</h2>
+        <div class="buttons">
+          <button id="lead" aria-pressed="false">Solo lead</button>
+          <button id="solo" aria-pressed="false">Solo pad</button>
+          <button id="mono" aria-pressed="false">Mono</button>
+        </div>
+      </div>
+      <div class="settings">
+        <label>Lead voice<select id="palette"></select></label>
+        <label>Rhythm<select id="feel"></select></label>
+        <label>Drums<select id="transition"></select></label>
+        <label>Hat seed<select id="seed"></select></label>
+      </div>
+      <div id="track">
+        <canvas id="scope" width="1600" height="186" aria-hidden="true"></canvas>
+        <i id="cursor"></i>
+      </div>
+      <div class="head"><b id="clock"></b><span id="anchor"></span></div>
+      <p id="change"></p>
+    </section>
+    <section id="pad">
+      <div class="head"><h2>Pad envelopes</h2>
+        <label>Gate
+          <select id="gate">
+            <option value="hold">Sustain</option>
+            <option value="short">Short</option>
+            <option value="tail">Across the loop</option>
+          </select>
+        </label>
+      </div>
+      <p id="join"></p>
+      <div id="envelopes"></div>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

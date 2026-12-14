@@ -14,6 +14,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "modulation": (
+        "Signal rack",
+        "Turn queue depth into a filter sweep and change the drum feel.",
+    ),
     "relay": (
         "Who plays next?",
         "Route four phrases, wait for a duet and retry a snare edit.",

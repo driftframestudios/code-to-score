@@ -1,6 +1,6 @@
 # Who plays next?
 
-Run `uv run --locked python -m score.relay` from the repository root. Open the printed link and press **Play**. A guitar and a bright keyboard line open together. Follow the first reply at beat 5, two seconds in. **Solo replies** isolates the changes. **Reset** returns to the original settings in the selected experiment.
+Run `uv run --locked python -m score.relay` from the repository root. Open the printed link and press **Play**. A guitar and a bright keyboard line open together. Follow the first reply at beat 5, two seconds in. **Solo replies** isolates the changes. **Reset** restores the original settings in all three experiments.
 
 The [Python score](relay.py) simulates four bars at 120 quarter notes per minute. The [browser player](web/relay.js) uses the [audio clock](../docs/transport.md) to place those sounds against the same bass and drums. The playhead shows the current beat on that clock. Worker timing comes from the score. An edit takes effect on the next available bar. Pause and change a setting to start a comparison at beat 1.
 
