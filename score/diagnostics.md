@@ -14,9 +14,11 @@ The proposal endpoints return a short JSON code when a request fails. The studio
 | --- | --- |
 | `input`, `size` | Check the selection or shorten the brief. The studio stopped before inference. |
 | `access` | Open the exact loopback address printed at startup. |
-| `offline`, `deadline` | Check that Ollama is running and allow the model time to load. |
+| `offline`, `deadline` | Check that the selected runner is running and allow the model time to load. |
 | `busy`, `cooling` | Finish a pending request or wait for the pause to end. |
 | `identity`, `capacity`, `auth` | Check the [approved model, resource limits and local setup](gateway.md). |
+| `changed` | Reopen the room to use the new model selection. |
+| `storage` | Check write access to your local preferences folder. |
 | `stale` | Recheck the selection and its source permissions. |
 | `reply` | The runner returned an unusable answer. Request another take or use a local rule. |
 | `internal` | Check the studio setup. Save any edits you need before restarting. |

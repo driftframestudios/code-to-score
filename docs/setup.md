@@ -4,7 +4,7 @@ Have Git and uv? [Play Window Seat](#play-window-seat). The studio runs locally 
 
 ## Play with local AI
 
-Set up the [approved local model](../score/gateway.md). From the checkout, run `uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --with aiohttp==3.14.5 python -m score.live`. Open the address printed after the score builds. Choose **Ask local AI** in Free Play to request an arrangement. Press Ctrl+C in the terminal to close the local server. The offline studio uses the same musical controls.
+Start your local chat server. Run `uv run --locked --extra local python -m score.live` in the checkout and open the printed address. Choose **Local AI studio** in Free Play. [Find a model and hear its first answer](local-models.md). Press Ctrl+C to stop the studio. The offline studio uses the same musical controls.
 
 ## Mac
 
@@ -80,7 +80,7 @@ ollama serve
 
 Open a second terminal at the repository root with `OLLAMA_API_KEY` unset. Follow the [gateway guide](../score/gateway.md) to check the local model, its digest and the optional Python dependencies before asking for a take. A first model download needs network access and disk space. Press Ctrl+C in the server terminal to stop it.
 
-On Apple silicon, [MLX LM](https://github.com/ml-explore/mlx-lm) is an optional comparison experiment. The studio gateway uses Ollama. For a separate trial, use the [MLX comparison](mlx.md) with the same bars and time limit. It uses a separate 4-bit checkpoint.
+On Apple silicon you can also run [MLX LM directly](local-models.md#start-a-runner-you-trust). The [MLX comparison](mlx.md) measures a specific checkpoint against the Ollama reference.
 
 [Project map](../README.md) · [Developer guide](development.md)
 

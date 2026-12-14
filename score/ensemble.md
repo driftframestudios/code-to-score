@@ -14,7 +14,7 @@ Use the revision from status and a new name each time. Open the printed folder a
 By default each worker uses the highest ranked alternative from [scoped hybrid retrieval](context.md). After [setting up the pinned model](gateway.md), ask it to choose from each shortlist.
 
 ```sh
-uv run --offline --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 python -m score.ensemble chorus --base 0 --model --review
+uv run --offline --locked --extra local python -m score.ensemble chorus --base 0 --model --review
 ```
 
 Python starts both jobs against the same revision with 45 seconds for the pair. The gateway limits simultaneous requests. During recovery it tests the provider with the first job before sending the second. Each worker can read its selection, find examples and return one source bar. Python verifies that choice, writes the notes and mixes the audio.

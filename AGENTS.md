@@ -12,6 +12,10 @@ Use the [music runbooks](runbooks/README.md) for a first rehearsal, a full arran
 
 Use the [Cloudflare runbook](runbooks/cloudflare.md) for a personal deployment. Start with a dry run, an ignored configuration and the account owner's chosen Worker name. The owner signs in through Wrangler. Verify the account, public address and daily call allowance before publishing. Keep credentials and raw login output local. Treat a domain change and a live model test as separate choices.
 
+## Choose a local model
+
+Use [the local model runbook](runbooks/local-models.md) and [Soundcheck a model](.agents/skills/soundcheck-a-model/SKILL.md). Start with fixtures. The musician chooses the runner, installation, model and material to share. The studio remembers a successful test outside Git. Keep the model choice, palette routing and audio acceptance separate. When reviewing an adapter, distinguish the runner's catalog from a digest of its weights. Compare the same brief, call and palette. Report whose choice reached each part and whether Restore returned to the original.
+
 ## Coordinate one change
 
 Use [the branch guide](docs/branches.md). Iterate on `dev` and push a checked fast-forward to `main` when the user authorizes that route. When they request independent review, submit the exact revision and merge after the checks and review pass. Give parallel agents separate files and tell one integrator which score, entry point and commit to combine. Use `stg` for broad rehearsals. Keep `snapshot` fixed for comparison. Publishing code and accepting a musician’s take are separate decisions.
@@ -82,7 +86,7 @@ If the answer surprises you, [trace that eighth](score/trace.md) with `uv run --
 - Reconcile parts in score order. Check entrances, overlapping notes, silence and the return to the opening. Bring competing edits to the musician. Label any simulated worker or recorded answer. The [orchestration plan](planning/agent.md) distinguishes the running pilot from future live coordination.
 - Return the render path, source revision, chosen parameters, first audible difference, what stayed fixed and how to undo. Distinguish measured cues from listening judgments. Keep raw recordings, requests, model output and local paths outside version control.
 
-For a live model on the saved score, check [local readiness](score/gateway.md) first. Use the authorized tag and digest for both readiness and the request. Choose a fresh name on the current base. Return the source bar, the preview file and the specific beat to compare. If a provider stalls, keep the accepted revision and offer the recorded route explicitly. A valid response can differ from the requested rhythm. [Compare the cold and warm results](planning/local-model-trial.md) before scheduling an entry.
+For a live model on the saved score, check [local readiness](score/gateway.md) first. Use the same approved selection for readiness and the request. Choose a fresh name on the current base. Return the source bar, the preview file and the specific beat to compare. If a provider stalls, keep the accepted revision and offer the recorded route explicitly. A valid response can differ from the requested rhythm. [Compare the cold and warm results](planning/local-model-trial.md) before scheduling an entry.
 
 ## Choose a check
 

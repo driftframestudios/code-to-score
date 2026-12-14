@@ -1,0 +1,39 @@
+---
+name: soundcheck-a-model
+description: Review a local inference adapter, model switch or multi-model arrangement when identity, timing, interrupted work or audible ownership could change. Compare one synthetic request before sharing a musician’s phrase.
+---
+
+# Soundcheck a model
+
+## Contract
+
+- **What** — Trace one musical choice from an approved local model to a playable take.
+- **When** — A change affects discovery, dispatch, identity, a preset, a response limit or which model owns a part.
+- **Boundaries** — Work with fixtures first. The musician chooses downloads, live inputs and the take to keep. Keep the loopback route separate from hosted inference.
+- **Result** — Another reviewer can reproduce a changed note or rejected request and recover the original arrangement.
+
+## Choose one prediction
+
+Ask the next reviewer to predict one edit before giving them the result. In [the assignment example](../../../score/inference/session.py), change the bass owner from B to A. Keep the drum owner fixed. Run the command in a scratch copy.
+
+```sh
+uv run --locked --extra local python -B -m unittest discover -s tests -p test_inference.py -v
+```
+
+Both parts now use House. The original assigned Two-step to bass. Restore the example and rerun. A test counting two parts would miss the swap. For a version change, try the preset example instead. Replace the final `a.name` with `b.name`. Which model moves to the front and which old identity leaves? See [Teach a Python decision](../teach-a-python-decision/SKILL.md).
+
+## Follow one handoff
+
+| Changed behavior | Evidence to collect |
+| --- | --- |
+| Discovery | Compare the displayed model with the local listing. Check whether the runner supplies a digest or only metadata. A changing timestamp can describe the request itself. |
+| Authorization | Withdraw the grant as the listing returns. Count calls at the chat transport. A discarded answer alone cannot show that the brief stayed private. |
+| Timing | Measure the same phrase cold and warm. Include queue time. Compare the result with the target room’s actual deadline. |
+| Assignment | Check each part in the credits, then compare its attack with the stable neighbor. A shared owner receives one request for that ensemble. |
+| Recovery | Change a step during generation. Verify the new call stays audible. Cancel and retry. A failed soundcheck must preserve the saved selection. |
+
+## Finish the rehearsal
+
+Use the nearest check that could expose the mistake. Cross into the browser when a control, an audio buffer or a stale tab owns the effect. Run the suite before submitting shared gateway changes. Report fixture and live evidence separately. Preserve only the commands, public model names where appropriate, limits and musical results. Keep raw responses, private briefs, machine paths and recordings outside Git.
+
+Follow [the local model runbook](../../../runbooks/local-models.md) for a live comparison. Use [Review a proposal](../review-a-proposal/SKILL.md) for score changes and [Rehearse a change](../rehearse-a-change/SKILL.md) for an audible timing difference.

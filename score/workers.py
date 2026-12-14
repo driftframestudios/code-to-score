@@ -16,7 +16,7 @@ import numpy as np
 from .arrangement import render
 from .duet import DEGREES, ROOTS, SHAPES, contours, instruments, phrase, route_slots
 from .export import publish, wav
-from .gateway import Model
+from .inference.models import selected
 from .reference.lesson import RATE, STEP_SAMPLES
 
 CALL = tuple(phrase(9))
@@ -263,7 +263,7 @@ async def run(lane=None, split_first=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--local", action="store_true", help="Run the two model routes on local Ollama."
+        "--local", action="store_true", help="Run the two model routes on the selected local runner."
     )
     parser.add_argument(
         "--split-first",
@@ -277,7 +277,7 @@ def main():
             from .local_ollama import Lane
         except ModuleNotFoundError:
             parser.error("Use the optional model command in score/workers.md.")
-        lane = Lane(Model())
+        lane = Lane(selected())
     path, ready = asyncio.run(run(lane, args.split_first))
     if not ready:
         parser.exit(1, f"Comparison incomplete. Review {path}/reveal.json.\n")

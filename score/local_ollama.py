@@ -1,10 +1,9 @@
-"""Send one bounded chat to the musician's loopback Ollama service."""
+"""Coordinate bounded local inference and adapt Ollama’s native chat API."""
 
 import asyncio
 import json
 import os
 from contextlib import asynccontextmanager, contextmanager
-from enum import StrEnum
 from math import ceil
 from time import monotonic
 
@@ -13,41 +12,15 @@ from langchain_ollama import ChatOllama
 from langsmith import tracing_context
 
 from .context import RESULT_BYTES
+from .inference.models import RUNTIMES
+from .inference.protocol import Problem, Unavailable
+from .inference.protocol import local as _local
+from .inference.protocol import unique as _unique
+from .inference.providers import Compatible, Provider, candidates, client_for, read
 
 URL = "http://127.0.0.1:11434"
 CONTEXT, OUTPUT = 2048, 96
-MAX_WEIGHTS = 6 << 30
-MAX_RESIDENT = 8 << 30
 LIMITS = {"/api/tags": 262144, "/api/ps": 65536, "/api/show": 262144, "/api/chat": 8192}
-
-
-class Problem(StrEnum):
-    OFFLINE = "Start the local Ollama service or use the recorded preview."
-    IDENTITY = "Check the installed local tag and its full approved digest."
-    CAPACITY = "Check the model size, context window and resident models."
-    REPLY = "Request one complete answer within the response budget."
-    BUSY = "Finish or cancel a pending preview before requesting another."
-    DEADLINE = "The local review window ended. Try the recorded preview."
-    AUTH = "Start a local shell with OLLAMA_API_KEY unset."
-    STALE = "Review access and the current selection before asking again."
-    COOLING = "The local runner needs a pause before its next attempt."
-
-
-class Unavailable(RuntimeError):
-    def __init__(self, problem: Problem):
-        self.problem = problem
-        super().__init__(problem.value)
-
-
-def _unique(pairs):
-    fields = dict(pairs)
-    if len(fields) != len(pairs):
-        raise Unavailable(Problem.REPLY)
-    return fields
-
-
-def _local(row):
-    return not (row.get("remote_host") or row.get("remote_model"))
 
 
 class _Wire(httpx.AsyncBaseTransport):
@@ -148,14 +121,19 @@ async def _pin(client, model):
         or row.get("model", model.name) != model.name
     ):
         raise Unavailable(Problem.IDENTITY)
-    if type(row["size"]) is not int or not 0 < row["size"] <= MAX_WEIGHTS:
+    if not model.allows(row["size"]):
         raise Unavailable(Problem.CAPACITY)
     resident = (await client.get("/api/ps")).json()["models"]
-    if any(item.get("digest") != model.digest or not _local(item) for item in resident):
+    if any(
+        model.name in (row.get("name"), row.get("model"))
+        and row.get("digest") != model.digest
+        for row in resident
+    ):
+        raise Unavailable(Problem.IDENTITY)
+    if any(not _local(item) for item in resident):
         raise Unavailable(Problem.CAPACITY)
-    if (
-        any(type(item["size"]) is not int or item["size"] <= 0 for item in resident)
-        or sum(item["size"] for item in resident) > MAX_RESIDENT
+    if any(type(item["size"]) is not int or item["size"] <= 0 for item in resident) or (
+        resident and not model.allows(sum(item["size"] for item in resident), resident=True)
     ):
         raise Unavailable(Problem.CAPACITY)
 
@@ -172,6 +150,8 @@ async def _ready(client, model):
         or "completion" not in info["capabilities"]
     ):
         raise Unavailable(Problem.CAPACITY)
+
+    return "thinking" in info["capabilities"]
 
 
 @contextmanager
@@ -212,6 +192,63 @@ def _authorize(check):
         except Exception:  # noqa: BLE001 — access checks can include private project data
             raise Unavailable(Problem.STALE) from None
         raise Unavailable(Problem.STALE)
+
+
+class Ollama:
+    async def inventory(self, client, profile):
+        rows = (await read(client, "/api/tags"))["models"]
+        return candidates(rows, "Ollama", profile)
+
+    async def exchange(
+        self, selected, prompt, schema, guard, limits, seconds, transport, timing
+    ):
+        context, output = limits
+        wire = _Wire(selected, transport, guard, limits)
+        async with httpx.AsyncClient(
+            base_url=URL, transport=wire, trust_env=False
+        ) as client:
+            with _provider_errors():
+                thinking = await _ready(client, selected)
+            if prompt is None:
+                guard()
+                return selected.digest
+            with _provider_errors(), tracing_context(enabled=False):
+                model = ChatOllama(
+                    model=selected.name,
+                    base_url=URL,
+                    cache=False,
+                    temperature=0,
+                    reasoning=False if thinking else None,
+                    num_ctx=context,
+                    num_predict=output,
+                    format=schema,
+                    client_kwargs={
+                        "trust_env": False,
+                        "follow_redirects": False,
+                        "timeout": seconds,
+                    },
+                    async_client_kwargs={"transport": wire},
+                )
+                reply = await model.ainvoke(prompt, stream=False)
+                await _pin(client, selected)
+            if wire.content is None or reply.content != wire.content:
+                raise Unavailable(Problem.REPLY)
+        timing.update(wire.measurements)
+        return reply
+
+
+PROVIDERS: dict[str, Provider] = {
+    name: Ollama() if name == "Ollama" else Compatible(name) for name in RUNTIMES
+}
+
+
+async def discover(provider, profile, transport=None):
+    if provider not in PROVIDERS:
+        raise ValueError("Choose an available local runner.")
+    _authorize(None)
+    with _provider_errors():
+        async with asyncio.timeout(5), client_for(provider, transport) as client:
+            return await PROVIDERS[provider].inventory(client, profile)
 
 
 class Lane:
@@ -272,46 +309,30 @@ class Lane:
             entered = self._clock()
 
             def guard():
+                if asyncio.current_task().cancelling():
+                    raise asyncio.CancelledError
                 _authorize(check)
                 if self._clock() - start >= seconds:
                     raise Unavailable(Problem.DEADLINE)
 
             guard()
-            wire = _Wire(self.model, self.transport, guard, (context, output))
-            async with httpx.AsyncClient(
-                base_url=URL, transport=wire, trust_env=False
-            ) as client:
-                with _provider_errors():
-                    await _ready(client, self.model)
-                if prompt is None:
-                    guard()
-                    return self.model.digest
-                with _provider_errors(), tracing_context(enabled=False):
-                    model = ChatOllama(
-                        model=self.model.name,
-                        base_url=URL,
-                        cache=False,
-                        temperature=0,
-                        reasoning=False,
-                        num_ctx=context,
-                        num_predict=output,
-                        format=schema,
-                        client_kwargs={
-                            "trust_env": False,
-                            "follow_redirects": False,
-                            "timeout": seconds,
-                        },
-                        async_client_kwargs={"transport": wire},
-                    )
-                    reply = await model.ainvoke(prompt, stream=False)
-                    await _pin(client, self.model)
-                    if self._validator:
-                        self._validator(reply.content, schema)
-                if wire.content is None or reply.content != wire.content:
-                    raise Unavailable(Problem.REPLY)
+            measured = {}
+            with _provider_errors():
+                reply = await PROVIDERS[self.model.provider].exchange(
+                    self.model,
+                    prompt,
+                    schema,
+                    guard,
+                    limits,
+                    seconds,
+                    self.transport,
+                    measured,
+                )
+                if prompt is not None and self._validator:
+                    self._validator(reply.content, schema)
             guard()
             if timing is not None:
-                timing.update(queue=entered - start, **wire.measurements)
+                timing.update(queue=entered - start, **measured)
             return reply
 
 

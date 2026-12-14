@@ -14,7 +14,7 @@ Each command creates a temporary session. The JSON shows ranked sources, the sel
 After [setting up the local model](gateway.md), run both requests through the [two arrangers](ensemble.md).
 
 ```sh
-uv run --offline --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 python -m score.listening --evaluate --model
+uv run --offline --locked --extra local python -m score.listening --evaluate --model
 ```
 
 In two local Qwen3 trials, both workers initially returned allowed choices that missed their targets. I described the timing in eighths in each brief. In the next two comparisons the pickup landed twice, and the sparse part matched once. Check the returned notes even when the model supplies valid JSON. Run your own comparisons before drawing conclusions about a model.

@@ -51,6 +51,7 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
             "size": 5225388164,
             "digest": self.lane.model.digest,
         }
+        self.resident = []
         self.chat = None
         self.reply = '{"source_bar":89}'
         self.reply_tokens = 8
@@ -65,7 +66,7 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
             case "/api/tags":
                 data = {"models": [self.model] if self.model else []}
             case "/api/ps":
-                data = {"models": []}
+                data = {"models": self.resident}
             case "/api/show":
                 if self.withdraw:
                     asyncio.get_running_loop().call_soon(
@@ -104,6 +105,13 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
             self.db.execute("SELECT name FROM takes WHERE name='room'").fetchone()
         )
         self.assertFalse(any(self.root.iterdir()))
+
+    async def test_resident_alias_must_match_the_selected_digest(self):
+        self.resident = [{**self.model, "digest": "0"*64}]
+        with self.assertRaises(self.local.Unavailable):
+            await self.lane.run()
+        self.resident[0]["name"] = "other:3b"
+        self.assertEqual(await self.lane.run(), self.lane.model.digest)
 
     async def test_withdraw_a_phrase_between_readiness_and_sending_the_prompt(self):
         self.withdraw = True

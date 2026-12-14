@@ -5,7 +5,7 @@ from math import ceil
 
 from aiohttp import web
 
-from .gateway import Model
+from .inference.models import load
 from .local_ollama import ManagedLane, Problem, Unavailable
 
 HOST = "127.0.0.1"
@@ -47,12 +47,12 @@ def check_host(request):
         raise web.HTTPForbidden()
 
 
-def routes(lane, proposals):
+def routes(lane, proposals, studio=None):
     """Dispatch to a fixed set of local arrangers on the same inference lane."""
 
     async def diagnostics(request):
         check_host(request)
-        return web.json_response(lane.stats(), headers=HEADERS)
+        return web.json_response((studio.lane if studio else lane).stats(), headers=HEADERS)
 
     async def write(request):
         try:
@@ -62,7 +62,14 @@ def routes(lane, proposals):
                 or request.content_type != "application/json"
             ):
                 return failure(RequestProblem.ACCESS)
-            plan = await proposals[request.path](lane, await request.read())
+            raw = await request.read()
+            if studio is None:
+                plan = await proposals[request.path](lane, raw)
+            elif request.path == "/models":
+                plan = await studio.command(raw)
+            else:
+                with studio.turn(request.headers.get("X-Score-Session")) as runner:
+                    plan = await proposals[request.path](runner, raw)
             return web.json_response(plan, headers=HEADERS)
         except web.HTTPForbidden:
             return failure(RequestProblem.ACCESS)
@@ -73,19 +80,24 @@ def routes(lane, proposals):
         except TimeoutError:
             return failure(Problem.DEADLINE)
         except Unavailable as error:
-            wait = lane.stats()["retry_after_ms"] if isinstance(lane, ManagedLane) else 0
+            current = studio.lane if studio else lane
+            wait = (
+                current.stats()["retry_after_ms"] if isinstance(current, ManagedLane) else 0
+            )
             return failure(error.problem, wait)
         except Exception:  # noqa: BLE001 — keep unexpected provider data out of HTTP logs
             return failure(RequestProblem.INTERNAL)
 
     app = web.Application(client_max_size=2048)
     app.router.add_get("/diagnostics", diagnostics)
+    if studio:
+        app.router.add_post("/models", write)
     for endpoint in proposals:
         app.router.add_post(endpoint, write)
     return app
 
 
-def application(lane, desk, propose, endpoint):
+def application(lane, desk, propose, endpoint, studio=None):
     html = desk(local=True)
 
     async def index(request):
@@ -94,7 +106,7 @@ def application(lane, desk, propose, endpoint):
             body=html, content_type="text/html", charset="utf-8", headers=HEADERS
         )
 
-    app = routes(lane, {endpoint: propose})
+    app = routes(lane, {endpoint: propose}, studio)
     app.router.add_get("/", index)
     return app
 
@@ -113,4 +125,16 @@ def run(app):
 
 
 def serve(desk, propose, endpoint):
-    run(application(ManagedLane(Model()), desk, propose, endpoint))
+    studio = start()
+    run(application(studio.lane, desk, propose, endpoint, studio))
+
+
+def start():
+    from .inference.session import Studio
+
+    try:
+        return Studio(load())
+    except (OSError, ValueError):
+        raise SystemExit(
+            "Check ~/.code-to-score/models.json or move it aside and restart."
+        ) from None

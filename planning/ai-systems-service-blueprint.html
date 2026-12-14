@@ -108,6 +108,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <details><summary>Play the examples and follow a request</summary>
 <p>Build the <a href="learning.md">listening room</a> to compare five engineering decisions. The buttons play fixed audio. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
 <p>Try the <a href="../docs/cloudflare.md">hosted arranger</a>. Compare two takes when one place remains in the daily allowance. The studio keeps that place available for a single reply.</p>
+<p>Open <a href="../docs/local-models.md">Local AI studio</a>. A test uses a three-note example. The studio saves a selection after a valid answer. A new selection expires earlier tabs. A comparison sends the same phrase to two models. The ensemble asks each distinct model once and takes only its assigned parts. The musician can audition either result and restore the earlier arrangement.</p>
 <p>Start <a href="../score/freeplay.md">Free Play</a> with the local server. The musician chooses the rhythm and palette. A model can return four musical decisions. Python limits each field to known choices. The same gateway serves the duet, voicing, sketch and listening rooms. Opening a room leaves inference idle.</p>
 <p>Open <a href="../score/diagnostics.md">the local request report</a> to check capacity, recent failures and when to try again. In Free Play, the musician decides when to send the rhythm and brief to the local model.</p>
 <p>Run <a href="../score/ensemble.md">two arrangers</a> against one score. Each gets its own ranked phrases. A shared gateway pauses repeated calls after two transient failures, then lets a single request test recovery. The reviewer stages one take from a complete comparison.</p>
@@ -223,9 +224,9 @@ const stages=[
  "o Soften the answer and leave the backing untouched.",
  "o The player shows the chosen pattern and its attack and level controls.",
  "c Only the musician can keep or undo the change.",
- "c ChatOllama asks for structured output. The host rechecks the original text.",
+ "c The local adapter requests one JSON choice per field. Python checks each permitted value.",
  "c The selection must refer to a bar returned for this request.",
- "c The command uses the loopback Ollama endpoint and checks model identity before and after generation.",
+ "c The gateway checks the Ollama digest or local server listing before and after generation. A catalog check identifies metadata only.",
  "c Limit the accepted reply to 1,024 bytes, gain to −6…0 dB and attack to even values from 0…40 ms.",
  "c Open /diagnostics to check the last result, duration, pending requests and time until the next attempt.",
  "m Verify network isolation and bound bytes before SDK decoding. Test a missing model."

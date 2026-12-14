@@ -24,7 +24,7 @@ The report compares two runs on the original revision. Each starts with the same
 To compare an installed model, first follow [local model setup](../planning/local-reply.md#ask-the-local-model). Run this command from the repository root.
 
 ```sh
-uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 python -m score.compare push --local
+uv run --locked --extra local python -m score.compare push --local
 ```
 
 This opt-in run records the installed model digest and the prompt version. Both players use the written voicing so the comparison isolates rhythm. Repeating a run replaces that mood’s local comparison files.

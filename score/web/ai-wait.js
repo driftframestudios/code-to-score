@@ -39,8 +39,10 @@ function showAIWait(container, role) {
       <path d="M96 11v27L78 56" stroke="#fff6db" stroke-linecap="round" stroke-width="5" fill="none"/>
       <circle cx="96" cy="11" r="7" fill="#ff714b"/>
     </svg>
-    <div role="status"><b>Waiting for ${proposals.hosted ? proposals.provider : "local AI"}</b>${proposals.hosted ? "" : " · Qwen3 8B"}<br><span></span></div>
+    <div role="status"><b></b><br><span></span></div>
     <span role="timer" aria-label="Elapsed time"></span>`;
+  const title = container.querySelector("b");
+  if (title) title.textContent = "Waiting for " + proposals.provider;
   const detail = container.querySelector("span");
   const timer = container.querySelector('[role="timer"]');
   if (!detail || !timer) return;

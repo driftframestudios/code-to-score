@@ -27,7 +27,7 @@ Change the second chord to Bmaj7. F♯ and A♯ still hold. Look for the diamond
 The ordinary file works offline. To try an installed model, follow the [local setup](gateway.md#check-your-machine), run the optional player and open `http://127.0.0.1:8765/`.
 
 ```sh
-uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --with aiohttp==3.14.5 python -m score.voicing --local
+uv run --locked --extra local python -m score.voicing --local
 ```
 
 **Ask local model** sends the chord choice, register, approved source IDs and versions, model pin and score context to the loopback server. The model receives the chord pitches, opening pattern and eligible choices. It selects one source for bar 2. Python sets the available pitches. The player fixes the pulse, bass and drums.

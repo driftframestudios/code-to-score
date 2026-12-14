@@ -13,10 +13,10 @@ Tap any step to write by hand. **Why here?** explains the first attack. Protecti
 
 ## Ask the local model
 
-Follow the [gateway setup](gateway.md) to check the installed Qwen3 8B model and its digest. From the repository root run the optional editor with the following command.
+Follow the [gateway setup](gateway.md) to check your selected local model. From the repository root run the optional editor with the following command.
 
 ```sh
-uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --with aiohttp==3.14.5 python -m score.sketch --local
+uv run --locked --extra local python -m score.sketch --local
 ```
 
 Open `http://127.0.0.1:8765/` on this machine. Check **Ask the local model**, edit the instructions and choose **Write preview**. For a sparse finish, try “Bring in the bass early, leave the last answer quiet.” Listen before keeping it. Use Ctrl+C in the terminal to end the session.

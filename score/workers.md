@@ -14,11 +14,11 @@ The comparison randomizes the order of pairs and the two positions in each pair.
 
 ## Use the local model
 
-Follow the [gateway setup](gateway.md) to prepare the pinned Qwen3 8B model, local-only service and optional Python packages. Run both orders from the repository root. Each command creates a fresh folder.
+Follow the [gateway setup](gateway.md) to prepare your selected model, local-only service and optional Python packages. Run both orders from the repository root. Each command creates a fresh folder.
 
 ```sh
-uv run --offline --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 python -m score.workers --local
-uv run --offline --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 python -m score.workers --local --split-first
+uv run --offline --locked --extra local python -m score.workers --local
+uv run --offline --locked --extra local python -m score.workers --local --split-first
 ```
 
 The first route always runs an ordinary function. The second command reverses the order of the two model routes. A first request can pay the model load cost. A change of context size can also trigger a reload. Check each request’s load time before attributing a difference to specialization.

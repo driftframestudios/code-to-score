@@ -1,5 +1,6 @@
 """Open every instrument and the optional local arranger at one loopback address."""
 
+import argparse
 import os
 import subprocess
 import sys
@@ -39,7 +40,7 @@ def assets(site):
     return files
 
 
-def application(site, lane):
+def application(site, lane, studio=None):
     from aiohttp import web
 
     from . import duet, freeplay, listening, sketch, voicing
@@ -60,6 +61,7 @@ def application(site, lane):
             "/compose": freeplay.propose,
             "/compare": listening.propose,
         },
+        studio,
     )
     for path in files:
         app.router.add_get(path, read)
@@ -67,15 +69,22 @@ def application(site, lane):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765, help="Studio loopback port")
+    args = parser.parse_args()
+    if not 1024 <= args.port <= 65535:
+        parser.error("Choose a port between 1024 and 65535.")
     try:
-        from .gateway import Model
-        from .local_ollama import ManagedLane
-        from .studio_server import run
+        from . import studio_server
+        from .studio_server import run, start
     except ModuleNotFoundError:
         sys.exit(
             "Use the local studio command in the README to include the optional tools."
         )
 
+    studio_server.PORT = args.port
+    studio_server.ADDRESS = f"{studio_server.HOST}:{args.port}"
+    studio = start()
     print("Building the studio from the written scores…", flush=True)
     with TemporaryDirectory(prefix="code-to-score-") as work:
         subprocess.run(
@@ -85,7 +94,7 @@ def main():
             stdout=subprocess.DEVNULL,
             check=True,
         )
-        run(application(Path(work) / "rehearsals", ManagedLane(Model())))
+        run(application(Path(work) / "rehearsals", studio.lane, studio))
 
 
 if __name__ == "__main__":

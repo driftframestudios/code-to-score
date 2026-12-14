@@ -108,7 +108,7 @@
     const model = pass.route === route;
     const cloud = proposals.hosted && model;
     get("origin").textContent = model
-      ? "AI answers · " + (cloud ? proposals.provider : "Qwen3 8B")
+      ? "AI answers · " + proposals.provider
       : "Python · rule replay";
     get("explain").textContent = model
       ? cloud
@@ -117,7 +117,7 @@
       : "Python chose the highest ranked alternative during export. " +
         (data.local
           ? proposals.ask + " to choose from the same sources."
-          : "Use the local evaluation command in score/listening.md to ask Qwen3.");
+          : "Use the local evaluation command in score/listening.md to ask your model.");
     get("choices").replaceChildren();
     get("reports").replaceChildren();
     names.forEach((name, i) => {
@@ -194,7 +194,7 @@
   button("rules").onclick = rules;
   get("omit").onchange = rules;
   button("ask").hidden = !data.local;
-  proposals.disclose("ask", "your choice to include or skip bar 57");
+  if (data.local) proposals.disclose("ask", "your choice to include or skip bar 57");
   button("cancel").onclick = () => {
     retire();
     status("Cancelled. Your last comparison is ready.");

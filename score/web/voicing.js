@@ -264,7 +264,7 @@
   function scope() {
     return {
       scope: score.scope,
-      pin: proposals.hosted ? "score-cloud/v1" : score.pin,
+      pin: proposals.hosted ? "score-cloud/v1" : proposals.pin,
       revision,
       chord: chord.value,
       register: register.value,
@@ -336,11 +336,15 @@
   }
   button("cancel").onclick = () => keepPlaying("Request cancelled.");
   button("model").hidden = !score.local;
-  proposals.disclose("model", "your chord, register, score revision and allowed source IDs");
+  if (score.local) proposals.disclose("model", "your chord, register, score revision and allowed source IDs");
 
   /** @param {boolean} live */
   async function ask(live) {
     retire();
+    if (live && !proposals.hosted && !proposals.pin) {
+      keepPlaying("Wait for the local model setup, then try again.");
+      return;
+    }
     const key = JSON.stringify(scope());
     const deadline = performance.now() + 10000;
     /** @param {unknown} id @param {string} label */
@@ -363,7 +367,7 @@
     if (live && cache?.key === key) {
       accept(cache.id, proposals.hosted
         ? "Replaying the Cloudflare choice saved in this tab."
-        : "Replaying this tab’s local model choice.");
+        : "Replaying this tab’s answer from " + proposals.provider + ".");
       return;
     }
     const controller = new AbortController();
