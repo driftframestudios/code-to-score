@@ -54,7 +54,7 @@ def page(name, data):
     )
 
 
-def publish(target: Path, content: bytes):
+def publish(target: Path, content: bytes, *, before_replace=None):
     """Expose only a closed, complete file. An interruption keeps the old take."""
     target.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=target.parent, delete=False) as stream:
@@ -62,6 +62,8 @@ def publish(target: Path, content: bytes):
         try:
             stream.write(content)
             stream.close()
+            if before_replace is not None:
+                before_replace()
             os.replace(staged, target)
         finally:
             staged.unlink(missing_ok=True)
