@@ -923,3 +923,15 @@ h2,
 .code pre span.active {
   color: var(--ink);
 }
+
+#offer {
+  display: flex;
+  gap: 8px;
+  padding: 9px 14px;
+  margin-bottom: var(--gap);
+  align-items: center;
+  flex-wrap: wrap;
+  border-radius: 14px;
+  background: var(--mint);
+}
+#suggestion {margin-right: auto}

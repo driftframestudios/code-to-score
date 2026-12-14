@@ -20,6 +20,20 @@ const choose = /** @type {HTMLSelectElement} */ (el("choose"));
 const original = song.patterns.map((p) => ({ ...p, attack: 0, level: 0 }));
 const accepted = original.slice();
 const drafts = accepted.slice();
+const reply = song.proposal;
+const offer = reply && { ...original[4], plucks: reply.slots, level: reply.level, attack: reply.attack };
+if (offer && reply) {
+  drafts[4] = offer;
+  el("offer").hidden = false;
+  el("suggestion").textContent =
+    reply.origin + " · Bar " + reply.source + " → 9–10 · Plucks " + literal(reply.slots);
+  el("returnToReply").onclick = () => select(8);
+  el("recall").onclick = () => {
+    if (button("recall").disabled) return;
+    drafts[4] = { ...accepted[4], plucks: offer.plucks, level: offer.level, attack: offer.attack };
+    select(8);
+  };
+}
 const historyByPair = original.map(() => /** @type {Patch[]} */ ([]));
 const partial = original.map(() => ({ guitar: "", plucks: "" }));
 const lanes = /** @type {const} */ (["guitar", "plucks"]);
@@ -350,6 +364,18 @@ function timeline() {
 function update(message = "") {
   deck.revise();
   const patch = drafts[pair];
+  if (offer) {
+    const compatible =
+      accepted[4].branch === offer.branch && accepted[4].guitar.join() === offer.guitar.join();
+    el("context").textContent = compatible
+      ? ""
+      : "This reply uses the original guitar and two if statements at bars 9–10.";
+    button("recall").disabled =
+      !compatible ||
+      !equal(drafts[4], accepted[4]) ||
+      Boolean(partial[4].guitar || partial[4].plucks) ||
+      equal(accepted[4], offer);
+  }
   const index = section(pair);
   const range = pair * 2 + 1 + "–" + (pair * 2 + 2);
   el("range").textContent = "Bars " + range;

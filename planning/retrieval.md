@@ -2,6 +2,8 @@
 
 Select the last four notes of a call and ask for a similar ending. Show the matching passage, the operation that produced it and a way to play it in isolation. Let the musician change the source or narrow the selection. When the studio uses retrieved material to guide a new answer, that is retrieval-augmented generation (RAG).
 
+[Rehearse the FTS5 retriever](local-reply.md) · [Review search and validation decisions](engineering-evidence.md)
+
 ## Make a search error audible
 
 The [tape example](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/66c659122313516f1e2eeba712c43409f60e1ced/audible-patterns/ending.py) uses `GBEDBAGBDEGA`. Try finding `GBDE`.

@@ -14,6 +14,8 @@ Press **Play** and move the plucks one step earlier. Now the guitar and plucks h
 
 [Edit the record or export the whole song](score/README.md)
 
+[Ask for a local pluck variation](planning/local-reply.md) · [Explore the AI service blueprint](planning/ai-systems-service-blueprint.html)
+
 ## Try the first comparison
 
 From this checkout with [uv](https://docs.astral.sh/uv/) installed, run the command below and open the printed HTML address in your browser.
