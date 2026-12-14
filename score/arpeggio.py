@@ -6,12 +6,14 @@ from pathlib import Path
 
 import numpy as np
 
-from .afterglow_voices import voice
+from .afterglow_voices import HARMONICS, hz, voice
 from .export import RATE, encode, page, pcm, publish
 
 BAR = 2 * RATE
 
 CHORDS = ((66, 70, 73, 77), (63, 66, 70, 73))
+PITCHES = tuple(sorted({n + octave for row in CHORDS for n in row for octave in (0, 12)}))
+LENGTHS = (100, 350, 1800)
 
 
 def indices(size: int, order: str = "up", repeat: bool = False) -> tuple[int, ...]:
@@ -81,21 +83,27 @@ def phrase(order="up", span=1, steps=8, phase="carry", silence="play"):
     return tuple(events)
 
 
-def bank():
+def rhythm_section():
     samples = {}
     for name in ("dance kick", "clap", "dance closed hat"):
         samples[name] = voice(name, 36, 0.4)
     for root in (42, 39):
         samples[str(root)] = voice("bass", root, 0.41)
-    for note in sorted({n + octave for row in CHORDS for n in row for octave in (0, 12)}):
-        for length in (100, 350, 1800):
+    return {key: encode(pcm(wave)) for key, wave in samples.items()}
+
+
+def bank():
+    """Render the full Python reference for comparing browser notes."""
+    samples = rhythm_section()
+    for note in PITCHES:
+        for length in LENGTHS:
             seconds = length / 1000
             t = np.arange(round(RATE * seconds)) / RATE
             tone = np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * t)
             envelope = np.minimum(1, np.minimum(t / 0.004, (seconds - t) / 0.03))
-            samples[f"plain-{note}-{length}"] = 0.38 * tone * envelope
-            samples[f"pluck-{note}-{length}"] = voice("pluck", note, seconds)
-    return {key: encode(pcm(wave)) for key, wave in samples.items()}
+            samples[f"plain-{note}-{length}"] = encode(pcm(0.38 * tone * envelope))
+            samples[f"pluck-{note}-{length}"] = encode(pcm(voice("pluck", note, seconds)))
+    return samples
 
 
 def backing(root):
@@ -121,7 +129,12 @@ def studio():
     return {
         "rate": RATE,
         "drive": 1,
-        "bank": bank(),
+        "bank": rhythm_section(),
+        "tones": {
+            f"{kind}-{note}-{ms}": (kind, hz(note), round(ms * RATE / 1000))
+            for kind, note, ms in product(("plain", "pluck"), PITCHES, LENGTHS)
+        },
+        "harmonics": HARMONICS,
         "bars": [backing(42), backing(39)],
         "chords": CHORDS,
         "source": inspect.getsource(line),

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630"
+     font-family="Avenir Next, system-ui, sans-serif" fill="#fff5da">
+  <title>Code to Score · Window Seat</title>
+  <defs>
+    <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M0 38V0H38" stroke="#fff5da" stroke-opacity=".11" stroke-width="2" fill="none"/>
+    </pattern>
+    <pattern id="ticks" width="16" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 0V32" stroke="#11182f" stroke-width="4"/>
+    </pattern>
+    <g id="reel">
+      <circle r="49"/>
+      <circle r="29" stroke="#11182f" fill="none" stroke-dasharray="15.18 15.19" stroke-width="21"/>
+      <circle r="12" fill="#11182f"/>
+    </g>
+    <g id="rest"><rect width="47" height="47" fill="#2b3c60" rx="7"/></g>
+    <g id="pluck"><circle r="23.5" cx="23.5" cy="23.5" fill="#57e3c8"/></g>
+  </defs>
+  <path d="M0 0H1200V630H0Z" fill="#2440ca"/>
+  <path d="M0 0H1200V630H0Z" fill="url(#grid)"/>
+  <g transform="translate(71 68)">
+    <circle cx="12" cy="12" r="12" fill="#ff714b"/>
+    <circle cx="38" cy="12" r="12" fill="#ffca48"/>
+    <circle cx="12" cy="38" r="12" fill="#57e3c8"/>
+    <circle cx="38" cy="38" r="12" fill="#b59aff"/>
+    <text x="69" y="36" font-size="32" font-weight="650" letter-spacing="-.9">Driftframe Studios</text>
+  </g>
+  <g font-weight="800" letter-spacing="0">
+    <text x="63" y="270" font-size="121">Code to</text>
+    <text x="62" y="414" font-size="156" fill="#57e3c8">Score</text>
+  </g>
+  <g transform="translate(602 95) rotate(-8.5 264 156)">
+    <rect x="-6" y="6" width="540" height="330" rx="30" fill="#11182f"/>
+    <rect width="528" height="316" rx="25" stroke="#11182f" stroke-width="6"/>
+    <path d="M13 93H515V299Q515 303 511 303H17Q13 303 13 299Z" fill="#57e3c8"/>
+    <path d="M13 93H515" stroke="#ffca48" stroke-width="22"/>
+    <path d="M13 115H515" stroke="#ff714b" stroke-width="22"/>
+    <g font-family="Menlo, monospace" font-weight="700" fill="#11182f">
+      <text x="35" y="60" font-size="43" letter-spacing="-1.7">Window Seat</text>
+      <text x="460" y="61" font-size="45">A</text>
+    </g>
+    <rect x="49" y="139" width="430" height="126" rx="63" fill="#11182f"/>
+    <use href="#reel" transform="translate(112 202) rotate(12)"/>
+    <use href="#reel" transform="translate(416 202) rotate(-7)"/>
+    <rect x="182" y="185" width="164" height="34" rx="6"/>
+    <rect x="188" y="186" width="152" height="32" fill="url(#ticks)"/>
+    <path d="M60 282H468" stroke="#11182f" stroke-opacity=".33" stroke-linecap="round" stroke-width="8"/>
+    <path d="M60 282H280" stroke="#2440ca" stroke-linecap="round" stroke-width="8"/>
+  </g>
+  <g transform="translate(71 481)">
+    <rect width="1058" height="91" rx="22" fill="#11182f"/>
+    <text x="32" y="59" font-family="Menlo, monospace" font-weight="700" font-size="38">plucks <tspan fill="#ff714b">=</tspan> <tspan fill="#ffca48">(1, 4, 7)</tspan></text>
+    <g transform="translate(554 22)">
+      <use href="#rest"/><use href="#pluck" x="61"/>
+      <use href="#rest" x="122"/><use href="#rest" x="183"/>
+      <use href="#pluck" x="244"/><use href="#rest" x="305"/>
+      <use href="#rest" x="366"/><use href="#pluck" x="427"/>
+    </g>
+  </g>
+</svg>

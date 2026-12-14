@@ -9,7 +9,9 @@ from pathlib import Path
 from . import duet, workers
 from .arrangement import render, samples
 from .band import instruments
-from .export import encode, page, publish, wav
+from .export import page, publish, wav
+from .identity import install_identity
+from .reading import guides
 from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
@@ -89,11 +91,18 @@ def admitted(ready_ms: int):
     return ready_ms < round(workers.JAM_CUTOFF * 1000)
 
 
-def comparisons():
-    """Reconstruct recorded choices and simulate arrival on the same clock."""
+def comparisons(*, write_to: Path | None = None):
+    """Describe the choices. During a build, save each take beside the player."""
+    takes = {}
+
+    def record(name, beats, clip):
+        path = f"home-audio/{name}.wav"
+        if write_to is not None:
+            publish(write_to / path, wav(clip))
+        takes[name] = {"beats": beats, "audio": path}
+
     data, bank = instruments()
     bank = samples(bank)
-    takes = {}
     for source, mood in ((49, "push"), (57, "push"), (89, "sparse"), (93, "sparse")):
         req = Request("listen", 0, 9, mood)
         take = propose(req, ORIGINAL, matches(req), json.dumps({"source_bar": source}))
@@ -101,22 +110,19 @@ def comparisons():
         clip = render(
             {**data, "patterns": [asdict(part)], "bars": data["bars"][8:10]}, bank
         )
-        takes[str(source)] = {"beats": part.plucks, "audio": encode(wav(clip))}
+        record(str(source), part.plucks, clip)
     original = ORIGINAL[4]
     kept = render(
         {**data, "patterns": [asdict(original)], "bars": data["bars"][8:10]}, bank
     )
-    takes["original"] = {"beats": original.plucks, "audio": encode(wav(kept))}
+    record("original", original.plucks, kept)
     voices = duet.instruments()
     reply = workers.answer("echo", "mirror")
     for name, notes in (("mirror", reply), ("held", [])):
-        takes[name] = {
-            "beats": [step - 16 for step, _ in notes],
-            "audio": encode(wav(workers.clip(voices, notes))),
-        }
+        record(name, [step - 16 for step, _ in notes], workers.clip(voices, notes))
     return {
         "guides": {
-            k: f"../score/{k}.md"
+            k: f"score/{k}.md.html"
             for k in ("ranking", "context", "duet", "workers", "tools")
         },
         "rooms": ROOMS,
@@ -134,7 +140,9 @@ def build():
         }.get(room, ("score." + room,))
         subprocess.run([sys.executable, "-B", "-m", *command], check=True)
     path = Path("rehearsals/index.html")
-    publish(path, page("home", comparisons()))
+    publish(path, page("home", comparisons(write_to=path.parent)))
+    install_identity(path.parent)
+    guides(path.parent)
     print(path.resolve().as_uri())
 
 

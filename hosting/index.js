@@ -1,0 +1,60 @@
+// Serve only files in the generated site. No model, user session or filesystem endpoint.
+const { createGzip } = require("node:zlib");
+const { createServer } = require("node:http");
+const { createReadStream, readdirSync, statSync } = require("node:fs");
+const { join, extname, sep } = require("node:path");
+
+const root = join(__dirname, "site");
+const types = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".wav": "audio/wav",
+};
+const files = new Map();
+for (const name of readdirSync(root, { recursive: true })) {
+  const type = types[extname(name)] || (name.endsWith("LICENSE") && "text/plain; charset=utf-8");
+  if (!type) continue;
+  const path = join(root, name);
+  files.set("/" + name.split(sep).join("/"), { path, type, size: statSync(path).size });
+}
+files.set("/", files.get("/index.html"));
+
+createServer((req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return res.writeHead(405, { Allow: "GET, HEAD" }).end();
+  const key = req.url.split("?")[0];
+  const file = files.get(key);
+  if (!file) return res.writeHead(404).end();
+  const { path, size, type } = file;
+  res.setHeader("Content-Type", type);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader(
+    "Cache-Control",
+    key.startsWith("/sounds/") ? "public, max-age=31536000, immutable" : "no-cache",
+  );
+  let start = 0,
+    end = size - 1;
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+  if (type === "audio/wav") {
+    res.setHeader("Accept-Ranges", "bytes");
+    if (range && req.method === "GET" && (range[1] || range[2])) {
+      start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      if (range[1] && range[2]) end = Math.min(end, Number(range[2]));
+      if (start > end) return res.writeHead(416, { "Content-Range": "bytes */" + size }).end();
+      res.statusCode = 206;
+      res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+    }
+  }
+  const text = type.startsWith("text/");
+  if (text) res.setHeader("Vary", "Accept-Encoding");
+  const gzip = text && (req.headers["accept-encoding"] || "").split(",").some((v) => v.trim() === "gzip");
+  if (gzip) res.setHeader("Content-Encoding", "gzip");
+  else res.setHeader("Content-Length", end - start + 1);
+  if (req.method === "HEAD") return res.end();
+  const fileStream = createReadStream(path, { start, end });
+  res.on("close", () => fileStream.destroy());
+  fileStream.on("error", () => res.destroy());
+  if (gzip) fileStream.pipe(createGzip().on("error", () => res.destroy())).pipe(res);
+  else fileStream.pipe(res);
+}).listen(Number(process.env.PORT || 3000));

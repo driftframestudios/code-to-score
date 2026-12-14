@@ -1,0 +1,81 @@
+"""Publish only the studio readings named here. Leave local notes in the checkout."""
+
+import re
+from html import escape
+from pathlib import Path
+
+from .export import WEB, publish
+
+ROOT = WEB.parents[1]
+READINGS = {
+    "score": [
+        "arpeggio",
+        "context",
+        "duet",
+        "exchange",
+        "gateway",
+        "interlock",
+        "orchestrator",
+        "phase",
+        "ranking",
+        "session",
+        "stdio",
+        "stream",
+        "tools",
+        "trace",
+        "voicing",
+        "workers",
+        "tour",
+        "tapes",
+    ],
+    "planning": [
+        "agent",
+        "engineering-evidence",
+        "inference-and-music",
+        "learning",
+        "local-model-trial",
+        "local-reply",
+        "retrieval",
+        "visual-instruments",
+    ],
+    "docs": ["setup", "transport", "development", "delivery"],
+}
+
+
+def approved(name: str) -> bytes:
+    source = ROOT / name
+    if source.resolve() != source or not source.is_file():
+        raise ValueError(f"Restore the original reading at {name}.")
+    return source.read_bytes()
+
+
+def guides(site: Path):
+    """Keep the reading room usable offline, including the blueprint links."""
+    for folder, names in READINGS.items():
+        for name in names:
+            title = escape(name.replace("-", " ").capitalize())
+            text = escape(approved(f"{folder}/{name}.md").decode())
+            publish(
+                site / folder / (name + ".md.html"),
+                (
+                    '<!doctype html><html lang="en"><meta charset="utf-8">'
+                    '<meta name="viewport" content="width=device-width,initial-scale=1">'
+                    f"<title>{title} · Code to Score</title>"
+                    '<link rel="icon" href="../identity/favicon.svg">'
+                    "<style>body{background:#fff5da;color:#11182f;line-height:1.6;"
+                    "margin:2rem auto;max-width:74ch;padding:0 1rem;font:18px system-ui}"
+                    "pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.6 monospace}</style>"
+                    '<nav><a href="../index.html">Studio</a> · '
+                    '<a href="../developer.html">Developer docs</a></nav>'
+                    "<p>Source notes in Markdown. File paths refer to the checkout.</p>"
+                    f"<main><pre>{text}</pre></main></html>"
+                ).encode(),
+            )
+    blueprint = "planning/ai-systems-service-blueprint.html"
+    publish(
+        site / blueprint,
+        re.sub(rb'href="([^"]+\.md)"', rb'href="\1.html"', approved(blueprint)),
+    )
+    publish(site / "developer.html", approved("score/web/developer.html"))
+    for name in ("LICENSE", "score/reference/LICENSE"):
+        publish(site / name, approved(name))

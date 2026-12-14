@@ -6,7 +6,7 @@ Start in the project root. Use a fresh directory for a second arrangement. [Set 
 uv run --locked python -m score.home
 ```
 
-Open `rehearsals/index.html`. Choose **Afterglow** to hear the complete Encore. **Note Atlas** traces a repeated note to its source. **Who plays next?** lets you delay a worker. **Signal rack** turns the number of waiting items into a filter sweep. Each player works offline. [Build the optional film recordings](../score/tapes.md#add-the-original-recordings-and-artwork) from the same checkout.
+Open `rehearsals/index.html`. Choose **Afterglow** to hear the complete Encore. **Note Atlas** traces a repeated note to its source. **Who plays next?** lets you delay a worker. **Signal rack** turns the number of waiting items into a filter sweep. Each player works offline. Choose **Developer docs** for a trace from the score to the speakers. [Build a compact copy](../docs/delivery.md) for a listener or [render one film](../score/tapes.md#add-the-original-recordings-and-artwork) from the same checkout.
 
 | What the musician wants | Where to start | Bring back |
 | --- | --- | --- |

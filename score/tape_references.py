@@ -68,6 +68,16 @@ class Cut:
         fps = 24 if self.key == "lesson" else 48
         return [round((s + CUES[self.key][1]) * fps) for s in self.starts]
 
+    def available(self, folder):
+        """Offer this soundtrack only with its credit and both views at every cue."""
+        pictures = (
+            folder / f"{self.name}-{layout}-{frame}.webp"
+            for frame in self.frames
+            for layout in ("wide", "portrait")
+        )
+        files = (folder / "LICENSE", folder / f"{self.name}.wav", *pictures)
+        return all(path.is_file() and path.stat().st_size > 0 for path in files)
+
 
 def cuts(key):
     tape = TAPES[key]
@@ -103,11 +113,12 @@ def extract(root, revision, dest):
         archive.extractall(dest, members=members, filter="data")
 
 
-def originals(root, output):
+def originals(root, output, *, film=None):
     """Render off the main process. Each cut owns its module paths and audio buffers."""
     output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as work:
-        for key in TAPES:
+        keys = (film,) if film else TAPES
+        for key in keys:
             for cut in cuts(key):
                 source = Path(work, cut.revision)
                 if not source.exists():

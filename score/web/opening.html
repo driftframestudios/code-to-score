@@ -1,9 +1,9 @@
 <p id="preparing" role="status">Preparing the instruments…</p>
-<noscript>Enable JavaScript to play this score.</noscript>
+<noscript><style>#preparing { display: none }</style>Enable JavaScript to play this score.</noscript>
 <script>
   // Register before the module so a missing dependency also has a recovery path.
   window.addEventListener("load", () => {
     const pending = document.getElementById("preparing");
-    if (pending) pending.textContent = "Rebuild this player and open the new file.";
+    if (pending && !pending.dataset.loading) pending.textContent = "Rebuild this player and open the new file.";
   }, { once: true });
 </script>

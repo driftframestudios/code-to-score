@@ -2,6 +2,8 @@
 
 Run the [local studio](../README.md#run-the-studio-locally) first. Each command builds a file, then exits. After changing Python, CSS or JavaScript, run the command again and reload its output. Keep another filename for a comparison you want to preserve.
 
+Open **Developer docs** in the built studio for an offline map of the score, playback clock and AI examples. [Build the portable players](delivery.md) to check delivery separately from the source checkout.
+
 ## Follow a note through the code
 
 | Change | Start here | Verify |
@@ -43,18 +45,23 @@ When you add a playable area, update the [area table](../README.md#find-your-way
 
 ## Check the first edit and return to playback
 
-Run this check when changing the template, player startup or audio lifecycle. Use Node.js 22 and the usual Python setup from the repository root. The two exports replace their previous copies under `rehearsals/`.
+Run this check when changing the template, player startup or audio lifecycle. Use Node.js 22 and the usual Python setup from the repository root. The three exports replace their previous copies under `rehearsals/`.
 
 ```sh
 uv run --locked python -m score.patterns
 uv run --locked python -m score.rack
+uv run --locked python -m score.selector
 npm install --prefix rehearsals --ignore-scripts --no-audit --no-fund playwright@1.62.1
 node rehearsals/node_modules/playwright/cli.js install --no-shell chromium webkit
 node tools/first-edit.cjs
 ```
 
-The [browser check](../tools/first-edit.cjs) holds the samples midway through delivery. Tab should skip the controls. The first rack action opens the delay panel. The first Visitor edit should transpose the answer. Play, leave and return. A restored page keeps Visitor selected and waits for you to resume. A new document opens the written score.
+The [browser check](../tools/first-edit.cjs) holds the samples midway through delivery. Tab should skip the controls. The first rack action opens the delay panel. The first Visitor edit should transpose the answer. A short drag on the motif cube should turn it once. The next tap should select the named choice. Play, leave and return. A restored page keeps Visitor selected and waits for you to resume. A new document opens the written score.
 
 The browser chooses whether to retain a page. The check reports a real restoration only after `pageshow.persisted`. On a fresh load it also replays the retained-page events to exercise pause and resume. That replay covers the handlers. It leaves cache eligibility to the browser. See [how the back/forward cache works](https://web.dev/articles/bfcache).
 
 When adding a player, build it through [the exporter](../score/export.py). Keep the data ahead of the module, register helper code before the player and finish binding controls and drawing the score before the module returns. Add another browser case when a new lifecycle can lose a different edit or play a stale note.
+
+## Match the check to the edit
+
+The source workflow scans history on each run and checks pull request whitespace. It skips the Python environment for a verified documentation-only difference. An unavailable base or a manual run gets the full Python check. The browser workflow builds the three instruments above when their source, shared dependencies or the rehearsal change. Update its paths when introducing a new dependency. For compact delivery, use the [release check](delivery.md#check-a-release) against the actual ZIPs.

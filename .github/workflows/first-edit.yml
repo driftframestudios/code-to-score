@@ -2,12 +2,29 @@ name: First studio edit
 on:
   pull_request:
     paths:
-      - "score/web/**"
+      # The first edit exercises Rack, Pattern studio and Lists and cubes.
+      - "score/web/rack.*"
+      - "score/web/patterns.*"
+      - "score/web/selector.*"
+      - "score/web/note.js"
+      - "score/web/opening.html"
+      - "score/web/base.css"
+      - "score/web/transport.js"
+      # These modules build the three players and their sample banks.
+      - "score/__init__.py"
+      - "score/accompaniment.py"
+      - "score/arrangement.py"
+      - "score/band.py"
+      - "score/clock.py"
+      - "score/compose.py"
       - "score/export.py"
-      - "score/patterns.py"
+      - "score/motifs.py"
       - "score/note.py"
+      - "score/patterns.py"
       - "score/rack.py"
+      - "score/reference/*.py"
       - "score/selector.py"
+      - "score/window_seat.py"
       - "tools/first-edit.cjs"
       - ".github/workflows/first-edit.yml"
   workflow_dispatch:
@@ -35,8 +52,9 @@ jobs:
           python -m score.patterns
           python -m score.rack
           python -m score.selector
-      - name: Try the first edit and return to playback
+      - name: Install Chromium and WebKit
         run: |
           npm install --prefix rehearsals --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node rehearsals/node_modules/playwright/cli.js install --with-deps --no-shell chromium webkit
-          node tools/first-edit.cjs
+      - name: Try the first edit and return to playback
+        run: node tools/first-edit.cjs

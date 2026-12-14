@@ -30,7 +30,7 @@ Turn up **Attack ramp** to soften the start of the plucks. The dial adds a linea
 
 [The band](band.py) supplies the backing, chord changes and a bank of synthesized samples. The first pluck takes the guitar's top C♯. The bass changes from a rounded tone to a short saw before a keys break. The two-step kit enters at bar 49. In the last bar the rim carries into the first guitar chord. The offline file represents a steady loop, so the tail is audible on the first pass too.
 
-[The transport](web/transport.js) prepares audio by bar at 48 kHz. The page carries the sample bank locally. Each bar includes the previous take's release tails. The player schedules the current bar and the next bar together. An edit can replace the next buffer while at least 90 ms remain. Edits inside the last 90 ms can land a bar later. **Queued** identifies a change still waiting to play. Moving to another tab pauses the transport. Use **Resume** to continue.
+[The transport](web/transport.js) prepares audio by bar at 48 kHz. A standalone player carries its sample bank inside the page. The [portable studio](../docs/delivery.md) shares sounds between players in the same folder. Each bar includes the previous take's release tails. The player schedules the current bar and the next bar together. An edit can replace the next buffer while at least 90 ms remain. Edits inside the last 90 ms can land a bar later. **Queued** identifies a change still waiting to play. Moving to another tab pauses the transport. Use **Resume** to continue.
 
 ## Review a change
 

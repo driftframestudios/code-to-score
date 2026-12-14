@@ -1,7 +1,7 @@
 (() => {
   /** @typedef {[at:number, note:number, gain?:number]} Note */
   /** @typedef {{label:string, line:string, notes:Note[], positions:Record<number,number[]>}} Choice */
-  /** @typedef {{title:string, flags:string, revision:string, starts:number[], frames:number[], name:string, meter:string, binding:string, pulse:number, span:number, backing:Note[], choices:Choice[]}} Mix */
+  /** @typedef {{title:string, flags:string, revision:string, starts:number[], frames:number[], name:string, meter:string, available:boolean, binding:string, pulse:number, span:number, backing:Note[], choices:Choice[]}} Mix */
   /** @typedef {{title:string, operation:string, revision:string, cue:string, code:string, music:string, picture:string, renderer:string, license:string, edit:string, sound:string, mixes:Mix[]}} Film */
   /** @typedef {Bar & {sounds:string[], sends:Hit[], slots:number[], scale:number[]}} Measure */
   /** @typedef {{title:string, bpm:number, pulse:number, bars:Measure[]}} Song */
@@ -16,7 +16,7 @@
   }
   /** @param {HTMLElement} el @param {boolean} value */
   const pressed = (el, value) => el.setAttribute("aria-pressed", String(value));
-  /** @type {{bank:Score["bank"], rate:number, rules:Score["rules"], drive:number, films:Record<string,Film>, tapes:Song[], masters:boolean}} */
+  /** @type {{bank:Score["bank"], rate:number, rules:Score["rules"], drive:number, films:Record<string,Film>, tapes:Song[], initialFilm:string|null}} */
   const book = JSON.parse(get("data").textContent ?? "");
   const master = /** @type {HTMLAudioElement} */ (get("master"));
   const frame = /** @type {HTMLImageElement} */ (get("frame"));
@@ -171,7 +171,7 @@
     if (playing) void deck.start();
   }
   function artwork() {
-    if (!book.masters) return;
+    if (!mix.available) return;
     const i = mix.choices.indexOf(choice);
     const fps = films.value === "lesson" ? 24 : 48;
     frame.src =
@@ -191,15 +191,22 @@
   }
   const repeatFilm = /** @type {HTMLInputElement} */ (get("repeat-film"));
   repeatFilm.onchange = () => { master.loop = repeatFilm.checked; };
-  master.onerror = () => write("credit", "Keep originals beside this player, then reload the page.");
+  master.onerror = () => {
+    if (mix.available && master.error)
+      write("credit", "Keep originals beside this player, then reload the page.");
+  };
   master.onplay = () => {
+    if (master.paused || !mix.available) return;
     master.loop = repeatFilm.checked;
     if (deck.playing()) deck.stop();
   };
   get("start").onclick = () => {
     if (deck.playing()) deck.stop();
     master.currentTime = mix.starts[mix.choices.indexOf(choice)];
-    void master.play().catch(() => write("status", "Open the original recording with the audio controls."));
+    void master.play().catch((error) => {
+      if (error.name !== "AbortError")
+        write("status", "Open the original recording with the audio controls.");
+    });
   };
   get("layout").onclick = () => {
     portrait = !portrait;
@@ -213,6 +220,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) master.pause();
   });
+  window.addEventListener("pagehide", () => master.pause());
   seek.oninput = () => {
     deck.seek(Number(seek.value) - 1);
     paint();
@@ -304,7 +312,7 @@
     arrangements.set(film, mixes.selectedIndex);
     const options = mix.choices.map((c, i) => {
       const option = document.createElement("button");
-      if (book.masters) {
+      if (mix.available) {
         const thumbnail = document.createElement("img");
         thumbnail.src = "originals/" + mix.name + "-wide-" + mix.frames[i] + ".webp";
         thumbnail.alt = "";
@@ -323,12 +331,23 @@
         return a;
       }),
     );
-    if (book.masters) master.src = "originals/" + mix.name + ".wav";
+    master.pause();
+    get("instructions").hidden = mix.available;
+    get("originals").hidden = !mix.available;
+    if (mix.available) {
+      master.src = "originals/" + mix.name + ".wav";
+    } else if (master.hasAttribute("src")) {
+      master.removeAttribute("src");
+      master.load();
+      frame.removeAttribute("src");
+    }
     decision(selections.get(film) ?? 0);
   }
   function changeFilm() {
     stopBoth();
     film = book.films[films.value];
+    const flag = get("instructions").querySelector("code");
+    if (flag) flag.textContent = "--film " + films.value;
     write("title", film.title);
     write("edit", film.edit);
     write("cue", film.cue);
@@ -337,11 +356,10 @@
     mixes.selectedIndex = arrangements.get(film) ?? 0;
     changeMix();
   }
-  get("instructions").hidden = book.masters;
-  get("originals").hidden = !book.masters;
   mixes.onchange = changeMix;
   films.onchange = changeFilm;
   const linkedFilm = location.hash.slice(1);
   if (keys.includes(linkedFilm)) films.value = linkedFilm;
+  else if (book.initialFilm) films.value = book.initialFilm;
   changeFilm();
 })();

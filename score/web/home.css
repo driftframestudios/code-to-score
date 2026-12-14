@@ -424,3 +424,24 @@ h1 {
 .welcome a:hover {
   text-decoration: underline;
 }
+
+.direct-listen {
+  background: var(--ink);
+  padding: 1rem;
+  line-height: 1.6;
+}
+.direct-listen audio {
+  max-width: 100%;
+  margin-block: 1rem;
+}
+
+.credits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.5rem;
+  padding: 1.25rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1rem;
+}

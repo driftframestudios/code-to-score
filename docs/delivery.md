@@ -1,0 +1,51 @@
+# Share the studio
+
+Open the studio locally first. For a copy you can move to another computer, run this from the root of the checkout. Python 3.12 and NumPy build the players. The receiving browser needs Web Audio and [DecompressionStream](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream).
+
+```sh
+uv run --locked python -m score.delivery
+```
+
+Open `rehearsals/delivery/site/index.html`. For a second build use a fresh destination, for example `--output rehearsals/second`. The builder leaves existing folders with content intact. Keep the folder together. The sound banks use relative paths so the same pages work on disk and on a server.
+
+| What you want | What to use |
+| --- | --- |
+| Edit a score, run a local model or regenerate a film | Keep the checkout and follow [setup](setup.md). Run `python -m score.home` in the project environment for standalone instruments. |
+| Give someone the instruments and guides | Extract `studio-offline.zip` and open the root `index.html`. |
+| Preview on a static host | Run `uv run --locked python -m score.delivery --static-only --output rehearsals/preview` and publish only `rehearsals/preview/site/`. |
+| Use GoDaddy Node Hosting | Upload `studio-node.zip`. Its root contains package.json, index.js and site/. The Node 22 server uses built-in modules. |
+| Publish link previews | Add `--origin https://studio.example`, replacing the example with the approved HTTPS site root. The builder adds a canonical URL and a versioned 1200 × 630 social image. Local builds leave the host undecided. |
+
+## What changes on a server?
+
+The studio runs on the visitor’s device. The home page requests an excerpt when the listener chooses one. The browser can synthesize a pluck, schedule a loop and apply an edit without calling an inference service. The writing and audio clocks stay independent.
+
+**GoDaddy.** The [Node app requirements](https://developer.godaddy.com/en/docs/api-users/hosting/app-requirements) call for a root package, build and start commands and the assigned PORT. The ZIP includes those commands and leaves node_modules out. To rehearse, extract the Node ZIP in a clean directory and run `npm install`, `npm run build` and `npm start`. Open http://localhost:3000/ with PORT unset. Check a cold entry, a ranged WAV request, a room and the docs. Keep the previous ZIP for rollback. The host needs a separate acceptance check after an upload.
+
+**Vercel.** A [GitHub integration](https://vercel.com/docs/git/vercel-for-github) can give each branch a preview. Use a build environment with uv and Python 3.12, the static command above and the output directory `rehearsals/preview/site`. For tighter control over the build environment, generate the site in a trusted release job, map it to [Build Output API](https://vercel.com/docs/build-output-api/v3) static output, and submit the validated output with [prebuilt deployment](https://vercel.com/docs/cli/deploy#prebuilt). Check the receiving plan’s file and upload limits first. Keep deployment credentials out of pull request jobs.
+
+**Local inference.** Node serves files. It has no route to an arranger on the visitor’s computer. For live answers use the [local model gateway](../score/gateway.md) from the checkout. Python can use SQLite phrase lookup, rhythm constraints and a written selection rule to choose from known phrases. That reproduces a bounded arranging task. Open-ended model replies also require a runtime, weights and memory. In the [local trial](../planning/local-model-trial.md) cold starts sometimes exceeded a two-second bar. A hosted model would need its own access controls, resource limits, consent for shared material and cancellation tests. Keep the local path independent.
+
+**Optional films.** [Render just one study](../score/tapes.md#add-the-original-recordings-and-artwork) when you want its soundtrack and original views. The editable studies ship by default. The studio can rebuild the originals from source. A fixed film can preserve a chosen camera edit and final mix. For public examples, store approved movies, posters and captions under versioned keys in [R2](https://developers.cloudflare.com/r2/data-access/public-buckets/). Request a movie on demand. A public bucket exposes its objects, so keep working files separate. The studio has no dependency on an external film service.
+
+## Measure like for like
+
+I used a clean build of the studio before compact delivery and a fresh build of the same 26 players. I measured files in bytes with decimal units, gzip level 9 for each standalone HTML file and DEFLATE level 6 inside each ZIP. The earlier ZIP contained player HTML and the lazy Patchbay sample. I left out the standalone Seven WAV, optional recordings and development tools. The current ZIP includes the new portable readings and artwork.
+
+| Payload | Before | Compact delivery |
+| --- | ---: | ---: |
+| Home HTML compressed in isolation | 6.80 MB | About 10 KB |
+| Turnaround standalone HTML compressed in isolation | 3.59 MB | 157 KB |
+| Offline player ZIP | 139.36 MB | About 53 MB |
+| Node ZIP with the same players | — | About 53 MB |
+
+The builder checks the actual ZIP against 100,000,000 bytes and the compressed home HTML against 100,000 bytes. The HTML figure excludes the icon, later requests and browser decoding. For a fresh check, run the build in an empty folder. Use `python -m zipfile -t` on each ZIP. Compare startup in a fresh browser profile and with cached sounds before drawing conclusions about time to the first note.
+
+The home page moved seven recordings out of its HTML. The arpeggio player computes and reuses each requested pluck. Other rooms share identical PCM samples. The builder hashes each sample with its channel count, groups sounds by exactly which rooms use them, then stores low and high bytes of each channel’s changes separately before compression. The reader reconstructs the original samples before enabling controls. This trades work and memory at room entry for a smaller download. Work grows with sample bytes and references. The builder holds the full input in memory. A browser opens only the banks for the chosen room.
+
+## Check a release
+
+1. Generate from reviewed sources. Keep unpublished material out of the named guides, score definitions and artwork. The builder reads an explicit set of guides and starts with an empty rehearsal folder.
+2. Open the offline copy with networking off. Play a home example, enter Turnaround and change direction. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
+3. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
+4. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.

@@ -66,7 +66,7 @@ def add_sample(bank, name, note):
         bank[sample] = encode(pcm(wave / np.max(np.abs(wave))))
 
 
-def player(with_originals):
+def player(folder, initial_film=None):
     book = studio()
     lengths = {bar["edges"][-1] for song in book["tapes"] for bar in song["bars"][:-1]}
     for song in book["tapes"]:
@@ -89,6 +89,7 @@ def player(with_originals):
         mixes = []
         for cut in cuts(key):
             mix = arrangement(cut)
+            mix["available"] = cut.available(folder)
             source = round(mix["span"] * book["rate"] / 1000)
             for choice in mix["choices"]:
                 times = [note[0] for note in choice["notes"]]
@@ -103,37 +104,31 @@ def player(with_originals):
                         add_sample(bank, name, note)
             mixes.append(mix)
         films[key] = {**describe(key), "mixes": mixes}
-    return {**book, "films": films, "masters": with_originals}
-
-
-def have_originals(folder):
-    """Preserve the reference player when rebuilding the whole studio."""
-    for key in TAPES:
-        for cut in cuts(key):
-            if not (folder / f"{cut.name}.wav").is_file():
-                return False
-            for frame in cut.frames:
-                for layout in ("wide", "portrait"):
-                    if not (folder / f"{cut.name}-{layout}-{frame}.webp").is_file():
-                        return False
-    return (folder / "LICENSE").is_file()
+    return {**book, "films": films, "initialFilm": initial_film}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    render = parser.add_mutually_exclusive_group()
+    render.add_argument(
+        "--film",
+        choices=TAPES,
+        metavar="KEY",
+        help="Render one film and its mixes. Find keys with python -m score.catalog.",
+    )
+    render.add_argument(
         "--originals",
         type=Path,
         nargs="?",
         const=True,
         metavar="REPO",
-        help="Use bundled film sources or supply a trusted upstream checkout.",
+        help="Render all films from bundled sources or a trusted upstream checkout.",
     )
     args = parser.parse_args()
     target = Path("rehearsals/tapes.html")
-    if args.originals:
-        originals(
-            None if args.originals is True else args.originals, target.parent / "originals"
-        )
-    publish(target, page("tapes", player(have_originals(target.parent / "originals"))))
+    folder = target.parent / "originals"
+    if args.film or args.originals:
+        root = args.originals if isinstance(args.originals, Path) else None
+        originals(root, folder, film=args.film)
+    publish(target, page("tapes", player(folder, args.film)))
     print(target.resolve().as_uri())
