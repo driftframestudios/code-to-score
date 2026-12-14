@@ -5,11 +5,13 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from score import suggestion as music
+from score.inference import replies
 from score.session_store import ORIGINAL, head, keep, read, session, stage
 
 
 def load_tests(loader, tests, pattern):
     tests.addTests(doctest.DocTestSuite(music))
+    tests.addTests(doctest.DocTestSuite(replies))
     return tests
 
 

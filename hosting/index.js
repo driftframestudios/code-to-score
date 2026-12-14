@@ -33,7 +33,17 @@ for (const [name, digest] of Object.entries(inventory)) {
 if (!files.has("/index.html") || !files.has("/release.json")) {
   throw new Error("The studio entry or release marker is missing.");
 }
-files.set("/", files.get("/index.html"));
+// Redirect only names in the published inventory. Keep API requests and audio ranges separate.
+const redirects = new Map();
+for (const [source, address] of Object.entries(require("./routes.json"))) {
+  if (!source.endsWith(".html") || !files.has(source) || files.has(address) ||
+      !/^\/(?:[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*)?$/.test(address) || address.startsWith("/api/")) {
+    throw new Error("Check the page addresses in this Node ZIP.");
+  }
+  files.set(address, files.get(source));
+  redirects.set(source, address);
+  if (address !== "/") redirects.set(address + "/", address);
+}
 const { studioRelay } = require("./package.json");
 const relay = studioRelay && require("./relay.js").musicRelay(studioRelay);
 const revision = require("./site/release.json").revision ?? "local build";
@@ -46,6 +56,11 @@ const server = createServer((req, res) => {
   if (relay && req.url.startsWith("/api/")) return relay(req, res);
   if (req.method !== "GET" && req.method !== "HEAD") return res.writeHead(405, { Allow: "GET, HEAD" }).end();
   const key = req.url.split("?")[0];
+  const address = redirects.get(key);
+  if (address) {
+    const location = address + req.url.slice(key.length);
+    return res.writeHead(308, { Location: location, "Cache-Control": "no-store" }).end();
+  }
   const file = files.get(key);
   if (!file) return res.writeHead(404).end();
   const { path, size, type } = file;

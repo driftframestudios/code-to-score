@@ -32,6 +32,12 @@ Both parts now use House. The original assigned Two-step to bass. Restore the ex
 | Assignment | Check each part in the credits, then compare its attack with the stable neighbor. A shared owner receives one request for that ensemble. |
 | Recovery | Change a step during generation. Verify the new call stays audible. Cancel and retry. A failed soundcheck must preserve the saved selection. |
 
+## Separate startup from inference
+
+A browser launch, a page load and a model reply each have a different check. Start with the printed address. Request that exact loopback URL while the server runs. A browser error alongside a working player calls for a manual tab or `--no-browser`. A refused connection calls for the startup message and selected port. Once the instrument appears, compare the runner listing and the approved test bar.
+
+For a launcher change, simulate a declined desktop request and verify that the correct address remains available. On a second port, try the player with the runner idle. Keep the model check for work that reaches the runner.
+
 ## Finish the rehearsal
 
 Use the nearest check that could expose the mistake. Cross into the browser when a control, an audio buffer or a stale tab owns the effect. Run the suite before submitting shared gateway changes. Report fixture and live evidence separately. Preserve only the commands, public model names where appropriate, limits and musical results. Keep raw responses, private briefs, machine paths and recordings outside Git.

@@ -9,11 +9,12 @@ import zlib
 from pathlib import Path
 from unittest.mock import patch
 
-from score import compact, identity, reading
+from score import compact, identity, reading, routes
 
 
 def load_tests(loader, suite, pattern):
     suite.addTests(doctest.DocTestSuite(compact))
+    suite.addTests(doctest.DocTestSuite(routes))
     return suite
 
 

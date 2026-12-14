@@ -560,7 +560,7 @@
     if (bassline) query.set("bassline", bassline);
     const mute = voices.map((id) => (input(id).checked ? "0" : "1")).join("");
     if (mute !== "00000") query.set("mute", mute);
-    el("mix-link").setAttribute("href", "freeplay.html?" + query);
+    el("mix-link").setAttribute("href", studioPage("freeplay.html") + "?" + query);
     if (embedded)
       parent.postMessage(
         { kind: "studio-mix", query: query.toString() },

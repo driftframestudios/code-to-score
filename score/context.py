@@ -9,6 +9,7 @@ from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from .briefs import BRIEFS, EXAMPLES
+from .inference.replies import RESULT_BYTES
 from .library import Library, examples
 from .orchestrator import Coordinator
 from .search import search
@@ -23,8 +24,6 @@ if TYPE_CHECKING:
 
 RETRIEVAL = ("lexical", "hybrid")
 
-# Bytes of compact UTF-8, including space for the answer. No tokenizer assumption.
-RESULT_BYTES = 256
 PREFERENCES = ("space", "motion")
 
 

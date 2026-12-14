@@ -1,6 +1,6 @@
 """Report bounded causes without sharing provider bodies."""
 
-from enum import StrEnum
+from enum import Enum, StrEnum, unique
 
 
 class Problem(StrEnum):
@@ -17,17 +17,48 @@ class Problem(StrEnum):
     COOLING = "The local runner needs a pause before its next attempt."
 
 
+@unique
+class Refusal(Enum):
+    """Each reason has a stable identifier and a recovery step safe to display."""
+
+    INCOMPLETE = Problem.REPLY, "Request a complete reply."
+    TOO_LARGE = Problem.REPLY, "Request a shorter reply."
+    MALFORMED = Problem.REPLY, "Request a single JSON object."
+    DUPLICATE = Problem.REPLY, "Choose one value for each parameter."
+    BAR = Problem.REPLY, "Use a whole bar number."
+    FIELDS = Problem.REPLY, "Choose one value for each requested field."
+    CHOICE = Problem.REPLY, "Choose from the available musical options."
+    SOUND = (
+        Problem.REPLY,
+        "Check the source bar, level and attack against the allowed values.",
+    )
+    SOURCE = Problem.REPLY, "Choose a source in the current selection."
+    RHYTHM = Problem.STALE, "The rhythm changed. Review the example before playing it."
+    SELECTION = Problem.STALE, "Choose an indexed arrangement."
+
+    def error(self) -> "ReplyError":
+        """Create a fresh exception so each failure owns its traceback."""
+        return ReplyError(self)
+
+
+class ReplyError(ValueError):
+    def __init__(self, refusal: Refusal):
+        self.refusal = refusal
+        self.problem, message = refusal.value
+        self.code = self.problem.name.lower()
+        self.reason = refusal.name.lower()
+        super().__init__(message)
+
+
 class Unavailable(RuntimeError):
-    def __init__(self, problem: Problem):
+    def __init__(self, problem: Problem | Refusal):
+        self.reason = None
+        if isinstance(problem, Refusal):
+            self.reason = problem.name.lower()
+            problem = problem.value[0]
         self.problem = problem
+        self.code = problem.name.lower()
         super().__init__(problem.value)
-
-
-def unique(pairs):
-    fields = dict(pairs)
-    if len(fields) != len(pairs):
-        raise Unavailable(Problem.REPLY)
-    return fields
 
 
 def local(row):

@@ -8,6 +8,7 @@ import numpy as np
 
 from .band import event, kit, strum
 from .export import encode, page, pcm, publish
+from .inference.replies import choice_schema, read_choices
 from .library import examples
 from .reference.instruments import bass, glass
 from .reference.lesson import RATE, STEP_SAMPLES
@@ -165,22 +166,11 @@ async def arrange(lane, raw):
         s: DENSITY[recipe]
         for s, recipe in zip(SECTIONS, BRIEFS[data["direction"]], strict=True)
     }
-    schema = {
-        "type": "object",
-        "properties": {s: {"type": "string", "enum": list(allowed[s])} for s in SECTIONS},
-        "required": list(SECTIONS),
-        "additionalProperties": False,
-    }
+    schema = choice_schema(allowed)
     result = await lane.run(
         [("system", instructions), ("human", json.dumps(data, ensure_ascii=False))], schema
     )
-    form = json.loads(result.content, object_pairs_hook=_distinct)
-    if (
-        type(form) is not dict
-        or set(form) != set(SECTIONS)
-        or any(type(v) is not str or v not in allowed[k] for k, v in form.items())
-    ):
-        raise ValueError("Choose one recipe per section.")
+    form = read_choices(result.content, schema)
     return [form[key] for key in SECTIONS]
 
 

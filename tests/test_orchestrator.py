@@ -82,6 +82,13 @@ class Arranger(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             keep(self.db, "quiet", 0, "player")
 
+    async def test_oversize_utf8_reply_spends_one_attempt(self):
+        replies = iter(["é" * 128 + "a", "spare"])
+        async with Coordinator(self.db, propose_raw=lambda _: next(replies)) as owner:
+            result = await owner.run(self.request)
+        self.assertEqual((result.stage, result.status), ("validation", "rejected"))
+        self.assertEqual(next(replies), "spare")
+
     async def test_find_the_stop_while_the_original_keeps_playing(self):
         answers = iter(['{"source_bar": 49}', ' { "source_bar" :49} '])
 

@@ -30,6 +30,10 @@ uv run --locked python -B -m unittest discover -s tests -p test_search.py -v
 
 The first example expects `[6]` and reports `[0]`. Both queries still match once. Restore the query and rerun. If both edits pass, check that the test output names the function. Register the module with `doctest.DocTestSuite` in its [test file](../../../tests/test_search.py). Keep a single discovery route.
 
+## Test a refusal the next agent can count
+
+Keep a valid neighbor in the example. In [the reply check](../../../score/inference/replies.py), a step of `1` passes and `true` produces `reply choice` even though Python considers them equal. Change only the boolean to `1`. The expected refusal line should disappear. Run `uv run --locked python -B -m unittest discover -s tests -p test_suggestion.py -v`, then restore and repeat. Assert the code and reason in automation. Review the musician’s recovery message separately. Use a synthetic value when checking what appears in a log.
+
 ## Hand off a prediction
 
 Give a second reviewer the starting score, the one input to change and a nearby event to preserve. Ask them to predict the result before reading your observation. For the [Encore figure](../../../runbooks/arrange.md), a change to one chord index can leave the note count and pitch set intact. Compare the fourth and fifth pitches. If the prediction holds in Python and the sound still differs, follow the direct note and its echo into the mix. A passing example establishes the local decision. It takes a playback comparison to check the listener’s result.

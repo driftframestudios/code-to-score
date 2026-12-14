@@ -1,5 +1,7 @@
 # Window Seat
 
+[Start the whole studio](../README.md#run-the-studio-locally) or use the commands below to build Window Seat on its own.
+
 Play the complete arrangement with **Play from start**. To work on one phrase, choose its section and switch **Song** to **Loop**. Tap either bar in a pair to select both. Each pair shares a rhythm across two chords. Press **Play** to audition the selected passage.
 
 ```sh

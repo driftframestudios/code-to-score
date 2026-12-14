@@ -29,7 +29,7 @@ section {
 #tapes button {
   --tape: var(--mint);
   position: relative;
-  padding: 17px 12px 14px;
+  grid-template-rows: 33% 38% 29%;
   color: var(--ink);
   text-align: left;
   background: linear-gradient(var(--ink) 7px, var(--tape) 7px);
@@ -47,7 +47,7 @@ section {
 #tapes button[aria-pressed="true"]::after {
   content: "✓";
   position: absolute;
-  top: 12px;
+  top: 8%;
   right: 8px;
   background: var(--ink);
   color: var(--paper);
@@ -56,20 +56,21 @@ section {
   line-height: 24px;
   text-align: center;
 }
-#tapes strong { display: block; font-size: clamp(18px, 1.8vw, 24px); letter-spacing: -.04em; }
+#tapes button > * { margin-inline: 6%; }
+#tapes strong { padding-top: 3%; font-size: clamp(13px, 10cqi, 24px); letter-spacing: -.04em; line-height: 1.1; }
 #tapes span, .row, #change, label { font: 700 15px/1.35 var(--mono); }
+#tapes span { font-size: clamp(12px, 7.8cqi, 16px); line-height: 1.1; }
 #tapes i {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 11px 0;
-  padding: 6px;
+  padding: 2.2%;
   border-radius: 10px;
   background: linear-gradient(var(--ink) 46%, var(--paper) 46% 54%, var(--ink) 54%);
 }
 #tapes i::before, #tapes i::after {
   content: "";
-  width: clamp(36px, 4vw, 46px);
+  width: 22%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(var(--ink) 0 30%, transparent 31% 48%, var(--paper) 49% 62%, transparent 63%),
@@ -206,13 +207,20 @@ dialog > button { margin: 20px 10px 0 0; }
   #shelf { padding: 8px; }
   #shelf h2 { display: none; }
   #tapes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
-  #tapes button { padding: 10px 2px 3px; text-align: center; border: 2px solid; }
+  #tapes button { text-align: center; border-width: 2px; background: var(--tape); }
   #tapes button[aria-pressed="true"] { outline-width: 2px; }
-  #tapes button[aria-pressed="true"]::after { top: 52%; left: 50%; translate: -50% -50%; width: 18px; line-height: 18px; background: var(--paper); color: var(--ink); }
-  #tapes strong { font-size: clamp(13px, 3vw, 18px); }
-  #tapes i { margin: 3px; padding: 1px; }
-  #tapes i::before, #tapes i::after { width: 23px; }
-  #tapes span { font-size: 12px; }
+  #tapes button[aria-pressed="true"]::after {
+    top: 52%;
+    left: 50%;
+    translate: -50% -50%;
+    width: 1.25em;
+    line-height: 1.25;
+    font-size: clamp(11px, 13cqi, 18px);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  #tapes strong, #tapes span { margin-inline: 1%; }
+  #tapes strong { padding-top: 1%; font-size: clamp(12px, 13cqi, 20px); }
   .stack { gap: 16px; }
   .readings { display: grid; margin-top: 14px; gap: 1px; }
   .readings span { font-size: 13px; }

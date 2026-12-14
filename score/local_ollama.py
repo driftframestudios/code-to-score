@@ -1,7 +1,6 @@
 """Coordinate bounded local inference and adapt Ollama’s native chat API."""
 
 import asyncio
-import json
 import os
 from contextlib import asynccontextmanager, contextmanager
 from math import ceil
@@ -11,12 +10,11 @@ import httpx
 from langchain_ollama import ChatOllama
 from langsmith import tracing_context
 
-from .context import RESULT_BYTES
 from .inference.models import RUNTIMES
-from .inference.protocol import Problem, Unavailable
+from .inference.protocol import Problem, Refusal, ReplyError, Unavailable
 from .inference.protocol import local as _local
-from .inference.protocol import unique as _unique
 from .inference.providers import Compatible, Provider, candidates, client_for, read
+from .inference.replies import RESULT_BYTES, check_size, provider_object, read_choices
 
 URL = "http://127.0.0.1:11434"
 CONTEXT, OUTPUT = 2048, 96
@@ -68,8 +66,8 @@ class _Wire(httpx.AsyncBaseTransport):
                 data.extend(block)
         finally:
             await response.aclose()
-        body = json.loads(data.decode(), object_pairs_hook=_unique)
-        if type(body) is not dict or "error" in body:
+        body = provider_object(data)
+        if "error" in body:
             raise Unavailable(Problem.REPLY)
         if not _local(body):
             raise Unavailable(Problem.IDENTITY)
@@ -86,10 +84,9 @@ class _Wire(httpx.AsyncBaseTransport):
             or body.get("done_reason") != "stop"
             or message.get("role") != "assistant"
             or message.get("tool_calls")
-            or type(message.get("content")) is not str
-            or len(message["content"].encode()) > RESULT_BYTES
         ):
-            raise Unavailable(Problem.REPLY)
+            raise Unavailable(Refusal.INCOMPLETE)
+        check_size(message.get("content"))
         prompt, output = body["prompt_eval_count"], body["eval_count"]
         if (
             type(prompt) is not int
@@ -161,6 +158,8 @@ def _provider_errors():
         yield
     except Unavailable:
         raise
+    except ReplyError as failure:
+        raise Unavailable(failure.refusal) from None
     except (TimeoutError, httpx.TimeoutException):
         raise Unavailable(Problem.DEADLINE) from None
     except (httpx.HTTPError, OSError):
@@ -169,17 +168,11 @@ def _provider_errors():
         raise Unavailable(Problem.REPLY) from None
 
 
-def _choice(content, schema):
+def _choice(content, schema, limit):
     """The studio asks for one flat JSON object of approved integer or string choices."""
     if schema is None:
         raise Unavailable(Problem.REPLY)
-    values = json.loads(content, object_pairs_hook=_unique)
-    options = schema["properties"]
-    if type(values) is not dict or values.keys() != options.keys():
-        raise Unavailable(Problem.REPLY)
-    for key, value in values.items():
-        if not any(type(value) is type(v) and v == value for v in options[key]["enum"]):
-            raise Unavailable(Problem.REPLY)
+    read_choices(content, schema, limit=limit)
 
 
 def _authorize(check):
@@ -294,11 +287,14 @@ class Lane:
         timing=None,
         check=None,
         limits=(CONTEXT, OUTPUT),
+        reply_bytes=RESULT_BYTES,
     ):
         context, output = limits
         if (
             type(context) is not int
             or type(output) is not int
+            or type(reply_bytes) is not int
+            or not 0 < reply_bytes <= RESULT_BYTES
             or not 0 < output <= OUTPUT
             or not output < context <= CONTEXT
         ):
@@ -329,7 +325,7 @@ class Lane:
                     measured,
                 )
                 if prompt is not None and self._validator:
-                    self._validator(reply.content, schema)
+                    self._validator(reply.content, schema, reply_bytes)
             guard()
             if timing is not None:
                 timing.update(queue=entered - start, **measured)
@@ -370,6 +366,7 @@ class ManagedLane(Lane):
             "malformed": 0,
         }
         self._outcome = "untried"
+        self._reason = None
         self._last_ms = None
 
     def stats(self):
@@ -385,6 +382,7 @@ class ManagedLane(Lane):
             pending=self._pending,
             last_ms=self._last_ms,
             last_outcome=self._outcome,
+            last_reason=self._reason,
             retry_after_ms=ceil(1000 * delay),
         )
 
@@ -416,6 +414,7 @@ class ManagedLane(Lane):
             self._counts["cancelled"] += 1
             if entered is not None:
                 self._outcome = "cancelled"
+                self._reason = None
             raise
         except Unavailable as error:
             problem = error.problem
@@ -426,6 +425,7 @@ class ManagedLane(Lane):
                 self._counts["malformed"] += 1
             if entered is not None:
                 self._outcome = problem.name.lower()
+                self._reason = error.reason
                 if problem in (Problem.OFFLINE, Problem.DEADLINE):
                     self._streak += 1
                     if self._streak >= 2:
@@ -434,7 +434,8 @@ class ManagedLane(Lane):
             raise
         else:
             self._counts["succeeded"] += 1
-            self._outcome = "reply" if inference else "ready"
+            self._outcome = "answered" if inference else "ready"
+            self._reason = None
             if inference:
                 self._streak = 0
                 self._retry_at = None

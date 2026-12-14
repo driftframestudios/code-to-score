@@ -58,6 +58,7 @@
 
   const shelf = song.form.map(([bar, title], index) => {
     const key = document.createElement("button");
+    key.className = "cassette";
     const name = document.createElement("strong");
     const reel = document.createElement("i");
     const label = document.createElement("span");

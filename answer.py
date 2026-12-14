@@ -14,8 +14,8 @@
 
 import argparse
 import asyncio
-import json
 import sqlite3
+from collections.abc import Mapping
 from contextlib import closing
 from pathlib import Path
 from time import monotonic
@@ -26,12 +26,14 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import RunnableLambda
 from langsmith import tracing_context
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from score.arrangement import window_seat
 from score.briefs import BRIEFS, EXAMPLES, SOURCES
 from score.export import publish
 from score.inference.models import selected
+from score.inference.protocol import Refusal, ReplyError
+from score.inference.replies import read_object
 from score.local_ollama import Lane, Unavailable
 from score.reference.duet import GUITAR
 from score.window_seat import rhythm
@@ -70,7 +72,7 @@ class Reply(BaseModel):
 def validate(brief: str, matches: list[Document], proposal: Reply) -> dict:
     bar = proposal.source_bar
     if bar not in SOURCES or bar not in {doc.metadata["bar"] for doc in matches}:
-        raise ValueError("Choose a source in the current selection.")
+        raise Refusal.SOURCE.error()
     slots = rhythm(bar).plucks
     if (
         brief not in BRIEFS
@@ -81,7 +83,7 @@ def validate(brief: str, matches: list[Document], proposal: Reply) -> dict:
             "push": 5 in slots or 6 in slots,
         }[brief]
     ):
-        raise ValueError("The rhythm changed. Review the example before playing it.")
+        raise Refusal.RHYTHM.error()
     return {
         "source": bar,
         "slots": slots,
@@ -94,26 +96,19 @@ def identity():
     return asyncio.run(Lane(selected()).run(seconds=5))
 
 
-def read_reply(result):
-    message = result["raw"]
-    text = message.content
-    if (
-        not isinstance(text, str)
-        or len(text.encode()) > 1024
-        or message.response_metadata.get("done_reason") != "stop"
-    ):
-        raise ValueError("Request a complete reply.")
-
-    def unique(pairs):
-        fields = dict(pairs)
-        if len(fields) != len(pairs):
-            raise ValueError("Choose one value for each parameter.")
-        return fields
-
-    raw = json.loads(text, object_pairs_hook=unique)
-    if type(raw) is not dict or type(raw.get("source_bar")) is not int:
-        raise ValueError("Use a whole bar number.")
-    return Reply.model_validate(raw)
+def read_reply(result) -> Reply:
+    """Keep the model's words private and give evaluators a reason they can count."""
+    message = result.get("raw") if isinstance(result, Mapping) else None
+    metadata = getattr(message, "response_metadata", None)
+    if not isinstance(metadata, Mapping) or metadata.get("done_reason") != "stop":
+        raise Refusal.INCOMPLETE.error()
+    raw = read_object(getattr(message, "content", None), limit=1024)
+    if type(raw.get("source_bar")) is not int:
+        raise Refusal.BAR.error()
+    try:
+        return Reply.model_validate(raw)
+    except ValidationError:
+        raise Refusal.SOUND.error() from None
 
 
 def suggest(brief, local):
@@ -135,7 +130,7 @@ def suggest(brief, local):
 
     def arrange(docs):
         if not docs:
-            raise ValueError("Choose an indexed arrangement.")
+            raise Refusal.SELECTION.error()
 
         def choose(formatted):
             if not local:
@@ -165,9 +160,7 @@ def suggest(brief, local):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("brief", choices=BRIEFS)
-    parser.add_argument(
-        "--local", action="store_true", help="ask the selected local model"
-    )
+    parser.add_argument("--local", action="store_true", help="ask the selected local model")
     args = parser.parse_args()
     name = "local" if args.local else "example"
     target = Path("rehearsals") / f"{name}-{args.brief}.html"
@@ -177,8 +170,9 @@ def main():
         elapsed = monotonic() - started
         content = window_seat(proposal=proposal)
         publish(target, content)
-    except Unavailable as error:
-        parser.exit(1, f"{error.problem.value} The original still plays.\n")
+    except (ReplyError, Unavailable) as error:
+        tag = f"{error.code}.{error.reason}" if error.reason else error.code
+        parser.exit(1, f"[{tag}] {error} The original still plays.\n")
     except KeyboardInterrupt:
         parser.exit(
             130, "Request cancelled. Open the original Window Seat to keep playing.\n"

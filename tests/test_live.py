@@ -10,6 +10,22 @@ from score import launcher, live
 
 
 class LocalRunner(unittest.TestCase):
+    def test_a_declined_mac_launch_leaves_the_selected_port_ready_to_copy(self):
+        url = "http://127.0.0.1:8766/"
+        with (
+            patch.object(launcher.sys, "platform", "darwin"),
+            patch.object(launcher.subprocess, "run") as launch,
+            patch("builtins.print") as notice,
+        ):
+            launch.return_value.returncode = 1
+            launcher.open_studio(url)
+            self.assertEqual(launch.call_args.args[0], ["/usr/bin/open", url])
+            self.assertIn(url, notice.call_args.args[0])
+            notice.reset_mock()
+            launch.return_value.returncode = 0
+            launcher.open_studio(url)
+            notice.assert_not_called()
+
     def test_reuse_a_running_service_and_reap_only_our_own_child(self):
         with (
             patch.dict(launcher.os.environ, {"OLLAMA_API_KEY": "", "OLLAMA_ORIGINS": "*"}),
@@ -62,6 +78,12 @@ class LiveStudio(unittest.IsolatedAsyncioTestCase):
             return await route.handler(request)
 
         self.assertIsInstance(await visit("GET", "/"), web.FileResponse)
+        legacy = await visit("GET", "/duet.html?call=136&palette=Halo")
+        self.assertEqual(
+            (legacy.status, legacy.headers["Location"]),
+            (308, "/duet?call=136&palette=Halo"),
+        )
+        self.assertIsInstance(await visit("GET", "/duet"), web.FileResponse)
         with self.assertRaises(web.HTTPNotFound):
             await visit("GET", "/preview.wav")
         headers = {"Content-Type": "application/json"}

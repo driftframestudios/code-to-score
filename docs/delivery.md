@@ -20,6 +20,10 @@ Open `rehearsals/delivery/site/index.html`. For a second build use a fresh desti
 
 The portable studio plays rule-based replies and recorded examples. Start the local studio to use the model and [inspect a request](../score/diagnostics.md). On a phone, check that a swipe across the service blueprint moves between stages while the page scrolls vertically.
 
+## Share a link
+
+In the local server and Node ZIPs, copy the browser address. For example, `/freeplay?call=136` opens the instrument with its rhythm and `/score/duet` opens its notes. Older links such as `/freeplay.html?call=136` redirect to the same music. The server resolves only the pages in the build. The offline ZIP, static preview and standalone Worker build keep file links such as `seven.html`.
+
 ## Upload one reviewed build to GoDaddy
 
 Make a clean checkout of the approved commit. Use an empty directory outside the checkout or inside the ignored `rehearsals/` tree.
@@ -33,8 +37,8 @@ shasum -a 256 -c SHA256SUMS
 For public link previews, include `--origin` with the final HTTPS site root when building. Without it the artwork and icons travel with the studio and the public address stays unset.
 
 1. Extract `studio-node.zip` in an empty folder. At its root, run `npm ci --omit=dev`, `npm run build` and `npm start`. The build checks every packaged asset against its digest. With PORT unset open http://localhost:3000/release.json and compare the full revision with `git rev-parse HEAD` in the source checkout. An ordinary local build reports a null revision.
-2. In Node Hosting choose the Node 22 runtime and upload **studio-node.zip** directly to Preview. Keep `package.json`, `index.js`, `.airo/config.json` and `site/` at the ZIP root. The platform supplies PORT. The server has zero runtime dependencies outside Node. It uses no database, schema setup, model service or application secrets. There is one ZIP for first install and updates.
-3. Confirm the build log reports verified files and the runtime log names the listening port and revision. If the dashboard retains a previous app’s commands, choose `npm run build` and `npm start`. Open the Preview root in a new tab. Check `/release.json`, open Developer docs, play a listening example and reload `/arpeggio.html` directly. Choose Arpeggio, press Play and change Direction to Down. Listen for the descending notes on the next bar.
+2. In Node Hosting choose the Node 22 runtime and upload **studio-node.zip** directly to Preview. Keep `package.json`, `index.js`, `routes.json`, `inventory.json`, `.airo/config.json` and `site/` at the ZIP root. The server has zero runtime dependencies outside Node. This rules-only package runs with the port supplied by the host. The [signed AI relay](cloudflare.md#when-the-node-host-receives-the-api-request) uses a separate ZIP and one secret in the host environment. There is one ZIP for first install and updates.
+3. Confirm the build log reports verified files and the runtime log names the listening port and revision. If the dashboard retains a previous app’s commands, choose `npm run build` and `npm start`. Open the Preview root in a new tab. Check `/release.json`, open Developer docs, play a listening example and reload `/arpeggio` directly. Choose Arpeggio, press Play and change Direction to Down. Listen for the descending notes on the next bar.
 4. After publication repeat the check on the final domain. Keep the previous Node ZIP and checksum. For rollback, upload that exact archive and check its earlier revision. Browser storage belongs to its origin. Preview and the final domain can show different saves.
 
 A successful clean extraction establishes the local result. Record the Preview revision and playback check separately once the host receives the ZIP.

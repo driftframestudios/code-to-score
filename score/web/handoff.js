@@ -231,7 +231,7 @@ function registerTake(read, pause) {
         message.textContent = "Free Play is taking longer than usual. Wait or try again.";
         retry.hidden = false;
       }, 5000);
-      frame.src = "freeplay.html?" + query;
+      frame.src = studioPage("freeplay.html") + "?" + query;
       stage.append(frame);
     }
     retry.onclick = connect;

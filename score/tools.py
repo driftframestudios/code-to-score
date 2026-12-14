@@ -10,6 +10,8 @@ from types import MappingProxyType
 
 from . import suggestion
 from .briefs import SOURCES
+from .inference.protocol import Refusal
+from .inference.replies import RESULT_BYTES, check_size
 from .motifs import BOOK, Motif, pick
 from .session_store import Proposal, change, read, require_current
 from .window_seat import BAR, LENGTH, rhythm
@@ -55,7 +57,7 @@ TOOLS = MappingProxyType(
         "read_selection": Tool("read", type(None), tuple, 8, 1, _selection),
         "find_phrase": Tool("read", type(None), tuple, 2, 4, suggestion.matches),
         "transpose": Tool("sketch", Transpose, Motif, 8, 1, _transpose),
-        "answer": Tool("draft", Answer, Proposal, 256, 1, suggestion.propose),
+        "answer": Tool("draft", Answer, Proposal, RESULT_BYTES, 1, suggestion.propose),
         "preview": Tool(
             "listen", type(None), bytes, LENGTH * BAR * 4 + 44, 30, suggestion.render
         ),
@@ -160,8 +162,9 @@ class Tools:
         elif name == "answer":
             self.draft = None
             raw = argument.raw
-            if argument.finish != "stop" or type(raw) is not str or len(raw) > tool.limit:
-                raise ValueError("Request a complete reply up to 256 bytes.")
+            if argument.finish != "stop":
+                raise Refusal.INCOMPLETE.error()
+            check_size(raw, limit=tool.limit)
             source = suggestion.source(req, self.found, raw)
             args = (req, score, self.found, raw)
         else:

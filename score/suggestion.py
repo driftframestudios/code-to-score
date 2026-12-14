@@ -8,6 +8,8 @@ from time import monotonic
 
 from .briefs import BRIEFS, EXAMPLES, SOURCES
 from .export import publish
+from .inference.protocol import Refusal
+from .inference.replies import read_object
 from .session import ROOT, audition, differences
 from .session_store import (
     Proposal,
@@ -49,14 +51,15 @@ def recorded(request: Request) -> str:
 
 def source(request: Request, eligible: tuple[int, ...], raw: str) -> int:
     """Admit one complete object. Keep duplicate fields visible until validated."""
-    if type(raw) is not str or len(raw) > 256 or len(raw.encode()) > 256:
-        raise ValueError("Request one short answer.")
-    pairs = json.loads(raw, object_pairs_hook=tuple)
-    match pairs:
-        case (("source_bar", bar),) if type(pairs) is tuple and type(bar) is int:
-            if bar in matches(request) and bar in eligible:
-                return bar
-    raise ValueError("Choose one whole source bar from the current matches.")
+    fields = read_object(raw)
+    if fields.keys() != {"source_bar"}:
+        raise Refusal.FIELDS.error()
+    bar = fields["source_bar"]
+    if type(bar) is not int:
+        raise Refusal.BAR.error()
+    if bar not in eligible or bar not in matches(request):
+        raise Refusal.SOURCE.error()
+    return bar
 
 
 def propose(request: Request, score: Score, matches: tuple[int, ...], raw: str) -> Proposal:

@@ -14,6 +14,7 @@ from time import monotonic
 
 from . import suggestion
 from .export import publish
+from .inference.replies import check_size
 from .session_store import Proposal, head, session
 from .tools import Answer, Grants, Tools
 
@@ -256,8 +257,9 @@ class _Turn:
             self.enter("validation")
             answer = reply if type(reply) is Answer else Answer(reply)
             raw = answer.raw
-            if answer.finish != "stop" or type(raw) is not str or len(raw) > 256:
+            if answer.finish != "stop" or type(raw) is not str:
                 raise _Stop("rejected")
+            check_size(raw)
             try:
                 # Preserve duplicate fields and distinguish arrays from objects.
                 key = ("json", repr(json.loads(raw, object_pairs_hook=tuple)))

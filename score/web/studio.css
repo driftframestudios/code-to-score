@@ -60,7 +60,7 @@ main > aside small,
   margin: 21px 0 23px;
   box-shadow: 0 5px currentColor;
   transform: rotate(-3deg);
-  padding: 10px 12px 0;
+  grid-template-rows: 34% 45% 21%;
 }
 .sticker,
 .wheels,
@@ -73,7 +73,8 @@ main > aside small,
   align-items: center;
 }
 .sticker {
-  font-size: clamp(15px, 1.2vw, 21px);
+  margin-inline: 5%;
+  font-size: 9cqi;
   font-weight: 650;
   letter-spacing: -0.03em;
   justify-content: space-between;
@@ -87,7 +88,7 @@ main > aside small,
 .wheels {
   border-radius: 40px;
   background: var(--ink);
-  margin: 11px 0;
+  margin-inline: 5%;
   justify-content: space-between;
   padding: 6px;
 }
@@ -106,9 +107,9 @@ main > aside small,
   border-radius: 3px;
 }
 .notch {
-  margin: auto;
+  margin: auto auto 0;
   width: 69%;
-  height: 20px;
+  height: 80%;
   clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
   background: var(--ink);
 }

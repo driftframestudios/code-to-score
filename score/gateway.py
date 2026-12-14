@@ -8,6 +8,8 @@ from time import monotonic
 from .briefs import BRIEFS
 from .context import compact
 from .inference.models import Model, selected
+from .inference.protocol import ReplyError
+from .inference.replies import choice_schema
 
 
 def messages(content: dict) -> list[tuple[str, str]]:
@@ -44,17 +46,12 @@ def schema(bars: tuple[int, ...]) -> dict:
     """
     if not bars:
         raise ValueError("Select a phrase the project can use.")
-    return {
-        "type": "object",
-        "properties": {"source_bar": {"type": "integer", "enum": list(bars)}},
-        "required": ["source_bar"],
-        "additionalProperties": False,
-    }
+    return choice_schema({"source_bar": bars})
 
 
 async def audition(selection, packet, lane, *, measurements=None):
     """Route the selected bars through the same score checks as a recorded take."""
-    from .local_ollama import Problem, Unavailable
+    from .local_ollama import Unavailable
     from .suggestion import source
 
     async def choose(content, check):
@@ -65,8 +62,8 @@ async def audition(selection, packet, lane, *, measurements=None):
         start = monotonic()
         try:
             source(packet.request, bars, received.content)
-        except ValueError:
-            raise Unavailable(Problem.REPLY) from None
+        except ReplyError as failure:
+            raise Unavailable(failure.refusal) from None
         if measurements is not None:
             measurements["validation"] = monotonic() - start
         return received.content
