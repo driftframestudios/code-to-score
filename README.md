@@ -34,6 +34,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Afterglow | Play all three Super Reel edits, isolate a voice and fade in wobble, shoegaze or glitch. | [Score and sound palette](score/afterglow.md) |
 | Double Take | Reorder a gate and delay, patch an instrument and hear how long its echoes last. | [Structural patterns](score/patchbay.md) |
 | Who gets the fill? | Route one trigger to a bass, pad or rest and restore the previous arrangement. | [Behavioral patterns](score/routing.md) |
+| Build an instrument | Replace a lead or a whole family, then hear which settings two copies share. | [Creational patterns](score/families.md) |
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
 | Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
 | Motif and order | Audition a melody as a queue or a stack. Follow each note out of the deque. | [Lists and cubes](score/selector.md) · [Python and Java](docs/deques.md) |

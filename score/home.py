@@ -14,6 +14,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "families": (
+        "Build an instrument",
+        "Replace a lead or a whole family, then hear which settings two copies share.",
+    ),
     "routing": (
         "Who gets the fill?",
         "Route one trigger to a bass, pad or rest and restore the previous arrangement.",

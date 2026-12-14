@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two studios, one chord · Code to Score</title>
+<style>/* style */</style>
+<header><div class="bar"><div class="brand"><i></i>Code to Score</div><button id="play" class="primary">Play both</button><button id="stop">Stop</button></div></header>
+<main>
+<!-- instruments -->
+<h1>Two studios, one chord</h1>
+<p class="lede">Play F♯maj7 up and back. Change B, then try sharing a control with A.</p>
+<div id="studios"></div>
+<div class="bench">
+<section>
+<h2>Shape studio B</h2>
+<div class="choices">
+<label>Starting preset<select id="preset"><option>Plain</option><option>Afterglow</option></select></label>
+<label>Replace<select id="replace"><option>Whole family</option><option>Lead only</option></select></label>
+<label>Build through<select id="stage"><option>Dry voice</option><option selected>Attack</option><option>125 ms echo</option></select></label>
+</div>
+<div class="actions">
+<button id="copy">Copy A to B</button>
+<label><input id="link" type="checkbox">Share attack on copy</label>
+<label><input id="clock" type="checkbox">Share one clock</label><button id="restoreA">Restore A</button><button id="reset">Restore both</button>
+</div>
+<p id="report" role="status"></p>
+</section>
+<section class="ink">
+<h2>Inside the patch</h2>
+<label>Construction<select id="example"></select></label>
+<p id="explain"></p><pre id="code"></pre>
+</section>
+</div>
+</main>
+<template id="project"><section class="project">
+<h2><span></span><button></button></h2>
+<div class="notes"></div><p class="parts"></p>
+<label>Attack in milliseconds <b></b><input type="range" min="0" max="120" step="4"></label>
+<label>Tempo in quarter notes per minute <b></b><input type="range" min="70" max="154" step="1"></label>
+</section></template>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
