@@ -123,7 +123,7 @@
       (playing, message) => {
         el("play").textContent = playing ? "Pause" : "▶ Play";
         el("message").textContent = message || "Changing a setting restarts both parts together.";
-        if (playing) deck.draw(paint);
+        deck.draw(paint);
       },
       0,
       () => [],
