@@ -14,6 +14,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "atlas": (
+        "Note Atlas",
+        "Trace a note through a collection, find a missing ending and play a tree or a graph.",
+    ),
     "tapes": (
         "Film tapes",
         "Play a study from each film, compare alternate takes and move a part into a new meter.",

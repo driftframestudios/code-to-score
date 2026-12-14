@@ -53,6 +53,7 @@ def page(name, data):
     if name in (
         "routing",
         "tapes",
+        "atlas",
         "studio",
         "seven",
         "rack",
