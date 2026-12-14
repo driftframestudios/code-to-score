@@ -10,7 +10,7 @@ Open a complete song, play a section and change a part. A musician can reach the
 
 ## The first rehearsal
 
-Start with [One note early](../README.md#try-the-first-comparison). [#3](https://github.com/driftframestudios/code-to-score/issues/3) defines the editor's handoff and a second person's replay. Record the accepted source and the heard and visible cue. [#4](https://github.com/driftframestudios/code-to-score/issues/4) then brings that exact comparison to a local command. The [film inventory](pilots.md) gives later transfers the same starting point.
+Start with [One note early](../score/reference/README.md#repeat-the-comparison). [#3](https://github.com/driftframestudios/code-to-score/issues/3) defines the editor's handoff and a second person's replay. Record the accepted source and the heard and visible cue. [#4](https://github.com/driftframestudios/code-to-score/issues/4) then brings that exact comparison to a local command. The [film inventory](pilots.md) gives later transfers the same starting point.
 
 For the first interactive session, load **Window Seat**. Loop bars 9–10. Move the plucks one eighth earlier on the record and watch the source change from `(1, 4, 7)` to `(0, 3, 6)`. Both parts now strike together. Switch the second `if` to `elif` on a copy. The guitar takes the shared slots and the plucks disappear. Restore both parts. [Play the full arrangement](../score/README.md) or restore the original rhythm and try a different ending.
 
