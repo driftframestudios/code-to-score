@@ -42,6 +42,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Who plays next? | Route four phrases, wait for a duet and retry a snare edit. | [Play the queues](score/relay.md) |
 | Signal rack | Turn queue depth into a filter sweep and change the drum feel. | [Map a signal](score/modulation.md) |
 | Turnaround | Break a chord into notes and decide whether a rest spends a step. | [Iterator and chord](score/arpeggio.md) |
+| First note in | Hear when a streamed note is ready and when the whole phrase can start. | [Event stream](score/stream.md) |
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
 | Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
 | Motif and order | Audition a melody as a queue or a stack. Follow each note out of the deque. | [Lists and cubes](score/selector.md) · [Python and Java](docs/deques.md) |
