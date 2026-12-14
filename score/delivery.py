@@ -82,6 +82,8 @@ def archive(site, output, node):
         for item in sorted(site.rglob("*")):
             if item.is_file():
                 relative = item.relative_to(site).as_posix()
+                if node and relative == "_headers":
+                    continue  # Static asset instructions belong to the Worker only.
                 data = item.read_bytes()
                 write(("site/" if node else "") + relative, data)
                 if node:
@@ -106,7 +108,8 @@ def archive(site, output, node):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("rehearsals/delivery"))
-    parser.add_argument("--static-only", action="store_true", help="Build site/ only.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--static-only", action="store_true", help="Build site/ only.")
     parser.add_argument(
         "--origin", type=public_origin, help="HTTPS site root for public link previews."
     )
@@ -115,12 +118,18 @@ def main():
         action="store_true",
         help="Identify the clean Git checkout in release.json.",
     )
-    parser.add_argument(
+    modes.add_argument(
         "--cloudflare", action="store_true", help="Build the Workers AI site."
     )
+    modes.add_argument(
+        "--node-with-cloudflare",
+        action="store_true",
+        help="Build a hosted Node ZIP for same-origin /api/* Worker routes.",
+    )
     args = parser.parse_args()
-    if args.cloudflare:
-        args.static_only = True
+    hosted = args.cloudflare or args.node_with_cloudflare
+    if args.node_with_cloudflare and not args.origin:
+        parser.error("Give the HTTPS site root for the Worker route with --origin.")
     revision = review_revision() if args.release else None
     args.output.mkdir(parents=True, exist_ok=True)
     # A previous export can contain a musician's own recordings. Keep it intact.
@@ -130,19 +139,24 @@ def main():
     with TemporaryDirectory(dir=args.output) as tmp:
         stage = Path(tmp)
         site = stage / "site"
-        if args.cloudflare:
+        if hosted:
             from .cloud_music import write_catalog
 
             write_catalog()
-        build(site, args.origin, hosted=args.cloudflare)
+        build(site, args.origin, hosted=hosted)
         (site / "release.json").write_text(
             json.dumps({"revision": revision}) + "\n", encoding="utf8"
         )
-        if not args.static_only:
+        if args.node_with_cloudflare:
+            (stage / "worker-route.txt").write_text(
+                args.origin + "/api/*\n", encoding="ascii"
+            )
+        if not (args.static_only or args.cloudflare):
             sums = []
-            for kind in ("offline", "node"):
+            packages = ("node-ai",) if hosted else ("offline", "node")
+            for kind in packages:
                 target_zip = stage / f"studio-{kind}.zip"
-                digest = archive(site, target_zip, kind == "node")
+                digest = archive(site, target_zip, kind != "offline")
                 sums.append(f"{digest}  {target_zip.name}\n")
             (stage / "SHA256SUMS").write_text("".join(sums), encoding="ascii")
         if revision and review_revision() != revision:

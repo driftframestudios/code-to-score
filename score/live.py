@@ -9,6 +9,8 @@ from tempfile import TemporaryDirectory
 
 from .home import ROOMS
 from .identity import ASSETS
+from .inference.models import RUNTIMES
+from .launcher import local_runner
 from .reading import READINGS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,7 +73,15 @@ def application(site, lane, studio=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765, help="Studio loopback port")
+    parser.add_argument(
+        "--no-runner", action="store_true", help="Leave model servers to the user"
+    )
+    parser.add_argument(
+        "--no-browser", action="store_true", help="Print the studio address only"
+    )
     args = parser.parse_args()
+    if args.port in RUNTIMES.values():
+        parser.error("Choose a studio port separate from the model servers.")
     if not 1024 <= args.port <= 65535:
         parser.error("Choose a port between 1024 and 65535.")
     try:
@@ -94,7 +104,15 @@ def main():
             stdout=subprocess.DEVNULL,
             check=True,
         )
-        run(application(Path(work) / "rehearsals", studio.lane, studio))
+        app = application(Path(work) / "rehearsals", studio.lane, studio)
+        provider = None if args.no_runner else studio.lane.model.provider
+        with local_runner(provider):
+            try:
+                run(app, browser=not args.no_browser)
+            except OSError as exc:
+                sys.exit(
+                    f"Cannot serve the studio on {args.port}. Try another --port. {exc}"
+                )
 
 
 if __name__ == "__main__":

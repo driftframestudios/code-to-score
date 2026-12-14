@@ -50,6 +50,23 @@ npx --yes wrangler@4.173.1 deploy -c cloudflare/wrangler.jsonc
 
 Check `/release.json` against the reviewed commit. Open Free Play at the root and confirm that the record opens a second player inside an instrument. Ask for one arrangement, listen to its first answer and restore the previous mix. A comparison takes two model calls. Confirm that a missing sound returns 404. Keep a previous [Worker version for rollback](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/) and its matching assets. Keep the quota database and its binding intact across releases.
 
+## Serve the players from GoDaddy
+
+Use this setup when a Node host already serves your pages. The browser sends requests to its own HTTPS origin. Cloudflare intercepts just `/api/*` using a [Worker route](https://developers.cloudflare.com/workers/configuration/routing/routes/). The Node host keeps the home page, instruments, docs and samples. A [Worker Custom Domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) would give the whole hostname to the Worker.
+
+1. Check that the hostname serves the studio over HTTPS and its DNS record is proxied through Cloudflare. Choose one hostname for both pages and calls. Prepare your [own Worker configuration](../runbooks/cloudflare.md) with the correct account, name, rate limit and daily allowance.
+2. Replace the sample origin below. Build in a clean checkout. The command writes the hosted players, matching Worker catalog, upload ZIP, checksum and a route for review. Keep the installation settings outside Git.
+
+```sh
+uv run --locked python -m score.delivery --release --node-with-cloudflare --origin https://studio.example --output rehearsals/node-ai
+```
+
+3. In your ignored Wrangler config, set `routes` to an array containing the exact pattern in `worker-route.txt`. Preserve other routes you manage. For a dedicated API Worker omit `assets` and set `workers_dev` and `preview_urls` to false. For a transition from a full-site Worker, keep its assets and existing address through verification. Preserve the same Worker, Durable Object and daily allowance. Review the bindings in a dry run before publishing.
+4. Check the route before uploading. A GET to `/api/compose` should return 405 with a JSON error. A GET to `/release.json` should still show the Node host's revision. Upload **studio-node-ai.zip** using the [Node instructions](delivery.md#upload-one-reviewed-build-to-godaddy). Node needs only the platform port. All inference and budgeting run on Cloudflare.
+5. Check the new revision. In Free Play, ask for a short arrangement and check that the POST to `/api/compose` returns a musical answer. Listen and restore. The other rooms use `/api/duet`, `/api/arrange`, `/api/voicing` and `/api/compare`. Choose **Use rules** to keep playing if the API is unavailable.
+
+After the new page and its AI response work together, retire the old site by removing the assets binding and setting [`workers_dev` to false](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) in the same config. Redeploy and repeat the checks. For rollback, upload the prior Node ZIP and restore the matching Worker version and route settings. Keep the quota store.
+
 ## Control the allowance
 
 The default budget admits 100 model calls per UTC day across the studio. One [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) stores the day and count. A single SQL statement reserves both comparison calls together. If one place remains, a musician can still ask for a single reply. Failed or cancelled requests after reservation count toward the limit. A provider may finish an already dispatched call. Set `DAILY_CALLS` to `"0"` and redeploy to pause new inference while keeping the players available.

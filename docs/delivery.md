@@ -15,6 +15,7 @@ Open `rehearsals/delivery/site/index.html`. For a second build use a fresh desti
 | Preview on a static host | Run `uv run --locked python -m score.delivery --static-only --output rehearsals/preview` and publish only `rehearsals/preview/site/`. |
 | Offer AI arrangements in the browser | [Build the studio and Worker together](cloudflare.md). Web Audio plays the notes. Workers AI chooses from the musical settings. |
 | Use GoDaddy Node Hosting | Upload `studio-node.zip`. Its root contains package.json, index.js and site/. The Node 22 server uses built-in modules. |
+| Serve the studio on GoDaddy with Workers AI | Build the [Node ZIP for a routed Worker](cloudflare.md#serve-the-players-from-godaddy). Only the five AI paths need the Worker. |
 | Publish link previews | Add `--origin https://studio.example`, replacing the example with the approved HTTPS site root. The builder adds a canonical URL and a versioned 1200 × 630 social image. Local builds leave the host undecided. |
 
 The portable studio plays rule-based replies and recorded examples. Start the local studio to use the model and [inspect a request](../score/diagnostics.md). On a phone, check that a swipe across the service blueprint moves between stages while the page scrolls vertically.

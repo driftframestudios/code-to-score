@@ -39,8 +39,8 @@ function studio(cap) {
 
 test("The last daily place can play a single answer. A comparison needs two places.", async () => {
   const { env, counters } = studio(3);
-  const compare = () => respond(request("/compare", { omit: false }), env);
-  const single = () => respond(request("/compose", part), env);
+  const compare = () => respond(request("/api/compare", { omit: false }), env);
+  const single = () => respond(request("/api/compose", part), env);
   assert.equal((await compare()).status, 200);
   assert.equal((await compare()).status, 429);
   const finishes = await Promise.all([single(), single()]);
@@ -54,7 +54,9 @@ test("The last daily place can play a single answer. A comparison needs two plac
 test("A rejected request leaves the allowance available. A bad model reply costs one call.", async () => {
   const { env, counters } = studio(1);
   for (const [req, status] of [
-    [request("/compose", part, "https://elsewhere.example"), 403],
+    [request("/api/compose", part, "https://elsewhere.example"), 403],
+    [request("/api/models", part), 404],
+    [request("/api/compose?extra=1", part), 400],
     [request("/compose", { ...part, call: [2, 2] }), 400],
     [request("/compose", { ...part, brief: "x".repeat(2048) }), 413],
     [request("/unknown", part), 404],

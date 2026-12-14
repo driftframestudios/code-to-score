@@ -24,6 +24,9 @@ export class DailyBudget extends DurableObject {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (!env.ASSETS && !url.pathname.startsWith("/api/")) {
+      return new Response("Not found", { status: 404 });
+    }
     if (url.pathname === "/" && ["GET", "HEAD"].includes(request.method)) {
       url.pathname = "/index.html";
       return env.ASSETS.fetch(new Request(url, request));

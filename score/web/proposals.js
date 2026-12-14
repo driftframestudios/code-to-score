@@ -100,7 +100,7 @@ const proposals = (() => {
   async function request(path, body, signal) {
     let response;
     try {
-      response = await fetch(path, {
+      response = await fetch(hosted ? "/api" + path : path, {
         method: "POST",
         mode: "same-origin",
         redirect: "error",

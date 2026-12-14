@@ -76,7 +76,9 @@ async function choose(ai, instruction, evidence, choices) {
 
 export async function respond(request, env, deadlineMs = 15000) {
   const url = new URL(request.url);
-  if (!routes.has(url.pathname)) return reply({ code: "input" }, 404);
+  // Older studio tabs still use the original unprefixed paths on the full-site Worker.
+  const path = url.pathname.startsWith("/api/") ? url.pathname.slice(4) : url.pathname;
+  if (!routes.has(path)) return reply({ code: "input" }, 404);
   if (request.method !== "POST") return reply({ code: "input" }, 405);
   if (request.headers.get("origin") !== url.origin || request.headers.has("upgrade"))
     return reply({ code: "access" }, 403);
@@ -97,12 +99,12 @@ export async function respond(request, env, deadlineMs = 15000) {
     const input = await readScore(request);
     let play;
     try {
-      play = plan(url.pathname, input);
+      play = plan(path, input);
     } catch {
       throw new Failure("input", 400);
     }
     active();
-    const cost = url.pathname === "/compare" ? 2 : 1;
+    const cost = path === "/compare" ? 2 : 1;
     if (!(await env.BUDGET.getByName("studio").reserve(cost))) throw new Failure("capacity", 429);
     let remaining = cost;
     const output = await play(async (...args) => {
