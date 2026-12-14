@@ -61,6 +61,27 @@ class Arranger(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             keep(self.db, "quiet", 0, "player")
 
+    async def test_stop_while_another_editor_holds_the_write_lock(self):
+        # A queued stop must run while the session waits for the write lock.
+        loop = asyncio.get_running_loop()
+
+        def queued_stop(sql):
+            if sql.startswith("BEGIN"):
+                loop.call_soon(owner.cancel)
+
+        self.db.set_trace_callback(queued_stop)
+        self.db.execute("PRAGMA busy_timeout = 100")
+        with session(self.history) as editor:
+            editor.execute("BEGIN IMMEDIATE")
+            async with Coordinator(self.db) as owner:
+                stopped = await owner.run(self.request)
+        self.db.set_trace_callback(None)
+        self.assertEqual((stopped.stage, stopped.status), ("handoff", "cancelled"))
+        self.assertEqual(self.db.execute("PRAGMA busy_timeout").fetchone()[0], 100)
+        self.assertEqual(set(self.root.iterdir()), {self.history})
+        with self.assertRaises(ValueError):
+            keep(self.db, "quiet", 0, "player")
+
     async def test_find_the_stop_while_the_original_keeps_playing(self):
         answers = iter(['{"source_bar": 49}', ' { "source_bar" :49} '])
 

@@ -45,7 +45,8 @@ The [coordinator](orchestrator.py) checks the selection and searches approved ph
 
 - **One selection.** A newer generation cancels the old turn. The host checks the generation, revision, grants and deadline before and after each worker. A stopped worker can finish in the background. Its result stays outside the project.
 - **Two workers.** Lookup and rendering share the pool with one proposal slot. Waiting for a slot spends review time. A running job holds its slot until it finishes. Closing the coordinator waits for trusted Python functions to return. A live provider needs its own transport limits.
-- **One repair.** The default review window lasts 45 seconds and allows up to five worker calls. Each search, proposal and render costs one call. A rejected candidate can get one more proposal. A repeated answer or a second rejection ends the turn.
+- **Cancellable handoff.** A worker writes the WAV to a temporary file. If another session holds the write lock, the coordinator waits in short intervals within the same deadline. You can still switch or cancel. The host rechecks the turn before moving the file into place. Use a dedicated session connection while the coordinator is open.
+- **One repair.** The default review window lasts 45 seconds and allows up to five worker calls. Each search, proposal, render and WAV handoff costs one call. A rejected candidate can get one more proposal. A repeated answer or a second rejection ends the turn.
 - **Local evidence.** The trace records the stage, elapsed seconds, base revision, target bar and outcome. A validated reply adds its source bar. Replay with the same score revision, brief and recorded answer to compare the stage sequence and heard notes. Each attempt gets a fresh ID and timings. Keep recordings and local observations in the project’s ignored rehearsal folder.
 
 [Project map](../README.md) · [Agent design](../planning/agent.md)

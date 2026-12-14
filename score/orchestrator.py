@@ -13,6 +13,7 @@ from secrets import token_hex
 from time import monotonic
 
 from . import suggestion
+from .export import publish
 from .session_store import Proposal, head, session
 from .tools import Answer, Grants, Tools
 
@@ -73,14 +74,14 @@ class Coordinator:
         lookup=suggestion.matches,
         propose_raw=suggestion.recorded,
         render=suggestion.render,
-        publish=suggestion.publish_preview,
+        publish=None,
         grants=Grants,
         record=lambda event: None,
         clock=monotonic,
     ):
         self.db = db
         self.lookup, self.propose_raw, self.render = lookup, propose_raw, render
-        self.publish = publish
+        self.publish = None if publish is suggestion.publish_preview else publish
         self.grants, self.record, self.clock = grants, record, clock
         self.generation = 0
         self._active = None
@@ -90,6 +91,9 @@ class Coordinator:
 
     async def __aenter__(self):
         self._pool = ThreadPoolExecutor(max_workers=2)
+        # The coordinator owns this connection while open. Yield on contention.
+        self._timeout = self.db.execute("PRAGMA busy_timeout").fetchone()[0]
+        self.db.execute("PRAGMA busy_timeout = 0")
         return self
 
     async def __aexit__(self, *_):
@@ -98,12 +102,13 @@ class Coordinator:
             await asyncio.gather(self._active, return_exceptions=True)
         await asyncio.gather(*self._jobs, return_exceptions=True)
         self._pool.shutdown()
+        self.db.execute(f"PRAGMA busy_timeout = {self._timeout}")
 
     def cancel(self):
         if self._active:
             self._active.cancel()
 
-    async def _work(self, turn, job, *, provider=False):
+    async def _work(self, turn, job, *, provider=False, cleanup=None):
         """Hold actual capacity until a worker returns, including after cancellation."""
         if provider:
             await self._provider.acquire()
@@ -132,6 +137,10 @@ class Coordinator:
         future.add_done_callback(finished)
         try:
             result = await asyncio.shield(future)
+        except asyncio.CancelledError:
+            if cleanup is not None:
+                future.add_done_callback(lambda _: cleanup())
+            raise
         except TimeoutError:
             raise
         except Exception:  # noqa: BLE001 — protect the listener from raw provider output
@@ -219,7 +228,7 @@ class _Turn:
         self.stage = stage
         self.emit("started")
         self.check()
-        if stage in ("retrieval", "proposal", "preview"):
+        if stage in ("retrieval", "proposal", "preview", "handoff"):
             if not self.budget:
                 raise _Stop("exhausted")
             self.budget -= 1
@@ -284,8 +293,32 @@ class _Turn:
                 self.check()
                 tools.check_preview()
 
-            path = owner.publish(owner.db, draft, rendered, check)
+            path = await self.handoff(draft, rendered, check)
             return draft, path
+
+    async def handoff(self, draft, rendered, check):
+        owner = self.owner
+        if owner.publish is not None:  # In-memory evidence sink for controlled replays.
+            await asyncio.sleep(0)
+            check()
+            return owner.publish(owner.db, draft, rendered, check)
+
+        temp = suggestion.ROOT / f".{self.request_id}.partial"
+        cleanup = partial(temp.unlink, missing_ok=True)
+        try:
+            await owner._work(self, partial(publish, temp, rendered), cleanup=cleanup)
+            while True:
+                check()
+                try:
+                    return suggestion.publish_preview(
+                        owner.db, draft, rendered, check, prepared=temp
+                    )
+                except sqlite3.OperationalError as exc:
+                    if getattr(exc, "sqlite_errorcode", None) != sqlite3.SQLITE_BUSY:
+                        raise
+                    await asyncio.sleep(0.02)
+        finally:
+            cleanup()
 
 
 async def _audition(request):

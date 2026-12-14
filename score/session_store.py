@@ -102,12 +102,12 @@ def read(db, revision: int) -> Score:
 
 
 @contextmanager
-def stage(db, offer: Proposal):
+def stage(db, offer: Proposal, *, exclusive=False):
     """Reserve one name during publication. A failed write rolls the reservation back."""
     payload = json.dumps([(r.guitar, r.plucks, r.branch) for r in offer.score])
     values = (offer.base, offer.author, payload, offer.restored)
     with db:
-        db.execute("BEGIN IMMEDIATE")
+        db.execute("BEGIN EXCLUSIVE" if exclusive else "BEGIN IMMEDIATE")
         require_current(db, offer.base)
         before = read(db, offer.base)
         if offer.restored is not None:

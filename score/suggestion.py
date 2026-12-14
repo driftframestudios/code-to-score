@@ -87,11 +87,16 @@ def render(proposal: Proposal) -> bytes:
     return audition(proposal.score, data, samples(bank))
 
 
-def publish_preview(db, proposal: Proposal, rendered: bytes, check):
+def publish_preview(db, proposal: Proposal, rendered: bytes, check, *, prepared=None):
     path = ROOT / f"preview-{proposal.name}.wav"
-    with stage(db, proposal):
+    # The coordinator prepares the WAV separately. Acquire the write lock before
+    # moving it so a busy reader can postpone the entire handoff.
+    with stage(db, proposal, exclusive=prepared is not None):
         check()
-        publish(path, rendered, before_replace=check)
+        if prepared is None:
+            publish(path, rendered, before_replace=check)
+        else:
+            prepared.replace(path)
     return path
 
 
