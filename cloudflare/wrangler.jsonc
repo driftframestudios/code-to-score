@@ -19,5 +19,5 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyBudget"] }],
   "vars": { "DAILY_CALLS": "100" },
-  "observability": { "enabled": false }
+  "observability": { "enabled": true }
 }
