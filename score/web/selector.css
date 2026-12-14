@@ -89,7 +89,8 @@ button.cube:enabled:hover { filter: none; box-shadow: none; }
   border-radius: 6px;
 }
 summary { color: var(--gold); }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre { white-space: pre; overflow-x: auto; }
+
 #stepped { position: absolute; clip-path: inset(50%); }
 .timeline { grid-column: 1/-1; }
 #difference { font-weight: 600; color: var(--deep); margin-top: 8px; }
@@ -123,4 +124,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   h2 { font-size: 18px; }
   button { font-size: 14px; }
   #waiting { gap: 3px; }
+}
+
+@media (max-width: 360px) {
+  #operation { font-size: 14px; }
 }

@@ -3,6 +3,7 @@
 import doctest
 import unittest
 from base64 import b64decode
+from dataclasses import replace
 
 from score import soundscapes
 from score.reference.lesson import RATE
@@ -14,6 +15,18 @@ def load_tests(loader, suite, pattern):
 
 
 class TapeTest(unittest.TestCase):
+    def test_a_tape_cannot_relabel_the_written_backing(self):
+        window = soundscapes.SHELF[0]
+        written, bank = soundscapes.instruments()
+        wrong_bass = (replace(window.form[0], bass="Rest"), *window.form[1:])
+        for changed in (
+            replace(window, bpm=100),
+            replace(window, form=wrong_bass),
+            replace(window, seed=1),
+        ):
+            with self.assertRaisesRegex(ValueError, "Window Seat"):
+                soundscapes.recording(changed, written, bank)
+
     def test_the_beat_carries_through_meter_changes_and_the_last_echo_fits(self):
         score = soundscapes.studio()
         window, ferry, signal, exposure = score["tapes"]

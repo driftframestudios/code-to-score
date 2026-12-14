@@ -160,8 +160,18 @@
   };
   button("end").onclick = () => {
     finish = !finish;
-    markRoute();
     deck.revise();
+    const { current, next } = deck.route();
+    const final = loop ? last : coda() - 1;
+    if (current === coda() || (current === final && next !== undefined && next !== adjacent(current, 1))) {
+      finish = current === coda() || next === coda();
+      write("message", finish
+        ? "The closing chord is already cued. Choose a section to restart."
+        : "The next pass is already cued. Pause now or choose Stop again in the next pass.");
+    } else {
+      write("message", finish ? "The closing chord follows this pass." : "The passage repeats.");
+    }
+    markRoute();
   };
   button("loop").onclick = () => {
     loop = !loop;
@@ -207,7 +217,7 @@
     paint();
   }
   function selection() {
-    if (!input("from").validity.valid) {
+    if (!input("from").validity.valid || !Number.isInteger(input("from").valueAsNumber)) {
       input("from").value = String(first + 1);
       return;
     }

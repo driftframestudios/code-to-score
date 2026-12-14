@@ -263,6 +263,12 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     }
   }
 
+  // Read the route after revise. A locked downbeat survives pause and resume.
+  function route() {
+    const cues = queue.length ? queue : held;
+    return {current: cues[0]?.take.bar ?? bar, next: cues[1]?.take.bar};
+  }
+
   function playing() {
     return starting || queue.length > 0;
   }
@@ -297,5 +303,5 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
   }
   document.addEventListener("visibilitychange", pauseHidden);
   window.addEventListener("pagehide", leave);
-  return { playing, position, seek, start, stop, revise, draw, dispose };
+  return { playing, position, route, seek, start, stop, revise, draw, dispose };
 }
