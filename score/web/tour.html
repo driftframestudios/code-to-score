@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play the studio · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Studio tour</strong>
+    <a href="index.html">All instruments</a>
+  </div>
+</header>
+<main>
+  <div class="strip">
+    <button id="prev" aria-label="Previous scene">←</button>
+    <nav id="chapters" aria-label="Choose a scene"></nav>
+    <button id="next" aria-label="Next scene">→</button>
+  </div>
+  <section id="stage" aria-labelledby="title">
+    <div class="intro">
+      <b id="number" aria-live="polite"></b>
+      <h1 id="title"></h1>
+      <p id="cue"></p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 640 480" id="drawing" aria-hidden="true"></svg>
+      <figcaption><span id="readout" aria-live="off"></span><button id="camera" aria-pressed="false">Close-up</button></figcaption>
+    </figure>
+    <div class="rail">
+      <div class="actions">
+        <button id="play" class="primary">▶ Play tour</button>
+        <label>Mode<select aria-label="Playback mode" id="mode"><option value="tour">Play through</option><option value="loop">Loop take</option><option value="once">One take</option></select></label>
+      </div>
+      <div id="seek"><input id="position" type="range" min="0" max="1" step=".01" aria-label="Position in this take"></div>
+    </div>
+    <div id="takes" role="group" aria-label="Choose a version">
+      <button id="a"></button><button id="b"></button>
+    </div>
+    <div class="study">
+      <div id="python">
+        <b id="operation"></b>
+        <pre><code id="line"></code></pre>
+        <p id="effect"></p>
+      </div>
+      <div class="links"><a id="open"></a><button id="restart">↻ Start over</button></div>
+    </div>
+  </section>
+  <p id="status" role="status"></p>
+  <p class="tip">Play the tour to hear both takes in each scene. Choose a take to stay with it. Pause and drag the playhead to inspect a moment in silence.</p>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

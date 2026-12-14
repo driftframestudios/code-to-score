@@ -406,3 +406,21 @@ h1 {
     column-gap: 10px;
   }
 }
+
+.welcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.welcome a {
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 30px;
+  padding: 12px 18px;
+  text-decoration: none;
+  min-height: 44px;
+}
+.welcome a:hover {
+  text-decoration: underline;
+}

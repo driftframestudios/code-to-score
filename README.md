@@ -18,7 +18,11 @@ cd code-to-score
 uv run --locked python -m score.home
 ```
 
-Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**. Listen to **Window Seat** or **Glass reply** and open its editor. Compare two answers to an AI engineering question or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. The Python guides and service blueprint live alongside it in the checkout.
+Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**.
+
+Choose [**Take the studio tour**](score/tour.md) to hear six Python decisions. Follow the moving score, switch takes and open any instrument.
+
+Listen to **Window Seat** or **Glass reply** and open its editor. Compare two answers to an AI engineering question or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. The Python guides and service blueprint live alongside it in the checkout.
 
 Select **Loop** to hear edits on each return. Clear it to finish the pass. In Window Seat, switch between a pair of bars and the song. Soundscapes can loop a passage or play through to the closing chord.
 
@@ -34,6 +38,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 
 | Area | What you can do | Where to start |
 | --- | --- | --- |
+| Studio tour | Watch two versions of a phrase and follow the line of Python that changes the sound. | [Six scenes](score/tour.md) |
 | Play the decision | Compare retrieval, prompt budgets, deadlines, worker costs and tool permissions. Pin a take to return to it in this tab. | [Listening guide](planning/learning.md) · [AI systems service blueprint](planning/ai-systems-service-blueprint.html) |
 | Afterglow | Play the full 2:40 Super Reel Encore, follow the arpeggio or blend in wobble, shoegaze and glitch. | [Score and sound palette](score/afterglow.md) |
 | Double Take | Reorder a gate and delay, patch an instrument and hear how long its echoes last. | [Structural patterns](score/patchbay.md) |

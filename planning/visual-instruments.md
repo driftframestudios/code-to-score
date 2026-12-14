@@ -6,6 +6,7 @@ Make that frame a handle. Drag it across the twelve notes, hear the chosen four 
 
 ## What works today
 
+- The [studio tour](../score/tour.md) follows six decisions with live drawings over paired recordings. The playhead drives the rings, tape, drums, pairs, stream and arpeggio. Switch takes or zoom in to study the change.
 - [Film tapes](../score/web/tapes.js) uses one moving dial, a Python expression and attack buttons. Select a comparison, mute a note, solo the part or send it to a soundscape. The dial shows **when** a note starts. It can hide **which input** produced it.
 - [Build the originals](../score/tapes.md) to compare full stereo soundtracks and wide and 4:5 stills for 23 studies across 39 arrangements. The comparison and camera choose the still. Playback and note edits leave it fixed. The film cue can start before the picture’s timestamp.
 - The [source collection](../film-sources/README.md) preserves the drawing code. The first film uses 24 frames per second and the rest use 48. Keep each [edition’s own cues](../score/tape_references.py), including the Velvet timing adjustment, earlier guitar and sliding bass. A retimed part in another song gets its own clock.

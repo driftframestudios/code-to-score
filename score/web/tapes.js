@@ -341,5 +341,7 @@
   get("originals").hidden = !book.masters;
   mixes.onchange = changeMix;
   films.onchange = changeFilm;
+  const linkedFilm = location.hash.slice(1);
+  if (keys.includes(linkedFilm)) films.value = linkedFilm;
   changeFilm();
 })();

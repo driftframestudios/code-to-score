@@ -48,6 +48,9 @@ def page(name, data):
         encoding="utf8"
     )
     script = (WEB / f"{name}.js").read_text(encoding="utf8")
+    if name == "tour":
+        for module in ("tour-art.js", "tour-score.js"):
+            script = (WEB / module).read_text(encoding="utf8") + "\n" + script
     if name == "patterns":
         script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
     if name in (
