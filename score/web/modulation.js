@@ -325,13 +325,22 @@
   }
   const repeat = /** @type {HTMLInputElement} */ (get("repeat-pass"));
   repeat.onchange = () => {
-    if (live) live.node.loop = repeat.checked;
+    if (!live || !context) return;
+    if (!repeat.checked) {
+      // Finish the current pass, even when earlier repeats share this source.
+      const elapsed = Math.max(0, context.currentTime - live.start);
+      live.start += Math.floor(elapsed / live.span) * live.span;
+    }
+    live.node.loop = repeat.checked;
   };
   function replace() {
     if (!context) return;
     const buffer = context.createBuffer(2, audio.left.length, rate);
     buffer.copyToChannel(audio.left, 0);
     buffer.copyToChannel(audio.right, 1);
+    const at = context.currentTime + 0.008;
+    // A pending slider edit can finish rendering after a single pass ends.
+    if (live && !live.node.loop && at >= live.start + live.span) return;
     const node = context.createBufferSource(),
       volume = context.createGain();
     node.buffer = buffer;
@@ -346,9 +355,6 @@
     };
     node.connect(volume);
     volume.connect(context.destination);
-    const at = context.currentTime + 0.008;
-    // A pending slider edit can finish rendering after a single pass ends.
-    if (live && !live.node.loop && at >= live.start + live.span) return;
     const offset = live && live.span === buffer.duration ? (at - live.start) % live.span : 0;
     fade(at);
     volume.gain.setValueAtTime(0, at);
