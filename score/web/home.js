@@ -154,9 +154,11 @@
   function marks() {
     get("pins").replaceChildren();
     for (const [index, value] of pins)
-      button(get("pins"), "◆ " + lessons[index].badge + " · " + lessons[index].options[value][0], () =>
-        show(index, value, true),
-      );
+      button(get("pins"), "◆ " + lessons[index].badge + " · " + lessons[index].options[value][0], () => {
+        show(index, value, true);
+        get("play").focus({ preventScroll: true });
+        get("play").scrollIntoView({ block: "center" });
+      });
     const marked = pins.get(current) === choice;
     get("pin").setAttribute("aria-pressed", String(marked));
     get("pin").textContent = (marked ? "✓ Pinned · " : "◇ Pin · ") + lessons[current].badge;
