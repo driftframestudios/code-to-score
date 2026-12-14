@@ -18,7 +18,7 @@ cd code-to-score
 uv run --locked python -m score.home
 ```
 
-Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**. Compare two answers to the same musical request, or choose **All instruments** to go straight to a song. The players run offline. Keep the folder together when you move it. The Python guides and service blueprint live alongside it in the checkout.
+Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**. Listen to **Window Seat** or **Glass reply** and open its editor. Compare two answers to an AI engineering question or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. The Python guides and service blueprint live alongside it in the checkout.
 
 Select **Loop** to hear edits on each return. Clear it to finish the pass. In Window Seat, switch between a pair of bars and the song. Soundscapes can loop a passage or play through to the closing chord.
 
