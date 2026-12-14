@@ -198,3 +198,14 @@ p {
     transition: none !important;
   }
 }
+
+#preparing {
+  padding: 24px;
+  background: var(--ink);
+  color: var(--mint);
+  font-weight: 700;
+}
+#preparing ~ header,
+#preparing ~ main {
+  display: none;
+}

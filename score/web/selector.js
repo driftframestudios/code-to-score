@@ -293,4 +293,5 @@
   };
   el("next").onclick = () => single((last + 1) % pads.length);
   paint();
+  showInstrument();
 })();

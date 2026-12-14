@@ -377,4 +377,5 @@
     paint();
   };
   refresh(false);
+  showInstrument();
 })();
