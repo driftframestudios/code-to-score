@@ -79,3 +79,11 @@ Open a second terminal at the repository root with `OLLAMA_API_KEY` unset. Follo
 On Apple silicon, [MLX LM](https://github.com/ml-explore/mlx-lm) is an optional comparison experiment. The studio gateway uses Ollama. For a separate trial, use the [MLX comparison](mlx.md) with the same bars and time limit. It uses a separate 4-bit checkpoint.
 
 [Project map](../README.md) · [Developer guide](development.md)
+
+## Do I need Docker or Colima?
+
+Run the studio directly with uv. Python 3.12 and NumPy build the players. Your browser owns the audio clock, SQLite keeps local decisions, and the optional model runs on the host. The film command adds its own media libraries. The [original recordings](../score/tapes.md#add-the-original-recordings-and-artwork) build from the same checkout.
+
+Revisit a container if two systems need identical fonts and native encoders for a release, or a lesson needs a separate database service. For a render, pin the image and fonts, mount the score read-only and write to a separate output directory. Compare a cue and a frame on both machines. Keep model files and audio playback on the host.
+
+For a service, start with an optional [Compose profile](https://docs.docker.com/compose/how-tos/profiles/), a named volume and a readiness check. Run migrations once and [wait for successful completion](https://docs.docker.com/compose/how-tos/startup-order/) before the dependent job. [Colima](https://colima.run/docs/getting-started/) can provide the Docker runtime on a Mac. The local playback and recorded-answer paths should stay usable when that service is offline.

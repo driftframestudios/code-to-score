@@ -10,6 +10,8 @@ Use [the branch guide](docs/branches.md). Iterate on `dev` and push a checked fa
 
 When a tool, grant, timing rule or model route changes, follow it through the [service blueprint](planning/ai-systems-service-blueprint.html). Update the affected handoff and evidence. Check the corresponding [listening example](score/home.py) against the same score and limits. Keep simulated timing separate from measured runs.
 
+Use the [bundled film sources](film-sources/README.md) to rebuild a reference. Keep the pinned originals intact and edit the study. The optional render writes several hundred megabytes under `rehearsals/`.
+
 ## Start a session
 
 Run these commands at the repository root. Use [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.12. Check the destination first and choose a new name when a previous rehearsal matters.
