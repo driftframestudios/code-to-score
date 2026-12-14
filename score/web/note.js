@@ -2,7 +2,7 @@
 /** @typedef {{call:Cell[],answer:Cell[],steps:number}} Passage */
 /** @typedef {{motif:string, copy:string|null, op:string, option:string, pins:Record<number,{note:Cell, origin:Cell}>, changes:Record<string,number>}} Plan */
 /** @typedef {{call:string, value:number, key:string}} NoteChoice */
-/** @typedef {{edits:Record<string,NoteChoice[]>,handlers:Record<string,{code:string,span:string}>}} NoteLibrary */
+/** @typedef {{edits:Record<string,NoteChoice[]>,suggestions:Record<number,Record<string,number>>,handlers:Record<string,{code:string,span:string}>}} NoteLibrary */
 /** @typedef {{node:string, id:string, lane:number, step:number, revision:number, op:string, source:string, current:NoteChoice}} Trace */
 /** @typedef {{revision:number, text:string, start:number, end:number, linked:boolean}} NoteDraft */
 
@@ -92,6 +92,61 @@ function noteEditor(library, pads, preview) {
     return selected.source === "echo" || selected.source === "dry";
   }
 
+  // A request points to a precomputed shift. The musician's draft remains editable.
+  const audition = /** @type {HTMLButtonElement} */ (el("audition-note"));
+  /** @type {{name:string, target:Trace, text:string, linked:boolean} | undefined} */
+  let offer;
+  const requests = Object.keys(library.suggestions[0]).map((name) => {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.onclick = () => {
+      offer = { name, target: selected, text: editor.value, linked: linked.checked };
+      inspect();
+    };
+    el("requests").append(button);
+    return { name, button };
+  });
+
+  /** @param {Trace} note */
+  const occurrence = (note) =>
+    voice(note) + " · bar " + (1 + Math.floor(note.step / 8)) + ", eighth " + (note.step % 8);
+
+  /** @param {NoteChoice|undefined} draft */
+  function suggest(draft) {
+    el("arranger").hidden = snare();
+    const options = draft && !snare() ? library.suggestions[draft.value] : {};
+    if (offer && (offer.target !== selected || offer.text !== editor.value ||
+        offer.linked !== linked.checked || !open || !Object.hasOwn(options, offer.name))) {
+      offer = undefined;
+    }
+    for (const { name, button } of requests) {
+      button.disabled = !Object.hasOwn(options, name);
+      button.setAttribute("aria-pressed", String(offer?.name === name));
+    }
+    el("request-help").textContent = draft
+      ? "From MIDI " + draft.key.split("-")[1] + " in the Python call. Stay within an octave of the source."
+      : "Review the Python call to request an interval.";
+    el("offer").hidden = !offer;
+    audition.disabled = true;
+    el("offer-notes").textContent = "";
+    if (!offer) return;
+    const value = options[offer.name];
+    const group = targets();
+    const held = related().find((n) => !group.includes(n)) ??
+      notes.find((n) => n.lane === selected.lane && n !== selected && n.source.includes("-"));
+    const lines = [];
+    for (const note of group) {
+      const next = choices(note).find((c) => c.value === value);
+      if (!next) return;
+      lines.push(occurrence(note), next.call + " → " + next.key.split("-")[1]);
+    }
+    if (held) lines.push(occurrence(held) + " stays at " + held.current.key.split("-")[1] + ".");
+    audition.disabled = group.every((note) => note.current.value === value);
+    if (audition.disabled) lines.push("These pitches already match the score.");
+    el("offer-notes").textContent = lines.join("\n");
+    return value;
+  }
+
   // A control and the text field both propose an existing table entry.
   // Neither mutates the patch until the musician requests a preview.
   function inspect() {
@@ -99,6 +154,7 @@ function noteEditor(library, pads, preview) {
     const pending = drafts.get(selected.id);
     const expired = stale();
     const valid = !!choice && !expired;
+    suggest(valid ? choice : undefined);
     const group = targets();
     for (const n of notes) {
       pads[n.lane][n.step].classList.toggle("linked", open && n !== selected && group.includes(n));
@@ -141,6 +197,7 @@ function noteEditor(library, pads, preview) {
     }
   }
   function edit() {
+    offer = undefined;
     const previous = drafts.get(selected.id);
     drafts.set(selected.id, {
       revision: previous?.revision ?? selected.revision,
@@ -161,15 +218,26 @@ function noteEditor(library, pads, preview) {
       edit();
     }
   };
-  apply.onclick = () => {
-    const choice = parseNote(choices(selected), editor.value);
-    if (stale() || !choice || apply.disabled) return;
-    const changes = Object.fromEntries(targets().map((n) => [n.id, choice.value]));
+  /** @param {number} value */
+  function auditionShift(value) {
+    const changes = Object.fromEntries(targets().map((n) => [n.id, value]));
     drafts.delete(selected.id);
     preview(changes);
     el("effect").textContent += " · Preview ready. Keep accepts it. Undo restores the previous take.";
+  }
+  apply.onclick = () => {
+    const choice = parseNote(choices(selected), editor.value);
+    if (stale() || !choice || apply.disabled) return;
+    auditionShift(choice.value);
+  };
+  audition.onclick = () => {
+    const value = suggest(stale() ? undefined : parseNote(choices(selected), editor.value));
+    if (value === undefined || audition.disabled) return;
+    auditionShift(value);
+    el("return").focus({ preventScroll: true });
   };
   el("restore").onclick = () => {
+    offer = undefined;
     drafts.delete(selected.id);
     show(selected);
     editor.focus();
@@ -190,8 +258,7 @@ function noteEditor(library, pads, preview) {
     dial.min = String(choices(note)[0].value);
     dial.max = String(choices(note).at(-1)?.value);
     el("parameter").textContent = snare() ? "Echo · off / on" : "Semitones";
-    el("location").textContent =
-      voice(note) + " · bar " + (1 + Math.floor(note.step / 8)) + " · eighth " + (note.step % 8);
+    el("location").textContent = occurrence(note);
     const operation = snare() ? "snare" : "transpose";
     const handler = library.handlers[operation];
     el("import").textContent = "from score.note import " + operation;
@@ -215,8 +282,8 @@ function noteEditor(library, pads, preview) {
         else pad.removeAttribute("aria-pressed");
       });
     const instruction = open
-      ? "Select a note in either row. Move the slider or edit the Python, then preview."
-      : "Tap a guitar note to trace it. Tap an answer pad to pin a sound. Tap again with the same sound to release it.";
+      ? "Select a note. Try a local suggestion, move the slider or edit the Python, then preview."
+      : "Choose Trace notes for local suggestions. Tap an answer pad to pin a sound. Tap again with the same sound to release it.";
     el("how").textContent =
       (notes.some((n) => n.source === "echo" || n.source === "dry")
         ? "D = dry snare. E = snare with echo. "

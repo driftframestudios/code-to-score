@@ -3,6 +3,7 @@
 from inspect import getsourcelines
 
 LIMIT = 12
+INTERVALS = {"Fifth up": 7, "Fourth down": -5}
 
 
 def transpose(pitch: int, *, semitones: int) -> int:
@@ -19,6 +20,22 @@ def transpose(pitch: int, *, semitones: int) -> int:
     if type(pitch) is not int or not 0 <= pitch <= 127 or not 0 <= pitch + semitones <= 127:
         raise ValueError("Keep both pitches within MIDI 0–127.")
     return pitch + semitones
+
+
+def suggestions(shift: int) -> dict[str, int]:
+    """Offer intervals from the draft, within one octave of the source pitch.
+
+    >>> shift = suggestions(0)["Fifth up"]
+    >>> 73, transpose(61, semitones=shift), 66
+    (73, 68, 66)
+    """
+    if type(shift) is not int or abs(shift) > LIMIT:
+        raise ValueError("Start with a shift from −12 through 12 semitones.")
+    return {
+        request: shift + interval
+        for request, interval in INTERVALS.items()
+        if abs(shift + interval) <= LIMIT
+    }
 
 
 def snare(*, echo: bool) -> str:

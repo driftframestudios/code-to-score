@@ -217,6 +217,10 @@ def studio():
         },
         "sounds": sounds,
         "edits": edits,
+        "suggestions": {
+            shift: editor.suggestions(shift)
+            for shift in range(-editor.LIMIT, editor.LIMIT + 1)
+        },
         "handlers": {
             fn.__name__: editor.source(fn) for fn in (editor.transpose, editor.snare)
         },

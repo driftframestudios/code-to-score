@@ -607,3 +607,31 @@ summary {
 #snapshot {
   margin-block: 10px;
 }
+#arranger {
+  border-top: 1px solid var(--ink);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+#arranger h3 {
+  font-size: 18px;
+}
+#requests {
+  margin-top: 8px;
+}
+.ink #requests button {
+  background: var(--ink);
+}
+.ink #requests button[aria-pressed="true"],
+.ink #audition-note {
+  color: var(--ink);
+  background: var(--gold);
+}
+#offer-notes {
+  padding: 12px;
+  margin-block: 10px;
+  background: var(--paper);
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 600 14px/1.5 var(--mono);
+}

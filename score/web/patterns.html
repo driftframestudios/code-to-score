@@ -76,6 +76,15 @@
         <label for="interval"><span id="parameter"></span><b id="delta"></b></label>
         <input id="interval" type="range" step="1">
         <label id="scope"><input type="checkbox" id="linked"> Change both linked notes</label>
+        <div id="arranger" role="group" aria-labelledby="arranger-title">
+          <h3 id="arranger-title">Local arranger · interval rules</h3>
+          <p id="request-help"></p>
+          <div class="row" id="requests"></div>
+          <div id="offer" hidden>
+            <p id="offer-notes" role="status"></p>
+            <button id="audition-note">Preview suggestion</button>
+          </div>
+        </div>
       </div>
       <div class="call">
         <label for="call">Python <small id="import"></small></label>
