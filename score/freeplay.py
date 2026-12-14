@@ -10,6 +10,7 @@ from .arpeggio import indices
 from .band import event, kit
 from .compose import distinct
 from .export import encode, page, pcm, publish
+from .inference.replies import choice_schema, read_choices
 from .reference.instruments import glass
 from .reference.lesson import RATE, STEP_SAMPLES
 from .soundscapes import voice
@@ -90,14 +91,7 @@ def read_request(raw):
 async def propose(lane, raw):
     """Ask for four choices. The studio supplies every permitted onset and voice."""
     request = read_request(raw)
-    schema = {
-        "type": "object",
-        "properties": {
-            key: {"type": "string", "enum": list(values)} for key, values in CHOICES.items()
-        },
-        "required": list(CHOICES),
-        "additionalProperties": False,
-    }
+    schema = choice_schema(CHOICES)
     instruction = (
         "Arrange eight bars of music for this brief and fixed palette. "
         "The call lists zero-based eighth notes per bar. Choose a reply using its "
@@ -110,15 +104,7 @@ async def propose(lane, raw):
     response = await lane.run(
         [("system", instruction), ("human", json.dumps(request))], schema, seconds=15
     )
-    if type(response.content) is not str or len(response.content) > 256:
-        raise ValueError("Return one short arrangement.")
-    result = json.loads(response.content, object_pairs_hook=distinct)
-    if (
-        type(result) is not dict
-        or result.keys() != CHOICES.keys()
-        or any(result[k] not in values for k, values in CHOICES.items())
-    ):
-        raise ValueError("Choose one option for each musical decision.")
+    result = read_choices(response.content, schema)
     return {"palette": request["palette"], **result}
 
 

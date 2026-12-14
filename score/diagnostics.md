@@ -4,7 +4,34 @@ Keep the current take playing. In a second tab, open `http://127.0.0.1:8765/diag
 
 - `availability` shows whether the shared runner can take a request. `pending` includes the active request and any waiter.
 - `last_outcome` and `last_ms` describe the last active turn and its duration in milliseconds, after queueing. An invalid browser request can leave both unchanged.
+- `last_outcome` is `answered` after a successful arrangement and `reply` after a rejected model answer. `last_reason` gives the most recent active turn’s specific refusal when available. A success, cancellation or unrelated failure clears it. A request rejected before it enters the lane leaves the last active result intact.
 - `attempts` counts turns across rooms. A two-part comparison can use two turns. Restarting the studio resets the counters. The report omits musical input, model output and scores.
+
+## Count a failure once
+
+The Window Seat audition in `answer.py` reports a stable category and reason. For example, `[reply.duplicate]` means the model returned the same key twice. An evaluation can count those failures even when the wording changes.
+
+```python
+from collections import Counter
+from answer import ReplyError, Unavailable, suggest
+
+failures = Counter()
+for brief in ("sparse", "push", "together"):
+    try:
+        suggest(brief, local=False)
+    except (ReplyError, Unavailable) as error:
+        failures[error.code, error.reason] += 1
+```
+
+The recorded examples should all pass. For one deliberate change, open `score/inference/replies.py` in a scratch copy. In the second call to `read_choices` change `true` to `1`. Predict the result, then run `uv run --locked python -B -m unittest discover -s tests -p test_suggestion.py -v`. The doctest expects `reply choice`. The integer now passes, so the failure line disappears. Restore the boolean and rerun.
+
+| Category | Reasons | What to inspect |
+| --- | --- | --- |
+| `reply` | `incomplete`, `too_large`, `malformed`, `duplicate` | Completion, UTF-8 byte budget and JSON structure |
+| `reply` | `bar`, `fields`, `choice`, `sound`, `source` | Whole bar numbers, expected fields, permitted values and returned matches |
+| `stale` | `selection`, `rhythm` | Rebuild the selection and compare the rhythm with the current brief. |
+
+The CLI, provider and HTTP checks stop at different points. An earlier provider refusal can carry just the category. The browser gets a category and retry interval. Use the local report for additional detail. Keep counts and synthetic case names separate from prompts and replies.
 
 ## Choose a recovery step
 

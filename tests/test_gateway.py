@@ -107,7 +107,7 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(any(self.root.iterdir()))
 
     async def test_resident_alias_must_match_the_selected_digest(self):
-        self.resident = [{**self.model, "digest": "0"*64}]
+        self.resident = [{**self.model, "digest": "0" * 64}]
         with self.assertRaises(self.local.Unavailable):
             await self.lane.run()
         self.resident[0]["name"] = "other:3b"
@@ -198,6 +198,13 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
         rejected = await visit(call)
         self.assertEqual(json.loads(rejected.text), {"code": "reply", "retry_after_ms": 0})
         self.assertIsNotNone(self.chat)
+        self.assertEqual(json.loads((await visit()).text)["last_reason"], "choice")
+        self.reply = '{"shape":"rise"}'
+        self.assertEqual((await visit(call)).status, 200)
+        recovered = json.loads((await visit()).text)
+        self.assertEqual(
+            (recovered["last_outcome"], recovered["last_reason"]), ("answered", None)
+        )
         with patch.object(
             lane.transport, "handle_async_request", side_effect=OSError("private")
         ):
@@ -207,6 +214,7 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(paused.headers["Retry-After"], "10")
         report = await visit()
         self.assertEqual(json.loads(report.text)["availability"], "waiting")
+        self.assertIsNone(json.loads(report.text)["last_reason"])
         self.assertNotIn("private", report.text + paused.text)
 
     async def test_offline_runner_releases_one_real_probe_after_the_pause(self):

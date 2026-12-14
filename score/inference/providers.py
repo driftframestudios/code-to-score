@@ -9,7 +9,8 @@ from typing import Protocol
 from langchain_core.messages import AIMessage, convert_to_messages
 
 from .models import RUNTIMES, Model
-from .protocol import Problem, Unavailable, local, unique
+from .protocol import Problem, Refusal, Unavailable, local
+from .replies import check_size, provider_object
 
 
 @dataclass(frozen=True)
@@ -59,8 +60,8 @@ async def read(client, path, payload=None):
             if len(raw) + len(chunk) > limit:
                 raise Unavailable(Problem.REPLY)
             raw.extend(chunk)
-    data = json.loads(raw.decode(), object_pairs_hook=unique)
-    if type(data) is not dict or "error" in data or not local(data):
+    data = provider_object(raw)
+    if "error" in data or not local(data):
         raise Unavailable(Problem.REPLY)
     return data
 
@@ -164,10 +165,9 @@ def answer(data, model, limits):
         or msg["role"] != "assistant"
         or msg.get("tool_calls")
         or msg.get("refusal")
-        or type(msg["content"]) is not str
-        or len(msg["content"].encode()) > 256
     ):
-        raise Unavailable(Problem.REPLY)
+        raise Unavailable(Refusal.INCOMPLETE)
+    check_size(msg.get("content"))
     usage = data["usage"]
     p, n = usage["prompt_tokens"], usage["completion_tokens"]
     if (

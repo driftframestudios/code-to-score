@@ -17,6 +17,7 @@ from .arrangement import render
 from .duet import DEGREES, ROOTS, SHAPES, contours, instruments, phrase, route_slots
 from .export import publish, wav
 from .inference.models import selected
+from .inference.replies import choice_schema, read_choices
 from .reference.lesson import RATE, STEP_SAMPLES
 
 CALL = tuple(phrase(9))
@@ -65,16 +66,12 @@ def merge(drafts):
     return joined, conflicts
 
 
+def schema_for(scope):
+    return choice_schema({key: OPTIONS[key] for key in scope})
+
+
 def read(raw, scope):
-    pairs = json.loads(raw, object_pairs_hook=tuple)
-    if (
-        type(pairs) is not tuple
-        or len(pairs) != len(scope)
-        or set(dict(pairs)) != set(scope)
-        or any(choice not in OPTIONS[key] for key, choice in pairs)
-    ):
-        raise ValueError("Choose one approved value per assigned part.")
-    return dict(pairs)
+    return read_choices(raw, schema_for(scope))
 
 
 async def propose(lane, scope, seconds, timing):
@@ -86,14 +83,7 @@ async def propose(lane, scope, seconds, timing):
             ("harmony",): {"harmony": "rise"},
         }
         return json.dumps(fixtures[scope])
-    schema = {
-        "type": "object",
-        "required": list(scope),
-        "additionalProperties": False,
-        "properties": {
-            key: {"type": "string", "enum": list(OPTIONS[key])} for key in scope
-        },
-    }
+    schema = schema_for(scope)
     reply = await lane.run(
         [("system", INSTRUCTIONS + " Choose: " + ", ".join(scope)), ("human", SNAPSHOT)],
         schema,
@@ -263,7 +253,9 @@ async def run(lane=None, split_first=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--local", action="store_true", help="Run the two model routes on the selected local runner."
+        "--local",
+        action="store_true",
+        help="Run the two model routes on the selected local runner.",
     )
     parser.add_argument(
         "--split-first",

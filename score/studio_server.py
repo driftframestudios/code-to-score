@@ -6,6 +6,7 @@ from math import ceil
 from aiohttp import web
 
 from .inference.models import load
+from .inference.protocol import ReplyError
 from .local_ollama import ManagedLane, Problem, Unavailable
 
 HOST = "127.0.0.1"
@@ -75,6 +76,8 @@ def routes(lane, proposals, studio=None):
             return failure(RequestProblem.ACCESS)
         except web.HTTPRequestEntityTooLarge:
             return failure(RequestProblem.SIZE)
+        except ReplyError as error:
+            return failure(error.problem)
         except (ValueError, RecursionError):
             return failure(RequestProblem.INPUT)
         except TimeoutError:

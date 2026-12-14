@@ -9,6 +9,7 @@ import numpy as np
 from .band import event, kit
 from .compose import distinct
 from .export import encode, page, pcm, publish
+from .inference.replies import choice_schema, read_choices
 from .reference.instruments import bass, glass, string
 from .reference.lesson import RATE, STEP_SAMPLES
 from .reference.music import tone
@@ -179,12 +180,7 @@ def read_call(raw):
 async def reply(lane, raw):
     """Ask for one contour. Timing, pitch bounds and permission to play stay in the editor."""
     call = read_call(raw)
-    schema = {
-        "type": "object",
-        "properties": {"shape": {"type": "string", "enum": list(SHAPES)}},
-        "required": ["shape"],
-        "additionalProperties": False,
-    }
+    schema = choice_schema({"shape": SHAPES})
     prompt = (
         "Choose one shape for the musician's reply. Call pairs are [eighth, pad]. "
         "repeat copies the pads. mirror flips 0 to 4, 1 to 3 and vice versa. "
@@ -194,12 +190,7 @@ async def reply(lane, raw):
     answer = await lane.run(
         [("system", prompt), ("human", json.dumps(call))], schema, seconds=8
     )
-    if not isinstance(answer.content, str) or len(answer.content) > 256:
-        raise ValueError("Return one shape.")
-    data = json.loads(answer.content, object_pairs_hook=distinct)
-    if type(data) is not dict or set(data) != {"shape"} or data["shape"] not in SHAPES:
-        raise ValueError("Choose a supported shape.")
-    return data
+    return read_choices(answer.content, schema)
 
 
 def main():

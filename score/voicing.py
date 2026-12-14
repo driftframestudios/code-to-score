@@ -11,6 +11,7 @@ from .arpeggio import CHORDS, indices
 from .band import event
 from .compose import distinct
 from .export import encode, page, pcm, publish
+from .inference.replies import choice_schema, read_choices
 from .library import Library, Phrase
 from .reference.lesson import RATE, STEP_SAMPLES
 
@@ -160,12 +161,7 @@ def read_choice(raw, pin):
 async def reply(lane, raw):
     """Constrain the model to a source ID. The score owns the chord and time grid."""
     data, rows = read_choice(raw, lane.model.digest)
-    schema = {
-        "type": "object",
-        "properties": {"source": {"type": "string", "enum": list(rows)}},
-        "required": ["source"],
-        "additionalProperties": False,
-    }
+    schema = choice_schema({"source": tuple(rows)})
     prompt = (
         "Choose a related arpeggio. Favor a rise to the highest position, then descend. "
         "Each row lists zero-based indices into the second chord, one per eighth. "
@@ -180,16 +176,7 @@ async def reply(lane, raw):
     answer = await lane.run(
         [("system", prompt), ("human", json.dumps(context))], schema, seconds=8
     )
-    if type(answer.content) is not str or len(answer.content) > 128:
-        raise ValueError("Return one source ID.")
-    result = json.loads(answer.content, object_pairs_hook=distinct)
-    if (
-        type(result) is not dict
-        or set(result) != {"source"}
-        or result["source"] not in tuple(rows)
-    ):
-        raise ValueError("Choose an eligible source.")
-    return result
+    return read_choices(answer.content, schema, limit=128)
 
 
 def main():
