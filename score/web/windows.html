@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tape windows · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Tape windows</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <button id="stop">Stop</button>
+    <label class="pass"><input id="repeat-pass" type="checkbox" checked> Loop</label>
+    <output id="beat" aria-live="off">120 BPM</output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <h1>Where did the ending go?</h1>
+  <p class="intro">Drag the frame from 0 to 6. Listen for the last two notes trading places.</p>
+  <div class="bench">
+    <section class="machine">
+      <div class="face">
+        <svg viewBox="-80 -80 160 160" aria-hidden="true">
+          <g id="spool" stroke="var(--ink)" stroke-width="5">
+            <circle r="77" fill="var(--paper)"/>
+            <circle r="70" fill="#26325b" stroke-width="9"/>
+            <g id="hole"><circle cy="-43" r="17" fill="currentColor"/><circle cy="-43" r="10" fill="var(--ink)"/></g>
+            <use href="#hole" transform="rotate(60)"/><use href="#hole" transform="rotate(120)"/>
+            <use href="#hole" transform="rotate(180)"/><use href="#hole" transform="rotate(240)"/>
+            <use href="#hole" transform="rotate(300)"/>
+            <circle r="19" fill="var(--paper)"/><rect x="-5" y="-12" width="10" height="24" rx="3" fill="currentColor"/>
+          </g>
+        </svg>
+        <div class="display">
+          <h2 id="slice"></h2>
+          <div id="phrase"></div>
+        </div>
+        <svg viewBox="-80 -80 160 160" aria-hidden="true"><use href="#spool"/></svg>
+      </div>
+      <div id="cards"></div>
+      <div class="strip">
+        <div id="notes" aria-hidden="true"></div>
+        <input type="range" min="0" max="8" value="0" id="start" aria-describedby="offsets">
+      </div>
+      <div class="row">
+        <button id="previous" aria-label="Previous start">←</button>
+        <label for="start" id="position">Start</label>
+        <button id="next" aria-label="Next start">→</button>
+        <button id="band" aria-pressed="true">Backing</button>
+      </div>
+      <p id="offsets">The tape starts at 0. Each bar spans four notes. Use the arrow keys on the frame to move one note.</p>
+      <p id="status" role="status"></p>
+    </section>
+    <div class="stack">
+      <section class="search">
+        <h2>Find four notes <button id="restore">Restore</button></h2>
+        <div class="options">
+          <label for="query">Query
+            <input type="text" id="query" value="GBDE" spellcheck="false" autocomplete="off" aria-describedby="hint">
+          </label>
+          <div>
+            <b id="stride-label">Stride in notes</b>
+            <div role="group" aria-labelledby="stride-label" id="steps"></div>
+          </div>
+        </div>
+        <p id="hint">Use A to G. Stride sets how far the search moves each time.</p>
+        <div id="choices" role="group" aria-label="Starts checked by this stride"></div>
+        <p role="status" id="result"></p>
+        <div id="compare">
+          <button id="shared"></button>
+          <button id="aligned"></button>
+        </div>
+        <p id="why">Compare shared letters with notes in the right position. The earliest start wins a tie.</p>
+      </section>
+      <section class="ink">
+        <h2>Python slice</h2>
+        <pre id="python"></pre>
+        <p id="explain"></p>
+      </section>
+    </div>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

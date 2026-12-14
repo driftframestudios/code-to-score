@@ -54,6 +54,7 @@ def page(name, data):
     if name == "patterns":
         script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
     if name in (
+        "windows",
         "routing",
         "tapes",
         "atlas",

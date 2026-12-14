@@ -28,8 +28,8 @@
         "This clip has the right letters. The last two notes play in reverse order.",
         "The second window reaches across the cut. All four notes match in order.",
       ],
-      link: "tapes.html#ending",
-      instrument: "Film tapes",
+      link: "windows.html",
+      instrument: "Tape windows",
       color: "#ffc743",
       focus: "50% 92%",
     },
@@ -288,7 +288,7 @@
     get("line").textContent = clip.line;
     get("effect").textContent = info.effects[side];
     get("open").textContent = "Open " + info.instrument + " →";
-    get("open").setAttribute("href", info.link);
+    get("open").setAttribute("href", id === "ending" ? info.link + "#start=" + (side ? 6 : 0) : info.link);
     get("status").textContent = "";
     chapters.forEach((b, i) => b.setAttribute("aria-current", String(i === scene)));
     for (const [i, key] of ["a", "b"].entries()) {

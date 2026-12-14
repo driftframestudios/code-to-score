@@ -48,6 +48,10 @@ ROOMS = {
         "Note Atlas",
         "Trace a note through a collection, find a missing ending and play a tree or a graph.",
     ),
+    "windows": (
+        "Tape windows",
+        "Drag a four-note frame across a bar line and hear the ending a search can miss.",
+    ),
     "tapes": (
         "Film tapes",
         "Play a study from each film, compare alternate takes and move a part into a new meter.",
