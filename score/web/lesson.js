@@ -148,3 +148,4 @@ seek.max = last;
 seek.oninput = () => move(Number(seek.value));
 player.src = "data:audio/wav;base64," + audio;
 show(0);
+window.addEventListener("pagehide", () => player.pause());

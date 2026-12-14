@@ -472,5 +472,4 @@
     if (active) player.draw(paint);
   }
   display();
-  showInstrument();
 })();

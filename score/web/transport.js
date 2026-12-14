@@ -305,14 +305,3 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
   window.addEventListener("pagehide", leave);
   return { playing, position, route, seek, start, stop, revise, draw, dispose };
 }
-
-// A large inline bank can still be arriving when the browser paints the buttons.
-const preparation = globalThis.document?.getElementById("preparing");
-if (preparation) {
-  window.addEventListener("load", () => {
-    if (preparation.isConnected) preparation.textContent = "Rebuild this player and open the new file.";
-  }, { once: true });
-}
-function showInstrument() {
-  preparation?.remove();
-}

@@ -110,3 +110,4 @@ el("mute").onclick = () => {
 };
 track.src = "data:audio/wav;base64," + audio;
 show(0);
+window.addEventListener("pagehide", () => track.pause());
