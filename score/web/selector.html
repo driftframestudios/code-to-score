@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which end plays first? · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <span class="meter">120 BPM · 4/4</span>
+    <output id="position" aria-live="off">Ready</output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="heading">
+    <h1>Which end plays first?</h1>
+    <div role="group" aria-label="Selector view" id="view">
+      <button aria-pressed="true">Lists</button>
+      <button aria-pressed="false">Cubes</button>
+    </div>
+  </div>
+  <div class="studio">
+    <section id="controls" aria-label="Choose a phrase and a Python operation">
+      <div role="group" aria-labelledby="motif">
+        <h2 id="motif">Motif</h2>
+        <button class="cube" aria-describedby="turn" hidden></button>
+        <div class="options"></div>
+      </div>
+      <div role="group" aria-labelledby="order">
+        <h2 id="order">Python order</h2>
+        <button class="cube" aria-describedby="turn" hidden></button>
+        <div class="options"></div>
+      </div>
+      <p id="turn" hidden>Turn a cube with a tap, a sideways swipe or the arrow keys.</p>
+    </section>
+    <section class="ink detail" aria-label="Python and the notes still waiting">
+      <h2 id="title"></h2>
+      <pre id="operation"></pre>
+      <h3 id="label"></h3>
+      <div id="waiting"></div>
+      <p>Python fills a double-ended queue (deque) with MIDI notes at each downbeat. A rest leaves both ends in place.</p>
+      <details>
+        <summary>How Python keeps the rests</summary>
+        <pre id="source"></pre>
+      </details>
+    </section>
+    <section class="timeline" aria-label="Audition each step">
+      <div class="transport">
+        <h2 id="playing"></h2>
+        <button id="next">Next step →</button>
+      </div>
+      <p id="difference" role="status"></p>
+      <div id="pads" role="group" aria-label="Play a single step"></div>
+      <span id="stepped" role="status"></span>
+      <p id="notice" role="alert"></p>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
