@@ -1,9 +1,11 @@
 """Serve one in-memory studio player on the loopback interface."""
 
+from math import ceil
+
 from aiohttp import web
 
 from .gateway import Model
-from .local_ollama import Lane, Unavailable
+from .local_ollama import ManagedLane, Unavailable
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -35,8 +37,13 @@ def application(lane, desk, propose, endpoint):
             plan = await propose(lane, await request.read())
         except (ValueError, RecursionError):
             raise web.HTTPBadRequest() from None
-        except Unavailable:
-            raise web.HTTPServiceUnavailable() from None
+        except Unavailable as error:
+            response = web.HTTPServiceUnavailable(text=error.problem.value, headers=headers)
+            if isinstance(lane, ManagedLane):
+                wait = lane.stats()["retry_after_ms"]
+                if wait:
+                    response.headers["Retry-After"] = str(ceil(wait / 1000))
+            raise response from None
         return web.json_response(plan, headers=headers)
 
     app = web.Application(client_max_size=2048)
@@ -47,7 +54,7 @@ def application(lane, desk, propose, endpoint):
 
 def serve(desk, propose, endpoint):
     web.run_app(
-        application(Lane(Model()), desk, propose, endpoint),
+        application(ManagedLane(Model()), desk, propose, endpoint),
         host=HOST,
         port=PORT,
         handler_cancellation=True,
