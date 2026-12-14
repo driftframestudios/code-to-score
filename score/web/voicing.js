@@ -381,7 +381,9 @@
           accept("turn", "Recorded choice · Turn. This example uses a fixed reply.");
       } else {
         const result = await proposals.send("/voicing", key, controller.signal);
-        if (controller === pending) accept(result.source, "Local AI chose the pattern. Press Local rule to compare.");
+        if (controller !== pending) return;
+        if (Object.keys(result).length !== 1 || typeof result.source !== "string") throw new Error();
+        accept(result.source, "Local AI chose the pattern. Press Local rule to compare.");
       }
     } catch (error) {
       if (controller === pending) keepPlaying(proposals.recovery(error));
