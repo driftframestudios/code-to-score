@@ -9,7 +9,7 @@ import zlib
 from pathlib import Path
 from unittest.mock import patch
 
-from score import compact, reading
+from score import compact, identity, reading
 
 
 def load_tests(loader, suite, pattern):
@@ -18,6 +18,21 @@ def load_tests(loader, suite, pattern):
 
 
 class PortableStudio(unittest.TestCase):
+    def test_shared_rooms_have_distinct_crawler_cards_before_scripts_run(self):
+        from score.home import ROOMS
+
+        site = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name in ("index", *ROOMS, "tour"):
+            (site / f"{name}.html").write_text("<title>Studio</title>", encoding="utf8")
+        origin = "https://studio.example"
+        identity.install_identity(site, origin, rooms=ROOMS)
+        for name in (*ROOMS, "tour"):
+            html = (site / f"{name}.html").read_text(encoding="utf8")
+            self.assertIn(f'property="og:url" content="{origin}/{name}.html"', html)
+            self.assertEqual(html.count(f"{origin}/identity/cards/{name}.png?v="), 2)
+            png = (site / f"identity/cards/{name}.png").read_bytes()
+            self.assertEqual(png[16:24], (1200).to_bytes(4) + (630).to_bytes(4))
+
     def test_the_tour_and_mono_instruments_keep_different_channel_histories(self):
         clip = "AQAJAAIACAA="
         take = {"audio": clip}

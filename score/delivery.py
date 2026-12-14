@@ -48,7 +48,7 @@ def build(site: Path, origin=None, *, hosted=False):
     if hosted:
         shutil.copyfile(ROOT / "cloudflare/headers.txt", site / "_headers")
     home = site / "index.html"
-    install_identity(site, origin)
+    install_identity(site, origin, rooms=ROOMS)
     compact(site)
     guides(site)
     entry = len(gzip.compress(home.read_bytes(), mtime=0))

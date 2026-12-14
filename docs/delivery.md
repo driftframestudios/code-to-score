@@ -16,7 +16,7 @@ Open `rehearsals/delivery/site/index.html`. For a second build use a fresh desti
 | Offer AI arrangements in the browser | [Build the studio and Worker together](cloudflare.md). Web Audio plays the notes. Workers AI chooses from the musical settings. |
 | Use GoDaddy Node Hosting | Upload `studio-node.zip`. Its root contains package.json, index.js and site/. The Node 22 server uses built-in modules. |
 | Serve the studio on GoDaddy with Workers AI | Build the [Node ZIP for a routed Worker](cloudflare.md#serve-the-players-from-godaddy). Only the five AI paths need the Worker. |
-| Publish link previews | Add `--origin https://studio.example`, replacing the example with the approved HTTPS site root. The builder adds a canonical URL and a versioned 1200 × 630 social image. Local builds leave the host undecided. |
+| Publish link previews | Add `--origin https://studio.example`, replacing the example with the approved HTTPS site root. The builder gives the homepage, each instrument, Free Play and the tour their own address, description and versioned 1200 × 630 social image. Local builds leave the host undecided. |
 
 The portable studio plays rule-based replies and recorded examples. Start the local studio to use the model and [inspect a request](../score/diagnostics.md). On a phone, check that a swipe across the service blueprint moves between stages while the page scrolls vertically.
 
@@ -74,3 +74,9 @@ The home page moved seven recordings out of its HTML. The arpeggio player comput
 2. Open the offline copy with networking off. In Free Play, change the rhythm and press Play. The first play loads `freeplay-bank.js`. Check that the rule-based reply plays and the floating record opens. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
 3. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
 4. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.
+
+## Check a shared link
+
+Use `--origin` on a public build. Inspect the HTML response before JavaScript runs. The canonical and Open Graph URLs should identify the room. Open the absolute image URL and check the PNG. A shared musical setup keeps its settings in the link. The preview uses the room’s artwork and leaves the session private. A preview service may cache an earlier page.
+
+The room covers use the studio catalog and [Audible Patterns drawings](../score/web/pilot-art.js). The hit strip illustrates the phrase on the cover. To refresh them, generate the players with `uv run --locked python -m score.home`, install [the browser test tools](development.md#check-the-first-edit-and-return-to-playback) and run `node tools/share-cards.cjs` from the root. Review the images under `score/web/identity/cards/` at thumbnail size. Local playback and ordinary packaging use the prepared artwork and need no renderer.
