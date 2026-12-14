@@ -12,9 +12,11 @@ Use [uv](https://docs.astral.sh/uv/) from the repository root. The script declar
 uv run answer.py sparse
 ```
 
-Open the printed HTML address. **Example** uses a fixed choice from the retrieved results. Press **Play**, then **Undo**. The third pluck comes back. **Try again** restores the offer when the pair has no other draft. **Keep** accepts the preview in this open page. The original song stays available separately.
+Open the printed HTML address. **Example** uses a fixed choice from the retrieved results. Press **Play**, then **Undo**. The third pluck comes back. **Try again** restores the offer when the pair has no other draft and the accepted guitar and condition still match the request. **Keep** accepts the preview in this open page. The original song stays available separately.
 
 ## Ask the local model
+
+Use a shell with `OLLAMA_API_KEY` unset. The client automatically reads that variable. The command blocks authenticated sessions and redirects to keep this request on the configured local route.
 
 Start a trusted [Ollama server](https://docs.ollama.com/faq) on loopback with cloud features disabled and the local `qwen3:8b` weights already installed. Set `OLLAMA_NO_CLOUD=1` on the server and restart it if needed. Check availability with `ollama list`. The script uses the existing service on port 11434. It leaves installation and model downloads to the musician.
 

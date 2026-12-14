@@ -14,6 +14,7 @@
 
 import argparse
 import json
+import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -166,6 +167,8 @@ def suggest(brief, local):
     )
     started = monotonic()
     if local:
+        if os.environ.get("OLLAMA_API_KEY"):
+            raise ValueError("Use a local session with OLLAMA_API_KEY unset.")
         digest = identity()
         model = ChatOllama(
             model=MODEL,
@@ -174,7 +177,7 @@ def suggest(brief, local):
             reasoning=False,
             num_ctx=2048,
             num_predict=96,
-            client_kwargs={"timeout": 30, "trust_env": False},
+            client_kwargs={"timeout": 30, "trust_env": False, "follow_redirects": False},
         ).with_structured_output(Reply, method="json_schema", include_raw=True)
         # Parsing helpers can recover incomplete JSON. Admit only the complete wire text.
         model = model | RunnableLambda(read_reply)
@@ -234,7 +237,9 @@ def main():
         RuntimeError,
     ) as exc:
         # The provider may put prompt text or response content in an error message.
-        if isinstance(exc, (ConnectionError, httpx.HTTPError, RequestError, ResponseError)):
+        if args.local and os.environ.get("OLLAMA_API_KEY"):
+            action = "Use a local session with OLLAMA_API_KEY unset."
+        elif isinstance(exc, (ConnectionError, httpx.HTTPError, RequestError, ResponseError)):
             action = "Check the local Ollama service or run the example."
         elif isinstance(exc, sqlite3.Error):
             action = "Use a Python build with SQLite FTS5."

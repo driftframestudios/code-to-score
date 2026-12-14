@@ -29,8 +29,8 @@ if (offer && reply) {
     reply.origin + " · Bar " + reply.source + " → 9–10 · Plucks " + literal(reply.slots);
   el("returnToReply").onclick = () => select(8);
   el("recall").onclick = () => {
-    drafts[4] = offer;
-    partial[4] = { guitar: "", plucks: "" };
+    if (button("recall").disabled) return;
+    drafts[4] = { ...accepted[4], plucks: offer.plucks, level: offer.level, attack: offer.attack };
     select(8);
   };
 }
@@ -365,7 +365,13 @@ function update(message = "") {
   deck.revise();
   const patch = drafts[pair];
   if (offer) {
+    const compatible =
+      accepted[4].branch === offer.branch && accepted[4].guitar.join() === offer.guitar.join();
+    el("context").textContent = compatible
+      ? ""
+      : "This reply uses the original guitar and two if statements at bars 9–10.";
     button("recall").disabled =
+      !compatible ||
       !equal(drafts[4], accepted[4]) ||
       Boolean(partial[4].guitar || partial[4].plucks) ||
       equal(accepted[4], offer);
