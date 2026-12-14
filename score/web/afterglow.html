@@ -9,7 +9,7 @@
     <div class="brand"><i aria-hidden="true"></i>Code to Score</div>
     <button class="primary" id="play">▶ Play</button>
     <button id="home" aria-label="Return to start" title="Return to start">↤</button>
-    <output id="clock" aria-live="off">0:00 / 1:52</output>
+    <output id="clock" aria-live="off">0:00 / 2:40</output>
   </div>
 </header>
 <main>
@@ -52,6 +52,15 @@
       <p id="status" role="status">Choose a passage or play a note.</p>
     </section>
   </div>
+  <details>
+    <summary>How does the arpeggio move?</summary>
+    <p>In Encore, choose Dance arpeggio and press Play. The pluck plays the notes of a chord one at a time. Turn Pluck off and back on to hear the part it adds.</p>
+    <pre>chord = (66, 70, 73, 77)
+order = (0, 1, 2, 1, 3, 2, 1, 2)
+[chord[i] for i in order]
+# 66, 70, 73, 70, 77, 73, 70, 73</pre>
+    <p>Each number in the chord is a MIDI pitch. The fourth pluck returns to 70 before the fifth reaches 77. The notes start 125 milliseconds apart. Each one has a quieter echo 188 milliseconds later.</p>
+  </details>
   <details>
     <summary>Where does the drum hit land?</summary>
     <p>Social cuts straight from second 12 to second 36 of the master. Python keeps the notes on their original clock. The kick at 44 seconds lands 20 seconds into Social.</p>

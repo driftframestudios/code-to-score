@@ -4,6 +4,8 @@ Start with the musician’s request. Identify the piece, bar range, tracks you m
 
 [Project map](README.md#find-your-way-around) · [Implementation and checks](docs/development.md) · [Studio plan](planning/README.md)
 
+Use the [music runbooks](runbooks/README.md) for a first rehearsal, a full arrangement or a pair of independent proposals.
+
 ## Coordinate one change
 
 Use [the branch guide](docs/branches.md). Iterate on `dev` and push a checked fast-forward to `main` when the user authorizes that route. When they request independent review, submit the exact revision and merge after the checks and review pass. Give parallel agents separate files and tell one integrator which score, entry point and commit to combine. Use `stg` for broad rehearsals. Keep `snapshot` fixed for comparison. Publishing code and accepting a musician’s take are separate decisions.
