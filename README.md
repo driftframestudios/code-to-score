@@ -20,6 +20,8 @@ uv run --locked python -m score.home
 
 Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**. Compare two answers to the same musical request, or choose **All instruments** to go straight to a song. The players run offline. Keep the folder together when you move it. The Python guides and service blueprint live alongside it in the checkout.
 
+[Add the original film soundtracks and pictures](score/tapes.md#add-the-original-recordings-and-artwork) from this same checkout. The studio opens with editable studies even when you skip the recordings.
+
 To build just the song below, run `uv run --locked python -m score window-seat` and open **rehearsals/window-seat.html**. Choose **Play from start** for the whole song or **Play** for the selected two bars.
 
 ![Window Seat with a section list, a guitar and glass pluck timeline, editable rings, Python conditions and sound controls](docs/window-seat.png)
@@ -85,4 +87,4 @@ For Window Seat, [save a proposed rhythm](score/session.md) from the command lin
 
 Bring a short phrase, the code that changes it and a way to hear the original again. [Contribution steps](CONTRIBUTING.md) cover review and source checks. [Choose a branch](docs/branches.md) for an experiment or a wider rehearsal. [Design decisions](DESIGN.md) explain the tradeoffs. [Studio issues](https://github.com/driftframestudios/code-to-score/issues/17) track upcoming work.
 
-The [project license](LICENSE) covers the original project code. [Imported Audible Patterns material](score/reference/README.md) retains its [Apache 2.0 license](score/reference/LICENSE).
+The [project license](LICENSE) covers the original project code. [Imported Audible Patterns material](score/reference/README.md) and the [film sources](film-sources/README.md) retain its [Apache 2.0 license](score/reference/LICENSE).

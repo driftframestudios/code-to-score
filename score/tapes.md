@@ -14,10 +14,10 @@ One example is **Does the order matter?** Choose Velvet, then compare the two or
 
 ## Add the original recordings and artwork
 
-Use a trusted local clone of [human-ai-systems-exemplars](https://github.com/driftframestudios/human-ai-systems-exemplars) with full Git history. Supply the path to its root. The optional build runs the published Python renderers from [pinned commits](catalog.py) in temporary folders. Git reads these revisions locally. Allow space for about 550 MiB of generated files. The first setup may download Python packages.
+Run this command from Code to Score. The [film sources](../film-sources/README.md) include both cameras and the earlier guitar and bass. Allow about 550 MiB for the local recordings and pictures. The first setup may download Python packages.
 
 ```sh
-uv run --locked --with pillow==11.3.0 --with skia-python==144.1 --with av==19.1.0 python -m score.tapes --originals ../human-ai-systems-exemplars
+uv run --locked --with pillow==11.3.0 --with skia-python==144.1 --with av==19.1.0 python -m score.tapes --originals
 ```
 
 Keep `rehearsals/originals/` beside `rehearsals/tapes.html`. **Cue** plays the film soundtrack from the selected comparison. The audio controls reach the full recording. **Portrait** swaps the still at the marked instant between the two original cameras. The selected thumbnail connects that picture to the study. For moving footage, use the [film render commands](catalog.md). Rebuilding the studio keeps the references when the complete set is present. Move the originals folder aside and rebuild for a standalone study player.

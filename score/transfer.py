@@ -124,12 +124,16 @@ def main():
     parser.add_argument(
         "--originals",
         type=Path,
+        nargs="?",
+        const=True,
         metavar="REPO",
-        help="Rebuild soundtracks and cue artwork from a trusted local human-ai-systems-exemplars checkout.",
+        help="Use bundled film sources or supply a trusted upstream checkout.",
     )
     args = parser.parse_args()
     target = Path("rehearsals/tapes.html")
     if args.originals:
-        originals(args.originals, target.parent / "originals")
+        originals(
+            None if args.originals is True else args.originals, target.parent / "originals"
+        )
     publish(target, page("tapes", player(have_originals(target.parent / "originals"))))
     print(target.resolve().as_uri())

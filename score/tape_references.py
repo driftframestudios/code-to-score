@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .catalog import TAPES
+from .film_sources import restore
 
 # Seconds from the opening of each film. Each entry identifies a comparison
 # take and a representative still measured from that take's own downbeat.
@@ -110,7 +111,10 @@ def originals(root, output):
             for cut in cuts(key):
                 source = Path(work, cut.revision)
                 if not source.exists():
-                    extract(root.resolve(), cut.revision, source)
+                    if root is None:
+                        restore(cut.revision, source)
+                    else:
+                        extract(root.resolve(), cut.revision, source)
                 print(f"Rendering {TAPES[key].title} · {cut.title}", flush=True)
                 with TemporaryDirectory(dir=output) as scratch:
                     staged = Path(scratch)
