@@ -9,15 +9,17 @@ uv run --locked python -m score.catalog order --json
 uv run --locked python -m score.catalog breakbeat
 ```
 
-## What plays here
+## Open an editable comparison
+
+Run `uv run --locked python -m score.tapes` for [Film tapes](tapes.md). Every film has a short editable part. Add the two camera views and complete soundtracks with the optional local build. These three films also have a separate instrument.
+
+## Individual instruments
 
 | Film key | Open a local comparison | Return to the reference |
 | --- | --- | --- |
 | `lesson` | [One note early](reference/README.md) uses the original list and mix. Pause on frames 425 and 426. The dot moves from C♯ to F♯ one eighth before the next bar. | **Bring the note back** restores E♯ on the last eighth. |
 | `duet` | [Window Seat](README.md) uses the two independent conditions in a new arrangement. Move the plucks onto the guitar and try `elif`. | **Restore original** previews the written pair. The film uses a shorter arrangement. |
 | `space` | [One space left](queue.md) adapts waiting and dropping. The study adds cancellation, stack and priority comparisons. | Select **Wait**. The original cassette also demonstrates evicting the oldest call. |
-
-The [transfer queue](https://github.com/driftframestudios/code-to-score/issues/38) tracks the remaining instruments and differences from these three films. Keep the original recording and the local arrangement labeled separately. [Why did the duet end early?](https://github.com/driftframestudios/human-ai-systems-exemplars/pull/1138) uses a review revision. Confirm the accepted source and rights before importing it.
 
 ## Transfer another tape
 

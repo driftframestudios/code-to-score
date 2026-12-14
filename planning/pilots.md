@@ -4,7 +4,7 @@ Bring the original music, instrument drawings, palettes, Python and motion into 
 
 ## Source and status
 
-The [merged source](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/66c659122313516f1e2eeba712c43409f60e1ced/audible-patterns) and [production notes](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/66c659122313516f1e2eeba712c43409f60e1ced/planning/audible-patterns) cover the series through the revised sawtooth bass. The last duet links to a separate [review revision](https://github.com/driftframestudios/human-ai-systems-exemplars/pull/1138). Confirm its accepted revision before transfer. The drum cut has its own picture and score within the ordering lesson. The catalog describes planned interactions. Follow each render link for the actual picture, score and shared imports.
+The [merged source](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/66c659122313516f1e2eeba712c43409f60e1ced/audible-patterns) and [production notes](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/66c659122313516f1e2eeba712c43409f60e1ced/planning/audible-patterns) cover the series through the revised sawtooth bass. The [final duet](https://github.com/driftframestudios/human-ai-systems-exemplars/pull/1138) uses the reviewed score from the merged change. The drum cut has its own picture and score within the ordering lesson. Open the [film tapes](../score/tapes.md) to play the studies and transfer a part. The catalog describes the original interactions. Follow each render link for the actual picture, score and shared imports.
 
 ## Collection
 

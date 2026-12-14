@@ -52,6 +52,7 @@ def page(name, data):
         script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
     if name in (
         "routing",
+        "tapes",
         "studio",
         "seven",
         "rack",

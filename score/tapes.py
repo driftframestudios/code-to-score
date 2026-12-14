@@ -358,3 +358,9 @@ EXPOSURE = Tape(
 )
 
 SHELF = (WINDOW, FERRY, SIGNAL, EXPOSURE)
+
+
+if __name__ == "__main__":
+    from .transfer import main
+
+    main()

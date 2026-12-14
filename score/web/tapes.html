@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Film tapes · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Film tapes</strong>
+    <button id="play" class="primary">▶ Play</button>
+    <output id="clock" aria-live="off"></output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="selector">
+    <label>Audible Patterns<select id="film"></select></label>
+    <label>Film arrangement<select id="mix"></select></label>
+    <label>Play the part in<select id="song"></select></label>
+  </div>
+  <div class="columns">
+    <section aria-labelledby="title">
+      <p id="meter"></p>
+      <h1 id="title"></h1>
+      <div id="console">
+        <div id="reel" aria-hidden="true"><div id="rings"></div><i id="arm"></i><b id="tag"></b></div>
+        <div class="code">
+          <b id="binding"></b>
+          <pre id="line"></pre>
+          <p id="edit"></p>
+        </div>
+      </div>
+      <div id="choices" role="group" aria-label="Compare Python decisions"></div>
+      <div class="lane">
+        <h2>Part <button id="restore">Restore notes</button></h2>
+        <p id="score"></p>
+        <div id="pads" role="group" aria-label="Toggle individual attacks"></div>
+      </div>
+      <div class="selectors">
+        <label>Listen to<select id="listen"><option value="all">Together</option><option value="part">Solo part</option><option value="bed">Backing</option></select></label>
+        <label id="palette">Part sound<select id="voice"><option value="finger">Soft guitar</option><option value="plain">Plain tone</option><option value="reel">Afterglow pluck</option></select></label>
+      </div>
+      <div id="destination" hidden>
+        <label for="seek">Soundscape bar <b id="location"></b></label>
+        <input type="range" id="seek" value="1" min="1">
+        <p>Each bar takes one pass of your part. Pitches follow the chord. The written tracks stay in place.</p>
+      </div>
+      <p role="status" id="status">Choose a comparison, then press Play.</p>
+    </section>
+    <section class="ink" aria-labelledby="reference">
+      <h2 id="reference">Film reference</h2>
+      <p id="cue"></p>
+      <div id="originals" hidden>
+        <div class="buttons">
+          <button id="start">Play cue</button>
+          <button id="layout" aria-pressed="false">Portrait</button>
+        </div>
+        <img id="frame" alt="">
+        <audio controls id="master" preload="metadata" aria-label="Full film soundtrack"></audio>
+        <p id="credit"></p>
+      </div>
+      <p id="instructions">Build with <code>--originals</code> to hear the film and see both camera views.</p>
+      <p id="sound"></p>
+      <nav id="links" aria-label="Original source"></nav>
+      <p class="caption">Driftframe Studios · Audible Patterns<br>The editor isolates a phrase with studio voices. The reference keeps the original soundtrack and cue artwork.</p>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

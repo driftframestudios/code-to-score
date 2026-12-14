@@ -7,7 +7,7 @@ from dataclasses import dataclass
 ROOT = "https://github.com/driftframestudios/human-ai-systems-exemplars/blob"
 HANDOFF = "84e2493842a883d54a33909728300f8b938a4bbc"
 COLLECTION = "66c659122313516f1e2eeba712c43409f60e1ced"
-REVIEW = "96c029a75800728fdcc8c503709299e085560ea6"
+PAIRING = "96c029a75800728fdcc8c503709299e085560ea6"
 PLAIN = ("", "--plain")
 
 
@@ -126,7 +126,7 @@ TAPES = {
     "order": Tape(
         "Does the order matter?",
         "trace",
-        "Swap snap and delay on a 460 ms attack.",
+        "Compare snap and delay at 460 and 560 ms.",
         "The rack moves its gold mark from 600 to 500 ms. Start at 560 for a different result.",
         "Halo or Velvet, each with a plain comparison",
         "Halo 4/4 · two bars. Velvet 6/8 · three bars. Both use 250 ms eighths.",
@@ -209,7 +209,7 @@ TAPES = {
         "Keys, strings, reed, guitar and saw or plain",
         "5 beats · 1 s per beat",
         PLAIN,
-        REVIEW,
+        PAIRING,
     ),
 }
 
@@ -247,7 +247,7 @@ def describe(key):
     return {
         "title": tape.title,
         "revision": tape.revision,
-        "status": "Review in HASE #1138" if tape.revision == REVIEW else "Pinned",
+        "status": "Pinned",
         "operation": f"{key}.{tape.symbol}",
         "edit": tape.edit,
         "cue": tape.cue,
@@ -260,7 +260,7 @@ def describe(key):
         "upstream": [f"python {renderer} {args}" for args in options],
         "credit": "Driftframe Studios · Audible Patterns",
         "license": f"{ROOT}/{tape.revision}/LICENSE",
-        "studio": tape.local or "Transfer pending · #38",
+        "studio": tape.local or "python -m score.tapes",
     }
 
 
