@@ -10,6 +10,7 @@ ROOT = WEB.parents[1]
 READINGS = {
     "score": [
         "arpeggio",
+        "windows",
         "context",
         "duet",
         "exchange",

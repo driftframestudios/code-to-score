@@ -312,6 +312,7 @@
     Arpeggios: ["arpeggio", "stream", "interlock", "voicing", "phase"],
     "Python patterns": [
       "patterns",
+      "windows",
       "routing",
       "atlas",
       "decisions",
@@ -320,7 +321,7 @@
       "one-space-left",
       "one-note-early",
     ],
-    "AI engineering": ["sketch", "duet", "stream", "interlock", "voicing", "relay", "modulation"],
+    "AI engineering": ["windows", "sketch", "duet", "stream", "interlock", "voicing", "relay", "modulation"],
   };
   /** @param {string[]} paths @param {string} [label] */
   function showRooms(paths, label = "All") {

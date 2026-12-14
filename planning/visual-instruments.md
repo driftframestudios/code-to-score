@@ -2,7 +2,7 @@
 
 Play **Where did the ending go?** in [Film tapes](../score/tapes.md). GBED and GBDE light the same four positions. The original film puts a moving frame around the notes it found. A musician can see the match begin at index 6 and cross a bar line.
 
-Make that frame a handle. Drag it across the twelve notes, hear the chosen four and see the slice in Python. Ask the local agent to find the ending with fewer candidate windows. Keep the source and the two searches side by side while the backing loops.
+In [Tape windows](../score/windows.md), drag that frame across the twelve notes. Hear the chosen four and see the slice in Python. A stride of four skips the ending. A stride of two finds it. The next experiment is to ask a local arranger for a smaller set of starts that keeps that ending.
 
 ## What works today
 

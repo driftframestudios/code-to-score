@@ -1,0 +1,67 @@
+.bar { gap: clamp(.5rem, 1.8vw, 1.5rem) }
+#stop { border: 2px solid var(--paper) }
+h1 { font-size: clamp(1.9rem, 4vw, 3.5rem); color: var(--paper); line-height: 1.05 }
+.intro { font-size: clamp(1rem, 1.65vw, 1.35rem); color: white; margin: .45em 0 1em }
+.bench { display: grid; gap: 1.25rem; grid-template-columns: 1.42fr 1fr; align-items: start }
+.stack { display: grid; gap: 1rem; min-width: 0 }
+.machine { background: #f57356; box-shadow: inset 0 -.55rem #b1404c; padding-bottom: 2rem; container-type: inline-size }
+.face { display: grid; grid-template-columns: 1fr 1.58fr 1fr; align-items: center; gap: 3%; padding: 0 2% 3%; position: relative }
+.face:before { content: ""; position: absolute; bottom: 10%; left: 14%; right: 14%; height: .9rem; background: repeating-linear-gradient(90deg, var(--ink) 0 6%, var(--paper) 6% 8%); border-block: .25rem solid; box-sizing: border-box }
+.face svg { color: var(--mint); width: 100%; filter: drop-shadow(0 4px var(--ink)) }
+.face svg:last-child { color: var(--gold) }
+.display, .strip { color: var(--paper); background: var(--ink); border-radius: 2cqi; padding: 1.4cqi }
+.display { position: relative; align-self: start }
+#slice { justify-content: center; font: bold 4.8cqi var(--mono) }
+#phrase { display: grid; grid-template-columns: repeat(4,1fr); text-align: center; font: bold 7cqi var(--mono) }
+#phrase span { border-bottom: .8cqi solid #394770; margin: .4cqi; color: var(--pitch) }
+#phrase .sounding { border-color: white }
+#cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.3cqi; margin: 2cqi 0 5cqi }
+.card { text-align: center; background: var(--pitch); border: .48cqi solid; border-radius: 1.6cqi; padding: 1cqi 0 1.4cqi; box-shadow: 0 1.15cqi var(--ink); font-weight: 700; font-size: clamp(.77rem,3.3cqi,1.35rem) }
+.card:before { content:""; display:block; width: 82%; height: 1.8cqi; margin: 0 auto 1cqi; background: repeating-linear-gradient(var(--ink) 0 .32cqi,transparent .32cqi .65cqi) }
+.card b { display: block; font: 800 9cqi/1.35 var(--mono); width: 14cqi; margin: 0 auto .5cqi; border-radius: 50% }
+.card.sounding b { color: white; background: var(--ink); box-shadow: 0 0 0 .5cqi var(--paper) }
+.strip { position: relative; padding: 2cqi 1.5cqi 1.25cqi }
+#notes { display: grid; grid-template-columns: repeat(12,1fr); text-align: center; font: 600 clamp(.75rem,3cqi,1.25rem) var(--mono) }
+#notes b { display: block; line-height: 1.9; font-size: 5.2cqi; background: #344067; border-radius: .8cqi; margin: 0 .5cqi 2cqi }
+#notes .inside b { color: var(--ink); background: var(--pitch) }
+#start { appearance: none; position: absolute; left: 1.5cqi; top: 1cqi; margin: 0; width: calc(100% - 3cqi); height: max(44px,12cqi); background: transparent; touch-action: pan-y }
+#start::-webkit-slider-thumb { appearance: none; width: 33.3333%; height: 12cqi; background: transparent; border-radius: 1.2cqi; border: max(2px,.58cqi) solid white; cursor: grab }
+#start::-moz-range-thumb { box-sizing: border-box; width: 33.3333%; height: 12cqi; background: transparent; border-radius: 1.2cqi; border: max(2px,.58cqi) solid white; cursor: grab }
+.row, #steps, #choices, #compare, .options { display: flex; flex-wrap: wrap; gap: .5rem }
+.row { align-items: center; margin: 1rem 0 .65rem }
+.row button, #steps button, #choices button { padding-inline: .45rem }
+#position { font: 700 1rem var(--mono) }
+#band { margin-left: auto }
+button[aria-pressed="true"] { color: var(--ink); background: var(--mint); box-shadow: inset 0 0 0 2px }
+#band[aria-pressed="true"]:before { content: "✓ " }
+#status { font-weight: 700; margin-top: .4rem }
+#restore { padding: .35rem .75rem; font-size: 1rem }
+.options { margin: .8rem 0 .4rem; gap: .7rem; font-weight: 700 }
+#steps, #query { margin-top: .3rem }
+#query { display: block; border-radius: .55rem; border: 2px solid; padding: .35rem .6rem; font: bold 1.35rem var(--mono); width: 6rem; height: 44px; text-transform: uppercase }
+#steps button[aria-pressed=true], #choices button[aria-pressed=true] { text-decoration: underline; text-underline-offset: .2rem }
+#choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: .7rem 0; gap: .25rem }
+#choices button { font: 700 1rem var(--mono); padding: .45rem .15rem }
+#choices span { display: block; color: var(--gold); margin-bottom: .25rem }
+#choices [aria-pressed=true] span { color: inherit }
+#result { font-weight: 700 }
+#query[aria-invalid="true"] { border-color: #a72137; background: #ffdbce }
+#compare b { display: block; color: var(--gold); margin-top: .15rem; font: 700 1rem var(--mono) }
+#compare { margin: .7rem 0 }
+#compare button { flex: 1; background: var(--deep); padding: .5rem; font-size: .95rem }
+.ink pre { margin: .6em 0; font-size: clamp(.85rem,1.4vw,1.16rem); color: var(--mint); white-space: pre-wrap; overflow-wrap: anywhere }
+@media (max-width: 940px) {
+  .bench { grid-template-columns: 1fr }
+  main { max-width: 760px }
+}
+@media (max-width: 520px) {
+  .brand, #beat { display: none }
+  .bar { justify-content: space-between }
+  .machine { padding-inline: .7rem }
+  #start { height: 44px; top: calc(7cqi - 22px) }
+  #band { font-size: .9rem }
+  #position { font-size: .9rem }
+  .row { gap: .35rem }
+  #choices button { font-size: .9rem }
+  #compare button { font-size: .88rem }
+}
