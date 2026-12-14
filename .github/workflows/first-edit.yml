@@ -1,0 +1,40 @@
+name: First studio edit
+on:
+  pull_request:
+    paths:
+      - "score/web/**"
+      - "score/export.py"
+      - "score/patterns.py"
+      - "score/note.py"
+      - "score/rack.py"
+      - "tools/first-edit.cjs"
+      - ".github/workflows/first-edit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: first-edit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Build the real studio pages
+        run: |
+          python -m pip install --only-binary=:all: numpy==2.5.5
+          python -m score.patterns
+          python -m score.rack
+      - name: Try the first edit and return to playback
+        run: |
+          npm install --prefix rehearsals --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node rehearsals/node_modules/playwright/cli.js install --with-deps --no-shell chromium webkit
+          node tools/first-edit.cjs

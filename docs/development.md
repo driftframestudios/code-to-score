@@ -40,3 +40,21 @@ The base environment runs the score checks. Use the [receiver command](../planni
 When you add a playable area, update the [area table](../README.md#find-your-way-around), put its detailed instructions beside the implementation and verify the command in a fresh checkout.
 
 [Project overview](../README.md) · [Agent rehearsal](../AGENTS.md) · [Contribution steps](../CONTRIBUTING.md)
+
+## Check the first edit and return to playback
+
+Run this check when changing the template, player startup or audio lifecycle. Use Node.js 22 and the usual Python setup from the repository root. The two exports replace their previous copies under `rehearsals/`.
+
+```sh
+uv run --locked python -m score.patterns
+uv run --locked python -m score.rack
+npm install --prefix rehearsals --ignore-scripts --no-audit --no-fund playwright@1.62.1
+node rehearsals/node_modules/playwright/cli.js install --no-shell chromium webkit
+node tools/first-edit.cjs
+```
+
+The [browser check](../tools/first-edit.cjs) holds the samples midway through delivery. Tab should skip the controls. The first rack action opens the delay panel. The first Visitor edit should transpose the answer. Play, leave and return. A restored page keeps Visitor selected and waits for you to resume. A new document opens the written score.
+
+The browser chooses whether to retain a page. The check reports a real restoration only after `pageshow.persisted`. On a fresh load it also replays the retained-page events to exercise pause and resume. That replay covers the handlers. It leaves cache eligibility to the browser. See [how the back/forward cache works](https://web.dev/articles/bfcache).
+
+When adding a player, build it through [the exporter](../score/export.py). Keep the data ahead of the module, register helper code before the player and finish binding controls and drawing the score before the module returns. Add another browser case when a new lifecycle can lose a different edit or play a stale note.

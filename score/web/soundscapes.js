@@ -397,5 +397,4 @@
     return key;
   });
   load(0);
-  showInstrument();
 })();
