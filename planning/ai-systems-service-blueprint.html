@@ -10,38 +10,68 @@
 header{background:var(--ink);color:var(--paper);padding:1.5rem max(4vw,16px) 2rem;border-bottom:7px solid var(--mint)}
 nav,.controls,.line,.steps,.duet{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
 nav{justify-content:space-between;font-weight:700}header a{color:var(--mint)}
-h1,h2,p{margin:0}h1{font-size:clamp(2rem,4vw,4rem);line-height:1.06;letter-spacing:-.05em;margin:1.4rem 0 .8rem}h2{letter-spacing:-.025em;line-height:1.15}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,4vw,4rem);line-height:1.32;letter-spacing:-.035em;margin:1.05rem 0 .5rem}h2{letter-spacing:-.025em;line-height:1.32}
 p{max-width:77ch;margin:.4rem 0}a{color:#1734ad;text-underline-offset:.2em}
-main,footer{max-width:1750px;padding:1.6rem max(4vw,16px);margin:auto}
+main,footer{max-width:1900px;padding:1.6rem clamp(16px,2.5vw,42px);margin:auto}
 header>div{display:grid;grid-template-columns:1fr minmax(240px,28%);align-items:center;gap:2rem}
 .duet{background:#1e2a49;padding:1rem 1.3rem 1.4rem;border-radius:18px;display:grid;gap:10px;transform:rotate(-2deg);margin-top:1.25rem}
 .duet strong{font:600 15px var(--mono);color:var(--gold)}.groove{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
 .groove i{background:#384663;border-radius:6px;aspect-ratio:1.15}.groove i.hit{background:var(--coral)}.groove:last-child i{border-radius:50%}.groove:last-child i.hit{background:var(--mint)}
-button,select{font:inherit;color:inherit;background:white;border:1px solid #999fb2;border-radius:10px;padding:.62rem .9rem;min-height:44px;cursor:pointer;font-weight:650}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #6f768c;border-radius:10px;padding:.62rem .9rem;min-height:44px;cursor:pointer;font-weight:650}
 button:hover,select:hover{border-color:var(--blue)}button[aria-pressed=true],button[aria-current=true]{background:var(--blue);border-color:var(--blue);color:white}
-button:focus-visible,a:focus-visible,select:focus-visible,.scroll:focus-visible{outline:3px solid #e55b22;outline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}header a:focus-visible{outline-color:var(--gold)}
 .controls{margin:1rem 0}.controls strong{margin-right:.3rem}.controls label{font-weight:650}.controls select{padding-right:2rem;max-width:100%}
-.scroll{position:relative;max-height:64vh;overflow:auto;border-radius:14px;border:2px solid var(--ink);background:#fff}
+/* Only the horizontal axis needs a viewport. The rows give the table its full height. */
+.scroll{--axis:10.5rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline-start:var(--axis);border-radius:14px;border:2px solid var(--ink);background:white}
 table{border-spacing:0;width:100%;table-layout:fixed}
-th,td{padding:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
-th{background:#e9e9ed;width:208px;position:sticky;z-index:1;top:0}
-thead th{background:var(--ink);color:var(--paper);padding:13px 15px;vertical-align:middle;font-size:17px}
-tbody th,thead th:first-child{left:0;width:176px;padding:15px;top:auto}
-thead th:first-child{z-index:3;top:0}
-tbody th{border-right:2px solid var(--ink)}
-thead th{z-index:2}
-thead th em{display:block;color:var(--gold);font:600 13px var(--mono);margin-bottom:4px}
+th,td{padding:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;text-align:left;overflow-wrap:anywhere}
+thead th{position:relative;transform:translateY(var(--lift,0));z-index:2;background:var(--ink);color:var(--paper);padding:12px;vertical-align:middle;font-size:1.05rem}
+thead th:first-child,tbody th{position:sticky;left:0;width:var(--axis);z-index:1}
+thead th:first-child{z-index:3}
+tbody th{background:#e9e9ed;border-right:2px solid var(--ink);padding:12px}
+thead th:not(:first-child),td{scroll-snap-align:none start}
+thead th em{display:block;color:var(--gold);font:600 .82rem var(--mono);margin-bottom:4px}
 td{background:var(--tint);height:1px}
-td button{padding:14px;height:100%;width:100%;display:flex;align-items:start;gap:8px;flex-direction:column;font-weight:550;line-height:1.35;text-align:left;background:transparent;border-radius:0;border:0;font-size:15px}
-td button:hover,td button:focus-visible{box-shadow:inset 0 0 0 3px var(--blue);outline:0}
-td button small{font:700 12px var(--mono);border:1px solid currentColor;padding:3px 6px;border-radius:6px}
-.steps{margin:1rem 0;gap:.45rem}.steps button{font-size:14px}
-#detail{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:16px;margin:1.25rem auto;padding:1.2rem;border:2px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 5px var(--ink)}
+td button{padding:12px;height:100%;width:100%;display:flex;align-items:start;gap:8px;flex-direction:column;font-weight:550;line-height:1.4;text-align:left;background:transparent;border-radius:0;border:0;font-size:.95rem}
+td button span{max-width:100%;overflow-wrap:anywhere}
+td button:hover,td button:focus-visible{outline:3px solid var(--blue);outline-offset:-4px}
+td button[aria-current=true]:is(:hover,:focus-visible){outline-color:var(--gold)}
+td button small{font:700 .78rem var(--mono);border:1px solid currentColor;padding:3px 6px;border-radius:6px}
+td button[aria-current=true] small::before,.steps button[aria-pressed=true]::before{content:"✓ "}
+#table-help{margin-bottom:1rem}#table-help a{white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:1rem 0;gap:.45rem}
+.steps button{font-size:14px;padding:.5rem;line-height:1.25;overflow-wrap:anywhere;height:100%}
+@media(max-width:1200px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#detail{scroll-margin-block-start:.75rem;display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:16px;margin:1.25rem auto;padding:1.2rem;border:2px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 5px var(--ink)}
 #detail b{color:var(--blue);font:700 14px var(--mono)}#detail h2{margin:10px 0;font-size:24px}#decision{font-size:18px;font-weight:650}#detail a{font-weight:650}#detail .line{gap:.5rem}
 details{border-top:1px solid var(--line);padding:1rem 0}summary{cursor:pointer;font-weight:700}
 footer{padding-top:0;font-size:14px}
-@media(max-width:850px){header>div,#detail{grid-template-columns:1fr}.duet{display:none}#detail{gap:12px}th{width:192px}tbody th,thead th:first-child{width:130px;font-size:14px;padding:9px}td button{font-size:14px;padding:10px}.steps{flex-wrap:nowrap;overflow:auto;padding:5px 3px}.steps button{white-space:nowrap}.controls{gap:.4rem}.controls label{width:100%}.scroll{max-height:56vh}}
-@media(print){.controls,.steps,.duet{display:none}.scroll{overflow:visible;max-height:none;border:0}table{table-layout:auto}th,td,td button,tbody th,thead th,thead th:first-child{position:static;font-size:8pt;color:#111!important;background:white!important;width:auto;padding:2px}header{color:#111;background:#fff}}
+@media(max-width:850px){
+  header>div,#detail{grid-template-columns:minmax(0,1fr)}
+  .duet{display:none}#detail{gap:12px}
+  .controls{gap:.5rem}.controls label{width:100%}
+  .scroll{--axis:8.5rem}
+  thead th,tbody th{font-size:.95rem;padding:10px}
+}
+@media(max-width:540px){
+  .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls :is(label,select,#isolate){grid-column:1/-1}
+  .controls button{padding-inline:.45rem}
+  .scroll{--axis:clamp(7.25rem,34vw,8.5rem);scroll-snap-type:x mandatory}
+  thead th,tbody th{font-size:.9rem;padding:10px 7px;hyphens:auto}
+  td button{padding:10px}
+}
+@media(forced-colors:active){
+  button[aria-current=true],button[aria-pressed=true]{border:2px solid Highlight}
+  td button:focus-visible{outline-color:Highlight}
+}
+@media print{
+  .controls,.steps,.duet,#find,#table-help{display:none}
+  .scroll{overflow:visible;border:0}table{table-layout:auto;width:100%!important}thead th{transform:none!important}
+  th,td,td button,tbody th,thead th,thead th:first-child{position:static;font-size:8pt;color:#111!important;background:white!important;width:auto;padding:2px}
+  header{color:#111;background:#fff}
+}
 /* A 12 px inset leaves the end of the label clear. */
 body select:not([multiple]):not([size]) {
   appearance: none;
@@ -78,6 +108,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <details><summary>Play the examples and follow a request</summary>
 <p>Build the <a href="learning.md">listening room</a> to compare five engineering decisions. The buttons play fixed audio. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
 <p>Start <a href="../score/freeplay.md">Free Play</a> with the local server. The musician chooses the rhythm and palette. A model can return four musical decisions. Python limits each field to known choices. The same gateway serves the duet, voicing, sketch and listening rooms. Opening a room leaves inference idle.</p>
+<p>Open <a href="../score/diagnostics.md">the local request report</a> to check capacity, recent failures and when to try again. In Free Play, the musician decides when to send the rhythm and brief to the local model.</p>
 <p>Run <a href="../score/ensemble.md">two arrangers</a> against one score. Each gets its own ranked phrases. A shared gateway pauses repeated calls after two transient failures, then lets a single request test recovery. The reviewer stages one take from a complete comparison.</p>
 <p>Compare <a href="../score/workers.md">one arranger with two workers</a> and follow the <a href="../score/duet.md">duet deadline</a>. The optional <a href="../score/stdio.md">MCP reader</a> exposes a small selection. The <a href="../score/orchestrator.md">coordinator</a> prepares previews. Only the musician can accept a change in the <a href="../score/session.md">local session</a>.</p>
 <p><a href="../score/listening.md">Hear the pickup</a> to compare a request with the notes the mixer receives. Remove one source and inspect missing and extra attacks. The exported player replays the build. The local evaluation runs the workers again.</p>
@@ -85,8 +116,8 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <h2>Follow the reply</h2>
 <p>Choose a stage to read its handoff. Select a cell to inspect a decision. The retriever finds eligible bars before the model chooses one.</p>
 <div class="steps" aria-label="Stages" role="group" id="steps"></div>
-<section id="detail" aria-live="polite" aria-label="Selected decision">
-<div><b id="label"></b><h2 id="title"></h2><p id="decision"></p></div>
+<section id="detail" tabindex="-1" aria-live="polite" aria-label="Selected decision">
+<div><b id="label"></b><h2 id="title"></h2><p id="decision"></p><button id="find">Find this cell</button></div>
 <div><b id="owner"></b><p id="handoff"></p></div>
 <div><b>Check the outcome</b><p id="check"></p><div class="line" id="routes"></div></div>
 </section>
@@ -96,10 +127,11 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <button id="isolate" aria-pressed="false">Focus on this stage</button>
 <button id="save">Save full map</button><button id="note">Save handoff</button>
 </div>
-<div class="scroll" role="region" tabindex="0" aria-label="Service map. Scroll across stages or choose a focus.">
+<p id="table-help"><span id="across">Scroll sideways to compare stages. </span>Use the arrow keys in a cell to move through the table. Press Enter to review the decision. <a href="#evidence">Skip the table</a></p>
+<div class="scroll" role="region" tabindex="0" aria-label="Service map" aria-describedby="table-help">
 <table aria-label="Window Seat decisions by service layer and stage"><thead></thead><tbody></tbody></table>
 </div>
-<details open><summary>Read the evidence labels</summary>
+<details open><summary id="evidence">Read the evidence labels</summary>
 <p><b>Observed</b> records the local rehearsal. <b>In code</b> identifies a rule the implementation owns. <b>Proposed</b> identifies a future decision. <b>Measure</b> names a result that still needs a receiving environment or listener. The issue links lead to the work that can resolve each question.</p>
 <p>The full map exports every stage and layer as JSON. The Markdown handoff keeps the selected stage, its owner and its review questions. The exports contain this synthetic example and the current focus. Personal recordings and model conversations stay outside the map.</p></details>
 <details open><summary>Hear the handoffs</summary>
@@ -155,13 +187,13 @@ const stages=[
  "p Measure packed tokens, dropped examples and remaining room for the result.",
  "m Test under the installed tokenizer with the longest supported brief."
  ]},
- {id:"plan",name:"Orchestration",owner:"Request coordinator",issues:[25,36,102],
- handoff:"The pilot runs lookup, a single decision and validation in order. The coordinator checks the revision, deadline and cancellation before publishing a preview.",
+ {id:"plan",name:"Orchestration",owner:"Request coordinator",issues:[25,36,102,135],
+ handoff:"Two arrangers search for different rhythms on one revision. Both share a 45-second deadline. If one fails, the coordinator cancels the other. The musician can stage either reviewed take.",
  check:"Stop the request after retrieval and retry. A late worker must lose permission to attach a draft.",
  cells:[
  "c Choose a repeatable example or a new model decision.",
- "o The preview identifies Example or Local model.",
- "p Offer a deterministic echo if a live reply will miss its entrance.",
+ "c The studio identifies a recorded choice, a rule or a live model response.",
+ "c In the duet, offer a timed echo when the reply misses its entrance.",
  "c A LangChain runnable connects the retriever, prompt, local or fixed selector and validator.",
  "c Bind each request to a revision, reviewed operation and permitted sources.",
  "o Splitting rhythm and contour used 484 input tokens against 244 for one arranger. Both routes chose the same notes in this trial.",
@@ -169,21 +201,21 @@ const stages=[
  "c Interlock simulates queue waits and missed notes for each line under two scheduling policies.",
  "c The coordinator drops late results and cleans up staged files. The player can keep sounding while a worker finishes."
  ]},
- {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34,103],
+ {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34,103,133],
  handoff:"Before inference, the retriever ranks permitted phrases. The sparse query returned bars 89 and 93. The model chose bar 89. The harmony player checks source versions and scope before replaying a cached choice.",
  check:"Revoke a source and repeat a warm query. Check the selected bar, candidate list, cache and prompt.",
  cells:[
  "c Borrow a rhythm from the same tape.",
  "o The sparse preview names bar 89 and shows plucks on 1 and 4.",
- "p Let a musician audition either retrieved source before requesting a variation.",
- "c The retriever uses ascending FTS5 BM25 scores with bar number as a tie breaker.",
+ "c The listening desk compares two arrangements and marks the missing or extra notes in each.",
+ "c Hybrid search combines the BM25 and TF-IDF vector rankings by reciprocal rank fusion, then checks the timing of the notes.",
  "c Each result carries its bar number, tags and the actual pluck tuple.",
  "c The in-memory index contains only approved Window Seat examples.",
  "c A fixed topic selects at most two passages. Free-form query syntax stays outside this trial.",
  "o Checking pickup positions raised bar 57 above 49 in the combined search for this ending.",
- "m Test phrase boundaries, revoked access and paraphrases before adding vector search."
+ "m Compare lexical and hybrid retrieval after changing the phrase boundary, paraphrasing a request or withdrawing a source."
  ]},
- {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35],
+ {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146],
  handoff:"The installed model proposes a reference, gain and attack. Trusted Python reads the actual phrase. The optional read-only MCP client verifies its local server, discovery data and current grants. The studio uses direct calls by default.",
  check:"Give the receiver a valid bar outside the returned matches. It must reject the request before compiling any sound.",
  cells:[
@@ -194,10 +226,10 @@ const stages=[
  "c The selection must refer to a bar returned for this request.",
  "c The command uses the loopback Ollama endpoint and checks model identity before and after generation.",
  "c Limit the accepted reply to 1,024 bytes, gain to −6…0 dB and attack to even values from 0…40 ms.",
- "p Record the resolved model version, tool version and reason for any refusal.",
+ "c Open /diagnostics to check the last result, duration, pending requests and time until the next attempt.",
  "m Verify network isolation and bound bytes before SDK decoding. Test a missing model."
  ]},
- {id:"respond",name:"Response",owner:"Proposal validator",issues:[10,31,19,101],
+ {id:"respond",name:"Response",owner:"Proposal validator",issues:[10,31,19,101,136,140,141],
  handoff:"The receiver requires a complete JSON object and checks membership and rhythm before rendering. A proposed answer opens in a separate HTML file with an editable draft.",
  check:"Truncate the closing brace or duplicate the source field. The original arrangement must remain available. In First note in, queue a switch to Batch and cancel. Only the backing should repeat.",
  cells:[
@@ -277,13 +309,61 @@ function detail(){
   buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===stage)));
   grid.querySelectorAll("td button").forEach(b=>b.setAttribute("aria-current",String(b.id===item.id)));
 }
-function reveal(){
-  const item=byId(map[stage].cells[layer].id);
-  const head=grid.querySelector("thead");
-  const rowLabel=grid.querySelector("tbody th");
-  grid.scrollLeft=item.parentElement.offsetLeft-rowLabel.offsetWidth;
-  grid.scrollTop=item.parentElement.offsetTop-head.offsetHeight;
+// An overflow wrapper captures CSS sticky positioning on both axes. Move the
+// native column headings with the page while row headings stay pinned sideways.
+const head=grid.querySelector("thead");
+function pin(){
+  const offset=Math.min(grid.clientHeight-head.offsetHeight,-grid.getBoundingClientRect().top-grid.clientTop);
+  head.style.setProperty("--lift",Math.max(0,offset)+"px");
 }
+window.addEventListener("scroll",pin,{passive:true});
+// Divide the space beside the row label into whole columns, down to one on a phone.
+function fit(){
+  const axis=head.rows[0].cells[0].offsetWidth;
+  const space=grid.clientWidth-axis;
+  const count=head.rows[0].cells.length-1;
+  const visible=Math.max(1,Math.floor(space/(10.5*parseFloat(getComputedStyle(document.documentElement).fontSize))));
+  head.parentElement.style.width=visible>=count?"100%":(axis+space*count/visible)+"px";
+  byId("across").hidden=visible>=count;
+  if(document.activeElement?.matches("td button"))reveal(document.activeElement);
+  pin();
+}
+window.addEventListener("resize",fit);
+new ResizeObserver(pin).observe(grid);
+function selected(){return byId(map[stage].cells[layer].id)}
+function reveal(item){
+  const left=grid.querySelector("tbody th").getBoundingClientRect().right;
+  const right=grid.getBoundingClientRect().right-grid.clientLeft;
+  const cell=item.getBoundingClientRect();
+  if(cell.left<left)grid.scrollLeft+=cell.left-left;
+  else if(cell.right>right)grid.scrollLeft+=cell.right-right;
+}
+function readCell(item){
+  item.focus({preventScroll:true});
+  reveal(item);
+  const rect=item.getBoundingClientRect();
+  if(rect.top<head.offsetHeight||rect.bottom>innerHeight)
+    window.scrollBy(0,rect.top-head.offsetHeight-8);
+}
+byId("find").onclick=()=>readCell(selected());
+grid.addEventListener("keydown",event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  const move={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[event.key];
+  if(!move||!event.target.matches("td button"))return;
+  event.preventDefault();
+  const cell=event.target.parentElement,row=cell.parentElement;
+  const next=row.parentElement.rows[row.sectionRowIndex+move[0]]?.cells[cell.cellIndex+move[1]]?.querySelector("button");
+  if(next)readCell(next);
+});
+grid.addEventListener("focusin",event=>{
+  if(event.target.matches("td button")){
+    reveal(event.target);
+    requestAnimationFrame(()=>{
+      if(document.activeElement===event.target&&event.target.getBoundingClientRect().top<head.offsetHeight)
+        readCell(event.target);
+    });
+  }
+});
 function draw(){
   const head=document.querySelector("thead"),body=document.querySelector("tbody");
   head.replaceChildren();body.replaceChildren();
@@ -293,7 +373,6 @@ function draw(){
   for(const i of stagesShown){
     const th=make(header,"th");th.scope="col";
     make(th,"em","0"+(i+1));make(th,"span",map[i].name);
-    if(focused)th.style.width="auto";
   }
   const scope=byId("focus").value;
   if(scope!=="all"&&layers[layer][2]!==scope)layer=layers.findIndex(row=>row[2]===scope);
@@ -307,11 +386,12 @@ function draw(){
       make(b,"small",item.status);make(b,"span",item.text);
       b.onclick=()=>{
         stage=i;layer=j;detail();
-        byId("detail").scrollIntoView({block:"nearest"});
+        byId("detail").focus({preventScroll:true});
+        byId("detail").scrollIntoView({block:"start"});
       };
     }
   });
-  detail();reveal();
+  detail();fit();reveal(selected());
 }
 map.forEach(({name},i)=>{
   const b=make(byId("steps"),"button",(i+1)+"  "+name);buttons.push(b);
