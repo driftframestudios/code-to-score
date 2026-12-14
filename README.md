@@ -1,40 +1,50 @@
 # Code to Score
 
-Learn Python by changing the music. In **One note early**, the same melody plays through a list reassignment and a removal. Watch the player index as the drums finish the bar.
+Code to Score is a local music studio for learning Python by making music. Change a rhythm, a data structure or a condition and hear which notes play. The instrument shows the Python behind the sound, so you can follow the same change with the volume down.
 
-## Play Window Seat
+Start with a complete song, compare two versions of a melody or ask an optional local model to suggest a part. Python builds a standalone HTML player. Your browser plays the music and handles edits.
 
-Open a full song on the glass plucks at bars 9–10. Run the command with [uv](https://docs.astral.sh/uv/) and open the printed address. The page plays offline.
+[Developer guide](docs/development.md) · [Working with a coding agent](AGENTS.md) · [Studio plans](planning/README.md)
+
+## Run the studio locally
+
+Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use a recent browser with Web Audio. The first run uses the network to fetch Python 3.12 and the locked dependencies as needed.
 
 ```sh
+git clone https://github.com/driftframestudios/code-to-score.git
+cd code-to-score
 uv run --locked python -m score window-seat
 ```
 
-Press **Play** and move the plucks one step earlier. Now the guitar and plucks hit together. Switch the second Python condition to **elif**. The guitar takes the shared steps. Switch back to **if** to hear both parts.
+Already have a checkout? Run the last command at its root. Open the printed file address or double-click **rehearsals/window-seat.html**. Choose **Play from start** for the whole song or **Play** for the selected two bars. The generated player works offline. You can close the terminal.
 
-[Edit the record or export the whole song](score/README.md)
+![Window Seat with a section list, a guitar and glass pluck timeline, editable rings, Python conditions and sound controls](docs/window-seat.png)
 
-[Ask for a local pluck variation](planning/local-reply.md) · [Explore the AI service blueprint](planning/ai-systems-service-blueprint.html)
+The rings show where the guitar and plucks enter. Move an entrance and listen on the next pass. **Keep** saves the edit in this tab. **Undo** brings back the previous take. Reloading opens the version in the file.
 
-## Try the first comparison
+## Find your way around
 
-From this checkout with [uv](https://docs.astral.sh/uv/) installed, run the command below and open the printed HTML address in your browser.
+| Area | What you can do | Where to start |
+| --- | --- | --- |
+| Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
+| One note early | See how changing a shared list shifts a melody against steady drums. | [Player, timing and transcript](score/reference/README.md) |
+| Local musician | Audition a rhythm from another part of the song. Try a fixed example first, then use LangChain and a locally installed model. | [Set up a reply](planning/local-reply.md) |
+| Studio development | Follow a Python event into browser playback, audio export and testing. | [Code map and checks](docs/development.md) |
+| Design and research | Explore plans for whole scores, live duets, musical search and agent coordination. | [Studio roadmap](planning/README.md) · [Engineering findings](planning/engineering-evidence.md) |
+
+## Play another example or export a song
+
+Run one command at a time from the repository root. Each prints the path to its output.
 
 ```sh
-uv run --locked python -m score
+uv run --locked python -m score one-note-early
+uv run --locked python -m score window-seat -o rehearsals/window-seat.wav
 ```
 
-Choose **Give take a new list** and press **Play**. Compare the last offbeat with **Remove the last note**. In the second take the player starts the melody again a step early. Choose **Bring the note back** to hear the original ending.
+The WAV contains the written arrangement. Browser edits stay in the open page. Choose a new output name to keep an earlier render. For setup help, see [local playback and recovery](docs/development.md#local-playback-and-recovery).
 
-[Follow the cues or export a WAV](score/reference/README.md) · [Explore the studio designs](planning/studio.md) · [Browse the programming patterns](planning/patterns.md) · [Follow the build plan](planning/README.md)
+## Make a contribution
 
-## Contribute a musical idea
+Bring a short phrase, the code that changes it and a way to hear the original again. [Contribution steps](CONTRIBUTING.md) cover branches, review and source checks. [Design decisions](DESIGN.md) explain the tradeoffs. [Studio issues](https://github.com/driftframestudios/code-to-score/issues/17) track upcoming work.
 
-Bring one short phrase and one programming decision. Describe the smallest change a listener could hear. Include a way to recover the original and a silent way to follow the change.
-
-- [Start a branch and check your patch](CONTRIBUTING.md)
-- [Choose a lesson or technical experiment](https://github.com/driftframestudios/code-to-score/issues/1)
-- [Compare local implementation options](DESIGN.md)
-- [Work with a coding agent](AGENTS.md)
-
-The musician decides which changes to keep. Use a synthetic example for a public review and keep personal recordings local.
+The [project license](LICENSE) covers the original project code. [Imported Audible Patterns material](score/reference/README.md) retains its [Apache 2.0 license](score/reference/LICENSE).
