@@ -74,6 +74,6 @@ For Window Seat, [save a proposed rhythm](score/session.md) from the command lin
 
 ## Make a contribution
 
-Bring a short phrase, the code that changes it and a way to hear the original again. [Contribution steps](CONTRIBUTING.md) cover branches, review and source checks. [Design decisions](DESIGN.md) explain the tradeoffs. [Studio issues](https://github.com/driftframestudios/code-to-score/issues/17) track upcoming work.
+Bring a short phrase, the code that changes it and a way to hear the original again. [Contribution steps](CONTRIBUTING.md) cover review and source checks. [Choose a branch](docs/branches.md) for an experiment or a wider rehearsal. [Design decisions](DESIGN.md) explain the tradeoffs. [Studio issues](https://github.com/driftframestudios/code-to-score/issues/17) track upcoming work.
 
 The [project license](LICENSE) covers the original project code. [Imported Audible Patterns material](score/reference/README.md) retains its [Apache 2.0 license](score/reference/LICENSE).
