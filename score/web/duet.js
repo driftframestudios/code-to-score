@@ -554,7 +554,7 @@
     write(
       "rule",
       replyLock.checked
-        ? "Unlock the answer to edit it."
+        ? "Clear Protect answer to edit its notes."
         : occupied()
           ? "Those bars already have an answer. Pick an empty bar or clear the answer."
           : (value("mode") === "duet" ? "Play a fifth above " : "Answer ") +

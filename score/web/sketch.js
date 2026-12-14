@@ -28,7 +28,7 @@
     ref = select("reference");
   const locks = parts.map(() => document.createElement("input"));
   const glass = parts.indexOf("Answer");
-  fill("scope", ["All unlocked tracks", ...parts]);
+  fill("scope", ["All editable tracks", ...parts]);
   for (const title of Object.keys(briefs)) select("intent").add(new Option(title.split(",")[0], title));
   fill("chord", chords);
   for (const id of ["first", "last"])
@@ -342,7 +342,7 @@
     const label = document.createElement("label");
     const lock = locks[r];
     lock.type = "checkbox";
-    lock.setAttribute("aria-label", "Lock " + name);
+    lock.setAttribute("aria-label", "Protect " + name);
     label.append(lock, name);
     grid.append(label);
     lock.onchange = () => {
@@ -443,7 +443,7 @@
     button("part").disabled = !edited(track) || blocked || locks[track].checked;
     button("keep").disabled = button("discard").disabled = !dirty;
     button("undo").disabled = dirty || !history.length || locks.some((lock) => lock.checked);
-    button("undo").title = "Clear locks and finish the preview to undo a keep.";
+    button("undo").title = "Clear track protection and finish the preview to undo a keep.";
     button("plain").setAttribute("aria-pressed", String(dry));
     button("preview").setAttribute("aria-pressed", String(preview));
     button("saved").setAttribute("aria-pressed", String(!preview));

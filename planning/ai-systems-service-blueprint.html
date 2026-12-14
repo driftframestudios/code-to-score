@@ -42,6 +42,29 @@ details{border-top:1px solid var(--line);padding:1rem 0}summary{cursor:pointer;f
 footer{padding-top:0;font-size:14px}
 @media(max-width:850px){header>div,#detail{grid-template-columns:1fr}.duet{display:none}#detail{gap:12px}th{width:192px}tbody th,thead th:first-child{width:130px;font-size:14px;padding:9px}td button{font-size:14px;padding:10px}.steps{flex-wrap:nowrap;overflow:auto;padding:5px 3px}.steps button{white-space:nowrap}.controls{gap:.4rem}.controls label{width:100%}.scroll{max-height:56vh}}
 @media(print){.controls,.steps,.duet{display:none}.scroll{overflow:visible;max-height:none;border:0}table{table-layout:auto}th,td,td button,tbody th,thead th,thead th:first-child{position:static;font-size:8pt;color:#111!important;background:white!important;width:auto;padding:2px}header{color:#111;background:#fff}}
+/* A 12 px inset leaves the end of the label clear. */
+body select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: 36px;
+  min-height: 44px;
+  text-overflow: ellipsis;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  background-position: right 18px center, right 12px center;
+}
+body select:not([multiple]):not([size]):dir(rtl) {
+  background-position: left 12px center, left 18px center;
+}
+@media (forced-colors: active) {
+  body select:not([multiple]):not([size]) {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: 8px;
+  }
+}
 </style>
 </head>
 <body>

@@ -76,7 +76,6 @@ input[type=number],select {
   border:2px solid; border-radius:8px; padding:7px 10px;
 }
 input[type=number] { max-width:150px; }
-select { padding-right:20px; }
 #end, #loop { width:100%; margin-top:12px; }
 .options [aria-pressed=true], #loop[aria-pressed=true],#end[aria-pressed=true] { background:var(--gold); color:var(--ink); box-shadow:inset 0 0 0 2px var(--ink); }
 .options [aria-pressed=true]::before, #loop[aria-pressed=true]::before,#end[aria-pressed=true]::before { content:"✓ "; }

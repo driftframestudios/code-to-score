@@ -29,7 +29,7 @@ REASONS = {
 }
 
 REJECTIONS = {
-    "selection": "Choose an unlocked pair of plucks.",
+    "selection": "Choose an editable pair of plucks.",
     "retrieval": "Choose a brief with an available source.",
     "proposal": "Reopen the project to check the current grants.",
     "validation": "Choose an eligible rhythm that changes the selected plucks.",

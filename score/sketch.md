@@ -1,6 +1,6 @@
 # Write a piece
 
-Run `uv run --locked python -m score.sketch` and open `rehearsals/sketch.html` from the printed path. It starts with eight empty bars in 4/4 at 120 BPM. The file plays offline. Keep, locks and undo belong to this tab.
+Run `uv run --locked python -m score.sketch` and open `rehearsals/sketch.html` from the printed path. It starts with eight empty bars in 4/4 at 120 BPM. The file plays offline. Keep, track protection and undo belong to this tab.
 
 ## Give the drums the whole song
 
@@ -9,7 +9,7 @@ Run `uv run --locked python -m score.sketch` and open `rehearsals/sketch.html` f
 3. Select **Answer** in bar 8. Choose **Window Seat 89** under **Answer rhythm**, then **Use reference rhythm** and **Play here**. Only the last answer changes. The grid marks pending edits with dots. Select an earlier bar to compare the two takes.
 4. Return to the last answer and change the chord. The two notes still enter on eighths 1 and 4, counting from zero. Python supplies the pitches for the new chord. Keep the whole preview to include the harmony, or restore the previous chord to keep the answer separately.
 
-Tap any step to write by hand. **Why here?** explains the first attack. A lock on a pitched track also protects the chords. Finish the preview and clear the locks to undo a keep. You can undo up to 32 keeps. During playback an edit enters at the next available bar. Choose **Play here** to restart from the selected bar.
+Tap any step to write by hand. **Why here?** explains the first attack. Protecting a pitched track also protects the chords. Finish the preview and clear track protection to undo a keep. You can undo up to 32 keeps. During playback an edit enters at the next available bar. Choose **Play here** to restart from the selected bar.
 
 ## Ask the local model
 
@@ -21,7 +21,7 @@ uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --wi
 
 Open `http://127.0.0.1:8765/` on this machine. Check **Ask the local model**, edit the instructions and choose **Write preview**. For a sparse finish, try “Bring in the bass early, leave the last answer quiet.” Listen before keeping it. Use Ctrl+C in the terminal to end the session.
 
-The local gateway receives the direction, your instructions, chords, range, track names, locks and any reference ID. The model chooses between two rhythm recipes per two-bar section. The direction sets the density. Python checks every choice. The browser applies the plan only to the selected, unlocked bars. A borrowed rhythm takes precedence on the answer. When that is the entire request, the editor uses the source directly.
+The local gateway receives the direction, your instructions, chords, range, track names, locks and any reference ID. The model chooses between two rhythm recipes per two-bar section. The direction sets the density. Python checks every choice. The browser applies the plan only to the selected, editable bars. A borrowed rhythm takes precedence on the answer. When that is the entire request, the editor uses the source directly.
 
 **Recipe** identifies a written variation. **Local model** identifies a variation chosen by the model. **Window Seat** identifies a rhythm from the [source library](library.py). The chord supplies its pitches in attack order. Both generated and hand-edited notes use the same [instruments and timing](sketch.py).
 

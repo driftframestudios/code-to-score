@@ -20,7 +20,7 @@ For a harmony, select **Alongside** and **Make an echo**. In the middle register
 
 Choose **Record two bars**, then play the five pads or use A, S, D, F and G. The instrument records note positions from the playback clock. It keeps the last tap within each eighth and shows how many milliseconds after the grid line it landed. **Align to eighths** moves each tap to the start of its eighth. Turn it off to recover the original timing. The answer follows the grid.
 
-To write by hand, choose a pad and tap an empty slot. Tap a note again for a rest. **Lock call** and **Lock answer** protect each part, including its key. Changing the key or editing the source withdraws a pending suggestion.
+To write by hand, choose a pad and tap an empty slot. Tap a note again for a rest. **Protect call** and **Protect answer** protect each part, including its key. Changing the key or editing the source withdraws a pending suggestion.
 
 ## Ask the local model
 

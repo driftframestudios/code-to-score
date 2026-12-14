@@ -30,7 +30,7 @@ A selection carries project revision, track, occurrence, range, source operation
 | --- | --- | --- |
 | Empty track or section | Add a pattern and pick its opening phrase | **Write a section** with a length, instrumentation and a return to the existing hook |
 | One call and the gap after it | Echo, reverse, shift or thin the phrase | **Answer here** with a register, rest window and response length |
-| Overlapping tracks | Mute, solo, transpose or change the voicing | **Make room** by proposing an alternative for one unlocked voice |
+| Overlapping tracks | Mute, solo, transpose or change the voicing | **Make room** by proposing an alternative for one editable voice |
 | One instrument or envelope | Change attack, cutoff or send | **Soften the attack** while preserving note starts and loudness reference |
 | Tape window or cue | Move the search boundary or pin a reference | **Find another ending** with the chosen rhythm and a different final pitch |
 | Patch cable or Python call | Inspect the source, reverse effect order or split a shared child | **Show another way** to produce the same phrase. Preview an allowed transformation and show its code. |
