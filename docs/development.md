@@ -16,7 +16,8 @@ Run the [local studio](../README.md#run-the-studio-locally) first. Each command 
 | A queued edit | [Sample boundaries](../score/clock.py) → [browser transport](../score/web/transport.js) | [Pause Seven mid-bar](transport.md) with an edit queued. Resume should finish that same bar before the edit enters. |
 | A missing example | [Library](../score/library.py) → [ranking](../score/search.py) → [request](../score/context.py) | Withdraw a source. Inspect the next request and its remaining references. |
 | A stopped request | [Tool permissions](../score/tools.md) → [coordinator](../score/orchestrator.py) → [note trace](../score/trace.md) | Cancel while the writer is busy. Check session status and the files that reached the listener. |
-| A model suggestion | [Retriever and receiver](../answer.py) → [instrument](../score/web/studio.js) | Compare a fixed proposal with the original. Replay the wrong-source case in the [receiver tests](../tests/test_reply.py). |
+| A saved suggestion | [Selected context](../score/context.py) → [gateway](../score/gateway.py) → [review queue](../score/orchestrator.py) | [Check the pinned model](../score/gateway.md) and replay a [cancelled request](../tests/test_gateway.py). |
+| A browser suggestion | [Retriever and receiver](../answer.py) → [instrument](../score/web/studio.js) | Compare a fixed proposal with the original. Replay the wrong-source case in the [receiver tests](../tests/test_reply.py). |
 
 Python supplies both the displayed condition and the outcomes for each combination of guitar and pluck membership. JavaScript reads those outcomes and schedules samples on the browser audio clock. The tuple fields accept slot numbers as data. The Python renderer produces a reference mix for comparison.
 

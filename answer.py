@@ -13,32 +13,28 @@
 """Find a rhythm elsewhere on Window Seat and audition it on bars 9–10."""
 
 import argparse
+import asyncio
 import json
-import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 from time import monotonic
 from typing import Literal
 
-import httpx
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import RunnableLambda
-from langchain_ollama import ChatOllama
 from langsmith import tracing_context
-from ollama import RequestError, ResponseError
 from pydantic import BaseModel, ConfigDict, Field
 
 from score.arrangement import window_seat
 from score.briefs import BRIEFS, EXAMPLES, SOURCES
 from score.export import publish
+from score.gateway import Model
+from score.local_ollama import Lane, Unavailable
 from score.reference.duet import GUITAR
 from score.window_seat import rhythm
-
-SERVER = "http://127.0.0.1:11434"
-MODEL = "qwen3:8b"
 
 
 class Phrases(BaseRetriever):
@@ -95,23 +91,7 @@ def validate(brief: str, matches: list[Document], proposal: Reply) -> dict:
 
 
 def identity():
-    # Resolve an installed local model before and after generation. Avoid proxy settings.
-    payload = bytearray()
-    with httpx.stream("GET", SERVER + "/api/tags", timeout=3, trust_env=False) as response:
-        response.raise_for_status()
-        for part in response.iter_bytes():
-            if len(payload) + len(part) > 262144:
-                raise ValueError("Check the local model catalog size.")
-            payload.extend(part)
-    for item in json.loads(payload)["models"]:
-        if (
-            item["name"] == MODEL
-            and item.get("digest")
-            and not item.get("remote_host")
-            and not item.get("remote_model")
-        ):
-            return item["digest"]
-    raise ValueError("Install the configured local model or use the example.")
+    return asyncio.run(Lane(Model()).run(seconds=5))
 
 
 def read_reply(result):
@@ -152,30 +132,22 @@ def suggest(brief, local):
         ]
     )
     started = monotonic()
-    if local:
-        if os.environ.get("OLLAMA_API_KEY"):
-            raise ValueError("Use a local session with OLLAMA_API_KEY unset.")
-        digest = identity()
-        model = ChatOllama(
-            model=MODEL,
-            base_url=SERVER,
-            temperature=0,
-            reasoning=False,
-            num_ctx=2048,
-            num_predict=96,
-            client_kwargs={"timeout": 30, "trust_env": False, "follow_redirects": False},
-        ).with_structured_output(Reply, method="json_schema", include_raw=True)
-        # Parsing helpers can recover incomplete JSON. Admit only the complete wire text.
-        model = model | RunnableLambda(read_reply)
-    else:
-        model = RunnableLambda(
-            lambda _: Reply(source_bar=EXAMPLES[brief], level_db=-2, attack_ms=8)
-        )
 
     def arrange(docs):
         if not docs:
             raise ValueError("Choose an indexed arrangement.")
-        pick = (prompt | model).invoke(
+
+        def choose(formatted):
+            if not local:
+                return Reply(source_bar=EXAMPLES[brief], level_db=-2, attack_ms=8)
+            schema = Reply.model_json_schema()
+            schema["properties"]["source_bar"]["enum"] = [
+                doc.metadata["bar"] for doc in docs
+            ]
+            message = asyncio.run(Lane(Model()).run(formatted, schema))
+            return read_reply({"raw": message})
+
+        pick = (prompt | RunnableLambda(choose)).invoke(
             {
                 "request": BRIEFS[brief],
                 "passages": "\n".join(d.page_content for d in docs),
@@ -185,8 +157,6 @@ def suggest(brief, local):
 
     with tracing_context(enabled=False):
         answer = (retriever | RunnableLambda(arrange)).invoke(brief)
-    if local and identity() != digest:
-        raise ValueError("The model changed. Run the request again.")
     if monotonic() - started > 45:
         raise TimeoutError("The review window ended.")
     return {**answer, "origin": "Local model" if local else "Example"}
@@ -207,6 +177,8 @@ def main():
         elapsed = monotonic() - started
         content = window_seat(proposal=proposal)
         publish(target, content)
+    except Unavailable as error:
+        parser.exit(1, f"{error.problem.value} The original still plays.\n")
     except KeyboardInterrupt:
         parser.exit(
             130, "Request cancelled. Open the original Window Seat to keep playing.\n"
@@ -216,18 +188,10 @@ def main():
         ValueError,
         KeyError,
         TypeError,
-        httpx.HTTPError,
-        RequestError,
-        ResponseError,
         sqlite3.Error,
         RuntimeError,
     ) as exc:
-        # The provider may put prompt text or response content in an error message.
-        if args.local and os.environ.get("OLLAMA_API_KEY"):
-            action = "Use a local session with OLLAMA_API_KEY unset."
-        elif isinstance(exc, (ConnectionError, httpx.HTTPError, RequestError, ResponseError)):
-            action = "Check the local Ollama service or run the example."
-        elif isinstance(exc, sqlite3.Error):
+        if isinstance(exc, sqlite3.Error):
             action = "Use a Python build with SQLite FTS5."
         elif isinstance(exc, OSError) and not isinstance(exc, TimeoutError):
             action = "Check the rehearsal folder and available space."

@@ -62,6 +62,8 @@ If the answer surprises you, [trace that eighth](score/trace.md) with `uv run --
 - Reconcile parts in score order. Check entrances, overlapping notes, silence and the return to the opening. Bring competing edits to the musician. Label any simulated worker or recorded answer. The [orchestration plan](planning/agent.md) distinguishes the running pilot from future live coordination.
 - Return the render path, source revision, chosen parameters, first audible difference, what stayed fixed and how to undo. Distinguish measured cues from listening judgments. Keep raw recordings, requests, model output and local paths outside version control.
 
+For a live model on the saved score, check [local readiness](score/gateway.md) first. Use the authorized tag and digest for both readiness and the request. Choose a fresh name on the current base. Return the source bar, the preview file and the specific beat to compare. If a provider stalls, keep the accepted revision and offer the recorded route explicitly. A valid response can differ from the requested rhythm. [Compare the cold and warm results](planning/local-model-trial.md) before scheduling an entry.
+
 ## Choose a check
 
 Start a Python review with [one editable docstring](.agents/skills/teach-a-python-decision/SKILL.md) when the result fits a short example. Give the next reviewer the input and command first. Compare predictions, replay the failure in a scratch copy and confirm the original still passes. Move to the caller or full suite when the risk crosses that boundary.

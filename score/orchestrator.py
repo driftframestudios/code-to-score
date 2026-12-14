@@ -73,6 +73,7 @@ class Coordinator:
         *,
         lookup=suggestion.matches,
         propose_raw=suggestion.recorded,
+        async_reply=None,
         render=suggestion.render,
         publish=None,
         grants=Grants,
@@ -81,6 +82,7 @@ class Coordinator:
     ):
         self.db = db
         self.lookup, self.propose_raw, self.render = lookup, propose_raw, render
+        self.async_reply = async_reply
         self.publish = None if publish is suggestion.publish_preview else publish
         self.grants, self.record, self.clock = grants, record, clock
         self.generation = 0
@@ -239,9 +241,18 @@ class _Turn:
             self.enter("proposal")
             if "answer" not in self.access.operations:
                 raise _Stop("rejected")
-            reply = await self.owner._work(
-                self, partial(self.owner.propose_raw, self.request), provider=True
-            )
+            if self.owner.async_reply is None:
+                reply = await self.owner._work(
+                    self, partial(self.owner.propose_raw, self.request), provider=True
+                )
+            else:
+                # Keep async I/O on the turn task so Stop reaches the socket.
+                try:
+                    reply = await self.owner.async_reply(self.request, self.check)
+                except Exception:
+                    # The score owner can distinguish a revoked grant from an SDK failure.
+                    self.check()
+                    raise
             self.enter("validation")
             answer = reply if type(reply) is Answer else Answer(reply)
             raw = answer.raw
