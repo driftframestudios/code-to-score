@@ -12,6 +12,8 @@ Use the [music runbooks](runbooks/README.md) for a first rehearsal, a full arran
 
 Use the [Cloudflare runbook](runbooks/cloudflare.md) for a personal deployment. Start with a dry run, an ignored configuration and the account owner's chosen Worker name. The owner signs in through Wrangler. Verify the account, public address and daily call allowance before publishing. Keep credentials and raw login output local. Treat a domain change and a live model test as separate choices.
 
+For a Node site, use the [signed relay checklist](runbooks/cloudflare.md#set-up-the-signed-relay). Confirm the Worker hostname from an invocation, keep observability enabled with query redaction and preserve the old route until the receiving site passes. Give the operator the secret name and storage locations. Keep the value out of chat, archives and Git.
+
 ## Check startup from a terminal
 
 Run `uv run --locked --extra local python -m score.live --no-browser --no-runner`. Wait for the printed loopback URL. Check that it serves Free Play, then follow [the local model runbook](runbooks/local-models.md) for a model check. Report page delivery, browser launch and model replies separately. Stop the server you started.

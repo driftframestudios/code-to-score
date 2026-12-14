@@ -69,21 +69,23 @@ For a verified direct route with no relay, retire the old site by removing the a
 
 ### When the Node host receives the API request
 
-A managed host may serve the whole domain through its own proxy. Compare a GET to `/api/compose` on the studio and on the Worker. A studio 404 alongside a Worker 405 suggests the request reached a different server. Check the [route and proxied hostname](https://developers.cloudflare.com/workers/configuration/routing/routes/) first. If you need to keep that hosting arrangement, opt into the Node relay.
+Use a signed relay when your hosting provider sends the site’s API traffic to Node. The browser calls `/api/compose` on the studio. Node signs the musical request and sends it to `https://api.studio.example` over HTTPS. Only the two servers need the signing key.
 
-1. Keep the Worker's own HTTPS address active. In the ignored Wrangler configuration set the public variable `STUDIO_ORIGIN` to the exact HTTPS studio origin, such as `https://studio.example`, without a trailing slash. Keep the existing daily allowance. Use the [deployment runbook](../runbooks/cloudflare.md) to verify the account and publish the matching Worker with the owner’s approval.
-2. Replace both example origins in this command with addresses you control. Upload the resulting Node ZIP. The site and Worker addresses go into the server package. The browser always calls the studio’s own `/api/` path.
+1. Follow [Set up the signed relay](../runbooks/cloudflare.md#set-up-the-signed-relay). Keep the current address available until its replacement works on the host. A GET returning 405 can come from either server.
+2. Set `STUDIO_RELAY_KEY` in the Node host’s environment. Use the same 64 lowercase hex characters you saved as a Worker secret. Keep the value in those two settings and your password manager.
+3. Replace the example addresses with your studio and its `api` subdomain. Build the archive and upload `studio-node-ai.zip`.
 
 ```sh
-uv run --locked python -m score.delivery --release --node-with-cloudflare --origin https://studio.example --worker-origin https://music.account.workers.dev --output rehearsals/relay
+uv run --locked python -m score.delivery --release --node-with-cloudflare --origin https://studio.example --worker-origin https://api.studio.example --output rehearsals/relay
 ```
 
-3. Check a synthetic reply and restore the original. The Node server passes the musical brief and settings through memory to the selected Worker. It drops browser cookies and authorization headers, refuses redirects and makes one attempt. The Worker counts the same daily budget. Visitors routed through one server share that server’s short-term rate limit. The relay depends on outbound HTTPS from the host.
-4. Once the edge handles the API directly, rebuild without `--worker-origin`. Verify a reply on that build before retiring the fallback address and removing `STUDIO_ORIGIN`.
+4. Confirm the revision at `/release.json`. In Free Play, send one synthetic rhythm, play the reply, then restore the original. Confirm that the matching Worker invocation reached the API hostname. A 503 can mean the Node host needs the key or outbound HTTPS. The rule-based instruments remain available during recovery.
+
+Node forwards the brief and musical settings once. Browser cookies and credentials stay on the studio host. The Worker checks the signature and its 30-second lifetime before admitting the request. The daily counter remembers each signed request until expiry. Visitors reaching the Worker through one Node server share its short-term rate limit.
 
 ## Control the allowance
 
-The default budget admits 100 model calls per UTC day across the studio. One [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) stores the day and count. A single SQL statement reserves both comparison calls together. If one place remains, a musician can still ask for a single reply. Failed or cancelled requests after reservation count toward the limit. A provider may finish an already dispatched call. Set `DAILY_CALLS` to `"0"` and redeploy to pause new inference while keeping the players available.
+The default budget admits 100 model calls per UTC day across the studio. One [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) stores the day and count. One transaction reserves both comparison calls together. If one place remains, a musician can still ask for a single reply. Failed or cancelled requests after reservation count toward the limit. A provider may finish an already dispatched call. Set `DAILY_CALLS` to `"0"` and redeploy to pause new inference while keeping the players available.
 
 An additional [rate limit](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) allows roughly six requests per minute per IP at each Cloudflare location. People on shared connections share that allowance. The origin check limits browser use to this site. Anyone can use the public studio and could use up its allowance. For a private class, restrict the entire host with access controls.
 
@@ -95,4 +97,4 @@ The browser already owns the performance and the undo history. A single same-ori
 
 The Worker admits up to 2,048 bytes, checks the request against the score, then asks [Llama 3.3 70B](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/) for at most 96 output tokens. It checks every returned field and value because [JSON mode](https://developers.cloudflare.com/workers-ai/features/json-mode/) can still fail. The model has no tool access. A timeout, unsupported value or provider failure leaves the previous music available. The Worker returns a short error code. The browser supplies the recovery text.
 
-The Worker uses the AI binding directly. Its code logs no prompts, IP addresses or model replies. Review [Cloudflare’s data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/) before entering a brief. Adding AI Gateway later would require a separate decision about [logging and retention](https://developers.cloudflare.com/ai-gateway/observability/logging/), cache boundaries and how retries count toward the allowance. Hosting the site and API together keeps the same browser requests valid on a future custom domain.
+The Worker uses the AI binding directly. The application keeps briefs and model replies out of its logs. [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) records invocation metadata, which can include a client IP address and request headers. The deployment configuration enables observability and redacts the query string. Restrict log access and share only the status and route needed to diagnose a failure. Review [Cloudflare’s data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/) before entering a brief. Adding AI Gateway later would require a separate decision about [logging and retention](https://developers.cloudflare.com/ai-gateway/observability/logging/), cache boundaries and how retries count toward the allowance. Hosting the site and API together keeps the same browser requests valid on a future custom domain.
