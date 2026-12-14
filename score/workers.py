@@ -194,7 +194,7 @@ async def trial(route, lane, bank):
         "conflicts": conflicts,
         "answer_eighth_midi": notes,
         "status": "late" if elapsed >= DEADLINE else "ready" if notes else "incomplete",
-        "missed_jam_entry": elapsed > JAM_CUTOFF if notes else None,
+        "missed_jam_entry": elapsed >= JAM_CUTOFF if notes else None,
         "missed_at_request_start": sum(
             elapsed > slot * STEP_SAMPLES / RATE for slot, _ in notes
         )

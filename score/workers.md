@@ -56,7 +56,7 @@ Both model routes chose Echo and Mirror in each order. Their stereo samples matc
 
 The split rows sum both requests’ provider measurements. Queue time overlaps the first request. The pinned model and all jobs stayed within budget. The two runs had no ownership conflicts. The editor has yet to choose a take.
 
-The duet reserves 90 ms before bar 3, so a live player would need the reply by 3.91 s. The first two model turns missed that window. Only the 4.474 s turn also passed the first scheduled attack at 4.25 s. Both turns in reverse order finished before 3.91 s. This replay measures software readiness, with speaker latency left to a device check.
+The duet reserves 90 ms before bar 3, so a live player would need the reply before 3.91 s. The first two model turns missed that window. Only the 4.474 s turn also passed the first scheduled attack at 4.25 s. Both turns in reverse order finished before 3.91 s. This replay measures software readiness, with speaker latency left to a device check.
 
 ## Check a conflict in Python
 
