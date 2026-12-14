@@ -1,6 +1,8 @@
 # Rehearse a change
 
-Start from the latest `main`. Use a short branch such as `lesson/queue-order`, `score/half-time` or `tools/source-review`. Coordinate changes to the same phrase in its issue. A pull request carries one comparison that the next contributor can replay.
+Use `dev` for fast shared edits. A small verified change can move directly to `main`. Reserve `stg` for a deeper rehearsal across players. Keep `snapshot` at the original comparison point. [Choose a route](docs/branches.md) for direct pushes, concurrent work or a staged review.
+
+For an independent experiment, start a short branch from current main.
 
 ```sh
 git fetch origin main
@@ -35,4 +37,4 @@ If a scan flags material, keep the result local. Unstage the affected file with 
 
 Ask another person to predict the outcome first. Compare their prediction with the observed note, timing or state. Link the issue and report the input, expected change, result and recovery step. Flag any listening or device judgment still open. Reviewers can request a simpler take if the accompaniment masks the code change.
 
-Pull requests into `main` check source history and patch formatting. The maintainer merges the reviewed change after the checks pass. A push to `main` repeats the history scan. Use a revert pull request to restore a previous lesson. Keep generated takes local. Version tags belong to accepted, reproducible releases.
+Pull requests into `main` check source history and patch formatting. For a reviewed change, merge the checked revision once the review passes. A push to `main` repeats the history scan. Use a revert pull request to restore a previous lesson. Keep generated takes local. Version tags belong to accepted, reproducible releases.

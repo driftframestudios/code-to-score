@@ -4,6 +4,10 @@ Start with the musician’s request. Identify the piece, bar range, tracks you m
 
 [Project map](README.md#find-your-way-around) · [Implementation and checks](docs/development.md) · [Studio plan](planning/README.md)
 
+## Coordinate one change
+
+Use [the branch guide](docs/branches.md). Iterate on `dev` and push a checked fast-forward to `main` when the user authorizes that route. When they request independent review, submit the exact revision and merge after the checks and review pass. Give parallel agents separate files and tell one integrator which score, entry point and commit to combine. Use `stg` for broad rehearsals. Keep `snapshot` fixed for comparison. Publishing code and accepting a musician’s take are separate decisions.
+
 ## Start a session
 
 Run these commands at the repository root. Use [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.12. Check the destination first and choose a new name when a previous rehearsal matters.
