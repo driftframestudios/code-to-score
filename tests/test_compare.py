@@ -31,3 +31,13 @@ class Compare(unittest.TestCase):
         self.assertEqual(
             (late.result, late.steps, late.slots), ("late", ("lookup", "reply"), (1, 4, 7))
         )
+
+        def delayed_rejection(_):
+            raise ValueError("Incomplete reply")
+
+        stopped = replay(request, delayed_rejection, clock=iter([0, 1, 46]).__next__)
+        self.assertEqual(next(stopped), late)
+        self.assertIsNone(next(stopped, None))
+        paused = replay(request, delayed_rejection, clock=iter([0, 1, 2, 46]).__next__)
+        self.assertEqual(next(paused).result, "rejected")
+        self.assertIsNone(next(paused, None))

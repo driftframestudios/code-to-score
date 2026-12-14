@@ -38,6 +38,8 @@ def replay(request, respond=recorded, *, lookup=matches, clock=monotonic):
     started = clock()
     original = ORIGINAL[4].plucks
     for attempt in (1, 2):
+        if attempt > 1 and clock() - started >= 45:
+            break
         step = ["lookup"]
         bar = None
         slots = original
@@ -68,9 +70,10 @@ def replay(request, respond=recorded, *, lookup=matches, clock=monotonic):
             result = "late"
         except ValueError:
             result = "rejected"
-        yield Trial(
-            attempt, bar, result, round((clock() - started) * 1000), slots, tuple(step)
-        )
+        elapsed = clock() - started
+        if result == "rejected" and elapsed >= 45:
+            result = "late"
+        yield Trial(attempt, bar, result, round(elapsed * 1000), slots, tuple(step))
         if result != "rejected":
             break
 
