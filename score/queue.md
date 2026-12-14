@@ -40,3 +40,5 @@ uv run --locked python -m unittest discover -s tests -p 'test_queue_study.py'
 The study adapts the waiting producer and offer signal from [One space left](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/66c659122313516f1e2eeba712c43409f60e1ced/audible-patterns/space.py) by Driftframe Studios. The instrument uses a new queue, arrangement and interface with the [reference voices](reference/music.py) under [Apache 2.0](reference/LICENSE).
 
 [Back to Code to Score](../README.md)
+
+[Compare queue order and rests in Python and Java](../docs/deques.md)

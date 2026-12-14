@@ -33,6 +33,15 @@ async def offer(slots, room, note, drop=False):
 
 
 def play(slots, room, newest=False):
+    """An empty beat is a rest. Only a played note frees a slot.
+
+    >>> slots, room = deque([LOW, MID]), asyncio.Semaphore(0)
+    >>> play(slots, room, newest=True), play(slots, room), play(slots, room)
+    ('A♯', 'F♯', '')
+    >>> slots.append(HIGH)
+    >>> play(slots, room)
+    'C♯'
+    """
     if not slots:
         return ""
     note = slots.pop() if newest else slots.popleft()
