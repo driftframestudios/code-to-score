@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One space left · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <span class="meter">120 BPM · 4/4</span>
+    <output aria-live="off" id="clock"></output>
+  </div>
+</header>
+<main>
+  <h1>One space left</h1>
+  <p>Three notes arrive. Two slots are open. Choose how Python handles the third note.</p>
+  <nav aria-label="Queue policy" id="takes"></nav>
+  <div class="pair">
+    <section class="ink">
+      <h2 id="title"></h2>
+      <p id="caption"></p>
+      <div class="rack">
+        <h3 id="origin"></h3>
+        <div id="offer"></div>
+        <div class="paths">
+          <div><h3 id="waiting"></h3><div id="slots"></div></div>
+          <div><h3>Playing</h3><div id="note"></div></div>
+        </div>
+      </div>
+      <h3>Drums · tap a beat to pause there</h3>
+      <div id="pulse"></div>
+      <div class="transport">
+        <button id="prev" aria-label="Previous beat">←</button>
+        <button id="next" aria-label="Next beat">→</button>
+        <button id="again">Replay take</button>
+        <button id="mute" aria-pressed="false">Mute</button>
+      </div>
+      <p role="status" id="status"></p>
+    </section>
+    <section>
+      <h2>Python</h2>
+      <pre id="source"></pre>
+      <p id="why"></p>
+    </section>
+  </div>
+</main>
+<audio preload="auto"></audio>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
