@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -68,7 +69,7 @@ def review_revision() -> str:
     return git("rev-parse", "--verify", "HEAD")
 
 
-def archive(site, output, node):
+def archive(site, output, node, *, relay=None):
     """Publish only generated site files and the named Node entry points."""
     inventory = {}
 
@@ -96,7 +97,13 @@ def archive(site, output, node):
                 "package-lock.json",
                 ".airo/config.json",
             ):
-                write(name, approved("hosting/" + name))
+                data = approved("hosting/" + name)
+                if relay and name == "package.json":
+                    package = json.loads(data)
+                    package["studioRelay"] = relay
+                    data = json.dumps(package, indent=2).encode()
+                    write("relay.js", approved("hosting/relay.js"))
+                write(name, data)
     size = output.stat().st_size
     if size >= LIMIT:
         raise ValueError(f"{output.name} reaches the {LIMIT:,} byte upload limit.")
@@ -126,10 +133,26 @@ def main():
         action="store_true",
         help="Build a hosted Node ZIP for same-origin /api/* Worker routes.",
     )
+    parser.add_argument(
+        "--worker-origin",
+        type=public_origin,
+        help="Relay music from Node to one workers.dev origin when edge routes miss.",
+    )
     args = parser.parse_args()
     hosted = args.cloudflare or args.node_with_cloudflare
     if args.node_with_cloudflare and not args.origin:
         parser.error("Give the HTTPS site root for the Worker route with --origin.")
+    relay = None
+    if args.worker_origin:
+        if (
+            not args.node_with_cloudflare
+            or args.origin == args.worker_origin
+            or not re.fullmatch(
+                r"https://[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev", args.worker_origin
+            )
+        ):
+            parser.error("Use a separate Worker address with --node-with-cloudflare.")
+        relay = {"site": args.origin, "worker": args.worker_origin}
     revision = review_revision() if args.release else None
     args.output.mkdir(parents=True, exist_ok=True)
     # A previous export can contain a musician's own recordings. Keep it intact.
@@ -156,7 +179,7 @@ def main():
             packages = ("node-ai",) if hosted else ("offline", "node")
             for kind in packages:
                 target_zip = stage / f"studio-{kind}.zip"
-                digest = archive(site, target_zip, kind != "offline")
+                digest = archive(site, target_zip, kind != "offline", relay=relay)
                 sums.append(f"{digest}  {target_zip.name}\n")
             (stage / "SHA256SUMS").write_text("".join(sums), encoding="ascii")
         if revision and review_revision() != revision:

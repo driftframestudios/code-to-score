@@ -80,7 +80,9 @@ export async function respond(request, env, deadlineMs = 15000) {
   const path = url.pathname.startsWith("/api/") ? url.pathname.slice(4) : url.pathname;
   if (!routes.has(path)) return reply({ code: "input" }, 404);
   if (request.method !== "POST") return reply({ code: "input" }, 405);
-  if (request.headers.get("origin") !== url.origin || request.headers.has("upgrade"))
+  const origin = request.headers.get("origin");
+  const relay = env.STUDIO_ORIGIN && origin === env.STUDIO_ORIGIN && url.pathname.startsWith("/api/");
+  if ((origin !== url.origin && !relay) || request.headers.has("upgrade"))
     return reply({ code: "access" }, 403);
   if (
     url.search ||

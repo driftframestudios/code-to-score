@@ -65,7 +65,21 @@ uv run --locked python -m score.delivery --release --node-with-cloudflare --orig
 4. Check the route before uploading. A GET to `/api/compose` should return 405 with a JSON error. A GET to `/release.json` should still show the Node host's revision. Upload **studio-node-ai.zip** using the [Node instructions](delivery.md#upload-one-reviewed-build-to-godaddy). Node needs only the platform port. All inference and budgeting run on Cloudflare.
 5. Check the new revision. In Free Play, ask for a short arrangement and check that the POST to `/api/compose` returns a musical answer. Listen and restore. The other rooms use `/api/duet`, `/api/arrange`, `/api/voicing` and `/api/compare`. Choose **Use rules** to keep playing if the API is unavailable.
 
-After the new page and its AI response work together, retire the old site by removing the assets binding and setting [`workers_dev` to false](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) in the same config. Redeploy and repeat the checks. For rollback, upload the prior Node ZIP and restore the matching Worker version and route settings. Keep the quota store.
+For a verified direct route with no relay, retire the old site by removing the assets binding and setting [`workers_dev` to false](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) in the same config. Redeploy and repeat the checks. For rollback, upload the prior Node ZIP and restore the matching Worker version and route settings. Keep the quota store.
+
+### When the Node host receives the API request
+
+A managed host may serve the whole domain through its own proxy. Compare a GET to `/api/compose` on the studio and on the Worker. A studio 404 alongside a Worker 405 suggests the request reached a different server. Check the [route and proxied hostname](https://developers.cloudflare.com/workers/configuration/routing/routes/) first. If you need to keep that hosting arrangement, opt into the Node relay.
+
+1. Keep the Worker's own HTTPS address active. In the ignored Wrangler configuration set the public variable `STUDIO_ORIGIN` to the exact HTTPS studio origin, such as `https://studio.example`, without a trailing slash. Keep the existing daily allowance. Use the [deployment runbook](../runbooks/cloudflare.md) to verify the account and publish the matching Worker with the owner’s approval.
+2. Replace both example origins in this command with addresses you control. Upload the resulting Node ZIP. The site and Worker addresses go into the server package. The browser always calls the studio’s own `/api/` path.
+
+```sh
+uv run --locked python -m score.delivery --release --node-with-cloudflare --origin https://studio.example --worker-origin https://music.account.workers.dev --output rehearsals/relay
+```
+
+3. Check a synthetic reply and restore the original. The Node server passes the musical brief and settings through memory to the selected Worker. It drops browser cookies and authorization headers, refuses redirects and makes one attempt. The Worker counts the same daily budget. Visitors routed through one server share that server’s short-term rate limit. The relay depends on outbound HTTPS from the host.
+4. Once the edge handles the API directly, rebuild without `--worker-origin`. Verify a reply on that build before retiring the fallback address and removing `STUDIO_ORIGIN`.
 
 ## Control the allowance
 

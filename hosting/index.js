@@ -34,6 +34,8 @@ if (!files.has("/index.html") || !files.has("/release.json")) {
   throw new Error("The studio entry or release marker is missing.");
 }
 files.set("/", files.get("/index.html"));
+const { studioRelay } = require("./package.json");
+const relay = studioRelay && require("./relay.js").musicRelay(studioRelay);
 const revision = require("./site/release.json").revision ?? "local build";
 if (process.argv.includes("--verify")) {
   console.log("Verified studio files for", revision);
@@ -41,6 +43,7 @@ if (process.argv.includes("--verify")) {
 }
 
 const server = createServer((req, res) => {
+  if (relay && req.url.startsWith("/api/")) return relay(req, res);
   if (req.method !== "GET" && req.method !== "HEAD") return res.writeHead(405, { Allow: "GET, HEAD" }).end();
   const key = req.url.split("?")[0];
   const file = files.get(key);

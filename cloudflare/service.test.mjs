@@ -88,3 +88,37 @@ test("A late first comparison can never dispatch the second call", async () => {
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(counters.calls, 1);
 });
+
+test("Only a configured studio can relay a musical request. It spends one shared place.", async () => {
+  const { musicRelay } = await import("../hosting/relay.js");
+  const { Readable } = await import("node:stream");
+  const { env, counters } = studio(1);
+  const site = "https://player.example";
+  const worker = "https://music.account.workers.dev";
+  let sends = 0;
+  const relay = musicRelay({ site, worker }, (url, init) => {
+    sends++;
+    assert.equal(url, worker + "/api/compose");
+    assert.deepEqual(init.headers, { "Content-Type": "application/json", Origin: site });
+    assert.equal(init.redirect, "error");
+    return respond(new Request(url, init), env);
+  });
+  async function ask(source, path = "/api/compose", body = JSON.stringify(part)) {
+    const req = Object.assign(Readable.from([Buffer.from(body)]), {
+      url: path, complete: true, method: "POST",
+      headers: { origin: source, "content-type": "application/json", cookie: "leave-this-behind" },
+    });
+    let status;
+    await relay(req, { once() {}, writeHead(code) { status = code; }, end() {} });
+    return status;
+  }
+  assert.equal(await ask(site), 403);
+  env.STUDIO_ORIGIN = site;
+  assert.equal(await ask(origin), 403);
+  assert.equal(await ask(site, "/api/models"), 404);
+  assert.equal(await ask(site, "/api/compose", "a".repeat(2049)), 413);
+  assert.equal(await ask(site), 200);
+  assert.equal(sends, 2);
+  assert.equal((await respond(request("/api/compose", part), env)).status, 429);
+  assert.equal(counters.calls, 1);
+});
