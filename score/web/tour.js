@@ -231,9 +231,19 @@
     pause();
     get("status").textContent = "Press Play to try this take again.";
   }
+  function finish() {
+    release();
+    if (advanced()) {
+      show(cues.length - 1);
+      done = true;
+      get("status").textContent = "Tour complete. Open Afterglow to play along or pick another scene.";
+    }
+    offset = take().duration;
+    motion();
+    controls();
+  }
   function start() {
     get("status").textContent = "";
-    if (offset >= take().duration) offset = 0;
     try {
       const clock = (context ??= new AudioContext());
       recording ??= assemble(clock);
@@ -245,16 +255,7 @@
       player.loopEnd = begin + take().duration;
       player.connect(clock.destination);
       player.onended = () => {
-        if (source !== player) return;
-        release();
-        if (advanced()) {
-          show(cues.length - 1);
-          done = true;
-          get("status").textContent = "Tour complete. Open Afterglow to play along or pick another scene.";
-        }
-        offset = take().duration;
-        motion();
-        controls();
+        if (source === player) finish();
       };
       const when = clock.currentTime;
       origin = when - begin - offset;
@@ -306,6 +307,12 @@
     get("status").textContent = "";
     if (cue !== next) show(next);
     offset = at;
+    // Seeking to the end during playback follows the selected playback mode.
+    if (run && at >= take().duration) {
+      if (advanced() && next + 1 < cues.length) show(next + 1);
+      else if (mode.value !== "loop") return finish();
+      offset = 0;
+    }
     motion();
     if (run && !document.hidden) start();
     else controls();
@@ -328,6 +335,7 @@
   get("play").onclick = () => {
     if (source) pause();
     else if (done) enter(0, 0, true);
+    else if (offset >= take().duration) seek(cue, 0, true);
     else start();
   };
   get("restart").onclick = () => enter(0, 0, false);
