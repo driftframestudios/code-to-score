@@ -80,6 +80,7 @@ function draw() {
 }
 async function play() {
   try {
+    track.loop = loop.checked;
     await track.play();
   } catch (error) {
     if (error.name !== "AbortError")

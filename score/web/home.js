@@ -123,6 +123,7 @@
   async function listen() {
     stop();
     const ticket = ++preview;
+    sample.loop = /** @type {HTMLInputElement} */ (get("again")).checked;
     sample.currentTime = 0;
     try {
       await sample.play();
@@ -207,6 +208,7 @@
   async function start() {
     silence();
     const id = ++generation;
+    audio.loop = /** @type {HTMLInputElement} */ (get("cycle")).checked;
     audio.currentTime = 0;
     try {
       await audio.play();
