@@ -1,0 +1,21 @@
+# Turnaround
+
+Run `uv run --locked python -m score.arpeggio` and open `rehearsals/arpeggio.html`. Press **Play**. Switch from **Together** to **Arpeggio**. The bass and drums keep a two-second bar. The top part moves through the same four chord tones one at a time.
+
+## Predict the return
+
+Set **Up then down** and keep the 250 ms grid. F♯maj7 uses indices `0 1 2 3 2 1 0 1`. D♯m7 takes over at index 2, A♯. Choose **Rest · hold index**. The silent step leaves one more pitch in the sequence, so bar two starts at index 1, F♯. **Rest · skip index** spends that pitch. **Start over** resets each bar. The two-bar loop always returns to the first index in the selected direction.
+
+**Repeat both turns** plays both endpoints twice across a full cycle. A second octave adds four more positions. Try 350 ms notes on a 125 ms grid to hear the releases overlap. **Together** plays the original four notes for 1,800 ms. **Restore** stops, resets the controls and returns to the first chord.
+
+## Try a single edit
+
+In a scratch copy of [the Python player](arpeggio.py), change only `rising = phrase("up")` to `rising = phrase("down")`. Predict the first index, pitch and time before running the check.
+
+```sh
+uv run --locked python -B -m unittest discover -s tests -p test_arpeggio.py -v
+```
+
+The first pitch changes from MIDI 66 to 77 at frame zero. The second step and next downbeat stay at frames 12,000 and 96,000. Restore the edit and repeat the check.
+
+Python builds each two-bar phrase from a finite path and a fresh [bounded reader](https://docs.python.org/3.12/library/itertools.html#itertools.islice). The browser plays those positions with a plain sine or [Afterglow](afterglow.md). While playing, an edit takes the next available bar. A bar already inside the scheduler’s 90 ms guard keeps its original notes.
