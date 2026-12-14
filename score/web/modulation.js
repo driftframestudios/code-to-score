@@ -347,6 +347,8 @@
     node.connect(volume);
     volume.connect(context.destination);
     const at = context.currentTime + 0.008;
+    // A pending slider edit can finish rendering after a single pass ends.
+    if (live && !live.node.loop && at >= live.start + live.span) return;
     const offset = live && live.span === buffer.duration ? (at - live.start) % live.span : 0;
     fade(at);
     volume.gain.setValueAtTime(0, at);
@@ -520,7 +522,7 @@
   get("clear").onclick = resetMapping;
   get("reset").onclick = () => {
     for (const key of [palette, feel, transition, seed, gate]) key.selectedIndex = 0;
-    for (const slider of document.querySelectorAll("input")) slider.value = slider.defaultValue;
+    for (const slider of document.querySelectorAll('input[type="range"]')) slider.value = slider.defaultValue;
     press("solo", false);
     press("lead", false);
     press("mono", false);
@@ -535,7 +537,7 @@
       else redraw();
     };
   let queued = 0;
-  document.querySelectorAll("input").forEach(
+  document.querySelectorAll('input[type="range"]').forEach(
     (slider) =>
       (slider.oninput = () => {
         clearTimeout(queued);
