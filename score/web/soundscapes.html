@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soundscapes · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button id="play" class="primary">▶ Play</button>
+    <button id="start" aria-label="Return to the first bar" title="Return to the first bar">↤</button>
+    <output id="clock" aria-live="off"></output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="title"><h1>Soundscapes</h1><p id="message" role="status">Choose a tape and press Play.</p></div>
+  <div role="group" aria-label="Select a tape" id="shelf"></div>
+  <div class="rack">
+    <section aria-labelledby="title">
+      <h2><span id="title"></span> <small id="tempo"></small></h2>
+      <div class="display">
+        <div class="row"><b id="movement"></b><span id="harmony"></span></div>
+        <div id="lights" aria-hidden="true"></div>
+        <p id="cue"></p>
+        <div class="row"><span id="meter"></span><span id="bass"></span></div>
+      </div>
+      <label for="seek">Playback bar <b id="current"></b></label>
+      <input type="range" min="1" id="seek">
+      <div id="form" role="group" aria-label="Jump to a section"></div>
+      <div class="options">
+        <label>Listen to
+          <select id="mix">
+            <option value="all">Full mix</option>
+            <option value="answer">Solo answer</option>
+            <option value="drums">Solo drums</option>
+          </select>
+        </label>
+        <button id="plain" aria-pressed="false">Plain answer</button>
+      </div>
+      <button id="end" aria-pressed="false">Stop after this pass</button>
+    </section>
+    <section id="edit" aria-labelledby="editor">
+      <h2 id="editor">Edit the answer</h2>
+      <div class="options">
+        <label>Starting bar
+          <input id="from" type="number" min="1" required inputmode="numeric">
+        </label>
+        <label>Passage
+          <select id="length">
+            <option value="1">1 bar</option>
+            <option value="2">2 bars</option>
+            <option value="4">4 bars</option>
+            <option value="8">8 bars</option>
+          </select>
+        </label>
+        <button id="here">Use playing bar</button>
+      </div>
+      <button id="loop" aria-pressed="false">Loop passage</button>
+      <p id="scope"></p>
+      <div id="pads" role="group" aria-label="Change an eighth note"></div>
+      <p id="instructions">Tap a numbered pad to add or remove a note. The band keeps its timing.</p>
+      <div class="options">
+        <button id="empty">Start empty</button>
+        <button id="restore">Restore bar</button>
+      </div>
+      <div class="python">
+        <strong>Python · eighths from zero</strong>
+        <pre id="code"></pre>
+      </div>
+      <div class="options">
+        <button id="save">Save edits</button>
+        <button id="open">Open edits</button>
+        <input hidden id="file" type="file" accept=".json,application/json">
+      </div>
+      <p id="status"></p>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

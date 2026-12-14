@@ -31,6 +31,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
 | Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
 | Motif and order | Audition a melody as a queue or a stack. Follow each note out of the deque. | [Lists and cubes](score/selector.md) · [Python and Java](docs/deques.md) |
+| Soundscapes | Loop four arrangements, edit a passage and reopen your take. | [Four tapes and source scores](score/soundscapes.md) |
 | Studio rack | Tap a rhythm, adjust a delay and compare the next bar with the kept take. | [Tape and dial controls](score/rack.md) |
 | Pattern editor | Build a second part with Python operations. Decide which notes survive a new motif. | [Track editor](score/patterns.md) · [Trace a note](score/note.md) |
 | Audible Patterns | Find the Python, sound and picture behind a film. See which pieces you can edit here. | [Film catalog](score/catalog.md) |

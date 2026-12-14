@@ -12,9 +12,11 @@ from .reference.lesson import RATE, STEP_SAMPLES
 from .reference.music import TAU, clock, tone
 from .window_seat import BAR, FORM, LENGTH, RULES, compile_rule, harmony, rhythm
 
+KIT_SEED = 418
+
 
 def kit():
-    rng = np.random.default_rng(418)
+    rng = np.random.default_rng(KIT_SEED)
     t = clock(0.46)
     kick = np.sin(TAU * (47 * t + 3.35 * (1 - np.exp(-55 * t)))) * np.exp(-11 * t)
     snap = rng.normal(size=len(t))

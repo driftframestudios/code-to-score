@@ -87,14 +87,17 @@ function barFrames(song, bar) {
   return edges[edges.length - 1];
 }
 
+const PASS_COMPLETE = "Pass complete.";
+
 /** @param {Score} song
  * @param {(bar:number)=>Take} snapshot
  * @param {(bar:number, direction:number)=>number} adjacent
  * @param {(playing:boolean, message?:string)=>void} state
  * @param {number} initialBar
  * @param {(take:Take)=>Hit[]} [events] Generated events for one bar, relative to its start.
+ * @param {number} [coda] Optional release bar. Stop when its buffer finishes.
  */
-function transport(song, snapshot, adjacent, state, initialBar = 0, events) {
+function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda) {
   const mix = sampler(song, events);
   const guard = 0.09;
   /** @type {AudioContext | undefined} */
@@ -138,6 +141,13 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events) {
     source.onended = () => {
       source.disconnect();
       gain.disconnect();
+      // A replaced or paused source can also post an ended event.
+      if (take.bar === coda && queue.at(-1)?.source === source) {
+        queue = [];
+        held = [];
+        bar = offset = 0;
+        stop(PASS_COMPLETE);
+      }
     };
     if (!queue.length) {
       gain.gain.setValueAtTime(0, at);
@@ -198,9 +208,11 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events) {
     if (!ctx || !queue.length) return;
     if (queue[1] && queue[1].at <= ctx.currentTime) queue.shift();
     const [current, next] = queue;
+    if (current.take.bar === coda) return;
     if (next && (next.locked || current.end - ctx.currentTime < guard)) return;
     const fresh = snapshot(adjacent(current.take.bar, 1));
-    if (next && fresh.patch === next.take.patch && fresh.solo === next.take.solo && fresh.dry === next.take.dry)
+    if (next && fresh.bar === next.take.bar && fresh.patch === next.take.patch &&
+        fresh.solo === next.take.solo && fresh.dry === next.take.dry)
       return;
     try {
       const prepared = prepare(ctx, current.take, fresh);
@@ -237,9 +249,10 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events) {
         return;
       }
       const current = held[0] ?? prepare(ctx, snapshot(adjacent(bar, -1)), snapshot(bar));
-      const upcoming = held[1] ?? prepare(ctx, current.take, snapshot(adjacent(bar, 1)));
+      const upcoming = bar === coda ? undefined :
+        held[1] ?? prepare(ctx, current.take, snapshot(adjacent(bar, 1)));
       schedule(ctx, current, ctx.currentTime + 0.035, offset);
-      schedule(ctx, upcoming, queue[0].end, 0, !!held[1]);
+      if (upcoming) schedule(ctx, upcoming, queue[0].end, 0, !!held[1]);
       held = [];
       starting = false;
       timer = window.setInterval(() => {
@@ -248,6 +261,12 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events) {
     } catch {
       if (ticket === generation) stop("Check browser audio access and resume.");
     }
+  }
+
+  // Read the route after revise. A locked downbeat survives pause and resume.
+  function route() {
+    const cues = queue.length ? queue : held;
+    return {current: cues[0]?.take.bar ?? bar, next: cues[1]?.take.bar};
   }
 
   function playing() {
@@ -284,5 +303,5 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events) {
   }
   document.addEventListener("visibilitychange", pauseHidden);
   window.addEventListener("pagehide", leave);
-  return { playing, position, seek, start, stop, revise, draw, dispose };
+  return { playing, position, route, seek, start, stop, revise, draw, dispose };
 }
