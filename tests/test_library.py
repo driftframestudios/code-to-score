@@ -1,3 +1,4 @@
+import doctest
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -5,9 +6,15 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
+from score import library
 from score.library import Library, audition, examples
 from score.reference.lesson import STEP_SAMPLES, plan
 from score.reference.music import tone
+
+
+def load_tests(loader, tests, pattern):
+    tests.addTests(doctest.DocTestSuite(library))
+    return tests
 
 
 class LibraryTest(unittest.TestCase):

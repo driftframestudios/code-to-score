@@ -58,7 +58,7 @@ def _words(phrases, query):
 def _notes(phrases, query):
     """Scan each source position once so a bar cut cannot hide an ending.
 
-    >>> ending = examples()[-2]
+    >>> ending = next(p for p in examples() if p.id == "ending")
     >>> [start for _, _, start, _ in _notes([ending], "GBDE")]
     [6]
     >>> [start for _, _, start, _ in _notes([ending], "GBED")]
