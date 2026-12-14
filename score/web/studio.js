@@ -42,6 +42,13 @@ let pair = 4,
   loop = true,
   solo = false,
   dry = false;
+// A gesture belongs to the selection where it began, even when a song loops back.
+let selection = 0;
+/** @param {number} index */
+function selectPair(index) {
+  if (pair !== index) selection++;
+  pair = index;
+}
 let currentSlot = 0,
   frame = 0;
 const barCount = song.bars.length;
@@ -79,7 +86,7 @@ function section(index) {
 }
 /** @param {number} target */
 function select(target) {
-  pair = Math.floor(target / 2);
+  selectPair(Math.floor(target / 2));
   deck.seek(target);
   update();
 }
@@ -236,16 +243,18 @@ const pads = lanes.flatMap((lane, k) =>
     pad.className = k ? "inner" : "outer";
     pad.style.top = 50 - (k ? 24 : 40) * Math.cos((slot * Math.PI) / 4) + "%";
     pad.style.left = 50 + (k ? 24 : 40) * Math.sin((slot * Math.PI) / 4) + "%";
+    let owner = 0;
     let start = 0;
     let dragged = false;
     pad.onpointerdown = (e) => {
       if (!e.isPrimary || e.button !== 0) return;
+      owner = selection;
       start = angle(e);
       dragged = false;
       pad.setPointerCapture(e.pointerId);
     };
     pad.onpointermove = (e) => {
-      if (!pad.hasPointerCapture(e.pointerId)) return;
+      if (owner !== selection || !pad.hasPointerCapture(e.pointerId)) return;
       const n = Math.round(((angle(e) - start) * 4) / Math.PI);
       if (n % 8 === 0) return;
       start += (n * Math.PI) / 4;
@@ -253,7 +262,7 @@ const pads = lanes.flatMap((lane, k) =>
       shift(lane, n);
     };
     pad.onclick = (e) => {
-      if (e.detail && dragged) return;
+      if (e.detail && (dragged || owner !== selection)) return;
       const values = drafts[pair][lane];
       setSlots(
         lane,
@@ -265,18 +274,34 @@ const pads = lanes.flatMap((lane, k) =>
   }),
 );
 
-for (const control of ["level", "attack"]) {
+for (const control of /** @type {const} */ (["level", "attack"])) {
   const field = input(control);
   const knob = /** @type {HTMLElement} */ (field.previousElementSibling);
-  field.oninput = () => edit({ [control]: field.valueAsNumber });
+  let owner = selection;
+  /** @type {{id:number, owner:number} | undefined} */
+  let drag;
+  field.onpointerdown = (e) => {
+    if (e.isPrimary) drag = { id: e.pointerId, owner: selection };
+  };
+  for (const end of /** @type {const} */ (["pointerup", "pointercancel"])) {
+    window.addEventListener(end, (e) => {
+      if (drag?.id === e.pointerId) drag = undefined;
+    });
+  }
+  field.oninput = () => {
+    if (!drag || drag.owner === selection) edit({ [control]: field.valueAsNumber });
+    else field.valueAsNumber = drafts[pair][control];
+  };
   let origin = 0;
   knob.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    owner = selection;
     e.preventDefault();
     knob.setPointerCapture(e.pointerId);
     origin = e.clientY + (field.valueAsNumber * 110) / (+field.max - +field.min);
   };
   knob.onpointermove = (e) => {
-    if (!knob.hasPointerCapture(e.pointerId)) return;
+    if (owner !== selection || !knob.hasPointerCapture(e.pointerId)) return;
     field.valueAsNumber = ((origin - e.clientY) * (+field.max - +field.min)) / 110;
     edit({ [control]: field.valueAsNumber });
   };
@@ -418,7 +443,7 @@ function paint() {
     if (document.activeElement === input("guitar") || document.activeElement === input("plucks")) {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     }
-    pair = Math.floor(bar / 2);
+    selectPair(Math.floor(bar / 2));
     update();
     return;
   }
