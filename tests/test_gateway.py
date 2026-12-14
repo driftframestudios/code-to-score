@@ -49,6 +49,7 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
         }
         self.chat = None
         self.reply = '{"source_bar":89}'
+        self.reply_tokens = 8
         self.after = {}
         self.body = None
         self.withdraw = False
@@ -84,7 +85,7 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
                     "done_reason": "stop",
                     "message": {"role": "assistant", "content": self.reply},
                     "prompt_eval_count": 128,
-                    "eval_count": 8,
+                    "eval_count": self.reply_tokens,
                 }
             case _:
                 self.fail("Unexpected endpoint")
@@ -132,10 +133,24 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
             self.assertIs(failure.exception.problem, self.local.Problem.REPLY)
             self.unchanged()
         self.reply = '{"source_bar":89}'
+        self.reply_tokens = 8
         result = await self.play()
         self.assertEqual(result.proposal.score[4].plucks, (1, 4))
         self.assertEqual(head(self.db), 0)
         self.assertTrue(result.path.is_file())
+
+    async def test_a_split_worker_cannot_spend_the_whole_reply_budget(self):
+        self.reply_tokens = 49
+        schema = gateway.schema((89,))
+        prompt = [("human", "Choose a rhythm")]
+        with self.assertRaises(self.local.Unavailable) as failure:
+            await self.lane.run(prompt, schema, limits=(1024, 48))
+        self.assertIs(failure.exception.problem, self.local.Problem.CAPACITY)
+        options = self.chat["options"]
+        self.assertEqual((options["num_ctx"], options["num_predict"]), (1024, 48))
+        self.assertEqual((await self.lane.run(prompt, schema)).content, self.reply)
+        with self.assertRaises(ValueError):
+            await self.lane.run(prompt, schema, limits=(2048, 97))
 
     async def test_stop_reading_at_the_byte_limit_or_deadline_and_release_the_lane(self):
         import httpx
