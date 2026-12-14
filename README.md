@@ -2,7 +2,7 @@
 
 Code to Score is a local music studio for learning Python by making music. Change a rhythm, a data structure or a condition and hear which notes play. The instrument shows the Python behind the sound, so you can follow the same change with the volume down.
 
-Start with a complete song, compare two versions of a melody or ask an optional local model to suggest a part. Python builds a standalone HTML player. Your browser plays the music and handles edits.
+Start with a complete song, compare two versions of a melody or ask an optional local model to suggest a part. Python builds the studio from the scores. Your browser plays the music and handles edits.
 
 [Developer guide](docs/development.md) · [Working with a coding agent](AGENTS.md) · [Music runbooks](runbooks/README.md) · [Studio plans](planning/README.md)
 
@@ -20,9 +20,11 @@ uv run --locked python -m score.home
 
 Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**.
 
+To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. The optional live model runs from a checkout. See [offline, Node and static hosting](docs/delivery.md) for the size measurements and link preview settings.
+
 Choose [**Take the studio tour**](score/tour.md) to hear six Python decisions. Follow the moving score, switch takes and open any instrument.
 
-Listen to **Window Seat** or **Glass reply** and open its editor. Compare two answers to an AI engineering question or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. The Python guides and service blueprint live alongside it in the checkout.
+Listen to **Window Seat** or **Glass reply** and open its editor. Compare two answers to an AI engineering question or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. Open **Developer docs** for the playback clock, editable Python examples, local inference and release instructions. The service blueprint and reading notes travel with the players.
 
 Select **Loop** to hear edits on each return. Clear it to finish the pass. In Window Seat, switch between a pair of bars and the song. Soundscapes can loop a passage or play through to the closing chord.
 
@@ -100,6 +102,6 @@ For Window Seat, [save a proposed rhythm](score/session.md) from the command lin
 
 ## Make a contribution
 
-Bring a short phrase, the code that changes it and a way to hear the original again. [Contribution steps](CONTRIBUTING.md) cover review and source checks. [Choose a branch](docs/branches.md) for an experiment or a wider rehearsal. [Design decisions](DESIGN.md) explain the tradeoffs. [Studio issues](https://github.com/driftframestudios/code-to-score/issues/17) track upcoming work.
+Bring a short phrase, the code that changes it and a way to hear the original again. [Contribution steps](CONTRIBUTING.md) cover review and source checks. [Choose a branch](docs/branches.md) for an experiment or a wider rehearsal. [Design decisions](DESIGN.md) explain the tradeoffs. [Studio issues](https://github.com/driftframestudios/code-to-score/issues) track upcoming work.
 
-The [project license](LICENSE) covers the original project code. [Imported Audible Patterns material](score/reference/README.md) and the [film sources](film-sources/README.md) retain its [Apache 2.0 license](score/reference/LICENSE).
+The [project license](LICENSE) covers the original project code. [Imported Audible Patterns material](score/reference/README.md) and the [film sources](film-sources/README.md) retain the [Apache 2.0 license](score/reference/LICENSE).

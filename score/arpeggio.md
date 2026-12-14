@@ -19,3 +19,9 @@ uv run --locked python -B -m unittest discover -s tests -p test_arpeggio.py -v
 The first pitch changes from MIDI 66 to 77 at frame zero. The second step and next downbeat stay at frames 12,000 and 96,000. Restore the edit and repeat the check.
 
 Python builds each two-bar phrase from a finite path and a fresh [bounded reader](https://docs.python.org/3.12/library/itertools.html#itertools.islice). The browser plays those positions with a plain sine or [Afterglow](afterglow.md). While playing, an edit takes the next available bar. A bar already inside the scheduler’s 90 ms guard keeps its original notes.
+
+## Follow a sound from Python to the speakers
+
+Choose **Arpeggio**, **Afterglow pluck**, **100 ms** and **Solo the chord**. The first F♯ uses `pluck-66-100`. [Python](arpeggio.py) sends its frequency, the length of 4,800 samples and the [eight harmonic weights](afterglow_voices.py). The [browser](web/arpeggio.js) builds the sound when the scheduler first asks for that key. Repeated F♯s reuse it. Choosing **350 ms** gives the same pitch a separate 16,800-sample waveform. The bass and drums still use Python recordings.
+
+To check a change to either voice, use `score.arpeggio.bank()` as the complete Python reference. Decode the matching entry as little-endian signed 16-bit PCM, divide by 32,767 and compare the mono samples as 32-bit floats before applying stereo gains. Then play the 125 ms grid with 350 ms notes and listen across the chord change for overlapping releases.

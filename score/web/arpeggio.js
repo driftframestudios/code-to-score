@@ -5,9 +5,39 @@
   const el = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
   /** @param {string} id */
   const value = (id) => /** @type {HTMLSelectElement} */ (el(id)).value;
-  const song = /** @type {Score & {chords:number[][],source:string,lines:Record<string,Point[]>}} */ (
-    JSON.parse(el("data").textContent || "")
-  );
+  /** @typedef {[voice:"plain"|"pluck", hz:number, frames:number]} Tone */
+  /** @typedef {{chords:number[][],source:string,lines:Record<string,Point[]>}} Phrase */
+  /** @type {Score & Phrase & {tones:Record<string,Tone>,harmonics:number[]}} */
+  const song = JSON.parse(el("data").textContent || "");
+  // The transport keeps one waveform per voice, pitch and length. Its scheduler owns timing.
+  /** @param {string} key */
+  function synthesize(key) {
+    const { tones, harmonics } = song;
+    if (!Object.hasOwn(tones, key)) throw new Error(`Unknown tone ${key}`);
+    const [kind, f, size] = tones[key];
+    const wave = new Float32Array(size);
+    const seconds = size / song.rate;
+    const tau = 2 * Math.PI;
+    for (let i = 0; i < size; i++) {
+      const t = i / song.rate;
+      let x;
+      if (kind === "plain") {
+        const envelope = Math.min(1, t / 0.004, (seconds - t) / 0.03);
+        x = 0.38 * Math.sin(tau * f * t) * envelope;
+      } else {
+        // Match afterglow_voices.pluck, including the moving phase and each partial’s decay.
+        const phase = tau * f * t + 0.12 * Math.sin(tau * 2.6 * t);
+        x = 0;
+        for (let k = 1; k <= harmonics.length && k * f < song.rate / 2; k++)
+          x += harmonics[k - 1] * Math.sin(k * phase) * Math.exp(-(4 + k * 1.7) * t);
+        x *= (1 - Math.exp(-t * 330)) * Math.min(1, (seconds - t) / 0.035);
+      }
+      // Match the signed 16-bit reference before panning and mixing the voices.
+      const code = Math.round(x * 32767);
+      if (code !== 0) wave[i] = code / 32767;
+    }
+    return wave;
+  }
   const form = /** @type {HTMLFormElement} */ (document.querySelector("form"));
   const path = /** @type {HTMLFieldSetElement} */ (el("path"));
   /** @param {number} note */
@@ -57,8 +87,9 @@
     };
   }
   let draft = arrange(true);
+  const instrument = { ...song, synthesize };
   const deck = transport(
-    song,
+    instrument,
     (bar) => ({ bar, patch: draft, solo: draft.solo, dry: false }),
     (bar) => 1 - bar,
     (playing, message) => {

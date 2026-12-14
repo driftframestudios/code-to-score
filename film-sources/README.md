@@ -1,6 +1,6 @@
 # Film sources
 
-[Build the original soundtracks and cue pictures](../score/tapes.md#add-the-original-recordings-and-artwork) from this checkout. The everyday studio uses only NumPy. The optional film build installs the camera and media libraries in a separate uv environment.
+[Render one film or the complete set of soundtracks and cue pictures](../score/tapes.md#add-the-original-recordings-and-artwork) from this checkout. The everyday studio uses only NumPy. The optional film build installs the camera and media libraries in a separate uv environment.
 
 Driftframe Studios wrote these Python files for [Audible Patterns](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/96c029a75800728fdcc8c503709299e085560ea6/audible-patterns) and its [movie clock and writer](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/96c029a75800728fdcc8c503709299e085560ea6/collaboration/impact-map-visual-variants/movie). The copies retain the upstream [Apache 2.0 license](LICENSE). The files keep their original bytes. Code to Score supplies the [capture adapter](../score/tape_capture.py) separately.
 

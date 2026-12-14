@@ -100,15 +100,23 @@
       ],
     },
   ];
+  // Keep both decks empty until a listener asks for a take. Native playback works from file://.
+  /** @param {HTMLAudioElement} player @param {Clip} clip */
+  function replay(player, clip) {
+    if (player.error || player.getAttribute("src") !== clip.audio) player.src = clip.audio;
+    else player.currentTime = 0;
+    return player.play();
+  }
   const audio = new Audio();
   // One audible preview at a time. Both decks reuse clips the score already owns.
   const sample = new Audio();
   const cassette = get("cassette");
+  let glass = false;
   let preview = 0,
     spin = 0;
   function silence() {
     preview++;
-    sample.pause();
+    if (!sample.paused) sample.pause();
     cancelAnimationFrame(spin);
     cassette.classList.remove("running");
     get("listen").textContent = "▶ Listen";
@@ -120,41 +128,45 @@
       get("strip").style.setProperty("--position", (100 * sample.currentTime) / sample.duration + "%");
     spin = requestAnimationFrame(follow);
   }
+  function cue() {
+    return glass
+      ? "The guitar calls for two bars. Listen for the glass notes answering in the next two."
+      : "Listen for three plucks in each bar. Turn the pluck ring to move them against the guitar.";
+  }
   async function listen() {
     stop();
     const ticket = ++preview;
     sample.loop = /** @type {HTMLInputElement} */ (get("again")).checked;
-    sample.currentTime = 0;
     try {
-      await sample.play();
+      await replay(sample, data.clips[glass ? "mirror" : "original"]);
       if (preview !== ticket) return;
+      get("listenFor").textContent = cue();
       cassette.classList.add("running");
       get("listen").textContent = "■ Stop";
       follow();
     } catch {
       if (preview === ticket) {
         silence();
-        get("listenFor").textContent = "Check audio access and choose a recording again.";
+        get("listenFor").textContent =
+          "Check the home-audio folder beside index.html and try Listen again.";
       }
     }
   }
-  /** @param {boolean} glass */
-  function choose(glass) {
+  /** @param {boolean} useGlass */
+  function choose(useGlass) {
     const playing = !sample.paused;
     silence();
+    glass = useGlass;
     get("glass").setAttribute("aria-pressed", String(glass));
     get("window").setAttribute("aria-pressed", String(!glass));
     cassette.classList.toggle("glass", glass);
     get("title").textContent = glass ? "B  /  Glass reply" : "A  /  Window Seat";
     get("span").textContent = glass ? "4 bars · 8 s" : "2 bars · 4 s";
-    get("listenFor").textContent = glass
-      ? "The guitar calls for two bars. Listen for the glass notes answering in the next two."
-      : "Listen for three plucks in each bar. Turn the pluck ring to move them against the guitar.";
+    get("listenFor").textContent = cue();
     get("edit").setAttribute("href", glass ? "duet.html" : "window-seat.html");
     get("edit").textContent = glass
       ? "Record a call and shape the reply →"
       : "Edit the rings in Window Seat →";
-    sample.src = "data:audio/wav;base64," + data.clips[glass ? "mirror" : "original"].audio;
     if (playing) void listen();
   }
   get("window").onclick = () => choose(false);
@@ -189,7 +201,7 @@
   function stop() {
     generation++;
     cancelAnimationFrame(frame);
-    audio.pause();
+    if (!audio.paused) audio.pause();
     get("play").textContent = "▶ Play";
     get("roll")
       .querySelectorAll(".now")
@@ -209,17 +221,18 @@
     silence();
     const id = ++generation;
     audio.loop = /** @type {HTMLInputElement} */ (get("cycle")).checked;
-    audio.currentTime = 0;
+    const [, key, info] = lessons[current].options[choice];
     try {
-      await audio.play();
+      await replay(audio, data.clips[key]);
       if (id === generation) {
+        get("result").textContent = info;
         get("play").textContent = "■ Stop";
         draw();
       }
     } catch {
       if (id === generation) {
         stop();
-        get("result").textContent = "Check audio access and press Play again.";
+        get("result").textContent = "Check the home-audio folder beside index.html and try Play again.";
       }
     }
   }
@@ -266,7 +279,6 @@
     get("beat").textContent =
       (twoBars() ? "Plucks each bar" : "Reply from bar 3") + " · " + (clip.beats.join(", ") || "rest");
     get("timing").textContent = twoBars() ? "4 s" : "8 s";
-    audio.src = "data:audio/wav;base64," + clip.audio;
     marks();
     if (playing) void start();
   }

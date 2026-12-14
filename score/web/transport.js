@@ -5,7 +5,7 @@ function voices(song, pattern, slot) {
   return song.rules[pattern.branch].outcomes[mask];
 }
 
-/** @param {Score} song */
+/** @param {Score & {synthesize?:(key:string)=>Float32Array}} song */
 function samplesFor(song) {
   /** @type {Map<string,Float32Array>} */
   const waves = new Map();
@@ -13,6 +13,12 @@ function samplesFor(song) {
   function sample(key) {
     const cached = waves.get(key);
     if (cached) return cached;
+    if (!Object.hasOwn(song.bank, key)) {
+      if (!song.synthesize) throw new Error(`Missing sample ${key}`);
+      const tone = song.synthesize(key);
+      waves.set(key, tone);
+      return tone;
+    }
     const raw = atob(song.bank[key]);
     const wave = new Float32Array(raw.length / 2);
     for (let i = 0; i < wave.length; i++) {

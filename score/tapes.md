@@ -14,15 +14,23 @@ One example is **Does the order matter?** Choose Velvet, then compare the two or
 
 ## Add the original recordings and artwork
 
-Run this command from Code to Score. The [film sources](../film-sources/README.md) include both cameras and the earlier guitar and bass. Allow about 550 MiB for the local recordings and pictures. The first setup may download Python packages.
+Start with one film. Run this command from Code to Score to build **Where did the ending go?** with its full soundtrack and both camera views. The [bundled sources](../film-sources/README.md) supply the score and artwork. The first setup may download Python packages.
 
-Before rendering pictures, check the camera fonts. On machines without Avenir Next, Menlo or Georgia, install the DejaVu font family where the system font manager can find it. Include Sans, Sans Bold, Sans Mono and Serif. If Pillow reports “cannot open resource”, check that it can find `DejaVuSans.ttf`, `DejaVuSans-Bold.ttf` and `DejaVuSansMono.ttf`, then rerun the command. The ordinary studio runs with browser fonts.
+```sh
+uv run --locked --with pillow==11.3.0 --with skia-python==144.1 --with av==19.1.0 python -m score.tapes --film ending
+```
+
+Open the printed address. Compare **Cue 14 s** and **Cue 28 s** to hear how an overlapping window finds the ending. Run `uv run --locked python -m score.catalog` to look up another key. Replace `ending` with that key to add the film and all its mixes. For example, `--film duet` includes the earlier guitar.
+
+Check the camera fonts before rendering. On machines without Avenir Next, Menlo or Georgia, install the DejaVu font family where the system font manager can find it. Include Sans, Sans Bold, Sans Mono and Serif. If Pillow reports “cannot open resource”, check that it can find `DejaVuSans.ttf`, `DejaVuSans-Bold.ttf` and `DejaVuSansMono.ttf`, then rerun the command. The ordinary studio runs with browser fonts.
+
+To render the full collection, allow about 550 MiB for the local recordings and pictures.
 
 ```sh
 uv run --locked --with pillow==11.3.0 --with skia-python==144.1 --with av==19.1.0 python -m score.tapes --originals
 ```
 
-Keep `rehearsals/originals/` beside `rehearsals/tapes.html`. **Cue** plays the film soundtrack from the selected comparison. The audio controls reach the full recording. **Portrait** swaps the still at the marked instant between the two original cameras. The selected thumbnail connects that picture to the study. For moving footage, use the [film render commands](catalog.md). Rebuilding the studio keeps the references when the complete set is present. Move the originals folder aside and rebuild for a standalone study player.
+Keep `rehearsals/originals/` beside `rehearsals/tapes.html`. **Cue** plays the film soundtrack from the selected comparison. The audio controls reach the full recording. **Portrait** swaps the still at the marked instant between the two original cameras. The selected thumbnail connects that picture to the study. For moving footage, use the [film render commands](catalog.md). Each rebuild offers the original for every mix that has its soundtrack, both views of each cue and the license. If a file goes missing, rebuild that film with `--film` and its key. The editable studies work independently. Move the originals folder aside and rebuild for a standalone study player.
 
 The importer intercepts each renderer before encoding. It compares the cameras' stereo PCM at 48 kHz and saves the matching soundtrack once, plus lossless WebP stills at selected frames. Each film keeps its score, mix, artwork and clock at its pinned revision. The first film runs at 24 frames per second. Later films run at 48. The camera uses fonts on the render machine, so letterforms can vary. The earlier guitar and sliding bass use their historical revisions.
 

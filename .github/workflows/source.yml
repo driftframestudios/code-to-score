@@ -8,7 +8,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: source-${{ github.event.pull_request.number || github.ref }}
+  # A later docs push must leave the preceding score check running.
+  group: source-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -21,16 +22,35 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: bash tools/check-source.sh history
-      - if: github.event_name == 'pull_request'
+      - name: Scan the available history with BetterLeaks
+        run: bash tools/check-source.sh history
+      - name: Check the pull request patch
+        if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: git diff --check "$BASE" HEAD
-      - name: Rehearse the Python score and its exported audio
+      - name: Identify documentation changes
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Compare the PR merge or the entire push. Manual runs and missing bases rehearse the score.
+          if [[ -n "$BASE" ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null &&
+            git diff --quiet --no-renames "$BASE" HEAD -- . \
+              ':(exclude,glob)**/*.md' ':(exclude,glob)docs/*.png' \
+              ':(exclude,glob)planning/*.svg' ':(exclude)planning/ai-systems-service-blueprint.html'; then
+            echo 'docs_only=true' >> "$GITHUB_OUTPUT"
+            echo 'Only documentation changed. Skipping the Python rehearsal.'
+          fi
+      - name: Set up Python for the score
+        if: steps.scope.outputs.docs_only != 'true'
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'
-      - name: Check the mix and local reply with fixed inputs
+      - name: Install the score and local reply dependencies
+        if: steps.scope.outputs.docs_only != 'true'
         run: |
           python -m pip install --only-binary=:all: numpy==2.5.5 langchain-core==1.9.4 langchain-ollama==1.2.0 pydantic==2.14.4
-          python -m unittest discover -s tests
+      - name: Check the mix and local reply with fixed inputs
+        if: steps.scope.outputs.docs_only != 'true'
+        run: python -m unittest discover -s tests
