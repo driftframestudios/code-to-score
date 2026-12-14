@@ -125,44 +125,66 @@
       const i = (index + names.length) % names.length;
       const name = names[i];
       for (const [j, button] of options.entries()) button.setAttribute("aria-pressed", String(i === j));
-      cube.setAttribute(
-        "aria-label",
-        "Turn " + (field === "order" ? "Python order" : "motif") + ", " + name,
-      );
+      cube.setAttribute("aria-label", "Turn " + (field === "order" ? "Python order" : "motif") + ", " + name);
       turn += index - names.indexOf(selected[field]);
       solid.style.setProperty("--angle", -90 * turn + "deg");
       choose(field === "order" ? choices[selected.phrase][name] : choices[name][selected.order]);
     }
     select(names.indexOf(selected[field]));
-    let swiped = false;
-    /** @type {{id:number, x:number, y:number}|null} */
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    /** @type {{id:number, x:number, y:number, moved:boolean}|null} */
     let start = null;
+    let ignoreClick = false;
     cube.onpointerdown = (e) => {
-      if (!e.isPrimary || e.button !== 0) return;
-      swiped = false;
-      start = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (!e.isPrimary || e.button !== 0 || start) return;
+      ignoreClick = false;
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
       cube.setPointerCapture(e.pointerId);
     };
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    cube.onpointermove = (e) => {
-      if (start?.id !== e.pointerId || reduced.matches) return;
-      solid.style.setProperty("--drag", Math.max(-70, Math.min(70, e.clientX - start.x)) + "deg");
+
+    // Keep a drag that returns to its origin distinct from a tap.
+    /** @param {PointerEvent} e */
+    function preview(e) {
+      if (start?.id !== e.pointerId) return 0;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (Math.hypot(dx, dy) >= 6) start.moved = true;
+      if (!start.moved) return 0;
+      const sideways = Math.abs(dx) > Math.abs(dy);
+      const ready = sideways && Math.abs(dx) >= 12;
+      cube.dataset.drag = ready ? "ready" : "preview";
+      if (!reduced.matches)
+        solid.style.setProperty("--drag", (sideways ? Math.max(-76, Math.min(76, 2 * dx)) : 0) + "deg");
+      return ready ? -Math.sign(dx) : 0;
+    }
+    function release() {
+      if (!start) return;
+      const { id } = start;
+      start = null;
+      delete cube.dataset.drag;
+      solid.style.removeProperty("--drag");
+      if (cube.hasPointerCapture(id)) cube.releasePointerCapture(id);
+      // Browsers can send a click after pointerup. A fresh press re-arms it.
+      ignoreClick = true;
+    }
+    cube.onpointermove = preview;
+    cube.onpointercancel = cube.onlostpointercapture = (e) => {
+      if (start?.id === e.pointerId) release();
     };
-    cube.onpointercancel =
-      cube.onlostpointercapture =
-      cube.onpointerup =
-        (e) => {
-          if (start?.id !== e.pointerId) return;
-          const dx = e.clientX - start.x;
-          const dy = e.clientY - start.y;
-          start = null;
-          solid.style.removeProperty("--drag");
-          swiped = Math.max(Math.abs(dx), Math.abs(dy)) > 24;
-          if (e.type === "pointerup" && swiped && Math.abs(dx) > Math.abs(dy))
-            select(names.indexOf(selected[field]) - Math.sign(dx));
-        };
+    window.addEventListener("blur", release);
+    window.addEventListener("pagehide", release);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") release();
+    });
+    cube.onpointerup = (e) => {
+      if (start?.id !== e.pointerId) return;
+      const direction = preview(e);
+      const step = start.moved ? direction : 1;
+      release();
+      if (step) select(names.indexOf(selected[field]) + step);
+    };
     cube.onclick = (e) => {
-      if (!swiped || !e.detail) select(names.indexOf(selected[field]) + 1);
+      if (!ignoreClick || !e.detail) select(names.indexOf(selected[field]) + 1);
     };
     cube.onkeydown = (e) => {
       const d = ["ArrowDown", "ArrowLeft"].includes(e.key)

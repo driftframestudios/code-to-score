@@ -37,6 +37,8 @@ h1 { font-size: clamp(30px, 4vw, 56px); letter-spacing: -.055em; }
   padding: 0;
   touch-action: pan-y pinch-zoom;
   cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
   perspective: 720px;
 }
 button.cube:enabled:hover { filter: none; box-shadow: none; }
@@ -51,7 +53,9 @@ button.cube:enabled:hover { filter: none; box-shadow: none; }
   --yaw: calc(-23deg + var(--angle) + var(--drag, 0deg));
   transition: --yaw .47s cubic-bezier(.22,1.32,.42,1);
 }
-.cube:active .solid { transition: none; }
+.cube[data-drag] { cursor: grabbing; }
+.cube[data-drag="ready"] { outline: 2px dashed currentColor; outline-offset: -3px; }
+.cube[data-drag] .solid { transition: none; }
 .face, .solid::before {
   position: absolute;
   inset: 0;
