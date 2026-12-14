@@ -21,6 +21,10 @@ from tools import compare_mlx
 def load_tests(loader, suite, pattern):
     for module in (gateway, compare_mlx):
         suite.addTests(doctest.DocTestSuite(module))
+    if find_spec("langchain_ollama"):
+        from score import local_ollama
+
+        suite.addTests(doctest.DocTestSuite(local_ollama))
     return suite
 
 
@@ -152,9 +156,87 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await self.lane.run(prompt, schema, limits=(2048, 97))
 
+    async def test_offline_runner_releases_one_real_probe_after_the_pause(self):
+        import httpx
+
+        gate = asyncio.Event()
+        reached = asyncio.Event()
+        chats = []
+
+        async def runner(request):
+            if request.url.path == "/api/chat":
+                chats.append(now)
+                reached.set()
+                await gate.wait()
+                if now < 22:
+                    return httpx.Response(503)
+            return await self.serve(request)
+
+        local = self.local
+        now = 12
+        lane = local.ManagedLane(
+            gateway.Model(), transport=httpx.MockTransport(runner), clock=lambda: now
+        )
+
+        def ask():
+            return lane.run([("human", "Private request")], gateway.schema((89,)))
+
+        async def refused(turn, problem):
+            with self.assertRaises(local.Unavailable) as stopped:
+                await turn
+            self.assertIs(stopped.exception.problem, problem)
+
+        gate.set()
+        await refused(ask(), local.Problem.OFFLINE)
+        gate.clear()
+        reached.clear()
+        failing = asyncio.create_task(ask())
+        await asyncio.wait_for(reached.wait(), 2)
+        waiting = asyncio.create_task(ask())
+        await asyncio.sleep(0)
+        gate.set()
+        await refused(failing, local.Problem.OFFLINE)
+        await refused(waiting, local.Problem.COOLING)
+        now = 21
+        await refused(ask(), local.Problem.COOLING)
+        self.assertEqual(lane.stats()["retry_after_ms"], 1000)
+        now = 22
+        await refused(lane.run(), local.Problem.COOLING)
+        reached.clear()
+        gate.clear()
+        probe = asyncio.create_task(ask())
+        await asyncio.wait_for(reached.wait(), 2)
+        await refused(ask(), local.Problem.BUSY)
+        self.assertEqual(lane.stats()["availability"], "probing")
+        now = 22.25
+        gate.set()
+        self.assertEqual((await probe).content, self.reply)
+        self.assertEqual(lane.stats()["last_ms"], 250)
+        self.assertEqual(lane.stats()["circuit"], "closed")
+        self.assertEqual((await ask()).content, self.reply)
+        self.assertEqual(chats, [12, 12, 22, 22.25])
+        self.assertNotIn("Private request", json.dumps(lane.stats()))
+
+    async def test_reject_stale_authority_and_unknown_choices_without_tripping(self):
+        local = self.local
+        lane = local.ManagedLane(gateway.Model(), transport=self.lane.transport)
+        prompt = [("human", "Choose a rhythm")]
+        schema = gateway.schema((89,))
+        with self.assertRaises(local.Unavailable) as stale:
+            await lane.run(prompt, schema, check=lambda: self.chat is None)
+        self.assertIs(stale.exception.problem, local.Problem.STALE)
+        self.reply = '{"source_bar":93}'
+        with self.assertRaises(local.Unavailable) as rejected:
+            await lane.run(prompt, schema)
+        self.assertIs(rejected.exception.problem, local.Problem.REPLY)
+        self.assertEqual(lane.stats()["circuit"], "closed")
+        self.reply = '{"source_bar":89}'
+        self.assertEqual((await lane.run(prompt, schema)).content, self.reply)
+
     async def test_stop_reading_at_the_byte_limit_or_deadline_and_release_the_lane(self):
         import httpx
 
+        self.lane = self.local.ManagedLane(gateway.Model(), transport=self.lane.transport)
         reading = asyncio.Event()
         closed = asyncio.Event()
 

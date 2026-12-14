@@ -3,8 +3,9 @@
 import asyncio
 import json
 import os
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from enum import StrEnum
+from math import ceil
 from time import monotonic
 
 import httpx
@@ -28,6 +29,8 @@ class Problem(StrEnum):
     BUSY = "Finish or cancel a pending preview before requesting another."
     DEADLINE = "The local review window ended. Try the recorded preview."
     AUTH = "Start a local shell with OLLAMA_API_KEY unset."
+    STALE = "Review access and the current selection before asking again."
+    COOLING = "The local runner needs a pause before its next attempt."
 
 
 class Unavailable(RuntimeError):
@@ -77,8 +80,12 @@ class _Wire(httpx.AsyncBaseTransport):
             self.check()
         response = await self.transport.handle_async_request(request)
         try:
-            if response.status_code != 200:
+            if response.status_code in (408, 429, 500, 502, 503, 504):
                 raise Unavailable(Problem.OFFLINE)
+            if response.status_code in (401, 403):
+                raise Unavailable(Problem.STALE)
+            if response.status_code != 200:
+                raise Unavailable(Problem.REPLY)
             if response.headers.get("content-encoding", "identity") != "identity":
                 raise Unavailable(Problem.REPLY)
             data = bytearray()
@@ -182,14 +189,64 @@ def _provider_errors():
         raise Unavailable(Problem.REPLY) from None
 
 
+def _choice(content, schema):
+    """The studio asks for one flat JSON object of approved integer or string choices."""
+    if schema is None:
+        raise Unavailable(Problem.REPLY)
+    values = json.loads(content, object_pairs_hook=_unique)
+    options = schema["properties"]
+    if type(values) is not dict or values.keys() != options.keys():
+        raise Unavailable(Problem.REPLY)
+    for key, value in values.items():
+        if not any(type(value) is type(v) and v == value for v in options[key]["enum"]):
+            raise Unavailable(Problem.REPLY)
+
+
+def _authorize(check):
+    if os.environ.get("OLLAMA_API_KEY"):
+        raise Unavailable(Problem.AUTH)
+    if check is not None:
+        try:
+            if check() is not False:
+                return
+        except Exception:  # noqa: BLE001 — access checks can include private project data
+            raise Unavailable(Problem.STALE) from None
+        raise Unavailable(Problem.STALE)
+
+
 class Lane:
     """Share a single inference slot and one waiting place on one event loop."""
+
+    # Single-run tools such as answer.py validate their richer schema after delivery.
+    _validator = None
 
     def __init__(self, model, *, transport=None):
         self.model = model
         self.transport = transport
         self._lock = asyncio.Lock()
         self._pending = 0
+        self._clock = monotonic
+
+    @asynccontextmanager
+    async def _slot(self, seconds, inference):
+        _authorize(None)
+        if self._pending >= 2:
+            raise Unavailable(Problem.BUSY)
+        self._pending += 1
+        start = self._clock()
+        try:
+            async with asyncio.timeout(seconds) as timer, self._lock:
+                if self._clock() - start >= seconds:
+                    raise Unavailable(Problem.DEADLINE)
+                yield start
+                if timer.expired() or self._clock() - start >= seconds:
+                    raise Unavailable(Problem.DEADLINE)
+                if asyncio.current_task().cancelling():
+                    raise asyncio.CancelledError
+        except TimeoutError:
+            raise Unavailable(Problem.DEADLINE) from None
+        finally:
+            self._pending -= 1
 
     async def run(
         self,
@@ -209,52 +266,158 @@ class Lane:
             or not output < context <= CONTEXT
         ):
             raise ValueError("Choose a context and reply within the local budget.")
-        if os.environ.get("OLLAMA_API_KEY"):
-            raise Unavailable(Problem.AUTH)
-        if self._pending >= 2:
-            raise Unavailable(Problem.BUSY)
         if not 0 < seconds <= 45:
             raise ValueError("Allow up to 45 seconds.")
-        self._pending += 1
-        start = monotonic()
+        async with self._slot(seconds, prompt is not None) as start:
+            entered = self._clock()
+
+            def guard():
+                _authorize(check)
+                if self._clock() - start >= seconds:
+                    raise Unavailable(Problem.DEADLINE)
+
+            guard()
+            wire = _Wire(self.model, self.transport, guard, (context, output))
+            async with httpx.AsyncClient(
+                base_url=URL, transport=wire, trust_env=False
+            ) as client:
+                with _provider_errors():
+                    await _ready(client, self.model)
+                if prompt is None:
+                    guard()
+                    return self.model.digest
+                with _provider_errors(), tracing_context(enabled=False):
+                    model = ChatOllama(
+                        model=self.model.name,
+                        base_url=URL,
+                        cache=False,
+                        temperature=0,
+                        reasoning=False,
+                        num_ctx=context,
+                        num_predict=output,
+                        format=schema,
+                        client_kwargs={
+                            "trust_env": False,
+                            "follow_redirects": False,
+                            "timeout": seconds,
+                        },
+                        async_client_kwargs={"transport": wire},
+                    )
+                    reply = await model.ainvoke(prompt, stream=False)
+                    await _pin(client, self.model)
+                    if self._validator:
+                        self._validator(reply.content, schema)
+                if wire.content is None or reply.content != wire.content:
+                    raise Unavailable(Problem.REPLY)
+            guard()
+            if timing is not None:
+                timing.update(queue=entered - start, **wire.measurements)
+            return reply
+
+
+def _availability(retry_at, now, probing):
+    """The first request at the boundary can test recovery. A second has to wait.
+
+    >>> [_availability(22, t, busy) for t, busy in [(21.9, False), (22, False), (22, True)]]
+    ['waiting', 'probe due', 'probing']
+    """
+    if retry_at is None:
+        return "available"
+    if probing:
+        return "probing"
+    return "waiting" if now < retry_at else "probe due"
+
+
+class ManagedLane(Lane):
+    """One loopback runner per studio process. Only the active turn owns recovery."""
+
+    _validator = staticmethod(_choice)
+
+    def __init__(self, model, *, transport=None, clock=monotonic):
+        super().__init__(model, transport=transport)
+        self._clock = clock
+        self._retry_at = None
+        self._probing = False
+        self._epoch = self._streak = 0
+        self._counts = {
+            "attempts": 0,
+            "succeeded": 0,
+            "failed": 0,
+            "rejected": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "malformed": 0,
+        }
+        self._outcome = "untried"
+        self._last_ms = None
+
+    def stats(self):
+        """Return bounded process counters. Availability describes admission only."""
+        now = self._clock()
+        state = _availability(self._retry_at, now, self._probing)
+        circuit = {"available": "closed", "waiting": "open"}.get(state, "half-open")
+        delay = 0 if self._retry_at is None else max(0, self._retry_at - now)
+        return dict(
+            self._counts,
+            circuit=circuit,
+            availability="busy" if self._pending >= 2 and state == "available" else state,
+            pending=self._pending,
+            last_ms=self._last_ms,
+            last_outcome=self._outcome,
+            retry_after_ms=ceil(1000 * delay),
+        )
+
+    def _admit(self, epoch, inference):
+        state = _availability(self._retry_at, self._clock(), self._probing)
+        if state == "probing":
+            raise Unavailable(Problem.BUSY)
+        if (
+            epoch != self._epoch
+            or state == "waiting"
+            or (state == "probe due" and not inference)
+        ):
+            raise Unavailable(Problem.COOLING)
+
+    @asynccontextmanager
+    async def _slot(self, seconds, inference):
+        epoch = self._epoch
+        entered = None
         try:
-            async with asyncio.timeout(seconds), self._lock:
-                entered = monotonic()
-                wire = _Wire(self.model, self.transport, check, (context, output))
-                async with httpx.AsyncClient(
-                    base_url=URL, transport=wire, trust_env=False
-                ) as client:
-                    with _provider_errors():
-                        await _ready(client, self.model)
-                    if prompt is None:
-                        return self.model.digest
-                    with _provider_errors(), tracing_context(enabled=False):
-                        model = ChatOllama(
-                            model=self.model.name,
-                            base_url=URL,
-                            cache=False,
-                            temperature=0,
-                            reasoning=False,
-                            num_ctx=context,
-                            num_predict=output,
-                            format=schema,
-                            client_kwargs={
-                                "trust_env": False,
-                                "follow_redirects": False,
-                                "timeout": seconds,
-                            },
-                            async_client_kwargs={"transport": wire},
-                        )
-                        reply = await model.ainvoke(prompt, stream=False)
-                        await _pin(client, self.model)
-                    if wire.content is None or reply.content != wire.content:
-                        raise Unavailable(Problem.REPLY)
-                    if monotonic() - start >= seconds:
-                        raise Unavailable(Problem.DEADLINE)
-                    if timing is not None:
-                        timing.update(queue=entered - start, **wire.measurements)
-                    return reply
-        except TimeoutError:
-            raise Unavailable(Problem.DEADLINE) from None
+            self._admit(epoch, inference)
+            async with super()._slot(seconds, inference) as start:
+                # An earlier failure may have opened the circuit while we waited.
+                self._admit(epoch, inference)
+                entered = self._clock()
+                self._probing = self._retry_at is not None
+                self._counts["attempts"] += 1
+                yield start
+        except asyncio.CancelledError:
+            self._counts["cancelled"] += 1
+            if entered is not None:
+                self._outcome = "cancelled"
+            raise
+        except Unavailable as error:
+            problem = error.problem
+            self._counts["rejected" if entered is None else "failed"] += 1
+            if problem in (Problem.AUTH, Problem.STALE, Problem.IDENTITY, Problem.CAPACITY):
+                self._counts["denied"] += 1
+            if problem == Problem.REPLY:
+                self._counts["malformed"] += 1
+            if entered is not None:
+                self._outcome = problem.name.lower()
+                if problem in (Problem.OFFLINE, Problem.DEADLINE):
+                    self._streak += 1
+                    if self._streak >= 2:
+                        self._epoch += 1
+                        self._retry_at = self._clock() + 10
+            raise
+        else:
+            self._counts["succeeded"] += 1
+            self._outcome = "reply" if inference else "ready"
+            if inference:
+                self._streak = 0
+                self._retry_at = None
         finally:
-            self._pending -= 1
+            if entered is not None:
+                self._last_ms = round((self._clock() - entered) * 1000)
+                self._probing = False

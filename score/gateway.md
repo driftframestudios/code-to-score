@@ -26,6 +26,18 @@ Open the printed file. Compare 16–20 seconds with the [original at that revisi
 
 Use Ctrl+C to stop a request. If setup or generation fails, the accepted take stays available. Use `uv run --locked python -m score.context sparse --base 0 --preview reference` for a recorded alternative with a new name. For gain and attack controls in a standalone HTML file, use the [browser audition](../planning/local-reply.md). Its edits stay in that tab.
 
+## Keep playing during a local outage
+
+The optional local servers for [Sketch](sketch.md), [Duet](duet.md) and [Voicing](voicing.md) each share one `ManagedLane` across requests. Two connection failures, temporary HTTP errors or active deadlines since the last valid reply open the circuit for ten seconds. During this pause the server returns HTTP 503 with the remaining whole seconds rounded up in `Retry-After`. Keep playing or choose a written example yourself.
+
+After the pause, ask for another take. That turn alone tests recovery. A valid response from the pinned model closes the circuit. Another temporary failure starts a fresh pause. Cancellation, a changed grant or a malformed reply leaves the probe available to the next request. A readiness check alone cannot establish that the model can answer. The server sends each request once. The short-lived commands above start a new process each time.
+
+### Check the handoff
+
+Run the synthetic gateway tests above. In [the adapter](local_ollama.py), `_availability` shows how a runner can accept a probe at 22 seconds. In a scratch copy, change the second timestamp from `22` to `21.9`. Predict which attempt must wait. Restore the example and follow the [mock HTTP rehearsal](../tests/test_gateway.py) through an outage, a queued request and recovery.
+
+Use `lane.stats()` inside the server process to read a fresh summary. Availability describes admission. The last outcome describes what the runner returned. Attempts start when the caller takes the slot. The last latency covers that turn in milliseconds after waiting. Cancelled waiters and rejected requests leave recovery to the active turn. Counters reset on restart. Prompts, replies and musical directions stay out of the summary.
+
 ## Choose another model
 
 Read the installed tags from the local service. In a Mac terminal use `curl --noproxy '*' http://127.0.0.1:11434/api/tags`. In PowerShell use `(Invoke-RestMethod http://127.0.0.1:11434/api/tags).models | Format-List name,digest,size`. Compare that digest with a version you trust. Add both `--model NAME:TAG` and `--digest FULL_SHA256` to **each** gateway command. The gateway accepts simple local names. The HTML audition stays pinned to the default.
