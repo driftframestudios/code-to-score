@@ -29,7 +29,7 @@ Python supplies both the displayed condition and the outcomes for each combinati
 uv run --locked python -m unittest discover -s tests
 ```
 
-The base environment runs the score checks. Use the [receiver command](../planning/local-reply.md#check-the-receiver) to include the optional LangChain checks. Those tests use synthetic replies. For browser code, [type-check the JavaScript](../score/README.md#review-a-change) and try the changed interaction on a narrow screen and a wide one.
+The base environment runs the score checks. Run `uv run --locked --extra local python -B -m unittest discover -s tests` to include the optional local inference checks. Those tests use synthetic replies. For browser code, [type-check the JavaScript](../score/README.md#review-a-change) and try the changed interaction on a narrow screen and a wide one.
 
 ## Local playback and recovery
 
@@ -45,18 +45,16 @@ When you add a playable area, update the [area table](../README.md#find-your-way
 
 ## Check the first edit and return to playback
 
-Run this check when changing the template, player startup or audio lifecycle. Use Node.js 22 and the usual Python setup from the repository root. The three exports replace their previous copies under `rehearsals/`.
+Run this check when changing the template, player startup or audio lifecycle. Use Node.js 22 and the usual Python setup from the repository root. The player exports replace their previous copies under `rehearsals/`.
 
 ```sh
-uv run --locked python -m score.patterns
-uv run --locked python -m score.rack
-uv run --locked python -m score.selector
+uv run --locked python -m tools.first_edit
 npm install --prefix rehearsals --ignore-scripts --no-audit --no-fund playwright@1.62.1
 node rehearsals/node_modules/playwright/cli.js install --no-shell chromium webkit
 node tools/first-edit.cjs
 ```
 
-The [browser check](../tools/first-edit.cjs) holds the samples midway through delivery. Tab should skip the controls. The first rack action opens the delay panel. The first Visitor edit should transpose the answer. A short drag on the motif cube should turn it once. The next tap should select the named choice. Play, leave and return. A restored page keeps Visitor selected and waits for you to resume. A new document opens the written score.
+The [browser check](../tools/first-edit.cjs) holds the samples midway through delivery. Tab should skip the controls. The first rack action opens the delay panel. The first Visitor edit should transpose the answer. A short drag on the motif cube should turn it once. The next tap should select the named choice. Play, leave and return. A restored page keeps Visitor selected and waits for you to resume. A new document opens the written score. In Free Play the browser checks that a successful soundcheck changes the next arrangement request. It uses fixed responses and leaves your installed models alone.
 
 The browser chooses whether to retain a page. The check reports a real restoration only after `pageshow.persisted`. On a fresh load it also replays the retained-page events to exercise pause and resume. That replay covers the handlers. It leaves cache eligibility to the browser. See [how the back/forward cache works](https://web.dev/articles/bfcache).
 

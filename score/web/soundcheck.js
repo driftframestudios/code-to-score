@@ -1,0 +1,372 @@
+{
+  // Only the local studio assembles this panel. The score and the runner have separate lifetimes.
+  const panel = el("soundcheck");
+  const runtime = select("model-runtime"),
+    profile = select("model-profile");
+  const options = select("model-options"),
+    mode = select("model-mode");
+  const report = (message) => (el("model-status").textContent = message);
+  const labels = {
+    harmony: "Chords",
+    bass: "Bass",
+    groove: "Drums",
+    direction: "Arpeggio",
+    reply: "Reply rhythm",
+  };
+  let ports = {};
+  let saved = [],
+    matches = [],
+    job,
+    demo,
+    sampleSource,
+    audition = 0;
+  const chips = el("model-marks");
+  for (const index of slots) chips.append(document.createElement("i"));
+
+  function mark(plan) {
+    const answer = plan ? song.replies[plan.reply][mask([0, 3, 6]) - 1] : [];
+    slots.forEach(
+      (i) =>
+        (chips.children[i].className = [0, 3, 6].includes(i) ? "lead" : answer.includes(i) ? "answer" : ""),
+    );
+  }
+  mark();
+
+  function busy(value) {
+    panel.classList.toggle("busy", value);
+    el("model-cancel").hidden = !value;
+    for (const control of panel.querySelectorAll("select,button")) {
+      if (control.id !== "model-cancel" && control.id !== "model-offline") control.disabled = value;
+    }
+  }
+  function stopTest() {
+    audition++;
+    sampleSource?.stop();
+    sampleSource = undefined;
+  }
+  function stopJob() {
+    if (!job) return;
+    job.abort();
+    clearTakes();
+    job = undefined;
+    busy(false);
+    report("Stopped. Your arrangement is still available.");
+  }
+  function clearTakes() {
+    el("model-results").replaceChildren();
+    el("model-credit").textContent = "";
+  }
+  retireComparison = () => {
+    stopJob();
+    clearTakes();
+  };
+  function hints() {
+    matches = [];
+    el("model-pick").hidden = true;
+    el("model-hint").textContent =
+      "Port " +
+      ports[runtime.value] +
+      " · " +
+      (runtime.value === "Ollama"
+        ? "The studio checks the model digest and reported memory use."
+        : "The studio checks the server listing only. Use a trusted local server with cached models. Check memory on your device.");
+  }
+  function selections() {
+    return Object.fromEntries(
+      [...el("model-owners").querySelectorAll("select")].map((control) => [
+        control.dataset.part,
+        control.value,
+      ]),
+    );
+  }
+  // Presets carry only routing IDs and a palette. Never store the brief or schedule an ask on load.
+  el("model-save").onclick = () => {
+    try {
+      localStorage.setItem(
+        "studio-routing/v1/" + palette,
+        JSON.stringify({ mode: mode.value, owners: selections() }),
+      );
+      report("Saved the " + palette + " setup in this browser.");
+    } catch {
+      report("Allow local storage to save this setup.");
+    }
+  };
+  el("model-recall").onclick = () => {
+    try {
+      const setup = JSON.parse(localStorage.getItem("studio-routing/v1/" + palette) || "null");
+      if (!setup) {
+        report("Save a setup for " + palette + " first.");
+        return;
+      }
+      const keys = setup.mode === "ensemble" ? Object.keys(labels) : ["A", "B"];
+      if (
+        !["ensemble", "relay", "compare"].includes(setup.mode) ||
+        !keys.every((key) => saved.some((row) => row.id === setup.owners[key]))
+      )
+        throw Error();
+      mode.value = setup.mode;
+      owners();
+      for (const item of el("model-owners").querySelectorAll("select"))
+        item.value = setup.owners[item.dataset.part];
+      report("Restored the " + palette + " setup. Review the parts before asking.");
+    } catch {
+      report("Check the saved models and save this setup again.");
+    }
+  };
+  function owners() {
+    clearTakes();
+    const holder = el("model-owners");
+    holder.replaceChildren();
+    const fields =
+      mode.value === "ensemble"
+        ? labels
+        : mode.value === "compare"
+          ? { A: "Take A", B: "Take B" }
+          : { A: "Quick reply and arpeggio", B: "Chords, bass and drums" };
+    for (const [key, label] of Object.entries(fields)) {
+      const field = document.createElement("label");
+      field.textContent = label;
+      const list = document.createElement("select");
+      list.dataset.part = key;
+      for (const entry of saved) list.add(new Option(entry.label, entry.id));
+      list.selectedIndex = holder.childElementCount % saved.length;
+      list.onchange = clearTakes;
+      field.append(list);
+      holder.append(field);
+    }
+    el("model-build").textContent = mode.value === "compare" ? "Ask for takes" : "Arrange parts";
+  }
+  function setup(state) {
+    saved = state.saved;
+    el("model-name").textContent = state.active.label + (saved.length ? "" : " · reference");
+    ports = state.providers;
+    runtime.replaceChildren(...Object.keys(ports).map((name) => new Option(name, name)));
+    profile.replaceChildren(
+      ...Object.entries(state.profiles).map(
+        ([name, size]) =>
+          new Option(name + " · " + size + " GiB" + (name === state.suggested ? " · suggested" : ""), name),
+      ),
+    );
+    runtime.value = state.active.provider;
+    profile.value = saved.length ? state.active.profile : state.suggested;
+    hints();
+    el("model-session").hidden = saved.length < 2;
+    if (saved.length >= 2) owners();
+    if (state.demo) {
+      demo = state.demo.plan;
+      mark(demo);
+      el("model-demo").hidden = false;
+      report(
+        state.active.label +
+          " · " +
+          state.demo.ms +
+          " ms for one answer · " +
+          demo.harmony +
+          " · " +
+          demo.reply +
+          ". Saved on this computer. " +
+          (state.demo.ms > 8000
+            ? "Try arranging first. This test took longer than the duet’s eight-second limit."
+            : "Try a duet or arrange a loop."),
+      );
+    } else {
+      report(
+        (saved.length ? "Saved choice. " : "Reference model. ") + "Test two models to compare their takes.",
+      );
+    }
+  }
+  async function run(data, note, done) {
+    cancel();
+    stopJob();
+    stopTest();
+    const token = (job = new AbortController());
+    busy(true);
+    report(note);
+    try {
+      const result =
+        typeof data === "function" ? await data(token.signal) : await proposals.models(data, token.signal);
+      if (job === token) done(result);
+    } catch (error) {
+      if (job === token) report(proposals.recovery(error));
+    } finally {
+      if (job === token) {
+        job = undefined;
+        busy(false);
+      }
+    }
+  }
+  runtime.onchange = profile.onchange = hints;
+  mode.onchange = owners;
+  el("model-scan").onclick = () => {
+    hints();
+    void run(
+      { action: "scan", provider: runtime.value, profile: profile.value },
+      "Looking for local models…",
+      (result) => {
+        matches = result.items;
+        options.replaceChildren(
+          ...matches.map(
+            (item, i) =>
+              new Option(
+                item.label +
+                  (item.size ? " · " + (item.size / 2 ** 30).toFixed(1) + " GiB" : " · size unknown") +
+                  " · " +
+                  item.fingerprint,
+                String(i),
+              ),
+          ),
+        );
+        el("model-pick").hidden = !matches.length;
+        report(
+          matches.length
+            ? "Choose a model. The test sends only the example phrase."
+            : "Start a local chat model in the selected runner, then choose Find models.",
+        );
+      },
+    );
+  };
+  el("model-check").onclick = () => {
+    const item = matches[options.selectedIndex];
+    if (!item) return;
+    clearTakes();
+    el("model-demo").hidden = true;
+    mark();
+    void run(
+      {
+        action: "test",
+        provider: item.provider,
+        profile: item.profile,
+        id: item.id,
+        identity: item.identity,
+      },
+      "Checking " + item.label + " with a three-note call…",
+      setup,
+    );
+  };
+  el("model-cancel").onclick = stopJob;
+  el("model-offline").onclick = () => {
+    stopTest();
+    stopJob();
+    el("rule").click();
+    panel.open = false;
+    el("rule").focus();
+  };
+  el("model-demo").onclick = async () => {
+    stopTest();
+    const next = audition;
+    const audio = deck.audio();
+    try {
+      await Promise.all([audio.resume(), bank()]);
+      if (audition !== next || document.hidden) return;
+      const bar = arrange("Soundcheck", demo, [0, 3, 6], "");
+      const sample = samplesFor(song);
+      const buffer = audio.createBuffer(2, song.rate * 2, song.rate);
+      for (const [offset, key, left, right] of bar.parts[0].hits) {
+        const wave = sample(key);
+        for (const channel of [0, 1]) {
+          const out = buffer.getChannelData(channel);
+          for (let i = 0; i < wave.length && i + offset < out.length; i++) {
+            const at = i + offset;
+            out[at] += wave[i] * (channel ? right : left) * 0.5 * Math.min(1, (out.length - at - 1) / 480);
+          }
+        }
+      }
+      sampleSource = audio.createBufferSource();
+      sampleSource.buffer = buffer;
+      sampleSource.connect(audio.destination);
+      sampleSource.start();
+    } catch {
+      report("Check browser audio access, then play the test bar again.");
+    }
+  };
+  el("model-build").onclick = () => {
+    if (!brief.reportValidity()) return;
+    const mapping = selections();
+    if (mode.value !== "ensemble" && mapping.A === mapping.B) {
+      report("Choose a different model for the second part.");
+      return;
+    }
+    clearTakes();
+    const request = { brief: brief.value.trim(), palette, call };
+    const buttons = el("model-results");
+    const before = { plan: mix.plan, origin: mix.author, bass: bassline };
+    function listen(plan, label, low = "") {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.setAttribute("aria-pressed", "false");
+      button.onclick = () => {
+        stopTest();
+        prior = before;
+        perform(plan, "AI · " + label, low, true);
+        for (const other of buttons.children) other.setAttribute("aria-pressed", String(other === button));
+      };
+      buttons.append(button);
+    }
+    async function relay(signal) {
+      const lead = await proposals.models({ action: "lead", owners: mapping, request }, signal);
+      if (signal.aborted) return;
+      listen({ ...before.plan, ...lead.part }, "Reply · " + lead.take.label, before.bass);
+      report(
+        lead.take.label +
+          " · " +
+          lead.take.ms +
+          " ms. Try the reply while the second model arranges the backing.",
+      );
+      const backing = await proposals.models({ action: "backing", owners: mapping, request }, signal);
+      return {
+        takes: [lead.take, backing.take],
+        mix: { ...lead.part, ...backing.part, palette },
+        owners: {
+          direction: mapping.A,
+          reply: mapping.A,
+          harmony: mapping.B,
+          bass: mapping.B,
+          groove: mapping.B,
+        },
+      };
+    }
+    const work = mode.value === "relay" ? relay : { action: mode.value, owners: mapping, request };
+    void run(work, "Asking each selected model in order…", (result) => {
+      if (result.mix) {
+        const { bass, ...plan } = result.mix;
+        listen(plan, mode.value === "relay" ? "Reply + backing" : "Ensemble", bass);
+        el("model-credit").textContent = Object.entries(result.owners)
+          .map(([key, id]) => labels[key] + " · " + saved.find((item) => item.id === id).label)
+          .join(" / ");
+      } else {
+        result.takes.forEach((row, i) => listen(row.plan, (i ? "B · " : "A · ") + row.label));
+      }
+      report(
+        result.takes.map((row) => row.label + " · " + row.ms + " ms").join(" / ") +
+          ". Select a take, then press Play.",
+      );
+    });
+  };
+  el("restore").addEventListener("click", () => {
+    for (const button of el("model-results").children) button.setAttribute("aria-pressed", "false");
+  });
+  el("stop").addEventListener("click", stopTest);
+  panel.ontoggle = () => {
+    if (!panel.open) {
+      stopJob();
+      stopTest();
+    }
+  };
+  window.addEventListener("pagehide", () => {
+    stopTest();
+    stopJob();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopTest();
+      stopJob();
+    }
+  });
+  busy(true);
+  el("model-cancel").hidden = true;
+  proposals
+    .ready()
+    .then(setup)
+    .catch((error) => report(proposals.recovery(error)))
+    .finally(() => busy(false));
+}

@@ -4,5 +4,14 @@ version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = ["numpy==2.5.5"]
 
+[project.optional-dependencies]
+local = [
+    "aiohttp==3.14.5",
+    "httpx==0.29.0",
+    "langchain-core==1.9.4",
+    "langchain-ollama==1.2.0",
+    "pydantic==2.14.4",
+]
+
 [tool.ruff]
 line-length = 92

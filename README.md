@@ -22,13 +22,19 @@ uv run --locked python -m score.home
 
 Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**.
 
-**Free Play** opens first. Pick a sound and tap a rhythm. The answer fills the spaces you leave. **Use rules** runs in the browser. To ask Qwen3 for a fresh arrangement, [check the local model](score/gateway.md) and launch the studio from the checkout.
+**Free Play** opens first. Pick a sound and tap a rhythm. **Use rules** fills the gaps in your browser.
+
+### Bring your own local model
+
+Start your preferred local chat server. From the checkout, run the studio with its optional Python packages.
 
 ```sh
-uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --with aiohttp==3.14.5 python -m score.live
+uv run --locked --extra local python -m score.live
 ```
 
-Open the printed loopback address. **Ask local AI** sends the brief and rhythm to the local runner. You can change its choices or restore the previous arrangement. [See what runs where](score/freeplay.md) · [Check a failed request](score/diagnostics.md)
+Open the printed address. In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX or vLLM. Choose **Find models**, select a model and press **Test and use**. Listen to the test bar before asking for your own arrangement. Test a second model to compare answers or assign the bass and drums separately.
+
+[Choose a model and check memory](docs/local-models.md) · [Rehearse with a coding agent](runbooks/local-models.md) · [Check a failed request](score/diagnostics.md)
 
 To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. For a browser with no local model, [host the studio with Cloudflare Workers AI](docs/cloudflare.md). A coding agent can [prepare a separate installation in your own account](runbooks/cloudflare.md). See [offline, Node and static hosting](docs/delivery.md) for the size measurements and link preview settings.
 

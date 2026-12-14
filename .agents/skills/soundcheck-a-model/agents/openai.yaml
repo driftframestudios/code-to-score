@@ -1,0 +1,4 @@
+interface:
+  display_name: "Soundcheck a Model"
+  short_description: "Check a model switch, musical choice and recovery"
+  default_prompt: "Use $soundcheck-a-model to predict and verify one local inference handoff with a synthetic phrase."

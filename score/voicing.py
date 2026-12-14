@@ -11,7 +11,6 @@ from .arpeggio import CHORDS, indices
 from .band import event
 from .compose import distinct
 from .export import encode, page, pcm, publish
-from .gateway import Model
 from .library import Library, Phrase
 from .reference.lesson import RATE, STEP_SAMPLES
 
@@ -120,7 +119,7 @@ def desk(local=False):
         {
             "local": local,
             "scope": SCOPE,
-            "pin": Model().digest if local else "",
+            "pin": "",
             "rate": RATE,
             "drive": 1.05,
             "bars": [{"edges": [i * STEP_SAMPLES for i in range(9)]}] * 2,
@@ -134,14 +133,14 @@ def desk(local=False):
     )
 
 
-def read_choice(raw):
+def read_choice(raw, pin):
     """Resolve source versions on the server. Only reviewed shapes reach the model."""
     data = json.loads(raw, object_pairs_hook=distinct)
     if (
         type(data) is not dict
         or set(data) != {"scope", "revision", "chord", "register", "sources", "pin"}
         or data["scope"] != SCOPE
-        or data["pin"] != Model().digest
+        or data["pin"] != pin
         or type(data["revision"]) is not int
         or not 0 <= data["revision"] < 2**53
         or data["chord"] not in tuple(TARGETS)
@@ -160,7 +159,7 @@ def read_choice(raw):
 
 async def reply(lane, raw):
     """Constrain the model to a source ID. The score owns the chord and time grid."""
-    data, rows = read_choice(raw)
+    data, rows = read_choice(raw, lane.model.digest)
     schema = {
         "type": "object",
         "properties": {"source": {"type": "string", "enum": list(rows)}},

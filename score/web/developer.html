@@ -51,9 +51,10 @@ print([step * 250 for step in plucks])</pre>
 <p>The shared transport schedules audio against the Web Audio clock. A control can change before the next safe boundary. The display follows the scheduled take. A very late change can wait an extra bar. Pause and resume preserve the interrupted audio.</p>
 <a href="docs/transport.md.html">Follow the playback lifecycle</a></article></div></section>
 <section id="local-ai"><h2>Ask a local model to write an answer</h2>
-<p>Open the checkout with the optional packages and an approved Qwen3 8B installation. Start Ollama with cloud access disabled. Run this command at the repository root and open the printed loopback address.</p>
-<pre>uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --with aiohttp==3.14.5 python -m score.live</pre>
-<p>In Free Play, choose a lead sound, tap your rhythm and describe the answer. <strong>Ask local AI</strong> sends your brief, palette, rhythm and the available gaps to the local runner. The model chooses a chord progression, arpeggio, drum groove and reply. Python checks those choices. Your browser schedules the notes.</p>
+<p>Start a local chat server. Run the studio from your checkout and open the printed address. Choose <strong>Local AI studio</strong> in Free Play.</p>
+<pre>uv run --locked --extra local python -m score.live</pre>
+<p>Choose <strong>Find models</strong> and <strong>Test and use</strong>. The test sends a short example. Press <strong>Play test bar</strong> to hear it. <strong>Ask local AI</strong> sends your brief, rhythm, palette and available gaps to your chosen runner. Test two models to compare replies or assign parts.</p>
+<a href="docs/local-models.md.html">Choose a runner and check memory</a>
 <p><strong>Use rules</strong> reads a few keywords in your browser. The ZIP and Node site offer rules and recorded demonstrations. The Python server adds live requests.</p>
 <a href="score/diagnostics.md.html">Check a failed request</a> · <a href="score/freeplay.md.html">Free Play</a> · <a href="score/listening.md.html">Compare two arrangers</a> · <a href="score/gateway.md.html">Check the model</a></section>
 <section id="ai"><h2>Trace a proposed arrangement</h2>

@@ -16,6 +16,7 @@ async function rehearse(engine) {
   let release;
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    if (req.url === "/local-room") return res.end(readFileSync("rehearsals/local-room.html"));
     if (req.url === "/linked-rack") return res.end(readFileSync("rehearsals/linked-rack.html"));
     if (req.url === "/freeplay-bank.js") {
       res.setHeader("Content-Type", "application/javascript");
@@ -122,6 +123,29 @@ async function rehearse(engine) {
     assert.ok(answer[1] > 0, "The first answer should sound in the last gap");
     await page.locator("#mix-room > button").click();
     await page.locator("#expand").waitFor();
+    // A successful soundcheck must change the next request as well as the displayed name.
+    const active = { label: "Ollama · keys", provider: "Ollama", profile: "Standard", id: "keys" };
+    const setup = { active, saved: [], profiles: { Standard: 6 }, suggested: "Standard", providers: { Ollama: 11434 } };
+    const plan = { harmony: "Sunrise", direction: "up", groove: "House", reply: "Space", palette: "Glass" };
+    await page.route(home + "/models", (route) => {
+      const { action } = route.request().postDataJSON();
+      const results = {
+        status: { ...setup, ticket: "original", active: { ...active, label: "Original" } },
+        scan: { items: [{ ...active, identity: "version", fingerprint: "version" }] },
+        test: { ...setup, ticket: "selected", saved: [active], demo: { ms: 10, plan } },
+      };
+      return route.fulfill({ json: results[action] });
+    });
+    await page.route(home + "/compose", (route) => route.fulfill({ json: { ...plan, palette: route.request().postDataJSON().palette } }));
+    await page.goto(home + "/local-room");
+    await page.locator("#soundcheck summary").click();
+    await page.locator("#model-scan").click();
+    await page.locator("#model-check").click();
+    await page.locator("#model-demo").waitFor();
+    const next = page.waitForRequest(home + "/compose");
+    await page.locator("#ask").click();
+    assert.equal((await next).headers()["x-score-session"], "selected");
+    await page.locator("#origin").filter({ hasText: active.label }).waitFor();
     assert.deepEqual(errors, []);
   } finally {
     server.close();

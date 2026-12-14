@@ -1,0 +1,45 @@
+<details id="soundcheck">
+  <summary><span class="model-disc" aria-hidden="true"></span>Local AI studio <span id="model-name">Choose a model</span></summary>
+  <div class="model-panel">
+    <div class="model-head">
+      <h2>Soundcheck</h2>
+      <span id="model-marks" aria-hidden="true"></span>
+    </div>
+    <p>Test a short Glass phrase on this computer. A valid answer saves the model here. Your current loop keeps playing.</p>
+    <div class="model-row">
+      <label>Local runner<select id="model-runtime"></select></label>
+      <label>Memory profile<select id="model-profile"></select></label>
+      <button id="model-scan">Find models</button>
+    </div>
+    <p id="model-hint"></p>
+    <div class="model-row" id="model-pick" hidden>
+      <label>Available model<select id="model-options"></select></label>
+      <button id="model-check">Test and use</button>
+    </div>
+    <div class="model-actions">
+      <button id="model-demo" hidden>Play test bar</button>
+      <button id="model-cancel" hidden>Cancel</button>
+      <button id="model-offline">Use offline rules</button>
+    </div>
+    <p role="status" id="model-status"></p>
+    <div id="model-session" hidden>
+      <h2>Play with saved models</h2>
+      <p>Each model gets your current brief, rhythm and palette. Choose a take to hear it in the loop. Restore brings back your starting arrangement.</p>
+      <div class="model-row">
+        <label>Session<select id="model-mode">
+          <option value="compare">Compare A and B</option>
+          <option value="relay">Quick reply + backing</option>
+          <option value="ensemble">Assign each part</option>
+        </select></label>
+        <button id="model-build">Ask for takes</button>
+      </div>
+      <div id="model-owners" class="model-row"></div>
+      <div class="model-actions">
+        <button id="model-save">Save setup for this sound</button>
+        <button id="model-recall">Recall setup</button>
+      </div>
+      <p id="model-credit"></p>
+      <div class="model-actions" id="model-results"></div>
+    </div>
+  </div>
+</details>

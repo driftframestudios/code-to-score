@@ -54,6 +54,10 @@ def link_home(player: bytes, *, local=False, hosted=False) -> bytes:
         linked = linked.replace(
             b"<title>", b'<meta name="hosted-ai" content="cloudflare"><title>', 1
         )
+    if local and not hosted and b"/* soundcheck */" in linked:
+        linked = linked.replace(b"/* soundcheck */", (WEB / "soundcheck.js").read_bytes(), 1)
+        linked = linked.replace(b"<!-- soundcheck -->", (WEB / "soundcheck.html").read_bytes(), 1)
+        linked = linked.replace(b"</style>", (WEB / "soundcheck.css").read_bytes() + b"</style>", 1)
     if local or hosted:
         provider = b"Cloudflare AI" if hosted else b"local AI"
         record = record.replace(

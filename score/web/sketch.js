@@ -41,7 +41,7 @@
   for (const [id, slots] of Object.entries(references))
     ref.add(new Option("Window Seat " + id.split("-")[1] + " · " + slots.join(" "), id));
   el("model").hidden = !song.local;
-  proposals.disclose("ask", "your instructions, direction, bar range, parts, chords, rhythm reference and track locks");
+  if (song.local) proposals.disclose("ask", "your instructions, direction, bar range, parts, chords, rhythm reference and track locks");
   if (proposals.hosted) {
     el("instructions").textContent = "Instructions for Cloudflare AI";
     button("write").setAttribute("aria-describedby", "ai-scope");
@@ -222,7 +222,7 @@
           form.some((f, k) => typeof f !== "string" || !song.density[briefs[brief][k]].includes(f))
         )
           throw new Error();
-        author = proposals.hosted ? proposals.provider : "AI arrangement";
+        author = proposals.provider;
       } catch (error) {
         if (pending === task) {
           pending = null;

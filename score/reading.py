@@ -45,7 +45,7 @@ READINGS = {
         "retrieval",
         "visual-instruments",
     ],
-    "docs": ["setup", "transport", "development", "delivery", "cloudflare"],
+    "docs": ["local-models", "setup", "transport", "development", "delivery", "cloudflare"],
 }
 
 

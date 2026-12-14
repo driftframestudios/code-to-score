@@ -258,7 +258,7 @@ def main():
     parser.add_argument("name", help="new lowercase comparison name, up to 33 characters")
     parser.add_argument("--base", required=True, type=int)
     parser.add_argument("--bar", type=int, default=9)
-    parser.add_argument("--model", action="store_true", help="use the pinned Ollama model")
+    parser.add_argument("--model", action="store_true", help="use the selected local model")
     parser.add_argument("--review", action="store_true", help="offer to stage one result")
     args = parser.parse_args()
     try:
@@ -266,7 +266,7 @@ def main():
             from .local_ollama import ManagedLane, Unavailable
 
             try:
-                asyncio.run(rehearse(args, ManagedLane(gateway.Model())))
+                asyncio.run(rehearse(args, ManagedLane(gateway.selected())))
             except Unavailable as exc:
                 parser.exit(1, exc.problem.value + "\n")
         else:

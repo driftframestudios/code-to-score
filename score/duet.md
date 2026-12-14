@@ -27,7 +27,7 @@ To write by hand, choose a pad and tap an empty slot. Tap a note again for a res
 Follow the [model setup](gateway.md), then run the optional player and open `http://127.0.0.1:8765/`.
 
 ```sh
-uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --with aiohttp==3.14.5 python -m score.duet --local
+uv run --locked --extra local python -m score.duet --local
 ```
 
 **Ask local model** sends the musical direction, key, selected bars, reply settings and call positions to the loopback service. The model chooses one of four shapes. Repeat follows the original pads, Mirror flips the five pads around the middle, and Rise or Fall shifts each successive attack another step around those pads. The player sets the final notes and release times. **Make an echo** uses Repeat locally.

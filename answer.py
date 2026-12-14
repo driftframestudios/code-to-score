@@ -31,7 +31,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from score.arrangement import window_seat
 from score.briefs import BRIEFS, EXAMPLES, SOURCES
 from score.export import publish
-from score.gateway import Model
+from score.inference.models import selected
 from score.local_ollama import Lane, Unavailable
 from score.reference.duet import GUITAR
 from score.window_seat import rhythm
@@ -91,7 +91,7 @@ def validate(brief: str, matches: list[Document], proposal: Reply) -> dict:
 
 
 def identity():
-    return asyncio.run(Lane(Model()).run(seconds=5))
+    return asyncio.run(Lane(selected()).run(seconds=5))
 
 
 def read_reply(result):
@@ -144,7 +144,7 @@ def suggest(brief, local):
             schema["properties"]["source_bar"]["enum"] = [
                 doc.metadata["bar"] for doc in docs
             ]
-            message = asyncio.run(Lane(Model()).run(formatted, schema))
+            message = asyncio.run(Lane(selected()).run(formatted, schema))
             return read_reply({"raw": message})
 
         pick = (prompt | RunnableLambda(choose)).invoke(
@@ -166,7 +166,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("brief", choices=BRIEFS)
     parser.add_argument(
-        "--local", action="store_true", help="ask the installed Ollama model"
+        "--local", action="store_true", help="ask the selected local model"
     )
     args = parser.parse_args()
     name = "local" if args.local else "example"

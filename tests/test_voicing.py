@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 from score import voicing
+from score.gateway import Model
 
 
 def load_tests(loader, tests, pattern):
@@ -30,10 +31,11 @@ class ChordChange(unittest.IsolatedAsyncioTestCase):
             "revision": 4,
             "chord": "D♯m7",
             "register": "close",
-            "pin": voicing.Model().digest,
+            "pin": "3" * 64,
             "sources": {"dance": dance["digest"]},
         }
         lane = SimpleNamespace(
+            model=Model("other:3b", "3" * 64),
             run=AsyncMock(return_value=SimpleNamespace(content='{"source":"turn"}'))
         )
         with self.assertRaises(ValueError):

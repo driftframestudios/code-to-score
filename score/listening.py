@@ -134,11 +134,11 @@ def main():
     lane = None
     if args.model:
         try:
-            from .gateway import Model
+            from .inference.models import selected
             from .local_ollama import ManagedLane
         except ImportError:
             parser.exit(1, "Install the optional packages in score/gateway.md.\n")
-        lane = ManagedLane(Model())
+        lane = ManagedLane(selected())
     try:
         report = evidence(asyncio.run(evaluate(lane, without_pickup=args.without_pickup)))
     except (RuntimeError, ValueError, TimeoutError) as exc:

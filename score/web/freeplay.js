@@ -32,6 +32,8 @@
   const sound = params.get("palette");
   let palette = sound && song.palettes.includes(sound) ? sound : "Glass";
   let call = [0, 3, 6];
+  let bassline = "";
+  let retireComparison = () => {};
   const slots = Array.from({ length: 8 }, (_, i) => i);
   const mask = (/** @type {number[]} */ taps) => taps.reduce((bits, i) => bits | (1 << i), 0);
   const embedded = params.has("embed") && parent !== window;
@@ -49,32 +51,33 @@
   }
 
   // Capture a whole mix for each downbeat. An edit leaves the sounding bar and its release intact.
-  /** @param {string} author @returns {Mix} */
-  function arrange(author) {
-    const plan = {
+  /** @param {string} author @param {Arrangement} [example] @returns {Mix} */
+  function arrange(author, example = undefined, taps = call, lowPattern = bassline) {
+    const plan = example || {
       palette,
       harmony: select("harmony").value,
       direction: select("direction").value,
       groove: select("groove").value,
       reply: select("reply").value,
     };
-    const answer = song.replies[plan.reply][mask(call) - 1];
+    const answer = song.replies[plan.reply][mask(taps) - 1];
     const path = song.paths[plan.direction];
     const rhythm = song.rhythms[plan.groove];
+    const low = song.rhythms[lowPattern || plan.groove];
     const parts = song.progressions[plan.harmony].map((chord, bar) => {
       /** @type {Hit[]} */
       const hits = [];
-      if (input("pad").checked) hits.push([0, "pad-" + chord, 0.3, 0.34]);
-      if (input("bass").checked) {
-        for (const [at, , left, right] of rhythm.bass) hits.push([at, "bass-" + chord, left, right]);
+      if (example || input("pad").checked) hits.push([0, "pad-" + chord, 0.3, 0.34]);
+      if (example || input("bass").checked) {
+        for (const [at, , left, right] of low.bass) hits.push([at, "bass-" + chord, left, right]);
       }
-      if (input("drums").checked) {
+      if (example || input("drums").checked) {
         hits.push(...rhythm.drums);
         if (bar % 4 === 3) hits.push(...song.fill);
       }
       /** @param {"call"|"answer"} role @param {number[]} taps @param {number[]} order */
       function phrase(role, taps, order) {
-        const enabled = input(role).checked;
+        const enabled = example || input(role).checked;
         /** @type {Notes} */
         const notes = Array(8).fill(null);
         taps.forEach((slot, i) => {
@@ -97,11 +100,11 @@
       return {
         chord,
         hits,
-        call: phrase("call", call, [0, 2, 1, 3, 2, 0, 3]),
+        call: phrase("call", taps, [0, 2, 1, 3, 2, 0, 3]),
         answer: phrase("answer", answer, path),
       };
     });
-    return { parts, plan, author, guitar: call, plucks: answer, branch: "if", level: 0, attack: 0 };
+    return { parts, plan, author, guitar: taps, plucks: answer, branch: "if", level: 0, attack: 0 };
   }
 
   /** @type {Mix} */
@@ -224,7 +227,7 @@
     if (previous !== key) {
       previous = key;
       const part = active.parts[bar];
-      el("answer-title").textContent = titles.get(active.author) ?? "Your answer";
+      el("answer-title").textContent = active.author.startsWith("AI · ") ? "AI answer" : titles.get(active.author) ?? "Your answer";
       el("beat").textContent = take.original ? "Original" : `${bar + 1} · ${part.chord}`;
       el("take-panel").classList.toggle("sounding", Boolean(take.original && playing));
       const frame = { bar, slot, playing: playing && !take.original, ...active.plan };
@@ -254,6 +257,16 @@
     status("Request canceled. Your loop is ready.");
   }
 
+  /** @param {string} origin */
+  function credit(origin) {
+    if (origin === "Rules") return "The keyword rules chose";
+    if (origin === "AI · Ensemble" || origin === "AI · Reply + backing") return "The local ensemble chose";
+    if (origin.startsWith("AI · Reply · ")) return "This reply over your backing uses";
+    if (origin.startsWith("AI · ")) return "The local model chose";
+    if (origin === proposals.provider) return proposals.provider + " chose";
+    return "Your mix uses";
+  }
+
   /** @param {string} origin @param {string} message */
   function update(origin, message) {
     cancel();
@@ -261,15 +274,10 @@
     linkMix();
     el("origin").textContent = origin;
     status(message);
-    const explain =
-      origin === proposals.provider
-        ? proposals.hosted ? proposals.provider + " chose" : "The local model chose"
-        : origin === "Rules"
-          ? "The keyword rules chose"
-          : "Your mix uses";
+    const explain = credit(origin);
     const p = mix.plan;
     el("credit").textContent =
-      `${explain} ${p.harmony}, ${p.direction}, ${p.groove} and ${p.reply}. Python supplies the chords, the available gaps and the ${palette} sounds.`;
+      `${explain} ${p.harmony}, ${p.direction}, ${p.groove} and ${p.reply}.${bassline ? " Bass rhythm · " + bassline + "." : ""} Python supplies the chords, the available gaps and the ${palette} sounds.`;
     for (const button of el("palettes").children)
       button.setAttribute("aria-pressed", String(button.textContent === palette));
     for (const i of slots) {
@@ -287,17 +295,20 @@
     else deck.seek(0);
     paint();
   }
-  /** @type {{plan:Choices, origin:string}|undefined} */
+  /** @type {{plan:Choices, origin:string, bass:string}|undefined} */
   let prior;
   /** @param {Choices} choices @param {string} origin */
-  function perform(choices, origin) {
-    prior = { plan: mix.plan, origin: mix.author };
+  function perform(choices, origin, bass = "", comparing = false) {
+    if (!comparing) retireComparison();
+    if (!comparing || !prior) prior = { plan: mix.plan, origin: mix.author, bass: bassline };
+    bassline = bass;
     el("restore").hidden = false;
     choose(choices);
     update(origin, "Arrangement ready. Listen or restore the previous one.");
   }
   el("restore").onclick = () => {
     if (!prior) return;
+    bassline = prior.bass;
     choose(prior.plan);
     update(prior.origin, "Previous arrangement restored.");
     prior = undefined;
@@ -305,6 +316,7 @@
     el("play").focus({ preventScroll: true });
   };
   function manual() {
+    retireComparison();
     prior = undefined;
     el("restore").hidden = true;
     update("Your edit", "Play your changes or try another brief.");
@@ -340,6 +352,7 @@
   }
   async function ask() {
     if (!song.local || !brief.reportValidity()) return;
+    retireComparison();
     if (proposals.hosted && /[\p{C}\p{Z}]/u.test(brief.value.trim().replaceAll(" ", ""))) {
       status("Use plain spaces and visible characters in the brief.");
       return;
@@ -358,7 +371,7 @@
       if (pending !== token) return;
       if (token.signal.aborted || !valid(result)) throw Error();
       pending = undefined;
-      perform(result, proposals.provider);
+      perform(result, proposals.hosted ? proposals.provider : "AI · " + proposals.provider);
     } catch (error) {
       if (pending === token) {
         pending = undefined;
@@ -436,15 +449,19 @@
     event.preventDefault();
     perform(rules(brief.value), "Rules");
   };
-  brief.oninput = cancel;
+  brief.oninput = () => { cancel(); retireComparison(); };
   el("ask").onclick = ask;
   el("ask").hidden = !song.local;
-  proposals.disclose("ask", "your brief, sound palette and eight-step rhythm");
+  if (song.local) proposals.disclose("ask", "your brief, sound palette and eight-step rhythm");
   el("setup").hidden = song.local;
   el("cancel").onclick = cancel;
   for (const key of fields) {
     for (const value of song.choices[key]) select(key).add(new Option(value, value));
-    select(key).onchange = manual;
+    select(key).onchange = () => {
+      // Only a new groove reunites the bass and drums after a split assignment.
+      if (key === "groove") bassline = "";
+      manual();
+    };
   }
   // Monitoring and timbre changes keep the source of the four musical decisions.
   function remix() {
@@ -455,6 +472,7 @@
     const button = document.createElement("button");
     button.textContent = name;
     button.onclick = () => {
+      retireComparison();
       palette = name;
       remix();
     };
@@ -517,6 +535,7 @@
       });
   }
   choose(rules(brief.value));
+  if (song.choices.groove.includes(seed.get("bassline") || "")) bassline = seed.get("bassline") || "";
   for (const id of fields) {
     const value = seed.get(id);
     if (value && song.choices[id].includes(value)) select(id).value = value;
@@ -538,6 +557,7 @@
       display: view("answer").value,
     });
     for (const id of fields) query.set(id, select(id).value);
+    if (bassline) query.set("bassline", bassline);
     const mute = voices.map((id) => (input(id).checked ? "0" : "1")).join("");
     if (mute !== "00000") query.set("mute", mute);
     el("mix-link").setAttribute("href", "freeplay.html?" + query);
@@ -622,6 +642,7 @@
     };
     parent.postMessage({ kind: "mix-ready" }, target, [channel.port2]);
   }
+  /* soundcheck */
   const selected = shared || fields.some((id) => seed.has(id));
   update(
     selected ? "Linked mix" : "Rules",

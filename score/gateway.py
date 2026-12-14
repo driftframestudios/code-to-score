@@ -2,27 +2,12 @@
 
 import argparse
 import asyncio
-import re
 import sqlite3
-from dataclasses import dataclass
 from time import monotonic
 
 from .briefs import BRIEFS
 from .context import compact
-
-
-@dataclass(frozen=True, slots=True)
-class Model:
-    name: str = "qwen3:8b"
-    digest: str = "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41"
-
-    def __post_init__(self):
-        if (
-            not re.fullmatch(r"[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*", self.name)
-            or "cloud" in self.name
-            or not re.fullmatch("[a-f0-9]{64}", self.digest)
-        ):
-            raise ValueError("Choose a local name:tag and its full SHA-256 digest.")
+from .inference.models import Model, selected
 
 
 def messages(content: dict) -> list[tuple[str, str]]:
@@ -115,11 +100,11 @@ def main():
         parser.exit(1, "Use the optional local environment in score/gateway.md.\n")
 
     try:
-        model = Model() if args.model is None else Model(args.model, args.digest)
+        model = selected() if args.model is None else Model(args.model, args.digest)
         lane = Lane(model)
         if args.action == "ready":
             asyncio.run(lane.run(seconds=5))
-            print(f"Installed · Ollama · {model.name} · {model.digest}")
+            print(f"Installed · {model.label} · {model.digest}")
             return
         request = Request(args.name, args.base, args.bar, args.action)
         with Library() as library, session(ROOT / "history.sqlite3") as db:
@@ -131,7 +116,7 @@ def main():
         if outcome.path is None:
             parser.exit(1, outcome.reason + "\n")
         print(
-            f"Ollama · {model.name} · {model.digest[:12]} · source bar {outcome.trace[-1].source_bar}"
+            f"{model.label} · {model.digest[:12]} · source bar {outcome.trace[-1].source_bar}"
         )
         print(
             " · ".join(

@@ -11,7 +11,7 @@ Start with a local build. A musician who wants to play or edit music can stop th
 | The musician wants | Run at the repository root |
 | --- | --- |
 | Play on this computer | `uv run --locked python -m score.home`, then open `rehearsals/index.html`. |
-| Use an installed model | Follow the local model section of `README.md`. The local server connects to Ollama. |
+| Use an installed model | Follow the local model section of `README.md`. [Choose a local runner](../docs/local-models.md) in Free Play. |
 | Prepare a GoDaddy upload | Follow `docs/delivery.md` and use the ordinary Node ZIP. Node serves the prebuilt players. |
 | Offer AI to visitors | Continue below. The browser plays the instruments. A Worker checks the brief and rhythm and asks Workers AI to choose musical settings. |
 

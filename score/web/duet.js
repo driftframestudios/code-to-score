@@ -47,7 +47,7 @@
   custom.disabled = true;
   select("phrase").add(custom);
   el("model").hidden = !song.local;
-  proposals.disclose("ask", "your instructions, note positions, pads and reply settings");
+  if (song.local) proposals.disclose("ask", "your instructions, note positions, pads and reply settings");
   if (proposals.hosted) write("instructions", "Instructions for Cloudflare AI");
   /** @param {number} n @returns {Line} */
   const empty = (n) => Array(n).fill(null);
@@ -385,7 +385,7 @@
         shape = result.shape;
       }
       if (request !== turn) return;
-      const author = proposals.hosted ? proposals.provider : "AI answer";
+      const author = proposals.provider;
       draft = propose(shape, local ? author + " · " + shape : "Rule-based echo");
       const first = draft.notes.findIndex(Boolean);
       tell(draft.origin + " · audition the gold notes or edit them before keeping.");

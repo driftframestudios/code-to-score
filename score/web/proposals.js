@@ -2,11 +2,47 @@
 const proposals = (() => {
   const hosted = !!document.querySelector('meta[name="hosted-ai"][content="cloudflare"]');
   const ask = hosted ? "Ask Cloudflare AI" : "Ask local AI";
-  const provider = hosted ? "Cloudflare Workers AI" : "Local AI";
+  let provider = hosted ? "Cloudflare Workers AI" : "Local AI";
+  let ticket = "", pin = "";
+  /** @type {Promise<any> | undefined} */
+  let opening;
+  /** @param {any} state */
+  function selected(state) {
+    ticket = state.ticket;
+    pin = state.pin;
+    provider = state.active.label;
+    const label = document.getElementById("ai-runner");
+    if (label) label.textContent = "Local AI · " + provider;
+    return state;
+  }
+  /** @param {Record<string,unknown>} command @param {AbortSignal} signal */
+  async function models(command, signal) {
+    if (hosted || location.protocol !== "http:" || location.hostname !== "127.0.0.1") throw new Notice("access");
+    const body = JSON.stringify(command.action === "status" || command.action === "scan"
+      ? command : { ...command, ticket });
+    const result = await request("/models", body, signal);
+    return result.ticket ? selected(result) : result;
+  }
+  function ready() {
+    if (!opening) opening = models({action:"status"}, AbortSignal.timeout(5000))
+      .catch(error => { opening = undefined; throw error; });
+    return opening;
+  }
 
   /** @param {string} id @param {string} inputs */
   function disclose(id, inputs) {
-    if (!hosted) return;
+    if (!hosted) {
+      if (location.protocol === "http:" && location.hostname === "127.0.0.1") {
+        if (id !== "ask" || !document.getElementById("palettes")) {
+          const label = document.createElement("p");
+          label.id = "ai-runner";
+          label.className = "ai-scope";
+          document.getElementById("ai-wait")?.before(label);
+        }
+        void ready().catch(() => {});
+      }
+      return;
+    }
     const control = document.getElementById(id);
     const note = document.createElement("p");
     note.className = "ai-scope";
@@ -36,11 +72,13 @@ const proposals = (() => {
       ])
     : new Map([
         ["access", "Open this room at the loopback address printed by the studio."],
-        ["offline", "Start Ollama locally and check that it’s running."],
-        ["identity", "Check the installed model name and digest against the gateway guide."],
-        ["capacity", "Check the model’s context and memory limits. Close other models in Ollama."],
+        ["offline", "Start the selected local runner and check its port."],
+        ["changed", "The model changed in another tab. Reopen this room to use it."],
+        ["storage", "Check write access to your local model preferences."],
+        ["identity", "The installed model changed. Repeat its soundcheck in Free Play."],
+        ["capacity", "Check the context window and memory profile. Close unused models."],
         ["deadline", "The request timed out. Let the model finish loading before you try again."],
-        ["auth", "Restart the studio with OLLAMA_API_KEY unset."],
+        ["auth", "Check local runner access and start the studio with OLLAMA_API_KEY unset."],
         ["internal", "Check the local studio setup before trying again."],
         ["studio", "Check that the local studio is running, then try again."],
       ]);
@@ -58,7 +96,7 @@ const proposals = (() => {
     }
   }
 
-  /** @param {"/duet"|"/arrange"|"/voicing"|"/compose"|"/compare"} path @param {string} body @param {AbortSignal} signal */
+  /** @param {"/duet"|"/arrange"|"/voicing"|"/compose"|"/compare"|"/models"} path @param {string} body @param {AbortSignal} signal */
   async function request(path, body, signal) {
     let response;
     try {
@@ -67,7 +105,7 @@ const proposals = (() => {
         mode: "same-origin",
         redirect: "error",
         referrerPolicy: "origin",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(!hosted && ticket ? {"X-Score-Session": ticket} : {}) },
         body,
         signal,
       });
@@ -93,6 +131,8 @@ const proposals = (() => {
   async function send(path, body, signal) {
     const panel = document.getElementById("ai-wait");
     if (!panel || signal.aborted) throw new Notice("studio");
+    if (!hosted) await ready();
+    if (signal.aborted) throw new Notice("deadline");
     owner = signal;
     showAIWait(panel, rooms[path]);
     const release = () => {
@@ -112,5 +152,6 @@ const proposals = (() => {
   function recovery(error) {
     return error instanceof Notice ? error.message : new Notice("reply").message;
   }
-  return { send, recovery, hosted, ask, provider, disclose };
+  return { send, recovery, hosted, ask, disclose, models, ready,
+    get provider() { return provider; }, get pin() { return pin; } };
 })();

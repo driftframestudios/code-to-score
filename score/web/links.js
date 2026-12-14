@@ -1,6 +1,6 @@
 // A link can set musical values. Brief text, model use and playback stay with their owner.
 const studioLink = (() => {
-  const keys = ["call", "palette", "direction", "harmony", "groove", "reply", "camera", "display", "mute"];
+  const keys = ["call", "palette", "direction", "harmony", "groove", "bassline", "reply", "camera", "display", "mute"];
   /** @param {URLSearchParams} input */
   function music(input) {
     const clean = new URLSearchParams();
