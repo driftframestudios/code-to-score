@@ -45,7 +45,7 @@ A loopback URL identifies the server endpoint. Ollama also supports [cloud model
 
 [LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts) can restart a node from its beginning. Put effects after review and use the score writer’s idempotency key. Record a receipt with the accepted edit, then retry after losing the acknowledgment. A stale worker can return data. Only the active generation may attach a preview. Compare a deterministic function and one arranger before paying for [parallel workers](https://www.anthropic.com/research/building-effective-agents). Give each worker an immutable snapshot and a disjoint track scope.
 
-Keep [MCP compatibility](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) explicit. A modern peer can support direct requests. For mixed implementations, test discovery, supported versions, timeout and fail-closed behavior using a read-only server. Verify the pinned executable, minimal environment and [server trust boundary](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices). The pilot uses in-process retrieval.
+Keep [MCP compatibility](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) explicit. Revision 2026-07-28 carries version metadata on each request. A client may ask `server/discover` for supported versions before a lookup. Earlier handshake-based peers use `initialize`. Test discovery, version mismatches and timeout recovery with a read-only server. Verify the pinned executable, minimal environment and [server trust boundary](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices). The pilot uses in-process retrieval.
 
 ### Score the result a musician gets
 
