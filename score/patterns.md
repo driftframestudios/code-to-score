@@ -34,6 +34,8 @@ take = build("reply", "Visitor", "Octave down")
 print([(n.step, n.pitch) for n in take.notes if n.lane == "answer"])
 ```
 
+[Trace a note to Python](note.md) to transpose one occurrence or both linked notes while the loop plays.
+
 ## Keep a particular note
 
 Choose **Detach answer**. The sound stays the same. The guitar now follows the motif selector while the answer keeps a copy of the earlier choice. Change the motif to hear the difference. **Link answer** reconnects the two parts.

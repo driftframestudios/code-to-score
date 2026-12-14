@@ -1,7 +1,4 @@
 (() => {
-  /** @typedef {string|null} Cell */
-  /** @typedef {{call:Cell[],answer:Cell[],steps:number}} Passage */
-  /** @typedef {{motif:string, copy:string|null, op:string, option:string, pins:Record<number,{note:Cell, origin:Cell}>}} Plan */
   /** @typedef {Patch & {bars: Hit[][], name:string}} Arrangement */
   /** @param {string} id */
   function get(id) {
@@ -19,7 +16,7 @@
   function pressed(el, state) {
     el.setAttribute("aria-pressed", String(state));
   }
-  /** @type {Score & {recipes: Record<string,Record<string,Record<string,Passage>>>, sources:Record<string,string>, sounds:Record<string,Hit[]>}} */
+  /** @type {Score & NoteLibrary & {recipes: Record<string,Record<string,Record<string,Passage>>>, sources:Record<string,string>, sounds:Record<string,Hit[]>}} */
   const song = JSON.parse(get("data").textContent ?? "");
   const motif = select("motif"),
     note = select("note");
@@ -48,11 +45,11 @@
     ],
   };
   /** @type {Plan} */
-  let kept = { motif: motif.value, copy: null, op: "", option: "", pins: {} };
+  let kept = { motif: motif.value, copy: null, op: "", option: "", pins: {}, changes: {} };
   let draft = kept,
     useNew = false,
     solo = false;
-  /** @type {Plan[]} */
+  /** @type {{plan:Plan, useNew:boolean}[]} */
   const history = [];
   /** @type {Plan[]} */
   const commits = [];
@@ -95,15 +92,22 @@
     for (const row of [0, 1]) {
       for (let slot = 0; slot < 8; slot++) {
         const step = 8 * bar + slot;
-        const cell = document.createElement(row ? "button" : "span");
+        const cell = document.createElement("button");
         cell.className = "pad";
-        if (row) cell.onclick = () => pin(step);
+        cell.onclick = () => {
+          if (!editor.choose(row, step)) pin(step);
+        };
         track.append(cell);
         pads[row].push(cell);
       }
     }
     get("score").append(track);
   }
+
+  let revision = 0;
+  const editor = noteEditor(song, pads, (values) => {
+    update({ changes: { ...draft.changes, ...values } }, useNew);
+  });
 
   /** @returns {Passage} */
   function generated() {
@@ -136,14 +140,16 @@
     const sound = note.value || null;
     if (pins[step]?.note === sound) delete pins[step];
     else pins[step] = { note: sound, origin: generated().answer[step] };
-    update({ pins });
+    const changes = { ...draft.changes };
+    delete changes["answer/pin." + step];
+    update({ pins, changes });
   }
-  /** @param {Partial<Plan>} changes */
-  function update(changes) {
-    history.push(draft);
+  /** @param {Partial<Plan>} changes @param {boolean} [latest] */
+  function update(changes, latest = false) {
+    history.push({ plan: draft, useNew });
     if (history.length > 64) history.shift();
     draft = { ...draft, ...changes };
-    useNew = false;
+    useNew = latest;
     refresh();
   }
 
@@ -163,7 +169,7 @@
     }
     return {
       bars,
-      name: draft.option || "Guitar",
+      name: (draft.option || "Guitar") + " · r" + revision,
       guitar: [],
       plucks: [],
       attack: 0,
@@ -225,7 +231,7 @@
     get("events").replaceChildren();
     for (const [index, event] of original.call.entries()) {
       for (const [name, src, played] of [
-        ["Guitar", event, event],
+        ["Guitar", event, passage.call[index]],
         ["Answer", original.answer[index], passage.answer[index]],
       ]) {
         if (!src && !played) continue;
@@ -237,10 +243,17 @@
     }
   }
 
-  function refresh() {
+  function refresh(changed = true) {
+    if (changed) revision++;
     const original = generated();
-    const passage = merge(original);
-    const { op, option, copy, pins } = draft;
+    const merged = merge(original);
+    const { op, option, copy, pins, changes } = draft;
+    const pinned = new Set(
+      Object.keys(pins)
+        .map(Number)
+        .filter((i) => !(useNew && clashes.includes(i))),
+    );
+    const { notes, played: passage } = traceNotes(draft, merged, pinned, song, revision);
     patch = arrange(passage);
     motif.value = draft.motif;
     get("name").textContent = op ? op + " · " + option : "Choose a pattern to add a part";
@@ -248,9 +261,6 @@
     const [job, description] = lessons[op];
     get("job").textContent = job;
     get("listen").textContent = description;
-    get("how").textContent =
-      (op === "heapq" ? "D = dry snare. E = snare with echo." : "Numbers show MIDI pitches.") +
-      " Tap an answer pad to pin a note. Tap it with the same note to restore the pattern.";
     if (draft !== kept)
       get("message").textContent = deck.playing()
         ? "Changes enter on the next available bar."
@@ -288,18 +298,15 @@
         pad.classList.toggle("full", !!sound);
         pad.style.setProperty(
           "--height",
-          sound ? (pitch ? Math.round((pitch - 54) * 0.66 + 8) : 19) + "px" : "3px",
+          sound ? (pitch ? Math.round((pitch - 42) * 0.44 + 5) : 19) + "px" : "3px",
         );
-        if (lane) {
-          const pinned = !!pins[i] && !(useNew && clashes.includes(i));
-          pad.classList.toggle("pinned", pinned);
-          pressed(pad, pinned);
-        }
+        if (lane) pad.classList.toggle("pinned", pinned.has(i));
       });
     });
     button("keep").disabled = button("discard").disabled = draft === kept;
     button("undo").disabled = !history.length && !commits.length;
-    button("clear").disabled = !Object.keys(pins).length;
+    button("clear").disabled = !Object.keys(pins).length && !Object.keys(changes).length;
+    editor.refresh(notes, !!copy);
     pressed(get("solo"), solo);
     showPython(original, passage);
     if (deck.playing()) deck.revise();
@@ -320,10 +327,10 @@
     }),
   );
   button("link").onclick = () => update({ copy: draft.copy ? null : draft.motif });
-  button("clear").onclick = () => update({ pins: {} });
+  button("clear").onclick = () => update({ pins: {}, changes: {} });
   button("solo").onclick = () => {
     solo = !solo;
-    refresh();
+    refresh(false);
   };
   button("mine").onclick = () => {
     useNew = false;
@@ -358,10 +365,10 @@
   };
   button("undo").onclick = () => {
     const previous = history.pop();
-    if (previous) draft = previous;
+    if (previous) draft = previous.plan;
     else kept = draft = commits.pop() ?? kept;
     get("message").textContent = "Restored the previous take.";
-    useNew = false;
+    useNew = previous?.useNew ?? false;
     refresh();
   };
   button("play").onclick = () => (deck.playing() ? deck.stop() : void deck.start());
@@ -369,5 +376,5 @@
     deck.seek(0);
     paint();
   };
-  refresh();
+  refresh(false);
 })();

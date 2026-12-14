@@ -44,6 +44,8 @@ def page(name, data):
         encoding="utf8"
     )
     script = (WEB / f"{name}.js").read_text(encoding="utf8")
+    if name == "patterns":
+        script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
     if name in ("studio", "seven", "rack", "patterns"):
         script = (WEB / "transport.js").read_text(encoding="utf8") + "\n" + script
     return (
