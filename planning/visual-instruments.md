@@ -11,6 +11,31 @@ Make that frame a handle. Drag it across the twelve notes, hear the chosen four 
 - The [source collection](../film-sources/README.md) preserves the drawing code. The first film uses 24 frames per second and the rest use 48. Keep each [edition’s own cues](../score/tape_references.py), including the Velvet timing adjustment, earlier guitar and sliding bass. A retimed part in another song gets its own clock.
 - Individual rooms already go further. [Window Seat](../score/README.md) has editable rings, [One space left](../score/queue.md) shows queue pressure and [Note Atlas](../score/atlas.md) traces occurrences. Keep those instruments. Give each film a path into its closest instrument with the relevant selection intact.
 
+## Reuse the Audible Patterns drawings
+
+Start with [the local film sources](../film-sources/README.md). The 23 camera modules match the [Audible Patterns files](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/96c029a75800728fdcc8c503709299e085560ea6/audible-patterns) at the reviewed revision. Keep those copies intact. Build new controls beside them.
+
+| Bring forward | What the films already share |
+| --- | --- |
+| Drawing and type | The other 21 picture modules after the duet import [its drawing helpers](../film-sources/audible-patterns/duet_picture.py). Reuse the fitted headings, pitch marks, discs and bursts. Keep `shift_trails` for the old position when a note moves. The first film has its own camera. |
+| Code and result | Five cameras use [code_size](../film-sources/audible-patterns/revision_picture.py) to fit source. Keep the highlighted expression beside its actual result. After an edit, regenerate both from the current operation. Film captions assume a scripted example. |
+| Effects | The [drum cut](../film-sources/audible-patterns/breakbeat_picture.py) already imports the melodic film’s editor, rack and values. Give both views the same effect order and intermediate times. Let the drum view draw the four returns. |
+| Motion and sound | [render_pair](../film-sources/audible-patterns/render_pair.py) computes stereo peaks once and passes a rolling history to each camera. In a player, bind the active note to the audio position. A slow screen can skip a drawing and still reach the right note. |
+
+### Rehearse the tape window
+
+Run this from the project root.
+
+```sh
+uv run --locked python -B -m doctest film-sources/audible-patterns/ending.py
+```
+
+In a scratch copy of [ending.py](../film-sources/audible-patterns/ending.py), change only `cut(2)[3]` to `cut(2)[2]`. Predict which notes replace GBDE. Run the same check on the copy. The third slice starts at 4 and plays BAGB. Restore index 3 to start at 6.
+
+I tried all nine starts using the original [melody](../film-sources/audible-patterns/ending_music.py) and the camera’s `transport`, `play` and `window` functions. Each two-second phrase supplied four attack pictures per layout. The compact drawing moves the strip closer to the cards. The wide version keeps the target note under each mismatch.
+
+For fixed comparisons, load just the selected phrase and pictures. For free play, draw from the event trace. Carry the start index explicitly. The film can call `tape.index(clip)` because each four-note window is unique here. When a chorus repeats, that lookup would point the second occurrence back to the first.
+
 ## A visual for every study
 
 Each link opens the drawing source. The last column proposes work for the interactive studio. Compare with the [current phrases](../score/tape_parts.py) and the [original musical operations](pilots.md).
