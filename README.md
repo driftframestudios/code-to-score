@@ -64,7 +64,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Trade phrases | Record two bars on the pads. Audition an echo or a local model’s harmony, then edit either part. | [Play a duet](score/duet.md) |
 | Arrangement desk | Write eight bars from a brief, protect a part and rewrite the ending by hand or with the local model. | [Write a piece](score/sketch.md) |
 | Studio rack | Tap a rhythm, adjust a delay and compare the next bar with the kept take. | [Tape and dial controls](score/rack.md) |
-| Pattern editor | Build a second part with Python operations. Decide which notes survive a new motif. | [Track editor](score/patterns.md) · [Trace a note](score/note.md) |
+| Pattern editor | Build a second part with Python, try a suggested interval and save the take in this browser for 24 hours. | [Track editor](score/patterns.md) · [Trace a note](score/note.md) |
 | Audible Patterns | Find the Python, sound and picture behind a film. See which pieces you can edit here. | [Film catalog](score/catalog.md) |
 | One note early | See how changing a shared list shifts a melody against steady drums. | [Player, timing and transcript](score/reference/README.md) |
 | One space left | Hear what a queue does when it fills. Compare waiting, dropping, cancellation and priority. | [Queue player and plain mix](score/queue.md) |

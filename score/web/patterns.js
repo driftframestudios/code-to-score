@@ -113,8 +113,8 @@
   const showExchange = pitchExchange(song, preview);
 
   /** @returns {Passage} */
-  function generated() {
-    const { motif, copy, op, option } = draft;
+  function generated(plan = draft) {
+    const { motif, copy, op, option } = plan;
     if (!op)
       return { call: song.recipes[motif].Composite.Sequence.call, answer: Array(16).fill(null), steps: 8 };
     const result = song.recipes[motif][op][option];
@@ -306,6 +306,9 @@
         if (lane) pad.classList.toggle("pinned", pinned.has(i));
       });
     });
+    save.disabled = draft !== kept || kept === written;
+    recall.disabled = draft !== kept || !available;
+    if (changed) replace.hidden = true;
     button("keep").disabled = button("discard").disabled = draft === kept;
     button("undo").disabled = !history.length && !commits.length;
     button("clear").disabled = !Object.keys(pins).length && !Object.keys(changes).length;
@@ -346,15 +349,18 @@
   };
   button("keep").onclick = () => {
     const pins = { ...draft.pins },
+      changes = { ...draft.changes },
       original = generated();
     for (const id of Object.keys(pins)) {
       const i = Number(id);
-      if (useNew && clashes.includes(i)) delete pins[i];
-      else pins[i] = { ...pins[i], origin: original.answer[i] };
+      if (useNew && clashes.includes(i)) {
+        delete pins[i];
+        delete changes["answer/pin." + i];
+      } else pins[i] = { ...pins[i], origin: original.answer[i] };
     }
     commits.push(kept);
     if (commits.length > 64) commits.shift();
-    kept = draft = { ...draft, pins };
+    kept = draft = { ...draft, pins, changes };
     history.length = 0;
     useNew = false;
     refresh();
@@ -380,7 +386,155 @@
     deck.seek(0);
     paint();
   };
+
+  // A saved pattern is a small set of choices. Derive legal edits from the
+  // same occurrences as the player, including motifs currently out of view.
+  const written = kept;
+  const slot = "code-to-score/pattern";
+  const lifetime = 24 * 60 * 60 * 1000;
+  const pinSounds = new Set(Array.from(note.options, (option) => option.value || null));
+  /** @type {Map<string,string>} */
+  const sources = new Map();
+  for (const motif of Object.keys(song.recipes)) {
+    for (const op of ["Composite", "heapq"]) {
+      const option = Object.keys(song.recipes[motif][op])[0];
+      const plan = { ...written, motif, op, option };
+      for (const n of traceNotes(plan, generated(plan), new Set(), song, 0).notes)
+        sources.set(n.id, n.source);
+    }
+  }
+
+  /** @param {Plan} plan @param {number} expires */
+  function snapshot(plan, expires) {
+    const { motif, copy, op, option, pins, changes } = plan;
+    const cells = Object.entries(pins).map(([step, pin]) => [Number(step), pin.note]);
+    return JSON.stringify([1, expires, motif, copy, op, option, cells, Object.entries(changes)]);
+  }
+
+  /** @param {string} raw */
+  function decode(raw) {
+    if (raw.length > 4096) return;
+    try {
+      const [version, expires, motif, copy, op, option, pins, edits] = JSON.parse(raw);
+      const known = (/** @type {unknown} */ value) =>
+        typeof value === "string" && Object.hasOwn(song.recipes, value);
+      if (
+        version !== 1 ||
+        !Number.isSafeInteger(expires) ||
+        expires <= 0 ||
+        expires > Date.now() + lifetime ||
+        !known(motif) ||
+        typeof op !== "string" ||
+        typeof option !== "string" ||
+        !Array.isArray(pins) ||
+        !Array.isArray(edits)
+      )
+        return;
+      if (copy !== null && (!known(copy) || !op || op === "heapq")) return;
+      const recipes = song.recipes[motif];
+      if (op ? !Object.hasOwn(recipes, op) || !Object.hasOwn(recipes[op], option) : option !== "") return;
+      /** @type {Plan} */
+      const plan = { motif, copy, op, option, pins: {}, changes: {} };
+      const { answer } = generated(plan);
+      const allowed = new Map(sources);
+      for (const [step, sound] of pins) {
+        if (!Number.isInteger(step) || step < 0 || step >= answer.length || !pinSounds.has(sound)) return;
+        // Keep resolves every overlap against this exact generated row.
+        plan.pins[step] = { note: sound, origin: answer[step] };
+        if (sound) allowed.set("answer/pin." + step, sound);
+      }
+      for (const [id, value] of edits) {
+        const source = allowed.get(id);
+        if (!source || !song.edits[source].some((choice) => choice.value === value)) return;
+        plan.changes[id] = value;
+      }
+      // Reject extra fields, duplicate positions and ambiguous spellings.
+      if (snapshot(plan, expires) === raw) return { plan, expires };
+    } catch {
+      return;
+    }
+  }
+
+  const save = button("save-pattern"),
+    recall = button("open-pattern"),
+    forget = button("forget-pattern");
+  const status = get("saved-pattern"),
+    replace = get("replace-pattern");
+  /** @type {string|null} */
+  let shown = null;
+  let available = false;
+
+  /** @param {"check"|"save"|"replace"|"open"|"forget"} [action] */
+  function saved(action = "check") {
+    const replacing = !replace.hidden;
+    replace.hidden = true;
+    /** @type {Plan | undefined} */
+    let preview;
+    try {
+      const raw = localStorage.getItem(slot);
+      const changed = raw !== shown;
+      shown = raw;
+      const entry = raw === null ? undefined : decode(raw);
+      const expired = entry && entry.expires <= Date.now();
+      const fresh = action === "save" && (raw === null || expired);
+      const confirmed = action === "replace" && replacing && !changed;
+      if (!save.disabled && (fresh || confirmed)) {
+        const text = snapshot(kept, Date.now() + lifetime);
+        localStorage.setItem(slot, text);
+        return saved();
+      }
+      if (expired || (action === "forget" && !changed)) {
+        localStorage.removeItem(slot);
+        shown = null;
+        status.textContent = expired ? "The saved take expired." : "Saved copy removed.";
+      } else if (entry) {
+        const { plan, expires } = entry;
+        status.textContent =
+          "Saved · " +
+          plan.motif +
+          " · " +
+          (plan.option || "Guitar") +
+          " · Expires " +
+          new Date(expires).toLocaleString();
+        if (action === "open" && !changed && draft === kept) preview = plan;
+      } else {
+        status.textContent =
+          raw === null
+            ? "Save a pattern for your next visit."
+            : "This copy needs a different score or a fresh save.";
+      }
+      if (action === "save" && !save.disabled && shown !== null) replace.hidden = false;
+      available = !!entry && shown !== null;
+      recall.disabled = draft !== kept || !available;
+      forget.disabled = shown === null;
+    } catch {
+      if (action !== "check") saved();
+      else {
+        available = false;
+        recall.disabled = forget.disabled = true;
+      }
+      if (!recall.disabled) status.textContent += " · The browser declined the change.";
+      else status.textContent = "Browser storage unavailable. You can still edit and play this take.";
+    }
+    if (preview) {
+      update(preview);
+      get("message").textContent = "Previewing the saved take. Keep accepts it. Discard restores your take.";
+    }
+  }
+
+  save.onclick = () => saved("save");
+  recall.onclick = () => saved("open");
+  forget.onclick = () => saved("forget");
+  button("replace-saved").onclick = () => saved("replace");
+  button("cancel-save").onclick = () => saved();
+  window.addEventListener("storage", (event) => {
+    if (event.key === slot || event.key === null) saved();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) saved();
+  });
   refresh(false);
+  saved();
 })();
 
 /** Pass a snapshot to a musician's own interpreter. Only the answer's pitches can return.

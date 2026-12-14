@@ -108,6 +108,21 @@
         <button id="mine">My edits</button><button id="new">New notes</button>
       </div>
     </div>
+    <div id="storage" role="group" aria-label="Saved pattern">
+      <div class="row">
+        <button id="save-pattern" disabled>Save for 24 hours</button>
+        <button id="open-pattern" disabled>Open</button>
+        <button id="forget-pattern" disabled>Forget</button>
+      </div>
+      <p id="saved-pattern" role="status"></p>
+      <div class="row" id="replace-pattern" hidden>
+        <strong>Replace this copy and start a new 24 hours?</strong>
+        <button id="replace-saved">Replace saved pattern</button>
+        <button id="cancel-save">Cancel</button>
+      </div>
+      <p>Keep a take before saving. Finish or discard changes before you open a saved copy. This browser stores one copy for this site
+        and clears it on the first check after expiry. Storage for files opened directly varies by browser.</p>
+    </div>
     <details id="exchange">
       <summary>Reshape the answer in your own Python session</summary>
       <div class="pitch-desk">

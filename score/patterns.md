@@ -42,7 +42,19 @@ Choose **Detach answer**. The sound stays the same. The guitar now follows the m
 
 Select a note or rest under **Write a note** and tap a pad in the answer row. A star marks your edit. Its position belongs to the bar and step you chose. A new pattern can put another note in that position. Compare **My edits** and **New notes**, then press **Keep**. The choice affects the overlapping positions. Your other edits survive either way. **Read the generated events** shows the generated and edited sounds side by side.
 
-**Discard** restores the kept version. **Undo** steps through pending edits first and kept versions after that. The studio holds up to 64 of each in this tab. Reloading starts a fresh take.
+**Discard** restores the kept version. **Undo** steps through pending edits first and kept versions after that. The studio holds up to 64 of each in this tab.
+
+## Reopen a kept take tomorrow
+
+Choose **Keep**, then **Save for 24 hours**. The browser shows the local expiry time. One saved pattern fits in this slot. To replace it, confirm the new save or choose **Cancel** to keep the previous copy and its expiry.
+
+Reloading starts from the written score. Finish or discard a pending edit first. **Open** puts the saved version in preview. **Discard** returns to the kept arrangement. **Keep** accepts the preview. **Forget** removes the saved copy while the current take keeps playing. Opening and keeping leave the original expiry in place.
+
+Try **Reply** with **Visitor** and **Octave down**. In [Trace notes](note.md), preview a fifth up on the first glass note alone. Keep and save. Reload, open the saved copy and listen at 2.25 seconds. The first glass note is MIDI 68. Its neighbor at 3 seconds stays at 66. The guitar stays at 73.
+
+The browser stores the motif, pattern, setting, detached answer, pins and changes to individual notes. Typed calls, prompts and audio stay out of the saved copy. The player rebuilds each pin’s original note from the kept arrangement before checking future overlaps.
+
+Storage belongs to one browser profile and origin (protocol, host and port). Opening an HTML file directly with `file:` can give that file separate storage or block saving. Private browsing and clearing site data can remove a copy early. The studio checks the browser clock when it opens or you use a storage control. It clears expired data on the next check, so the bytes can remain longer than 24 hours. Use **Forget** for immediate removal.
 
 ## Extend the instrument
 
