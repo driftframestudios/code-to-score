@@ -130,3 +130,15 @@ select { width: 100%; }
 #answer-title {font:inherit;color:inherit;letter-spacing:inherit}
 .pair h2 {flex-wrap:wrap;gap:6px}
 @media(max-width:540px){.pair h2 {font-size:20px}.pair h2 label{font-size:14px}}
+.view-picker {
+  display:grid; align-items:center; grid-template-columns:auto 44px minmax(0,1fr) 44px;
+  gap:6px; margin:12px 0 8px;
+}
+.view-picker button {padding:4px; font-size:22px}
+.view-picker select {min-width:0;width:100%;font-weight:700}
+#follow {display:flex; align-items:center; min-height:44px; font-weight:700}
+#apply-motif {background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px}
+@media(max-width:1040px){
+ .view-picker {grid-template-columns:44px minmax(0,1fr) 44px}
+ .view-picker label {grid-column:1/-1;min-height:20px}
+}

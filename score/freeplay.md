@@ -25,3 +25,8 @@ Keep listening while the request runs. Cancel it, change a step or start a new r
 [Python](freeplay.py) represents an eight-step call with one bit per step. For each playable call, it prepares three replies. Space takes the last gap. Offbeats uses free offbeats, falling back to the first gap when you already play them all. Ripple uses every gap.
 
 [The player](web/freeplay.js) looks up that rhythm and plays it through the chord positions from [Turnaround](arpeggio.py). The arpeggio carries across bar lines, so even a single reply per bar can climb or descend. The [shared transport](web/transport.js) schedules both parts and the band on one audio clock. A note can ring across the next attack.
+## Play the drawings
+
+Use the arrows beside **Your view** to see a different picture with your current rhythm. **Use this rhythm** takes the first audible variation of that film study and maps its onsets onto eight equal steps. Simultaneous attacks share a step. A full grid leaves its final step for the reply. Your harmony and lead sound supply the pitches.
+
+**Follow the reply** switches the answer drawing at the downbeat. Ripple traces an arpeggio. Space brings up the cassette. Offbeats selects a drum, speaker, chord or instrument view from the groove and palette. You can choose either display independently. Each drawing follows the written part, including during a solo. A drum drawing can show a melodic rhythm.

@@ -66,6 +66,8 @@ def page(name, data):
     if name == "tour":
         for module in ("tour-art.js", "tour-score.js"):
             script = (WEB / module).read_text(encoding="utf8") + "\n" + script
+    if name == "freeplay":
+        script = (WEB / "pilot-art.js").read_text(encoding="utf8") + "\n" + script
     if name == "patterns":
         script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
     if name in (
