@@ -10,17 +10,35 @@ uv run --locked python -m score.patterns
 
 Choose **Trace notes**. Select **61** in the second bar. Its first glass attack lands at 2.25 seconds. The guitar plays the same motif an octave higher in bar 1.
 
-Move **Semitones** to 7. Python shows `transpose(61, semitones=7)`. **Preview** puts the higher note in the loop at the next available bar. Then change the 7 to 5 in the text, select **Change both linked notes** and preview again.
+Choose **Fifth up** in **Local arranger**. The rule proposes `transpose(61, semitones=7)` and shows where the guitar stays at 73. Compare **Fourth down**, then choose **Fifth up** again. The loop plays the original until you press **Preview suggestion**.
+
+Listen to the second bar. **Undo** restores the first glass attack. Select **Change both linked notes**, request **Fifth up** again and preview it. Listen for the guitar on the next pass. **Keep** accepts the current arrangement in this tab.
 
 | What plays | Guitar at 0.25 s | Glass at 2.25 s | Glass at 3 s |
 | --- | ---: | ---: | ---: |
 | Original MIDI pitches | 73 | 61 | 66 |
 | Add 7 to the answer alone | 73 | 68 | 66 |
-| Add 5 to both original pitches | 78 | 66 | 66 |
+| Add 7 to both original pitches | 80 | 68 | 66 |
+| Subtract 5 from the answer alone | 73 | 56 | 66 |
 
-**Back to note** returns focus to the selected pad. **Undo** reverses the last preview. **Keep** accepts the arrangement in this tab. The running bar finishes on its previous revision. A downbeat inside the [scheduling guard](../docs/transport.md) also keeps its prepared audio.
+The local rule reads the pitch in the Python field. Move **Semitones** to 2 and ask for a fifth up. The proposed shift is now 9. Each linked occurrence takes that shift from its own source pitch. Suggestions stay within one octave of the source. Changing the note, draft, link or arrangement clears the offer. **Preview** plays your own Python edit directly.
+
+**Back to note** returns focus to the selected pad. The running bar finishes on its previous revision. A downbeat inside the [scheduling guard](../docs/transport.md) also keeps its prepared audio.
 
 Try **Composite** and switch between Sequence and Parallel. The answer moves between bars. Its edit follows the occurrence `answer/reply.1`. The guitar has its own occurrence, `guitar/reply.1`. **Detach answer** gives the answer an independent copy. Turn off **Trace notes** to [pin a sound](patterns.md#keep-a-particular-note) to a fixed step. **Clear edits** clears pins and note changes.
+
+## Check the rule in Python
+
+Run `uv run --locked python` and try the same comparison. Change only `"Fifth up"` to `"Fourth down"`. Ask a collaborator to predict the first glass pitch and check the neighboring attacks against the table.
+
+```python
+from score.note import suggestions, transpose
+
+shift = suggestions(0)["Fifth up"]
+print(73, transpose(61, semitones=shift), 66)
+```
+
+[Pattern studio](patterns.py) exports the permitted shifts and sample keys. The arranger uses those local rules offline. The player checks your selection and draft again before previewing.
 
 ## Keep a draft while the score plays
 
