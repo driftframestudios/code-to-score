@@ -139,9 +139,6 @@ def main():
 
     if args.local:
         try:
-            import httpx
-            from ollama import RequestError, ResponseError
-
             from answer import identity, suggest
         except ImportError:
             parser.exit(1, "Use the optional local reply environment.\n")
@@ -149,18 +146,11 @@ def main():
             digest = identity()
 
             def local(req):
-                if identity() != digest:
-                    raise RuntimeError
                 bar = suggest(req.mood, True)["source"]
-                if identity() != digest:
-                    raise RuntimeError
                 return json.dumps({"source_bar": bar})
 
             data = report(args.mood, local, model=digest)
         except (
-            httpx.HTTPError,
-            RequestError,
-            ResponseError,
             ValueError,
             RuntimeError,
             KeyError,

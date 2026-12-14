@@ -130,7 +130,7 @@ class Selection:
             request, self.project, compact(payload), tuple(omitted), version, access, limit
         )
 
-    async def rehearse(self, packet: Packet, *, adapter=None):
+    async def rehearse(self, packet: Packet, *, adapter=None, async_adapter=None):
         """Pass a checked copy to a worker. Recheck access through publication."""
         if (
             packet.project != self.project
@@ -154,12 +154,19 @@ class Selection:
         def reply(_):
             return (adapter or arrange)(json.loads(packet.content))
 
+        async def respond(_, check_turn):
+            return await async_adapter(json.loads(packet.content), check_turn)
+
         if self._active:
             raise ValueError("Finish or cancel the current take before previewing another.")
         self._active = True
         try:
             async with Coordinator(
-                self.db, lookup=lambda _: examples, propose_raw=reply, grants=check
+                self.db,
+                lookup=lambda _: examples,
+                propose_raw=reply,
+                grants=check,
+                async_reply=respond if async_adapter else None,
             ) as owner:
                 return await owner.run(packet.request)
         finally:

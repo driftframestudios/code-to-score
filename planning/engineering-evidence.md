@@ -2,6 +2,8 @@
 
 The first question for a release is whether the musician can still play the original phrase when a suggestion goes wrong. Start with [the local rehearsal](local-reply.md). Inspect the [blueprint](ai-systems-service-blueprint.html) to find the component and the decision that follows.
 
+The [local model trial](local-model-trial.md) follows this first browser experiment with a saved proposal, network isolation and a comparison against MLX.
+
 ## What the rehearsal established
 
 On 13 December 2026, the host ran Python 3.12.13, LangChain Core 1.9.4, LangChain Ollama 1.2.0, Pydantic 2.14.4 and Ollama 0.40.22. The local model was Qwen3 8B Q4_K_M, digest prefix `500a1f067a`. The request used temperature 0, reasoning disabled, a 2,048-token context setting and a 96-token generation limit. The shelf contains the original Window Seat patterns. The model selects an eligible rhythm and shapes its sound.
@@ -33,7 +35,7 @@ Test [contextual retrieval](https://www.anthropic.com/news/contextual-retrieval)
 - [LangChain's partial JSON helper](https://reference.langchain.com/python/langchain-core/utils/json/parse_partial_json) returned an object after the final brace was removed. Partial recovery is useful while streaming a display. For a musical action, check completion and parse the original text strictly. Reject repeated keys and truncated replies.
 - In this environment a strict Pydantic numeric literal for bar 89 accepted `89.0`. [Strict validation](https://docs.pydantic.dev/latest/concepts/strict_mode/) depends on the field type. Check the original integer representation and verify the bar belongs to the current search. A well-formed answer from bar 65 still fails the sparse request.
 
-The [receiver](../answer.py) limits the text it admits after the SDK returns. A production gateway also needs a streaming byte limit before decoding, a hard cancellation path and a bounded queue. The provider gets a fixed musical brief and approved facts. Treat imported instructions as data. [OWASP's prompt injection guidance](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) and [Anthropic's tool design guidance](https://www.anthropic.com/engineering/writing-tools-for-agents) inform the separation between proposing a part and authorizing a change.
+The original [receiver](../answer.py) limited the text it admitted after the SDK returned. The [local adapter](../score/local_ollama.py) now caps bytes before decoding, cancels the request on timeout and limits each lane to one waiting turn. The provider gets a fixed musical brief and approved facts. Treat imported instructions as data. [OWASP's prompt injection guidance](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) and [Anthropic's tool design guidance](https://www.anthropic.com/engineering/writing-tools-for-agents) inform the separation between proposing a part and authorizing a change.
 
 ### Budget for a playable answer
 
