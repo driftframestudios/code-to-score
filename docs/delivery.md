@@ -30,7 +30,7 @@ For public link previews, include `--origin` with the final HTTPS site root when
 
 1. Extract `studio-node.zip` in an empty folder. At its root, run `npm ci --omit=dev`, `npm run build` and `npm start`. The build checks every packaged asset against its digest. With PORT unset open http://localhost:3000/release.json and compare the full revision with `git rev-parse HEAD` in the source checkout. An ordinary local build reports a null revision.
 2. In Node Hosting choose the Node 22 runtime and upload **studio-node.zip** directly to Preview. Keep `package.json`, `index.js`, `.airo/config.json` and `site/` at the ZIP root. The platform supplies PORT. The server has zero runtime dependencies outside Node. It uses no database, schema setup, model service or application secrets. There is one ZIP for first install and updates.
-3. Confirm the build log reports verified files and the runtime log names the listening port and revision. If the dashboard retains a previous app’s commands, choose `npm run build` and `npm start`. Open the Preview root in a new tab. Check `/release.json`, open Developer docs, play a listening example and reload `/arpeggio.html` directly. Listen for the next pass after changing direction.
+3. Confirm the build log reports verified files and the runtime log names the listening port and revision. If the dashboard retains a previous app’s commands, choose `npm run build` and `npm start`. Open the Preview root in a new tab. Check `/release.json`, open Developer docs, play a listening example and reload `/arpeggio.html` directly. Choose Arpeggio, press Play and change Direction to Down. Listen for the descending notes on the next bar.
 4. After publication repeat the check on the final domain. Keep the previous Node ZIP and checksum. For rollback, upload that exact archive and check its earlier revision. Browser storage belongs to its origin. Preview and the final domain can show different saves.
 
 A successful clean extraction establishes the local result. Record the Preview revision and playback check separately once the host receives the ZIP.
@@ -65,6 +65,6 @@ The home page moved seven recordings out of its HTML. The arpeggio player comput
 ## Check a release
 
 1. Generate from reviewed sources. Keep unpublished material out of the named guides, score definitions and artwork. The builder reads an explicit set of guides and starts with an empty rehearsal folder.
-2. Open the offline copy with networking off. Play a home example, enter Turnaround and change direction. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
+2. Open the offline copy with networking off. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
 3. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
 4. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.
