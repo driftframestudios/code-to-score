@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crossing point · Code to Score</title>
+<style>/* style */</style>
+<header>
+ <div class="bar">
+  <strong class="brand"><i aria-hidden="true"></i>Crossing point</strong>
+  <button id="play" class="primary">▶ Play</button>
+  <button id="reset">Restore</button>
+  <output id="clock" aria-live="off"></output>
+ </div>
+</header>
+<main>
+ <!-- instruments -->
+ <section class="ink">
+  <h1>When do they meet?</h1>
+  <p id="sentence"></p>
+  <svg id="orbit" viewBox="0 0 360 302" role="img" aria-label="One turn per bar. Outer gold dots mark quarter notes. Inner mint marks show the arpeggio."></svg>
+  <p id="pulse">Outer ring · quarter notes &nbsp; / &nbsp; Inner ring · figure</p>
+  <p id="return"></p>
+  <div id="bars" aria-hidden="true"></div>
+  <p id="horizon"></p>
+ </section>
+ <section>
+  <h2>Change one part</h2>
+  <form>
+   <label>Note spacing<select id="grid"><option value="cross">Three in four beats</option><option value="eighth">Even eighths</option><option value="triplet">Triplet eighths</option></select></label>
+   <label>Notes per group<select id="group"><option>3</option><option>4</option><option>5</option><option>7</option></select></label>
+   <label>First note<select id="shift"></select></label>
+   <label>Meter<select id="meter"><option>4/4</option><option>7/8</option></select></label>
+   <label>Quarter notes per minute<select id="tempo"><option>96</option><option selected>120</option><option>135</option></select></label>
+   <label>Figure<select id="sound"><option value="pluck">Gated Afterglow</option><option value="pad">Soft pad</option><option value="off">Clicks alone</option></select></label>
+   <label><input type="checkbox" id="mono"> Mono</label>
+  </form>
+  <p id="message" role="status"></p>
+ </section>
+ <section class="math"><h2>Follow the clock</h2>
+  <p>The low kick marks each bar. The high click keeps counting quarters across the bar line. A diamond marks each new group. Turn the first note to move the pitches around that fixed pattern.</p>
+  <pre id="calc"></pre>
+  <p>Each tick lasts 1/12 of a quarter. Python finds the first tick shared by the group, pulse and bar. It rounds each absolute time once, then subtracts adjacent bar boundaries to size the audio buffers.</p>
+ </section>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

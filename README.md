@@ -45,6 +45,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | First note in | Hear when a streamed note is ready and when the whole phrase can start. | [Event stream](score/stream.md) |
 | Interlock | Give two players the same queue and hear which notes miss their beats. | [Scheduling](score/interlock.md) |
 | Hold the common tones | Keep three notes in place, change the fourth and trace the answer to its source. | [Voicing and retrieval](score/voicing.md) |
+| Crossing point | Turn three notes against four beats and find the next shared downbeat. | [Phase and meter](score/phase.md) |
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
 | Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
 | Motif and order | Audition a melody as a queue or a stack. Follow each note out of the deque. | [Lists and cubes](score/selector.md) · [Python and Java](docs/deques.md) |

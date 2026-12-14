@@ -59,6 +59,7 @@ def page(name, data):
         "stream",
         "interlock",
         "voicing",
+        "phase",
         "studio",
         "seven",
         "rack",

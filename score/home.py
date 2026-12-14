@@ -14,6 +14,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "phase": (
+        "Crossing point",
+        "Turn three notes against four beats and find the next shared downbeat.",
+    ),
     "voicing": (
         "Hold the common tones",
         "Keep three notes in place, change the fourth and trace the answer to its source.",
