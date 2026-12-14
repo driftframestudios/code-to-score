@@ -38,6 +38,8 @@ To share a mix, copy the browser address on a hosted studio or use **Full view**
 
 Select **Loop** to hear edits on each return. Clear it to finish the pass. In Window Seat, switch between a pair of bars and the song. Soundscapes can loop a passage or play through to the closing chord.
 
+**Bring your music into Free Play.** Open the floating record in any of the 26 instruments. Choose **Original, then reply** to keep your sound and timing. Change the eight-step guide to try a different reply. [Return to the instrument or pick up your mix](score/freeplay.md#bring-a-part-from-an-instrument).
+
 [Add the original film soundtracks and pictures](score/tapes.md#add-the-original-recordings-and-artwork) from this same checkout. The studio opens with editable studies even when you skip the recordings.
 
 To build just the song below, run `uv run --locked python -m score window-seat` and open **rehearsals/window-seat.html**. Choose **Play from start** for the whole song or **Play** for the selected two bars.

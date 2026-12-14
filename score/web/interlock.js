@@ -219,4 +219,9 @@
     refresh();
   };
   refresh();
+
+  offerPhrase(() => deck.phrase(
+    "Interlock",
+    [song.policies[policy], ...ids.map((id) => select(id).value), on("band") ? "band" : "solo", on("click") ? "click" : "no click"].join(" · "),
+  ), deck.stop);
 })();

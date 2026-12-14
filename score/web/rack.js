@@ -249,4 +249,10 @@
   };
   window.addEventListener("pagehide", release);
   update();
+
+  offerPhrase(() => player.phrase(
+    "Studio rack · " + song.form[selected][1],
+    monitor + " · " + summary(audition),
+    selected * 2, 2,
+  ), player.stop, () => patternGuides(song, audition).reverse());
 })();

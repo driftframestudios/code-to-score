@@ -402,4 +402,12 @@
   });
   window.addEventListener("pagehide", leave);
   change();
+
+  offerPhrase(
+    () => player.phrase("Hold the common tones", chord.value + " · " + el("mode").textContent),
+    () => {
+      release();
+      player.stop();
+    },
+  );
 })();

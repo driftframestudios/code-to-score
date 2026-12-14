@@ -181,14 +181,14 @@
       );
     return tape.sort((a, b) => a.time - b.time);
   }
-  const duration = () =>
-    value("solo") === "hat" ? Math.max(1, ...events.map((e) => e.time + e.span)) : extent() * beat;
-  function validate() {
-    const unique = new Set(events.map((e) => e.id));
+  const duration = (line = events) =>
+    value("solo") === "hat" ? Math.max(1, ...line.map((e) => e.time + e.span)) : extent() * beat;
+  function validate(line = events) {
+    const unique = new Set(line.map((e) => e.id));
     if (
-      !events.length ||
-      unique.size !== events.length ||
-      events.some(
+      !line.length ||
+      unique.size !== line.length ||
+      line.some(
         (e) =>
           !Object.hasOwn(book.bank, e.key) ||
           ![e.time, e.span, e.attack, e.level, e.pan].every(Number.isFinite) ||
@@ -214,10 +214,10 @@
     return wave;
   }
   /** @param {BaseAudioContext} ctx @param {Bank} bank */
-  function bind(ctx, bank) {
+  function bind(ctx, bank, line = events) {
     /** @type {Map<string,AudioBuffer>} */
     const pool = new Map();
-    return events.map((e) => {
+    return line.map((e) => {
       const key = e.key === "hat" && !shared() ? e.id : e.key;
       const wave = pool.get(key) ?? decode(ctx, bank[e.key]);
       pool.set(key, wave);
@@ -245,6 +245,15 @@
       return node;
     });
   }
+  /** @param {EventSpec[]} line */
+  function mixContext(line) {
+    return new OfflineAudioContext(2, Math.round(duration(line) * book.rate), book.rate);
+  }
+  /** @param {OfflineAudioContext} offline @param {VoiceSpec[]} voices */
+  function bounce(offline, voices) {
+    connect(offline, offline.destination, 0, voices);
+    return offline.startRendering();
+  }
   /** @param {number} ticket */
   async function prepare(ticket) {
     const ctx = (device ??= new AudioContext({ sampleRate: book.rate }));
@@ -269,9 +278,7 @@
     storage();
     if (value("backend") === "offline") {
       status("Rendering the stereo mix…", true);
-      const offline = new OfflineAudioContext(2, Math.round(duration() * book.rate), book.rate);
-      connect(offline, offline.destination, 0, prepared);
-      const mix = await offline.startRendering();
+      const mix = await bounce(mixContext(events), prepared);
       if (ticket === revision) rendered = mix;
     }
   }
@@ -776,5 +783,39 @@
     Array.from(bins, (v, i) => "M" + i + " " + (29 - v * 27) + "v" + v * 54).join(""),
   );
   write("code", book.code);
+  registerTake(async () => {
+    if (el("rack").hidden) throw Error("Open the rack to bring a take.");
+    if (cloud() && !organ) throw Error("Audition Cloud organ and finish decoding, or choose Reed keys.");
+    const snapshot = revision;
+    const line = compile();
+    validate(line);
+    const ctx = mixContext(line);
+    const bank = cloud() ? { ...book.bank, ...organ } : book.bank;
+    const wave = await bounce(ctx, bind(ctx, bank, line));
+    if (revision !== snapshot) throw Error("The patch changed. Open the record again.");
+    const settings = ["120 BPM"];
+    if (value("solo") !== "hat")
+      settings.push(
+        select("instrument").selectedOptions[0].text,
+        value("style"),
+        value("layout"),
+        cut ? "Delay → Gate" : "Gate → Delay",
+        "Pickup " + value("velocity"),
+      );
+    if (value("solo") !== "reply")
+      settings.push("Hat gain/pan/decay " + hats.map((h) => [h.gain, h.pan, h.decay].join("/")).join(" "));
+    return [
+      {
+        label: "Double Take · " + select("solo").selectedOptions[0].text,
+        settings: settings.join(" · "),
+        rate: book.rate,
+        left: wave.getChannelData(0),
+        right: wave.getChannelData(1),
+        attacks: line
+          .filter((hit) => hit.level > 0 && !hit.id.includes("·"))
+          .map((hit) => Math.round(hit.time * book.rate)),
+      },
+    ];
+  }, leave);
   refresh();
 })();

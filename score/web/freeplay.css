@@ -63,7 +63,7 @@ form { flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 #call-panel { background: var(--coral); }
 #answer-panel { background: var(--mint); }
-h2 span { font: 600 15px var(--mono); color: var(--gold); letter-spacing: normal; }
+#track span { font: 600 15px var(--mono); color: var(--gold); letter-spacing: normal; }
 section label { gap: 7px; font-size: 16px; letter-spacing: 0; font-weight: 700; cursor: pointer; }
 section input[type="checkbox"] { margin: 0; width: 20px; height: 20px; }
 .pair label { min-height: 36px; }
@@ -144,3 +144,11 @@ select { width: 100%; }
 }
 #mix-link {color:var(--mint);min-height:38px;display:flex;align-items:center;font-weight:700}
 .embedded #mix-link {display:none}
+.in-room .quick-record,.in-room header .bar a.brand,.in-room #mix-link,.in-room .intro,.in-room #setup {display:none}
+#take-panel {background:var(--ink);color:var(--paper);border:2px solid var(--mint)}
+#take-panel h2 {color:var(--mint);line-height:1.2}
+#take-panel.sounding {border-color:var(--gold)}
+#take-panel.sounding h2 {color:var(--gold)}
+#take-panel p,#take-settings {display:block;margin-block:6px;line-height:1.45}
+#take-panel [hidden],#take-panel[hidden] {display:none}
+#take-replay {background:var(--gold);color:var(--ink)}

@@ -397,4 +397,11 @@
     return key;
   });
   load(0);
+
+  offerPhrase(() => deck.phrase(
+    tape.title + (first === last ? " · bar " + (first + 1) : ` · bars ${first + 1}–${last + 1}`),
+    [plain ? "Plain answer" : tape.palette, input("mix").value,
+      (tape.pulse === 3 ? "Dotted quarter" : "Quarter") + " = " + tape.bpm].join(" · "),
+    first, last - first + 1,
+  ), () => deck.stop());
 })();

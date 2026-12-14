@@ -16,6 +16,7 @@ async function rehearse(engine) {
   let release;
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    if (req.url.startsWith("/freeplay.html?")) return res.end(readFileSync("rehearsals/freeplay.html"));
     if (req.url !== "/rack" && req.url !== "/patterns" && req.url !== "/selector") return res.end("Another page");
     const file = readFileSync("rehearsals" + req.url + ".html");
     // Pause in the embedded score after the controls have arrived.
@@ -91,6 +92,12 @@ async function rehearse(engine) {
     await page.mouse.up();
     assert.equal(await motif.getAttribute("aria-label"), "Turn motif, Rise");
     await motif.click();
+    assert.equal(await motif.getAttribute("aria-label"), "Turn motif, Tide");
+    await page.locator(".quick-record > button").click();
+    await page.locator("#start-mix").click();
+    const mix = page.frameLocator("#mix-room iframe");
+    await mix.locator("#take-replay").waitFor();
+    await page.locator("#mix-room > button").click();
     assert.equal(await motif.getAttribute("aria-label"), "Turn motif, Tide");
     assert.deepEqual(errors, []);
   } finally {

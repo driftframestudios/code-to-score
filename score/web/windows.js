@@ -309,4 +309,9 @@
     apply(initial);
   };
   apply(initial);
+
+  offerPhrase(() => deck.phrase(
+    "Tape windows",
+    `Start ${selection.start} · ${all[selection.start]}` + (backing ? " · full mix" : " · solo"),
+  ), deck.stop);
 })();

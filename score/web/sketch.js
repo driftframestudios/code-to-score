@@ -469,4 +469,17 @@
     if (active) player.draw(paint);
   }
   display();
+
+  // The editing range controls the next change. Playback keeps all eight bars.
+  offerPhrase(() => {
+    if (!mix.events.some((hits) => hits.length))
+      throw Error("Write a preview or add notes to the arrangement first.");
+    return player.phrase("Write a piece · bars 1–8", mix.title + (dry ? " · dry" : " · with echo"));
+  }, player.stop, () => {
+    const rows = (preview ? draft : kept).rows;
+    return [track, ...parts.map((_, i) => i).filter((i) => i !== track)].map((i) => ({
+      label: parts[i] + " · bar " + (bar + 1),
+      steps: rows[i][bar].slots.slice(),
+    }));
+  });
 })();

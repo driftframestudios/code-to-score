@@ -128,4 +128,10 @@
   };
   source.value = String(song.baseline);
   compare("fixed");
+
+  offerPhrase(() => player.phrase(
+    "Where did the plucks go?",
+    (take.source ? "Source bar " + take.source : "Original") +
+      " · " + take.pattern.branch + (solo ? " · plucks only" : " · full mix"),
+  ), player.stop, () => [{ label: "Plucks", steps: take.heard.slice() }]);
 })();

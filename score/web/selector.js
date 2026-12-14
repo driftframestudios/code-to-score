@@ -315,4 +315,12 @@
   };
   el("next").onclick = () => single((last + 1) % pads.length);
   paint();
+
+  offerPhrase(
+    () => deck.phrase("Which end plays first?", selected.phrase + " · " + selected.order),
+    () => {
+      tap.pause();
+      deck.stop();
+    },
+  );
 })();

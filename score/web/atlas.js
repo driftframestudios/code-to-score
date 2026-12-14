@@ -226,4 +226,9 @@
   el("source").replaceChildren(...original.notes.map(pad));
   setup();
   new ResizeObserver(lines).observe(el("map"));
+
+  offerPhrase(() => {
+    if (active.blocked) throw Error(silence());
+    return deck.phrase("Note Atlas", [active.label, tone.selectedOptions[0].text, mix.selectedOptions[0].text].join(" · "));
+  }, deck.stop);
 })();

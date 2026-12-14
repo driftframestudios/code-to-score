@@ -4,6 +4,18 @@ Build a call and hear a second part answer it over eight bars of chords, bass an
 
 From the [repository root](../README.md), run `python -m score.freeplay` and open the printed address. Keep `freeplay-bank.js` beside `freeplay.html`. **Play** loads the instruments on the first press. **Pause** holds the position, **Stop** returns to bar one and **Loop** repeats the 16-second arrangement.
 
+## Bring a part from an instrument
+
+Open the studio and choose an instrument. Make a change you can hear, then open the floating record. The part label names the passage you’ll bring. A long tape supplies the selected passage, up to 30 seconds. If you start with a blank score, add a note first.
+
+- **Original, then reply** plays the selected passage at its own speed before the eight-bar arrangement. Both channels keep the note order, chords, effects and instrument settings. Edit the original in its instrument.
+- **Rhythm only** uses the guide at 120 BPM. The new arrangement supplies the pitches and instruments. **Tap by ear** lets you start with an empty guide.
+- The eight pads mark where the reply can play. Choose a guide source where available. Otherwise the guide groups attacks into eight equal intervals. If all eight sound, it starts with alternate steps so the reply has room.
+
+Choose **Open in Free Play**, then **Play**. The first reply uses rules. You choose whether to ask AI for a different arrangement. The original audio stays in this tab.
+
+**Back to instrument** pauses Free Play. Open the record again and choose **Return to my mix** to continue, or **Replace mix in Free Play** to bring a fresh take. Each instrument remembers the last 32 guide drafts while the page stays open. Reloading clears the takes and drafts. A shared arrangement link carries settings for the new music only.
+
 ## Hear the gaps
 
 1. Turn off **Chords**, **Bass** and **Drums**. Tap the numbered steps to write your call. Each step lasts an eighth note. Leave at least one step for the answer.

@@ -18,7 +18,12 @@ type Score = {
   gains: Record<Voice, Hit[]>;
   rules: Record<Branch, { body: string; outcomes: Voice[][] }>;
 };
-type Take = { bar: number; patch: Patch; solo: boolean; dry: boolean };
+type StudioPart = {
+  label: string; settings: string; rate: number; left: Float32Array; right: Float32Array;
+  attacks: number[]; palette?: string;
+  guides?: { label: string; steps: number[] }[];
+};
+type Take = { original?: StudioPart; bar: number; patch: Patch; solo: boolean; dry: boolean };
 type Prepared = { take: Take; audio: AudioBuffer };
 type Cue = Prepared & {
   at: number;

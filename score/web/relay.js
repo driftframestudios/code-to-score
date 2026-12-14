@@ -232,4 +232,9 @@
     refresh();
   };
   refresh();
+
+  offerPhrase(() => deck.phrase(
+    "Who plays next?",
+    [mode, mix.name, solo ? "Solo replies" : "Full mix"].join(" · "),
+  ), deck.stop);
 })();

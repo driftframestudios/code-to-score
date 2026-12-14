@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       # The first edit exercises Rack, Pattern studio and Lists and cubes.
+      - "score/web/handoff.*"
+      - "score/web/freeplay.*"
       - "score/web/rack.*"
       - "score/web/patterns.*"
       - "score/web/selector.*"
@@ -52,6 +54,13 @@ jobs:
           python -m score.patterns
           python -m score.rack
           python -m score.selector
+          python -m score.freeplay
+          python - <<'PY'
+          from pathlib import Path
+          from score.export import link_home
+          path = Path("rehearsals/selector.html")
+          path.write_bytes(link_home(path.read_bytes()))
+          PY
       - name: Install Chromium and WebKit
         run: |
           npm install --prefix rehearsals --ignore-scripts --no-audit --no-fund playwright@1.62.1

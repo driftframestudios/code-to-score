@@ -52,7 +52,14 @@
     dry: false,
     patch: { guitar: [], plucks: [], branch: "if", attack: 0, level: 0 },
   };
-  const backing = mix(baseline, baseline);
+  const bedGain = Math.fround(0.67), keyGain = Math.fround(0.28);
+  /** @type {number[]} */
+  const backingAttacks = [];
+  const backing = mix(baseline, baseline, backingAttacks);
+
+  /** @param {number[]} times @param {boolean} cancelAfterTwo */
+  const plannedCutoff = (times, cancelAfterTwo) =>
+    cancelAfterTwo && times.length > 2 ? times[1] + song.lead : Infinity;
 
   /** @param {string} tag @param {string} value */
   function text(tag, value) {
@@ -201,7 +208,7 @@
     if (muted) return;
     const attacks = accepted?.attacks ?? run[player];
     const notes = accepted?.pitches ?? run.notes;
-    if (!accepted && activeAuto && attacks.length > 2) cutoff = attacks[1] + song.lead;
+    cutoff = plannedCutoff(attacks, !accepted && activeAuto);
     // The backing loops on the audio clock. Leave the first beat free to
     // admit changes without moving an attack that has already been heard.
     if (ctx.currentTime - origin > (song.beat - song.lead) / 1000) {
@@ -209,7 +216,7 @@
       return;
     }
     const gain = ctx.createGain();
-    gain.gain.value = 0.28;
+    gain.gain.value = keyGain;
     gain.connect(ctx.destination);
     keys = attacks.map((ms, i) => {
       const wave = sample(String(notes[i]));
@@ -268,7 +275,7 @@
       bed = ctx.createBufferSource();
       bed.buffer = track;
       const bus = ctx.createGain();
-      bus.gain.value = 0.67;
+      bus.gain.value = bedGain;
       bed.connect(bus).connect(ctx.destination);
       bed.onended = () => {
         if (turn !== id) return;
@@ -360,4 +367,33 @@
     .querySelector(".beats .rail")
     ?.append(...Array.from({ length: 8 }, (_, i) => text("b", String((i % 4) + 1))));
   reset("Stream selected. Press Play.");
+
+  // The live keys join the stereo bus after saturation, on the same beat clock.
+  offerPhrase(() => {
+    const chosen = song.takes[trace.value];
+    const times = accepted?.attacks ?? chosen[selected];
+    const pitches = accepted?.pitches ?? chosen.notes;
+    const until = muted && !queued ? cutoff : plannedCutoff(times, !accepted && auto.checked);
+    const left = backing.left.map((x) => x * bedGain);
+    const right = backing.right.map((x) => x * bedGain);
+    const attacks = backingAttacks.slice();
+    times.forEach((ms, i) => {
+      if (ms > until) return;
+      const frame = Math.round(ms * song.rate / 1000);
+      const wave = sample(String(pitches[i]));
+      attacks.push(frame);
+      for (let j = 0; j < wave.length && frame + j < left.length; j++) {
+        const key = Math.fround(wave[j] * keyGain);
+        left[frame + j] += key;
+        right[frame + j] += key;
+      }
+    });
+    const status = accepted ? "Kept" : until < Infinity ? "Cancelled preview" :
+      times.length ? "Preview" : "Deadline missed";
+    return {
+      label: "First note in",
+      settings: [trace.value, selected, status].join(" · "),
+      rate: song.rate, left, right, attacks,
+    };
+  }, leave);
 })();

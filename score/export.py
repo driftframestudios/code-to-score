@@ -73,6 +73,9 @@ def page(name, data):
         player = (WEB / "proposals.js").read_text(encoding="utf8")
         waiting = (WEB / "ai-wait.js").read_text(encoding="utf8")
         script = f"{waiting}\n{player}\n{script}"
+    if name not in ("home", "tour", "freeplay"):
+        style += "\n" + (WEB / "handoff.css").read_text(encoding="utf8")
+        script = (WEB / "handoff.js").read_text(encoding="utf8") + "\n" + script
     if name in ("home", "freeplay"):
         script = (WEB / "links.js").read_text(encoding="utf8") + "\n" + script
     if name == "home":

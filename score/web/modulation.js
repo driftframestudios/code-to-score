@@ -191,7 +191,12 @@
         right[k] += r * wave[i];
       }
     }
-    for (const hit of parts(groove, kit)) add(hit.ms, sample(hit.key), hit.level, hit.pan);
+    const attacks = [];
+    for (const hit of parts(groove, kit)) {
+      add(hit.ms, sample(hit.key), hit.level, hit.pan);
+      // Echo adds three delayed rim returns after the written hit.
+      if (hit.key !== "rim" || hit.ms === groove.slots * 500 - 250) attacks.push(frames(hit.ms));
+    }
 
     const table = pulse(patch.width),
       smoothing = Number(input("smooth").value);
@@ -225,6 +230,7 @@
             y += pole[i] * (x - y);
             wave[i] = y * gains[i];
           }
+          attacks.push(frames(at));
           add(at, wave, gain, pan);
           if (patch.send) add(at + 375, wave, (gain * patch.send) / 100, -pan);
         });
@@ -236,7 +242,7 @@
       left[i] = mono ? (l + r) / 2 : l;
       right[i] = mono ? (l + r) / 2 : r;
     }
-    return { left, right };
+    return { left, right, attacks: attacks.sort((a, b) => a - b) };
   }
 
   /** @param {string} id @param {(x:number)=>number} y @param {number} selected */
@@ -302,7 +308,7 @@
   let context;
   /** @type {{node:AudioBufferSourceNode, volume:GainNode, start:number, span:number}|undefined} */
   let live;
-  /** @type {{left:Wave, right:Wave}} */
+  /** @type {ReturnType<typeof render>} */
   let audio;
   let frame = 0,
     attempt = 0,
@@ -442,6 +448,8 @@
     return Number(n.toFixed(2)) + " " + units[mapped.value];
   }
   function redraw() {
+    clearTimeout(queued);
+    queued = 0;
     const depth = queue.length;
     const target = mapped.value,
       values = curve();
@@ -551,7 +559,7 @@
         queued = window.setTimeout(redraw, 55);
       }),
   );
-  document.querySelectorAll("select").forEach((control) => (control.onchange = redraw));
+  for (const control of [mapped, palette, feel, transition, seed, gate]) control.onchange = redraw;
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
   });
@@ -562,6 +570,34 @@
       void context.close();
     }
   });
+  registerTake(() => {
+    if (queued) redraw();
+    const mode = active("solo") ? "Pad" : active("lead") ? "Lead" : "Mix";
+    const adsr = [amplitude(), filter()].map((env) =>
+      [env.attack, env.decay, env.sustain, env.release].join("/"),
+    );
+    const shape = [
+      feel.value,
+      palette.value,
+      transition.value + " " + seed.value,
+      "Queue " + queue.length + " → " + names[mapped.value] + " " + format(curve()[queue.length]),
+      "Smoothing " + input("smooth").value + " ms",
+      gate.selectedOptions[0].text,
+      "Amplitude and filter ADSR " + adsr.join(" · "),
+      active("mono") ? "Mono" : "Stereo",
+    ];
+    return [
+      {
+        label: "Signal rack · " + mode + " · two bars",
+        settings: shape.join(" · "),
+        rate,
+        left: audio.left.slice(),
+        right: audio.right.slice(),
+        attacks: [...audio.attacks],
+        ...(palette.value === "Dub" ? {} : { palette: palette.value }),
+      },
+    ];
+  }, stop);
   redraw();
   write("status", "Press Play. Add an item and listen for a brighter chord.");
 })();
