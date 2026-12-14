@@ -103,14 +103,16 @@
   }
   /** @type {Part|undefined} */
   let announced;
+  let ending = false;
   function paint() {
-    const { bar, progress, take, upcoming } = deck.position();
+    const { bar, progress, take, upcoming, finalBar } = deck.position();
     const part = /** @type {Part} */ (take.patch);
     if (shown !== part || bar !== shownBar) plot(part, bar);
     const slot = Math.floor(progress * part.steps);
     const boundary = slot === part.steps - 1;
     const following = boundary ? /** @type {Part} */ (upcoming?.patch ?? draft) : part;
-    if (cursor !== slot || announced !== following) {
+    if (cursor !== slot || announced !== following || ending !== (boundary && finalBar)) {
+      ending = boundary && finalBar;
       announced = following;
       const columns = el("roll").children;
       columns[cursor]?.classList.remove("active");
@@ -124,7 +126,7 @@
         ? "0 + 1 + 2 + 3 · together"
         : (pitch === null ? "Rest" : `[${i}] → ${name(pitch)} · MIDI ${pitch}`) +
           "   →   " +
-          (following.held ? "together" : next === null ? "rest" : "next [" + next + "]");
+          (ending ? "end" : following.held ? "together" : next === null ? "rest" : "next [" + next + "]");
     }
     if (part !== draft) el("status").textContent = "Change queued for the next available bar.";
     else if (deck.playing())

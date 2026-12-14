@@ -20,6 +20,8 @@ uv run --locked python -m score.home
 
 Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**. Compare two answers to the same musical request, or choose **All instruments** to go straight to a song. The players run offline. Keep the folder together when you move it. The Python guides and service blueprint live alongside it in the checkout.
 
+Select **Loop** to hear edits on each return. Clear it to finish the pass. In Window Seat, switch between a pair of bars and the song. Soundscapes can loop a passage or play through to the closing chord.
+
 [Add the original film soundtracks and pictures](score/tapes.md#add-the-original-recordings-and-artwork) from this same checkout. The studio opens with editable studies even when you skip the recordings.
 
 To build just the song below, run `uv run --locked python -m score window-seat` and open **rehearsals/window-seat.html**. Choose **Play from start** for the whole song or **Play** for the selected two bars.

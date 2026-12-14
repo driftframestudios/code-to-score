@@ -55,8 +55,16 @@
   let organ;
   /** @type {AbortController|undefined} */
   let pending;
-  /** @type {{nodes:AudioBufferSourceNode[],start:number,end:number,output:GainNode}|undefined} */
+  /** @typedef {{voices:VoiceSpec[],mix?:AudioBuffer,span:number,version:number}} Tape */
+  /** @typedef {{nodes:AudioBufferSourceNode[],start:number,end:number,output:GainNode,tape:Tape}} Pass */
+  /** @type {Pass|undefined} */
   let playing;
+  /** @type {Pass|undefined} */
+  let next;
+  /** @type {Tape|undefined} */
+  let ready;
+  let clock = 0;
+  const loop = /** @type {HTMLInputElement} */ (el("loop"));
 
   // Proxy. Request the companion instrument only on Prepare, even on file URLs.
   /** @param {AbortSignal} signal @returns {Promise<Bank>} */
@@ -216,9 +224,9 @@
   }
 
   // Bridge. Both renderers receive exactly the same identities and envelopes.
-  /** @param {BaseAudioContext} ctx @param {AudioNode} output @param {number} at */
-  function connect(ctx, output, at) {
-    return prepared.map((v) => {
+  /** @param {BaseAudioContext} ctx @param {AudioNode} output @param {number} at @param {VoiceSpec[]} voices */
+  function connect(ctx, output, at, voices) {
+    return voices.map((v) => {
       const node = ctx.createBufferSource(),
         env = ctx.createGain(),
         pan = ctx.createStereoPanner();
@@ -254,59 +262,110 @@
     if (value("backend") === "offline") {
       status("Rendering the stereo mix…");
       const offline = new OfflineAudioContext(2, Math.round(duration() * book.rate), book.rate);
-      connect(offline, offline.destination, 0);
+      connect(offline, offline.destination, 0, prepared);
       const mix = await offline.startRendering();
       if (ticket === revision) rendered = mix;
     }
   }
-  function schedule() {
-    const ctx = device;
-    if (!ctx || ctx.state !== "running") throw Error("Check audio access and audition again.");
-    const at = ctx.currentTime + 0.065;
+  /** @param {AudioContext} ctx @param {Tape} tape @param {number} at */
+  function cue(ctx, tape, at) {
     const output = ctx.createGain();
     const nodes = [];
-    if (rendered) {
+    if (tape.mix) {
       const node = ctx.createBufferSource();
-      node.buffer = rendered;
+      node.buffer = tape.mix;
       node.connect(output);
       node.start(at);
       nodes.push(node);
-    } else nodes.push(...connect(ctx, output, at));
+    } else nodes.push(...connect(ctx, output, at, tape.voices));
     if (ctx.currentTime >= at) {
       for (const source of nodes) source.stop();
       throw Error("The live entrance was late. Try Offline mix.");
     }
     output.connect(ctx.destination);
-    playing = { nodes, start: at, end: at + duration(), output };
+    return { nodes, start: at, end: at + tape.span, output, tape };
+  }
+  /** @param {Pass} pass */
+  function retire(pass) {
+    pass.output.disconnect();
+    pass.nodes.forEach((n) => n.stop());
+  }
+  function report() {
+    if (!playing || busy) return;
+    if (!loop.checked) status("Playing once. Turn on Loop to repeat.");
+    else if (playing.tape !== ready)
+      status("The rack shows your edit. Listen for it on the next available pass.");
+    else status("Looping Double Take. Edit the rack to change the next pass.");
+  }
+  // The timer prepares audio ahead of time. The device owns the exact boundary.
+  function advance() {
+    if (!playing || !device) return;
+    if (device.state !== "running") {
+      stop();
+      status("Audio paused. Audition again when ready.");
+      return;
+    }
+    const now = device.currentTime;
+    if (next && now >= next.start) {
+      playing.output.disconnect();
+      playing = next;
+      next = undefined;
+      report();
+    }
+    if (!loop.checked) {
+      if (next) retire(next);
+      next = undefined;
+      return;
+    }
+    const lead = playing.end - now;
+    const tape = ready ?? playing.tape;
+    if (lead > 0.4 || (next && (next.tape === tape || lead < 0.07))) return;
+    try {
+      const queued = cue(device, tape, playing.end);
+      if (next) retire(next);
+      next = queued;
+    } catch {
+      stop();
+      status("The next pass was late. Audition again to restart.");
+    }
+  }
+  function schedule() {
+    const ctx = device;
+    if (!ctx || ctx.state !== "running") throw Error("Check audio access and audition again.");
+    ready = { voices: prepared, mix: rendered, span: duration(), version: revision };
+    if (playing) return;
+    playing = cue(ctx, ready, ctx.currentTime + 0.065);
+    clock = window.setInterval(advance, 50);
     document.body.classList.add("playing");
     paint();
   }
-
-  function stop() {
+  function withdraw() {
     ++revision;
     busy = false;
     pending?.abort();
     pending = undefined;
-    if (playing) {
-      const { nodes, output } = playing;
-      output.disconnect();
-      nodes.forEach((n) => n.stop());
-      playing = undefined;
-    }
-    cancelAnimationFrame(frame);
-    document.body.classList.remove("playing");
+    ready = undefined;
     prepared = [];
     events = [];
     rendered = undefined;
     step = 0;
     log = "";
+  }
+  function stop() {
+    withdraw();
+    clearInterval(clock);
+    if (playing) retire(playing);
+    if (next) retire(next);
+    playing = next = undefined;
+    cancelAnimationFrame(frame);
+    document.body.classList.remove("playing");
     write("clock", "0.00 s");
     refresh();
   }
   /** @param {boolean} all */
   async function run(all) {
-    if (busy || playing || el("rack").hidden) return;
-    if (all) stop();
+    if (busy || (playing && !all) || el("rack").hidden) return;
+    if (all && !playing) stop();
     const ticket = revision;
     busy = true;
     controls();
@@ -331,11 +390,7 @@
         log += (log ? " → " : "") + detail;
         step++;
         write("log", log);
-        status(
-          playing
-            ? "Playing Double Take · " + value("backend") + " · " + value("solo")
-            : detail + ". Continue below or press Audition.",
-        );
+        if (!playing) status(detail + ". Continue below or press Audition.");
       } while (all && step < 4);
     } catch (error) {
       if (ticket !== revision) return;
@@ -344,6 +399,8 @@
     } finally {
       if (ticket === revision) {
         busy = false;
+        if (playing) advance();
+        report();
         controls();
         storage();
       }
@@ -353,7 +410,7 @@
     button("audition").disabled = busy || !!playing;
     button("stop").disabled = !busy && !playing && !step;
     stages.forEach((name, i) => {
-      button(name).disabled = busy || i !== step;
+      button(name).disabled = busy || !!playing || i !== step;
       button(name).setAttribute("aria-current", i === step ? "step" : "false");
     });
     write("log", log || "Ready to compile.");
@@ -451,22 +508,31 @@
   }
   function paint() {
     if (!playing || !device) return;
-    const time = Math.max(0, device.currentTime - playing.start);
     if (device.currentTime >= playing.end) {
-      playing.output.disconnect();
-      playing = undefined;
-      document.body.classList.remove("playing");
-      step = 0;
-      write("clock", duration().toFixed(2) + " s");
-      status("Take finished. Change a connection or audition again.");
-      cursors(time);
-      controls();
-      return;
+      if (!loop.checked && !next) {
+        clearInterval(clock);
+        playing.output.disconnect();
+        write("clock", playing.tape.span.toFixed(2) + " s");
+        playing = ready = undefined;
+        document.body.classList.remove("playing");
+        step = 0;
+        status("Take finished. Change a connection or audition again.");
+        cursors(-1);
+        controls();
+        return;
+      }
+      advance();
+      if (!playing) return;
     }
-    cursors(time);
-    write("clock", time.toFixed(2) + " s");
-    const from = value("solo") === "hat" ? 2.5 : 0;
-    el("needle").style.left = (100 * (time / beat + from)) / extent() + "%";
+    const elapsed = Math.max(0, device.currentTime - playing.start);
+    write("clock", elapsed.toFixed(2) + " s");
+    const current = playing.tape.version === revision;
+    el("needle").hidden = !current;
+    if (current) {
+      cursors(elapsed);
+      const from = value("solo") === "hat" ? 2.5 : 0;
+      el("needle").style.left = (100 * (elapsed / beat + from)) / extent() + "%";
+    }
     frame = requestAnimationFrame(paint);
   }
   function extent() {
@@ -605,6 +671,12 @@
     controls();
   }
   function change() {
+    if (playing && loop.checked) {
+      withdraw();
+      refresh();
+      void run(true);
+      return;
+    }
     stop();
     status(
       value("solo") === "hat"
@@ -633,6 +705,16 @@
     stop();
     status("Original tape restored.");
   };
+  loop.onchange = () => {
+    if (loop.checked && playing && !busy && !ready) return change();
+    if (!loop.checked && playing && busy) {
+      withdraw();
+      storage();
+    }
+    advance();
+    report();
+    controls();
+  };
   button("audition").onclick = () => void run(true);
   stages.forEach((id) => (button(id).onclick = () => void run(false)));
   button("stop").onclick = () => {
@@ -647,6 +729,7 @@
     el("rack").hidden = true;
     button("close").hidden = true;
     button("open").hidden = false;
+    loop.disabled = true;
     button("audition").disabled = true;
     status("Rack closed. The next audition needs a fresh start.");
     button("open").focus();
@@ -655,6 +738,7 @@
   button("open").onclick = () => {
     el("rack").hidden = false;
     button("close").hidden = false;
+    loop.disabled = false;
     button("open").hidden = true;
     status("Ready. Audition to play this patch.");
     refresh();

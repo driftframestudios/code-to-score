@@ -117,7 +117,7 @@
     });
     const patch = /** @type {Patch} */ ({ attack: 0, level: 0, branch: "if", plucks: [], guitar: [] });
     deck = transport(
-      { ...song, bars: rows },
+      { ...song, bars: rows, returnBars: chart.returnBars },
       (bar) => ({ bar, patch, solo: false, dry: false }),
       (bar, direction) => (bar + rows.length + direction) % rows.length,
       (playing, message) => {

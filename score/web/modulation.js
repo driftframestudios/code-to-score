@@ -323,6 +323,10 @@
     live.node.stop(at + 0.035);
     live = undefined;
   }
+  const repeat = /** @type {HTMLInputElement} */ (get("repeat-pass"));
+  repeat.onchange = () => {
+    if (live) live.node.loop = repeat.checked;
+  };
   function replace() {
     if (!context) return;
     const buffer = context.createBuffer(2, audio.left.length, rate);
@@ -331,7 +335,15 @@
     const node = context.createBufferSource(),
       volume = context.createGain();
     node.buffer = buffer;
-    node.loop = true;
+    node.loop = repeat.checked;
+    node.onended = () => {
+      node.disconnect();
+      volume.disconnect();
+      if (live?.node === node) {
+        live = undefined;
+        stop();
+      }
+    };
     node.connect(volume);
     volume.connect(context.destination);
     const at = context.currentTime + 0.008;

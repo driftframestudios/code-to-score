@@ -8,7 +8,7 @@ From the repository root, run the command and open the printed address.
 uv run --locked python -m score.queue_study
 ```
 
-Press **Play** to hear every take in sequence. Select a take to jump to its first beat. Tap a beat to pause there. The boxes show the notes still available after that beat. The circle shows what played.
+Press **Play** to hear every take in sequence. Check **Loop** to return from Priority to Wait and repeat the whole sequence. **Replay take** starts the selected take again. Select a take to jump to its first beat. Tap a beat to pause there. The boxes show the notes still available after that beat. The circle shows what played.
 
 ## Follow C♯
 

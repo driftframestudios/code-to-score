@@ -8,7 +8,9 @@ uv run --locked python -m score.patchbay
 
 Keep `rehearsals/patchbay.html` and `rehearsals/patchbay-cloud.js` together. The second file holds the optional Cloud organ. Both work offline. Rebuilding replaces both files.
 
-Press **Audition**. A pickup leads into a four-beat call. Two replies follow, then the whole phrase plays again. The playhead follows the audio clock. Changing the patch stops the take. Press **Audition** to hear the new version from the same start. **Restore original** resets the choices.
+Press **Audition**. A pickup leads into a four-beat call. Two replies follow, then the whole phrase plays again. The playhead follows the audio clock. In single-pass mode, changing the patch stops the take. Press **Audition** to hear the new version from the same start.
+
+Select **Loop** to repeat the tape. Try **Hat roll** and pan a hit while it plays. The rack shows the new setting immediately. The playhead returns when the edit enters on the next available pass. While an instrument loads, the current sound keeps repeating. Clear **Loop** to finish this pass, or use **Stop** to end playback immediately. **Restore original** stops the tape and resets the patch.
 
 ## Which order cuts the tail?
 

@@ -18,7 +18,8 @@
     example: select("example"),
   };
   const link = input("link"),
-    clock = input("clock");
+    clock = input("clock"),
+    loop = input("loop");
   const descriptions = {
     Preset: "A name looks up a factory. A fixed sound can use this table alone.",
     "Factory Method": "The same phrase asks each channel for its lead. ReelChannel changes one method.",
@@ -55,10 +56,14 @@
   const samples = new Map();
   /** @type {Set<AudioBufferSourceNode>} */
   const sources = new Set();
-  let ticket = 0,
+  let disposed = false,
+    timer = 0,
+    ticket = 0,
     frame = 0;
   function stop() {
     ++ticket;
+    clearInterval(timer);
+    loop.onchange = report;
     cancelAnimationFrame(frame);
     for (const s of sources) {
       s.stop();
@@ -86,11 +91,15 @@
   }
   /** @param {Project[]} targets */
   async function play(targets) {
+    if (disposed || document.hidden) return;
     stop();
     const run = ticket;
     el("stop").toggleAttribute("disabled", false);
     try {
       const ctx = (context ??= new AudioContext({ sampleRate: book.rate }));
+      ctx.onstatechange = () => {
+        if (run === ticket && sources.size && ctx.state !== "running") stop();
+      };
       await ctx.resume();
       if (run !== ticket) return;
       if (document.hidden) {
@@ -99,9 +108,9 @@
       }
       if (ctx.state !== "running") throw Error();
       const start = ctx.currentTime + 0.045;
-      /** @type {{step:number,row:{notes:HTMLElement[]}}[]} */
-      const times = [];
-      for (const project of targets) {
+      /** @param {Project} project @param {number} start */
+      function queue(project, start) {
+        const notes = [];
         const { patch } = project;
         const step = 30 / project.clock.tempo;
         for (const [i, note] of book.pitches.entries()) {
@@ -118,6 +127,7 @@
             source.connect(gain);
             gain.connect(ctx.destination);
             sources.add(source);
+            notes.push(source);
             source.onended = () => {
               source.disconnect();
               gain.disconnect();
@@ -126,11 +136,51 @@
             source.start(at);
           }
         }
-        times.push({ step, row: rows[project === a ? 0 : 1] });
+        return { start, step, notes, end: start + book.pitches.length * step };
       }
+      // Each studio owns its return time. Sample the next patch once, just
+      // before its downbeat, so the earlier notes can finish ringing.
+      const times = targets.map((project) => ({
+        project,
+        row: rows[project === a ? 0 : 1],
+        passes: [queue(project, start)],
+      }));
+      function schedule() {
+        if (run !== ticket || !loop.checked) return;
+        for (const { project, passes } of times) {
+          const { end } = passes[passes.length - 1];
+          if (end - ctx.currentTime > 0.09) continue;
+          // Enabling Loop during a final release can find the last downbeat
+          // already past. Restart only that studio and keep its partner on time.
+          const next = end <= ctx.currentTime ? ctx.currentTime + 0.045 : end;
+          if (passes.length > 1) passes.shift();
+          passes.push(queue(project, next));
+        }
+      }
+      timer = window.setInterval(schedule, 25);
+      loop.onchange = () => {
+        report();
+        if (loop.checked) return schedule();
+        const now = ctx.currentTime;
+        // Cancel only an upcoming pass. An earlier studio may still have
+        // ringing notes even after its partner has crossed the downbeat.
+        for (const { passes } of times) {
+          const next = passes[1];
+          if (!next || next.start <= now) continue;
+          passes.pop();
+          for (const source of next.notes) {
+            sources.delete(source);
+            source.stop();
+            source.disconnect();
+          }
+        }
+        if (!sources.size) stop();
+      };
       function draw() {
         if (run !== ticket) return;
-        for (const { step, row } of times) {
+        for (const { passes, row } of times) {
+          while (passes.length > 1 && passes[1].start <= ctx.currentTime) passes.shift();
+          const { start, step } = passes[0];
           const active = Math.floor((ctx.currentTime - start) / step);
           row.notes.forEach((cell, i) => cell.classList.toggle("active", active === i));
         }
@@ -181,7 +231,7 @@
   });
   /** @param {string} topic */
   function refresh(topic) {
-    stop();
+    if (!loop.checked) stop();
     explain(topic);
     for (const {
       project: { patch, clock },
@@ -198,13 +248,18 @@
       tempo.value = String(clock.tempo);
       bpm.textContent = tempo.value + " BPM";
     }
+    report();
+  }
+  function report() {
     const envelopes = a.patch.attack === b.patch.attack ? "One shared envelope" : "Two envelopes";
     el("report").textContent =
       "Two patches · " +
       envelopes +
       " · " +
       (a.clock === b.clock ? "One shared clock" : "Two clocks") +
-      ". Changes apply on the next play.";
+      (loop.checked
+        ? ". Each studio takes edits on its next available pass."
+        : ". Changes apply on the next play.");
   }
   function build() {
     const choice = structuredClone(book.routes[preset.value].stages[stage.selectedIndex]);
@@ -230,6 +285,7 @@
     connectClock();
     refresh("Singleton");
   };
+  loop.onchange = report;
   el("play").onclick = () => void play([a, b]);
   el("stop").onclick = stop;
   el("restoreA").onclick = () => {
@@ -245,7 +301,13 @@
     preset.selectedIndex = replace.selectedIndex = 0;
     refresh("Preset");
   };
-  window.addEventListener("pagehide", stop);
+  window.addEventListener("pagehide", (event) => {
+    stop();
+    if (!event.persisted) {
+      disposed = true;
+      void context?.close();
+    }
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
   });

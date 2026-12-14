@@ -28,7 +28,8 @@
   /** @type {Reel} */
   const reel = JSON.parse(el("data").textContent || "");
   const size = 2 * reel.rate,
-    seek = input("seek");
+    seek = input("seek"),
+    loop = input("loop");
   const parts = new Set(reel.parts);
   const canvas = /** @type {HTMLCanvasElement} */ (el("waves"));
   const pen = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
@@ -142,7 +143,8 @@
 
   /** @type {{ctx:AudioContext, dry:GainNode, wet:GainNode}|undefined} */
   let graph;
-  let position = 0,
+  let stopBar = order.length,
+    position = 0,
     anchor = 0,
     generation = 0,
     playing = false,
@@ -175,8 +177,13 @@
   function now() {
     return graph?.ctx.currentTime ?? 0;
   }
-  function at() {
+  // Schedule against the uninterrupted device clock. Only display and score
+  // lookups wrap when a new pass begins.
+  function elapsed() {
     return playing ? Math.max(position, now() - anchor) : position;
+  }
+  function at() {
+    return elapsed() % duration();
   }
   function blend() {
     if (now() >= ramp.end) return ramp.to;
@@ -251,7 +258,7 @@
   }
   /** @param {string} [message] */
   function pause(message = "Paused. Press Play to continue.") {
-    position = at() % duration();
+    position = at();
     silence();
     write("play", "▶ Play");
     fade(ramp.to);
@@ -262,8 +269,8 @@
   }
   /** @param {number} bar @param {number} ticket */
   function schedule(bar, ticket) {
-    if (ticket !== generation || bar >= order.length) return;
-    const pair = passage(bar);
+    if (ticket !== generation || bar >= stopBar) return;
+    const pair = passage(bar % order.length);
     const when = anchor + bar * 2,
       start = Math.max(when, now() + 0.003);
     if (start - when >= 2) {
@@ -272,7 +279,7 @@
     }
     connect(pair, start, start - when, false, () => {
       if (ticket !== generation) return;
-      if (bar + 1 === order.length) {
+      if (bar + 1 === stopBar) {
         position = 0;
         silence();
         pause("End of this edition.");
@@ -295,9 +302,10 @@
         pause("Allow audio and press Play again.");
         return;
       }
+      stopBar = loop.checked ? Infinity : order.length;
       const bar = Math.floor(position / 2);
       passage(bar);
-      if (bar + 1 < order.length) passage(bar + 1);
+      if (bar + 1 < stopBar) passage((bar + 1) % order.length);
       anchor = now() + 0.04 - position;
       playing = true;
       schedule(bar, ticket);
@@ -426,14 +434,14 @@
       paint();
       return;
     }
-    const bar = Math.floor(at() / 2);
-    if (bar >= order.length) return;
-    passage(bar);
-    if (bar + 1 < order.length) passage(bar + 1);
+    const bar = Math.floor(elapsed() / 2);
+    if (bar >= stopBar) return;
+    passage(bar % order.length);
+    if (bar + 1 < stopBar) passage((bar + 1) % order.length);
     // Replace only after preparing both buffers. Reuse the device clock so
     // a mute or slider edit never pushes the following downbeat back.
-    const current = Math.floor(at() / 2);
-    if (current >= order.length) return;
+    const current = Math.floor(elapsed() / 2);
+    if (current >= stopBar) return;
     silence();
     playing = true;
     schedule(current, generation);
@@ -485,6 +493,13 @@
   for (const name of Object.keys(reel.pads)) select("voice").add(new Option(voiceName(name), name));
   select("edition").onchange = edition;
   select("voice").onchange = pads;
+  loop.onchange = () => {
+    if (!playing) return;
+    const bar = Math.floor(elapsed() / 2);
+    stopBar = loop.checked ? Infinity : (Math.floor(bar / order.length) + 1) * order.length;
+    // A decision during the final bar changes the already queued downbeat.
+    if (bar % order.length === order.length - 1) revise();
+  };
   el("home").onclick = () => jump(0);
   seek.onchange = () => jump((Number(seek.value) - 1) * 2);
   el("play").onclick = () => (playing ? pause() : void play());

@@ -108,6 +108,13 @@ el("mute").onclick = () => {
   el("mute").textContent = track.muted ? "Unmute" : "Mute";
   el("mute").setAttribute("aria-pressed", String(track.muted));
 };
+const loop = el("loop");
+loop.onchange = () => {
+  track.loop = loop.checked;
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) track.pause();
+});
 track.src = "data:audio/wav;base64," + audio;
 show(0);
 window.addEventListener("pagehide", () => track.pause());

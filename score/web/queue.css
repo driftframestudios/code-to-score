@@ -195,3 +195,26 @@ pre span {
     padding: 12px;
   }
 }
+.loop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.loop input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--mint);
+  margin: 0;
+}
+@media (max-width: 440px) {
+  .bar {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .brand {
+    font-size: 15px;
+  }
+}

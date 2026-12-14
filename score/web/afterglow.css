@@ -42,7 +42,7 @@ label {
   justify-content: space-between;
   font-weight: 700;
 }
-.line label {
+.line label:first-child {
   flex: 1;
   max-width: 300px;
 }
@@ -229,7 +229,7 @@ pre {
   #bar {
     font-size: 13px;
   }
-  .line label {
+  .line label:first-child {
     max-width: none;
     flex-basis: 100%;
   }
@@ -251,4 +251,13 @@ pre {
   #clock {
     font-size: 11px;
   }
+}
+.loop {
+  min-height: 44px;
+  cursor: pointer;
+}
+.loop input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--mint);
 }

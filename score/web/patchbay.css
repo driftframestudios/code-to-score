@@ -5,6 +5,19 @@
 .bar button:not(.primary) {
   background: #253254;
 }
+.bar label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 5px;
+}
+#loop {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+}
 .heading {
   justify-content: space-between;
   color: var(--paper);
@@ -450,11 +463,24 @@ pre {
     grid-template-columns: 1.1fr 0.85fr 1.1fr;
   }
   .brand {
-    grid-column: 1/3;
+    font-size: 16px;
+  }
+  .brand i {
+    display: none;
+  }
+  #close {
+    grid-area: 1/3;
+  }
+  #audition {
+    grid-area: 2/1;
+    min-width: 0;
+  }
+  .bar button {
+    padding-inline: 2px;
   }
   #clock {
-    order: 0;
-    text-align: right;
+    grid-area: 1/2;
+    text-align: center;
   }
   .strip {
     grid-template-columns: 1fr;
