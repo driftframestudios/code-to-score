@@ -338,7 +338,7 @@
       "one-space-left",
       "one-note-early",
     ],
-    "AI engineering": ["windows", "sketch", "duet", "stream", "interlock", "voicing", "relay", "modulation"],
+    "AI engineering": ["listening", "windows", "sketch", "duet", "stream", "interlock", "voicing", "relay", "modulation"],
   };
   /** @param {string[]} paths @param {string} [label] */
   function showRooms(paths, label = "All") {

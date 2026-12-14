@@ -17,6 +17,7 @@ READINGS = {
         "exchange",
         "gateway",
         "interlock",
+        "listening",
         "orchestrator",
         "phase",
         "note",

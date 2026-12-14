@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hear the pickup · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <div class="brand"><i aria-hidden="true"></i>Code to Score</div>
+    <button class="primary" id="play">▶ Play</button>
+    <label><input type="checkbox" id="loop" checked> Loop</label>
+    <label for="span">Play <select id="span"><option value="4">Bars 9–10</option><option value="2">Bar 9</option></select></label>
+    <output id="clock" aria-live="off">9 · 0</output>
+  </div>
+</header>
+<main>
+  <div class="heading"><h1>Hear the pickup</h1><span class="meter">Window Seat · 120 BPM</span></div>
+  <section class="desk">
+    <div>
+      <h2>Two arrangers, one guitar</h2>
+      <p>One leaves room for a vocal. The other aims for a pluck on step 7, just before the next bar. Switch takes while the guitar plays.</p>
+      <div class="actions">
+        <label><input id="omit" type="checkbox"> Remove bar 57 from search</label>
+        <button id="rules">Replay rules</button>
+        <button id="ask" hidden>Ask local AI</button>
+        <button id="cancel" hidden>Cancel</button>
+      </div>
+    </div>
+    <div><b id="origin"></b><p id="explain"></p><p class="studio-status" role="status" id="status"></p></div>
+  </section>
+  <div id="choices" role="group" aria-label="Choose a take"></div>
+  <p class="key">Each column is an eighth note. A filled circle marks a pluck. A ring marks a requested note that’s missing. A plus marks an extra note.</p>
+  <div id="reports"></div>
+  <p class="key" id="elapsed"></p>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
