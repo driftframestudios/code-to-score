@@ -92,6 +92,7 @@ async def audition(selection, packet, lane, *, measurements=None):
 def main():
     from .context import Selection
     from .library import Library, examples
+    from .search import TextSearchUnavailable
     from .session import ROOT
     from .session_store import session
     from .suggestion import Request
@@ -142,7 +143,7 @@ def main():
         parser.exit(1, f"{error.problem.value} Keep playing the accepted track.\n")
     except KeyboardInterrupt:
         parser.exit(130, "Stopped. Check session status before requesting a new take.\n")
-    except (OSError, sqlite3.Error, ValueError) as error:
+    except (OSError, sqlite3.Error, TextSearchUnavailable, ValueError) as error:
         parser.exit(1, f"Check the rehearsal. {error}\n")
 
 

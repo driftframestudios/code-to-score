@@ -27,6 +27,10 @@ class Hit:
     stop: int
 
 
+class TextSearchUnavailable(RuntimeError):
+    """The active SQLite build could not open a full-text index."""
+
+
 def _words(phrases, query):
     # Bind the expression and quote its terms. MATCH has its own query language.
     words = re.findall(r"[^\W_]+", query)
@@ -37,8 +41,8 @@ def _words(phrases, query):
         try:
             index.execute("CREATE VIRTUAL TABLE cases_fts USING fts5(id UNINDEXED, body)")
         except sqlite3.OperationalError as error:
-            raise RuntimeError(
-                "Use SQLite with FTS5 or choose --mode id or notes."
+            raise TextSearchUnavailable(
+                "Use SQLite with FTS5. See docs/setup.md#check-the-interpreter-and-search."
             ) from error
         index.executemany(
             "INSERT INTO cases_fts VALUES (?, ?)",
@@ -126,7 +130,9 @@ def main():
         lib.rebuild(examples())
         try:
             hits = search(lib, "studio", args.query, mode=args.mode)
-        except (RuntimeError, ValueError) as error:
+        except TextSearchUnavailable as error:
+            parser.error(f"{error} For a direct search, choose --mode id or --mode notes.")
+        except ValueError as error:
             parser.error(str(error))
         if not hits:
             print("No matching phrase. Try offbeat, pop or --mode notes GBDE.")
