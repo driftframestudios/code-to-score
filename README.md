@@ -32,7 +32,7 @@ In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX o
 
 [Choose a model and check memory](docs/local-models.md) · [Rehearse with a coding agent](runbooks/local-models.md) · [Check a failed request](score/diagnostics.md)
 
-To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. For a browser with no local model, [host the studio with Cloudflare Workers AI](docs/cloudflare.md). A coding agent can [prepare a separate installation in your own account](runbooks/cloudflare.md). See [offline, Node and static hosting](docs/delivery.md) for the size measurements and link preview settings.
+To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. For a browser with no local model, [host the studio with Cloudflare Workers AI](docs/cloudflare.md). A coding agent can [prepare a separate installation in your own account](runbooks/cloudflare.md). For an existing Node host, [route AI requests through Cloudflare](docs/cloudflare.md#serve-the-players-from-godaddy). See [offline, Node and static hosting](docs/delivery.md) for sizes and link previews.
 
 Choose [**Take the studio tour**](score/tour.md) to hear six Python decisions. Follow the moving score, switch takes and open any instrument.
 

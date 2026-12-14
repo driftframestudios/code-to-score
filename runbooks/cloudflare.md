@@ -12,7 +12,8 @@ Start with a local build. A musician who wants to play or edit music can stop th
 | --- | --- |
 | Play on this computer | `uv run --locked python -m score.home`, then open `rehearsals/index.html`. |
 | Use an installed model | Follow the local model section of `README.md`. [Choose a local runner](../docs/local-models.md) in Free Play. |
-| Prepare a GoDaddy upload | Follow `docs/delivery.md` and use the ordinary Node ZIP. Node serves the prebuilt players. |
+| Prepare a GoDaddy upload | Follow `docs/delivery.md` and use the ordinary Node ZIP for rules and recorded examples. |
+| Connect a Node site to Workers AI | Follow [the split deployment](../docs/cloudflare.md#serve-the-players-from-godaddy). Verify the exact `/api/*` route and the existing Node homepage. Keep the account settings and output local. |
 | Offer AI to visitors | Continue below. The browser plays the instruments. A Worker checks the brief and rhythm and asks Workers AI to choose musical settings. |
 
 Confirm whether the musician wants a dry run, a new public installation or an update to an existing Worker. Reuse approval already given for that scope. A clone contains the source project's Worker name. Choose a name for the musician's account before using any command that can publish.
