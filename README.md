@@ -1,18 +1,18 @@
 # Code to Score
 
-Code to Score is a planned local music studio for learning programming by making music. Start with a looping song or an empty track. Change a rhythm in Python, move a note on a record or ask a local AI agent to play a reply.
-
-[Explore the studio designs](planning/studio.md) · [Browse the programming patterns](planning/patterns.md) · [Follow the build plan](planning/README.md)
-
-The [Audible Patterns films](planning/pilots.md) are available to render today. The interactive player, soundscapes and local agent are in planning.
+Learn Python by changing the music. In **One note early**, the same melody plays through a list reassignment and a removal. Watch the player index as the drums finish the bar.
 
 ## Try the first comparison
 
-Start with [One note early](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/84e2493842a883d54a33909728300f8b938a4bbc/audible-patterns), the film experiment in Audible Patterns. Follow its render commands from the [pilot revision](https://github.com/driftframestudios/human-ai-systems-exemplars/commit/84e2493842a883d54a33909728300f8b938a4bbc).
+From this checkout with [uv](https://docs.astral.sh/uv/) installed, run the command below and open the printed HTML address in your browser.
 
-1. Try two edits on a fresh eight-note list. Start each with `player = take`. Reassign `take = take[:-1]` in one version. Remove the final note with `take.pop()` in the other.
-2. Compare the note at 9.75 seconds with the note at 17.75. The reassignment leaves the player with eight notes. The removal brings the melody back one step early. Follow the dot above the drum row to watch silently.
-3. At 31.75 seconds, check whether the eighth note has returned. [Share a listening observation](https://github.com/driftframestudios/code-to-score/issues/3) with the time and what you expected.
+```sh
+uv run --locked python -m score
+```
+
+Choose **Give take a new list** and press **Play**. Compare the last offbeat with **Remove the last note**. In the second take the player starts the melody again a step early. Choose **Bring the note back** to hear the original ending.
+
+[Follow the cues or export a WAV](score/reference/README.md) · [Explore the studio designs](planning/studio.md) · [Browse the programming patterns](planning/patterns.md) · [Follow the build plan](planning/README.md)
 
 ## Contribute a musical idea
 
