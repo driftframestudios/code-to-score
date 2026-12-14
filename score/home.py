@@ -14,6 +14,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "patchbay": (
+        "Double Take",
+        "Reorder a gate and delay, patch an instrument and hear how long its echoes last.",
+    ),
     "afterglow": (
         "Afterglow",
         "Play all three Super Reel edits, isolate a voice and fade in wobble, shoegaze or glitch.",
