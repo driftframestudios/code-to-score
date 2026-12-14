@@ -18,6 +18,8 @@ READINGS = {
         "interlock",
         "orchestrator",
         "phase",
+        "note",
+        "patterns",
         "ranking",
         "session",
         "stdio",

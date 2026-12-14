@@ -635,3 +635,23 @@ summary {
   overflow-wrap: anywhere;
   font: 600 14px/1.5 var(--mono);
 }
+
+#storage {
+  margin-top: 14px;
+  border-top: 1px solid #677698;
+  padding-top: 14px;
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+}
+#storage button {
+  font-size: 16px;
+}
+#saved-pattern {
+  color: var(--mint);
+  font-weight: 700;
+}
+.ink #replace-saved {
+  background: var(--gold);
+  color: var(--ink);
+}
