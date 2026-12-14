@@ -14,6 +14,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "interlock": (
+        "Interlock",
+        "Give two players the same queue and hear which notes miss their beats.",
+    ),
     "stream": (
         "First note in",
         "Hear when a streamed note is ready and when the whole phrase can start.",

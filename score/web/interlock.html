@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interlock · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Interlock</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <button id="reset">Restore</button>
+    <output id="beat" aria-live="off"></output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <h1>Who gets the downbeat?</h1>
+  <p class="lede">The guitar climbs as the bell descends. Switch schedules and listen for G5, the first guitar request in bar two.</p>
+  <div id="policies" role="group" aria-label="Choose a schedule"></div>
+  <p class="caption">Both schedules use the same simulated arrivals. Wait averages time in the queue for dispatched requests. Longest rest includes missed steps across the loop boundary.</p>
+  <div class="bench">
+    <div class="music">
+      <section class="ink">
+        <div class="head"><h2>On the beat</h2><span id="live"></span></div>
+        <div id="lines"></div>
+        <p>Guitar on even steps, bell on odd steps. Pick a request to follow it. A dash marks a rest.</p>
+        <div class="mix">
+          <button aria-pressed="true" id="band">Backing</button>
+          <button aria-pressed="true" id="click">Metronome</button>
+          <span>4/4 · 120 BPM</span>
+        </div>
+        <p id="status" role="status">Changes enter on the next available bar.</p>
+      </section>
+      <section class="ticket" aria-label="Trace a request">
+        <div class="head"><h2 id="title"></h2><b>Simulation</b></div>
+        <p id="route"></p>
+        <div id="decisions"></div>
+      </section>
+    </div>
+    <div class="settings">
+      <section>
+        <div class="head"><h2>Tune the queue</h2><b>Take 2</b></div>
+        <div class="controls">
+          <label>Arrival seed<select id="seed"></select></label>
+          <label>Bell producer<select id="lag"></select></label>
+          <label>Queue capacity<select id="limit"></select></label>
+          <label>Consumer<select id="pace"></select></label>
+          <label>Deadline ties<select id="first"></select></label>
+          <label>Release<select id="join"></select></label>
+          <label>Interruption<select id="fault"></select></label>
+        </div>
+        <p>Each pair shares the guitar’s deadline. A barrier needs both replies. Deadline ties affect the earliest deadline schedule. Each step lasts 250 ms. Negative steps fall before the first beat.</p>
+      </section>
+      <section class="ink">
+        <h2>Python</h2>
+        <p id="idea"></p>
+        <pre id="code"></pre>
+        <details><summary>Follow admission and release</summary><pre id="source"></pre></details>
+      </section>
+    </div>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
