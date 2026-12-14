@@ -2,6 +2,8 @@
 
 Start with a single arranger. Bring in a second one when the musician wants to compare two independent ideas. Ask one agent for more space before the guitar enters and another for a pickup into the next bar. A third person or agent can compare the results without permission to edit the score.
 
+For a deadline or a missing note, [trace the reply from the source to the speaker](../planning/inference-and-music.md). Replay the same input with an eligible source removed and record what the listener hears.
+
 ## Separate the jobs
 
 | Owner | Receives | Returns |
