@@ -384,6 +384,7 @@
   }
   const keys = book.tapes.map((album, i) => {
     const key = document.createElement("button");
+    key.className = "cassette";
     const title = document.createElement("b");
     const reel = document.createElement("i");
     const info = document.createElement("span");

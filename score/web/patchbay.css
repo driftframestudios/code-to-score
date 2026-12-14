@@ -49,7 +49,7 @@ h1 {
 }
 .cartridge {
   border-radius: 12px;
-  padding: 12px;
+  grid-template-rows: 32% 40% 28%;
   background: linear-gradient(var(--gold) 47%, var(--coral) 47% 55%, var(--lilac) 55% 63%, var(--mint) 63%);
   color: var(--ink);
   box-shadow: inset 0 -5px #0003;
@@ -64,8 +64,9 @@ h1 {
   justify-content: space-between;
   gap: 10px;
 }
+.cartridge > * { margin-inline: 5%; }
 .label b {
-  font-size: 22px;
+  font-size: 10cqi;
   font-style: italic;
   letter-spacing: -0.05em;
 }
@@ -82,11 +83,10 @@ h1 {
 .spool {
   background: var(--ink);
   border-radius: 36px;
-  padding: 5px;
-  margin: 10px 1px;
+  padding: 2.3%;
 }
 .spool i {
-  width: 44px;
+  width: 23%;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 5px solid var(--paper);
@@ -102,6 +102,7 @@ h1 {
 }
 .speed {
   text-align: center;
+  font-size: 6.1cqi;
   padding-bottom: 4px;
 }
 @keyframes spin {

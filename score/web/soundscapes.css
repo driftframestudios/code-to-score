@@ -15,7 +15,6 @@ h1 { font-size: clamp(34px, 4vw, 56px); }
   background: linear-gradient(var(--ink) 8%,var(--label) 8% 92%,var(--ink) 92%);
   border: 3px solid var(--ink);
   border-radius: 12px;
-  padding: 18px 14px;
   text-align: left;
   box-shadow: 0 5px #0c103c;
   position: relative;
@@ -24,21 +23,22 @@ h1 { font-size: clamp(34px, 4vw, 56px); }
 #shelf button:nth-child(2) { --label: #fdadcc; }
 #shelf button:nth-child(3) { --label: var(--gold); }
 #shelf button:nth-child(4) { --label: #ccc0ff; }
-#shelf button b { font-size: clamp(16px,1.95vw,25px); letter-spacing:-.045em; }
+#shelf button > * { margin-inline: 5%; }
+#shelf button b { align-self: end; margin-bottom: 2%; font-size: clamp(15px,9.5cqi,26px); line-height: 1.1; letter-spacing:-.045em; }
+#shelf button span { align-self: start; margin-top: 2%; font-size: clamp(12px,6.8cqi,16px); }
 #shelf button[aria-pressed=true] { outline: 4px solid var(--paper); transform: rotate(-1.8deg); }
-#shelf button[aria-pressed=true]::after { content: "✓"; position:absolute; bottom: 10%; right: 8%; font-size: 18px; }
+#shelf button[aria-pressed=true]::after { content: "✓"; position:absolute; top: 70%; right: 5%; font-size: clamp(13px,8cqi,21px); line-height: 1.1; }
 #shelf button i {
-  display:flex; justify-content:space-between;
+  display:flex; align-items:center; justify-content:space-between;
   background: repeating-linear-gradient(to right, #fff5da66 0 1px, transparent 1px 12px) center / 46% 18px no-repeat,
     linear-gradient(var(--ink) 48%,var(--paper) 48% 52%,var(--ink) 52%);
   border-radius: 10px;
-  margin: 6px 0;
-  padding: 4px 6px;
+  padding: 1.5% 2%;
 }
 #shelf button i::before,#shelf button i::after {
   content:"";
   border-radius:50%;
-  width:clamp(26px,3.2vw,44px);
+  width:20%;
   aspect-ratio:1;
   background:radial-gradient(var(--ink) 0 23%, transparent 24% 50%, var(--label) 51% 61%, var(--ink) 62% 64%, var(--paper) 65%),
     repeating-conic-gradient(var(--paper) 0 22deg,var(--ink) 22deg 60deg);
@@ -99,13 +99,9 @@ button:disabled { opacity:1; background:#cedddf; color:#415569; }
   .bar { gap:12px; }
   #start { margin:0; }
   .rack { grid-template-columns:1fr; }
-  #shelf button { padding:15px 8px; }
-  #shelf span { font-size:12px; }
 }
 @media (max-width:720px) {
   #shelf { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #shelf button i { padding:2px; margin: 3px 0; }
-  #shelf button { padding:12px 9px; }
   .title { gap:2px; font-size:14px; }
   #form button { font-size:14px; }
   .options button { padding-inline:10px; }
@@ -118,8 +114,6 @@ button:disabled { opacity:1; background:#cedddf; color:#415569; }
   #start { min-width:34px; }
   #clock { max-width:46px; }
   .display,.python { padding:12px; }
-  #shelf button[aria-pressed=true]::after { font-size:13px; right:6px; }
-  #shelf button b { font-size:15px; }
   input[type=number] { max-width:100px; }
 }
 @media (forced-colors:active) {
