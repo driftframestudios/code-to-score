@@ -7,12 +7,13 @@ from random import Random
 
 import numpy as np
 
-from .band import event, instruments
+from .band import KIT_SEED, event, instruments
 from .export import encode, page, pcm, publish
 from .reference.instruments import bass, saw_bass, string
 from .reference.lesson import RATE
 from .reference.music import TAU, clock, hz, tone
 from .tapes import CHORDS, SHELF, Section, Tape
+from .window_seat import HARMONY
 
 
 def reply(section: Section, bar: int) -> tuple[int, ...]:
@@ -213,7 +214,39 @@ def accompaniment(tape, section, local, index, edges, bank, rng):
     return bar, slots, keys, sends
 
 
+def check_backing(tape, written):
+    """Reject settings that would describe a different Window Seat backing."""
+    bars = written["bars"]
+    if (
+        tape.seed != KIT_SEED
+        or tape.pulse != 2
+        or tape.chords != tuple(row[0] for row in HARMONY)
+        or sum(section.bars for section in tape.form) != len(bars)
+    ):
+        raise ValueError("Match the seed, pulse, chord cycle and length to Window Seat.")
+    index = 0
+    for section in tape.form:
+        if section.groove != "written" or section.groups != (2, 2) or section.bars < 1:
+            raise ValueError("Use the written 4/4 rhythm section for Window Seat.")
+        for _ in range(section.bars):
+            bar = bars[index]
+            if tuple(edge(tape, index * 8, 8)) != bar["edges"]:
+                raise ValueError("Match the tempo to the Window Seat clock.")
+            owners = {
+                name.split("-")[0].title()
+                for _, name, *_ in bar["bed"]
+                if name.startswith(("bass-", "saw-"))
+            }
+            if (owners or {"Rest"}) != {section.bass}:
+                raise ValueError(
+                    f"Match the bass at bar {index + 1} to the Window Seat backing."
+                )
+            index += 1
+
+
 def recording(tape, written, bank):
+    if tape.palette == "Glass":
+        check_backing(tape, written)
     rows, sections = [], []
     elapsed = steps = 0
     rng = Random(tape.seed)
@@ -253,9 +286,7 @@ def recording(tape, written, bank):
             steps += count
             elapsed += edges[-1]
     # This extra bar belongs only to an intentional ending. The loop skips it.
-    root, chord = (
-        CHORDS[tape.chords[0]] if tape.palette != "Glass" else (42, (53, 58, 66, 73))
-    )
+    root, chord = CHORDS[tape.chords[0]] if tape.palette != "Glass" else HARMONY[0][1:3]
     release = [hit(0, sample(bank, "round", root), 0.17)]
     for i, note in enumerate(chord):
         release.append(hit(0, sample(bank, "wash", note), 0.102, (-1) ** i * 0.41))
