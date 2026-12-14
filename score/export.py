@@ -46,7 +46,7 @@ def page(name, data):
     script = (WEB / f"{name}.js").read_text(encoding="utf8")
     if name == "patterns":
         script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
-    if name in ("studio", "seven", "rack", "patterns", "selector", "soundscapes"):
+    if name in ("studio", "seven", "rack", "patterns", "selector", "soundscapes", "sketch"):
         script = (WEB / "transport.js").read_text(encoding="utf8") + "\n" + script
     return (
         template.replace("/* style */", style)

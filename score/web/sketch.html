@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Write a piece · Code to Score</title>
+  <style>
+    /* style */
+  </style>
+  <header>
+    <div class="bar">
+      <div class="brand"><i></i>Code to Score</div>
+      <button class="primary" id="play">Play</button><button id="rewind">From start</button>
+      <output id="clock" aria-live="off">Bar 1 / 8</output>
+    </div>
+  </header>
+  <main>
+    <!-- instruments -->
+    <div class="heading">
+      <h1>Write a piece</h1>
+      <span class="meter">4/4 · 120 BPM · 16 s</span>
+    </div>
+    <div class="desk">
+      <section class="brief">
+        <h2>Musical brief</h2>
+        <label>Direction<select id="intent"></select></label>
+        <div id="shape"></div>
+        <div id="model" hidden>
+          <label><input type="checkbox" id="local" /> Ask the local model</label>
+          <label hidden id="prompt"
+            >Local instructions<textarea id="words" rows="3" maxlength="180"></textarea>
+          </label>
+        </div>
+        <label>Write for<select id="scope"></select></label>
+        <div class="between">
+          <label>First bar<select id="first"></select></label
+          ><label>Last bar<select id="last"></select></label>
+        </div>
+        <label>Answer rhythm<select id="reference"></select></label>
+        <button id="write">Write preview</button>
+        <p id="notice" role="status">
+          Start with a brief or tap a bar to write by hand. Your edits stay in this tab.
+        </p>
+      </section>
+      <div class="work">
+        <section class="ink">
+          <h2>Arrangement <small id="version"></small></h2>
+          <p>Choose a bar to edit it. A dot marks a change. Lock a track to keep its notes.</p>
+          <div class="sheet" id="grid"></div>
+          <div class="tools">
+            <button id="preview">Preview</button><button id="saved">Kept</button
+            ><button id="plain">Plain · dry</button><button id="undo">Undo keep</button>
+          </div>
+        </section>
+        <section id="editor">
+          <h2 id="at"></h2>
+          <div class="tools">
+            <label
+              >Chord
+              <select id="chord"></select></label
+            ><button id="listen">Play here</button><button id="explain">Why here?</button>
+          </div>
+          <div id="steps"></div>
+          <p id="source"></p>
+          <p id="diff"></p>
+          <div class="tools">
+            <button id="part"></button><button id="keep">Keep all</button
+            ><button id="discard">Discard preview</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script type="application/json" id="data">
+    <!-- score -->
+  </script>
+  <script type="module">
+    /* player */
+  </script>
+</html>
