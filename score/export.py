@@ -54,6 +54,7 @@ def page(name, data):
         "routing",
         "tapes",
         "atlas",
+        "relay",
         "studio",
         "seven",
         "rack",
