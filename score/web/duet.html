@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade phrases · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <div class="brand"><i aria-hidden="true"></i>Code to Score</div>
+    <button class="primary" id="play">▶ Play</button>
+    <button id="reset" title="From the first bar" aria-label="From the first bar">↤</button>
+    <output id="clock" aria-live="off">Bar 1 / 4</output>
+    <button id="mute" disabled>Mute preview</button>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="heading">
+    <h1>Trade phrases</h1>
+    <span class="meter">4/4 · 120 BPM · 8 seconds</span>
+  </div>
+  <div class="console">
+    <section class="keys">
+      <h2>Your call <span>Bars 1–2</span></h2>
+      <div class="line">
+        <label>Key<select id="key"></select></label>
+        <label>Call rhythm<select id="phrase"></select></label>
+      </div>
+      <div id="pads" role="group" aria-label="Guitar pads"></div>
+      <p>Choose a pitch, then tap an eighth below. To play live, record with the pads or A, S, D, F and G.</p>
+      <div class="line">
+        <button id="record">● Record two bars</button>
+        <button id="cancel-take" hidden>Cancel take</button>
+        <label class="switch"><input type="checkbox" id="snap">Align to eighths</label>
+      </div>
+      <p id="timing"></p>
+    </section>
+    <section class="arrange">
+      <h2>Shape the answer <span id="scope"></span></h2>
+      <div class="fields">
+        <label>Placement<select id="mode"><option value="trade">In the gap</option><option value="duet">Alongside</option></select></label>
+        <label>First bar<select id="start"></select></label>
+        <label>Length<select id="bars"><option value="2">Two bars</option><option value="1">One bar</option></select></label>
+        <label>Register<select id="register"><option value="low">Low</option><option value="middle" selected>Middle</option><option value="high">High</option></select></label>
+        <label>Density<select id="density"><option value="same">Each note</option><option value="sparse">Every 2nd</option></select></label>
+        <label>Rhythm<select id="rhythm"><option value="echo">Same grid</option><option value="late">Delay ⅛</option></select></label>
+      </div>
+      <div id="model" hidden>
+        <label>Local model direction<input type="text" id="intent" maxlength="180" value="Turn the melody upside down."></label>
+        <button id="ask">Ask local model</button>
+      </div>
+      <div class="line">
+        <button id="echo">Make an echo</button>
+        <label class="switch"><input type="checkbox" id="jam">Jam once during playback</label>
+      </div>
+      <p id="rule"></p>
+    </section>
+    <section class="score ink">
+      <h2>Four bars <span>Bass, keys and drums stay in place.</span></h2>
+      <div class="review">
+        <div>
+          <p id="status" role="status">Press Play, then make an echo. The gold notes belong to the preview.</p>
+          <p id="cue"></p>
+        </div>
+        <div class="line">
+          <button id="hear">Audition</button>
+          <button id="keep">Keep answer</button>
+          <button id="cancel">Discard</button>
+        </div>
+      </div>
+      <div class="line locks">
+        <label class="switch"><input type="checkbox" id="call-lock">Lock call</label>
+        <label class="switch"><input type="checkbox" id="reply-lock">Lock answer</label>
+        <button id="clear">Clear answer</button>
+        <button id="undo">Undo</button>
+      </div>
+      <div id="measures"></div>
+      <p id="guide">Tap a lit note to rest. A new note uses the selected pad. Dotted outlines mark the preview.</p>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

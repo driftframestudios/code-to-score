@@ -5,8 +5,8 @@ function voices(song, pattern, slot) {
   return song.rules[pattern.branch].outcomes[mask];
 }
 
-/** @param {Score} song @param {(take:Take)=>Hit[]} [events] */
-function sampler(song, events) {
+/** @param {Score} song */
+function samplesFor(song) {
   /** @type {Map<string,Float32Array>} */
   const waves = new Map();
   /** @param {string} key */
@@ -23,6 +23,12 @@ function sampler(song, events) {
     return wave;
   }
 
+  return sample;
+}
+
+/** @param {Score} song @param {(take:Take)=>Hit[]} [events] */
+function sampler(song, events) {
+  const sample = samplesFor(song);
   // Each attack and all its echoes end within the following bar. Carry the
   // preceding take's tails, even when the new bar uses a different rhythm.
   /** @param {Take} previous @param {Take} current */
@@ -231,13 +237,25 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     }
   }
 
+  // A live pad uses the same device clock as scheduled playback.
+  function audio() {
+    if (disposed) throw Error("Reopen the player to hear the instruments.");
+    return (context ??= new AudioContext({ sampleRate: song.rate }));
+  }
+
+  function timeline() {
+    const cue = queue[0];
+    // at includes the offset of an interrupted bar on resume.
+    if (context && cue) return { context, at: cue.at, bar: cue.take.bar };
+  }
+
   async function start() {
     if (disposed || playing() || document.hidden) return;
     const ticket = ++generation;
     starting = true;
     state(true);
     try {
-      const ctx = (context ??= new AudioContext({ sampleRate: song.rate }));
+      const ctx = audio();
       ctx.onstatechange = () => {
         if (ticket === generation && queue.length && ctx.state !== "running")
           stop("Audio paused. Resume to continue.");
@@ -303,5 +321,5 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
   }
   document.addEventListener("visibilitychange", pauseHidden);
   window.addEventListener("pagehide", leave);
-  return { playing, position, route, seek, start, stop, revise, draw, dispose };
+  return { playing, position, route, seek, start, stop, revise, draw, dispose, timeline, audio };
 }

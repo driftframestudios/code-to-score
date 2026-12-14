@@ -32,6 +32,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
 | Motif and order | Audition a melody as a queue or a stack. Follow each note out of the deque. | [Lists and cubes](score/selector.md) · [Python and Java](docs/deques.md) |
 | Soundscapes | Loop four arrangements, edit a passage and reopen your take. | [Four tapes and source scores](score/soundscapes.md) |
+| Trade phrases | Record two bars on the pads. Audition an echo or a local model’s harmony, then edit either part. | [Play a duet](score/duet.md) |
 | Arrangement desk | Write eight bars from a brief, lock a part and rewrite the ending by hand or with the local model. | [Write a piece](score/sketch.md) |
 | Studio rack | Tap a rhythm, adjust a delay and compare the next bar with the kept take. | [Tape and dial controls](score/rack.md) |
 | Pattern editor | Build a second part with Python operations. Decide which notes survive a new motif. | [Track editor](score/patterns.md) · [Trace a note](score/note.md) |
@@ -46,7 +47,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Listening comparisons | Compare takes in both orders. Follow a missing note back to the choice that changed it. | [Compare two takes](score/compare.md) · [Trace a note](score/trace.md) |
 | Local model | Audition a rhythm from another part of the song. Try a fixed example first, then use LangChain and a locally installed model. | [Saved take](score/gateway.md) · [Browser preview](planning/local-reply.md) · [Model timings](planning/local-model-trial.md) |
 | Studio development | Follow a Python event into browser playback, audio export and testing. | [Code map and checks](docs/development.md) |
-| Design and research | Explore plans for live duets, more instruments and agent coordination. | [Studio roadmap](planning/README.md) · [Engineering findings](planning/engineering-evidence.md) |
+| Design and research | Explore plans for more instruments and agent coordination. | [Studio roadmap](planning/README.md) · [Engineering findings](planning/engineering-evidence.md) |
 
 ## Play another example or export a song
 

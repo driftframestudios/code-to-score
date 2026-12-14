@@ -192,12 +192,12 @@ def main():
     args = parser.parse_args()
     if args.local:
         try:
-            from .sketch_server import serve
+            from .studio_server import serve
         except ModuleNotFoundError:
             parser.error(
                 "Install the optional composer tools with the command in score/sketch.md."
             )
-        serve()
+        serve(desk, arrange, "/arrange")
     else:
         path = Path("rehearsals/sketch.html")
         publish(path, desk())

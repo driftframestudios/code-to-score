@@ -1,16 +1,15 @@
-"""Serve one in-memory arrangement desk on the loopback interface."""
+"""Serve one in-memory studio player on the loopback interface."""
 
 from aiohttp import web
 
 from .gateway import Model
 from .local_ollama import Lane, Unavailable
-from .sketch import arrange, desk
 
 HOST = "127.0.0.1"
 PORT = 8765
 
 
-def application(lane):
+def application(lane, desk, propose, endpoint):
     html = desk(local=True)
     address = f"{HOST}:{PORT}"
     headers = {
@@ -33,7 +32,7 @@ def application(lane):
         ):
             raise web.HTTPForbidden()
         try:
-            plan = await arrange(lane, await request.read())
+            plan = await propose(lane, await request.read())
         except (ValueError, RecursionError):
             raise web.HTTPBadRequest() from None
         except Unavailable:
@@ -42,13 +41,13 @@ def application(lane):
 
     app = web.Application(client_max_size=2048)
     app.router.add_get("/", index)
-    app.router.add_post("/arrange", write)
+    app.router.add_post(endpoint, write)
     return app
 
 
-def serve():
+def serve(desk, propose, endpoint):
     web.run_app(
-        application(Lane(Model())),
+        application(Lane(Model()), desk, propose, endpoint),
         host=HOST,
         port=PORT,
         handler_cancellation=True,
