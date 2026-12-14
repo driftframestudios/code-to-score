@@ -15,6 +15,8 @@
   const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const input = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ (el(id));
   const song = /** @type {Score & Library} */ (JSON.parse(el("data").textContent || ""));
+  // The transferred performance has its own duration. The answer keeps its written grid.
+  const replyBars = song.bars.slice();
   const voices = ["pad", "bass", "drums", "call", "answer"];
   const fields = /** @type {(keyof Choices)[]} */ (Object.keys(song.choices));
   const select = (/** @type {keyof Choices} */ id) => /** @type {HTMLSelectElement} */ (el(id));
@@ -84,7 +86,7 @@
           const left = role === "call";
           if (enabled)
             hits.push([
-              song.bars[bar].edges[slot],
+              replyBars[bar].edges[slot],
               plan.palette + "-" + note,
               gain * (left ? 1 : 0.65),
               gain * (left ? 0.65 : 1),
@@ -609,6 +611,7 @@
       } else {
         el("take-name").textContent = "Rhythm only";
         el("take-help").textContent = "The pads carry your rhythm. Choose a new sound below.";
+        update("Rules", "Press Play to hear your rhythm and the reply.");
       }
       buttonDisabled(false);
     };

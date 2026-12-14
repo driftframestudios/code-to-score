@@ -58,8 +58,8 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from score.export import link_home
-          path = Path("rehearsals/selector.html")
-          path.write_bytes(link_home(path.read_bytes()))
+          path = Path("rehearsals/rack.html")
+          path.with_name("linked-rack.html").write_bytes(link_home(path.read_bytes()))
           PY
       - name: Install Chromium and WebKit
         run: |

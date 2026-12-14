@@ -16,6 +16,11 @@ async function rehearse(engine) {
   let release;
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    if (req.url === "/linked-rack") return res.end(readFileSync("rehearsals/linked-rack.html"));
+    if (req.url === "/freeplay-bank.js") {
+      res.setHeader("Content-Type", "application/javascript");
+      return res.end(readFileSync("rehearsals/freeplay-bank.js"));
+    }
     if (req.url.startsWith("/freeplay.html?")) return res.end(readFileSync("rehearsals/freeplay.html"));
     if (req.url !== "/rack" && req.url !== "/patterns" && req.url !== "/selector") return res.end("Another page");
     const file = readFileSync("rehearsals" + req.url + ".html");
@@ -93,12 +98,30 @@ async function rehearse(engine) {
     assert.equal(await motif.getAttribute("aria-label"), "Turn motif, Rise");
     await motif.click();
     assert.equal(await motif.getAttribute("aria-label"), "Turn motif, Tide");
+    await page.goto(home + "/linked-rack");
     await page.locator(".quick-record > button").click();
     await page.locator("#start-mix").click();
     const mix = page.frameLocator("#mix-room iframe");
     await mix.locator("#take-replay").waitFor();
+    // A four-second source must leave the answer on the two-second reply grid.
+    for (const part of ["pad", "bass", "drums"]) await mix.locator("#" + part).uncheck();
+    await mix.locator("#play").evaluate(() => {
+      const start = AudioBufferSourceNode.prototype.start;
+      window.attacks = [];
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const samples = this.buffer.getChannelData(0);
+        window.attacks.push([this.buffer.duration, samples.findIndex((v) => v !== 0)]);
+        return start.apply(this, args);
+      };
+    });
+    await mix.locator("#play").click();
+    await mix.locator("#play").filter({ hasText: /Pause/ }).waitFor();
+    const [original, answer] = await mix.locator("#play").evaluate(() => window.attacks);
+    assert.equal(original[0], 4);
+    assert.equal(answer[0], 2);
+    assert.ok(answer[1] > 0, "The first answer should sound in the last gap");
     await page.locator("#mix-room > button").click();
-    assert.equal(await motif.getAttribute("aria-label"), "Turn motif, Tide");
+    await page.locator("#expand").waitFor();
     assert.deepEqual(errors, []);
   } finally {
     server.close();
