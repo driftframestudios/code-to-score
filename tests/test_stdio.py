@@ -88,3 +88,42 @@ class Listener(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(client.child.returncode)
         direct = await stdio.View(self.room).project_data()
         self.assertEqual(direct["phrases"]["89"]["slots"], [1, 4])
+
+    async def test_cancel_during_shutdown_reaps_a_worker_still_waiting_for_input(self):
+        closing = asyncio.Event()
+
+        async def use():
+            async with stdio.listener(self.room) as client:
+                self.child = client.child
+                self.enterContext(patch.object(self.child.stdin, "close", closing.set))
+
+        task = asyncio.create_task(use())
+        await asyncio.wait_for(closing.wait(), 2)
+        task.cancel()
+        try:
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+            self.assertIsNotNone(self.child.returncode)
+        finally:
+            if self.child.returncode is None:
+                self.child.kill()
+                await self.child.communicate()
+
+    async def test_only_an_omitted_result_type_defaults_to_complete(self):
+        async with stdio.listener(self.room) as client:
+            stream = client.child.stdout
+            read = stream.readline
+
+            async def reply():
+                message = json.loads(await read())
+                message["result"].pop("resultType")
+                message["result"].update(extra)
+                return stdio.encode(message) + b"\n"
+
+            with patch.object(stream, "readline", reply):
+                extra = {}
+                self.assertEqual((await client.score())["plucks"], [1, 4, 7])
+                for value in (None, "unknown"):
+                    extra = {"resultType": value}
+                    with self.assertRaises(stdio.ReviewRequired):
+                        await client.phrase(89)

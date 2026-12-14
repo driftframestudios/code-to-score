@@ -110,7 +110,21 @@ class View:
 
 
 async def close(child):
+    """Reap the worker before returning a deadline or caller cancellation."""
     child.stdin.close()
+    cleanup = asyncio.create_task(_reap(child))
+    cancelled = None
+    while not cleanup.done():
+        try:
+            await asyncio.shield(cleanup)
+        except asyncio.CancelledError as error:
+            cancelled = error
+    cleanup.result()
+    if cancelled is not None:
+        raise cancelled
+
+
+async def _reap(child):
     try:
         await asyncio.wait_for(child.wait(), 0.25)
     except TimeoutError:
@@ -176,10 +190,12 @@ class Client:
             or type(reply["id"]) is not int
             or reply["id"] != key
             or type(reply["result"]) is not dict
-            or reply["result"].get("resultType") != "complete"
         ):
             raise ReviewRequired("Use the reviewed server with MCP 2026-07-28.")
-        return reply["result"]
+        result = reply["result"]
+        if result.setdefault("resultType", "complete") != "complete":
+            raise ReviewRequired("Use a complete result for this read.")
+        return result
 
     async def discover(self):
         server = await self._call("server/discover")
