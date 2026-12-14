@@ -70,10 +70,9 @@ def propose(request: Request, score: Score, matches: tuple[int, ...], raw: str) 
     """
     start = source(request, matches, raw)
     slots = rhythm(start).plucks
-    if request.mood == "together" and not set(score[request.bar // 2].guitar).issubset(
-        slots
-    ):
-        raise ValueError("Choose a rhythm that covers the current guitar attacks.")
+    guitar = score[request.bar // 2].guitar
+    if request.mood == "together" and (not guitar or not set(guitar).issubset(slots)):
+        raise ValueError("Choose bars with guitar attacks that the glass can double.")
     changed = change(score, request.bar, "plucks", slots)
     if changed == score:
         raise ValueError("These plucks already play here. Try another mood.")

@@ -40,6 +40,12 @@ class Review(unittest.TestCase):
         self.assertEqual(read(self.db, head(self.db))[4].guitar, (0,))
         self.assertFalse((music.ROOT / "preview-room.wav").exists())
 
+    def test_doubling_needs_a_guitar_in_the_selected_bars(self):
+        silent = music.Request("duet", 0, 41, "together")
+        with self.assertRaisesRegex(ValueError, "guitar attacks"):
+            music.review(self.db, silent)
+        self.assertEqual(read(self.db, head(self.db))[20].plucks, ())
+
     def test_interruption_and_invalid_replies_leave_the_accepted_music_alone(self):
         for raw in (
             '{"source_bar":65}',
