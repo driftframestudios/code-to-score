@@ -1,4 +1,4 @@
-// Serve only the two fresh exports.
+// Serve only the fresh exports.
 const { chromium, webkit } = require("../rehearsals/node_modules/playwright");
 const { createServer } = require("node:http");
 const { once } = require("node:events");
@@ -16,7 +16,7 @@ async function rehearse(engine) {
   let release;
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    if (req.url !== "/rack" && req.url !== "/patterns") return res.end("Another page");
+    if (req.url !== "/rack" && req.url !== "/patterns" && req.url !== "/selector") return res.end("Another page");
     const file = readFileSync("rehearsals" + req.url + ".html");
     // Pause in the embedded score after the controls have arrived.
     const split = file.indexOf('id="data"') + 4096;
@@ -79,6 +79,19 @@ async function rehearse(engine) {
     await page.waitForFunction(() => document.querySelector("#score .now"));
     await play.press("Space");
     assert.match(await play.innerText(), /Play/);
+    await page.goto(home + "/selector");
+    await page.getByText("Cubes", { exact: true }).click();
+    const motif = page.locator(".cube").first();
+    const { x, y, width, height } = await motif.boundingBox();
+    const cx = x + width / 2;
+    const cy = y + height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + 16, cy + 4);
+    await page.mouse.up();
+    assert.equal(await motif.getAttribute("aria-label"), "Turn motif, Rise");
+    await motif.click();
+    assert.equal(await motif.getAttribute("aria-label"), "Turn motif, Tide");
     assert.deepEqual(errors, []);
   } finally {
     server.close();

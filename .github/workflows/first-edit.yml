@@ -7,6 +7,7 @@ on:
       - "score/patterns.py"
       - "score/note.py"
       - "score/rack.py"
+      - "score/selector.py"
       - "tools/first-edit.cjs"
       - ".github/workflows/first-edit.yml"
   workflow_dispatch:
@@ -33,6 +34,7 @@ jobs:
           python -m pip install --only-binary=:all: numpy==2.5.5
           python -m score.patterns
           python -m score.rack
+          python -m score.selector
       - name: Try the first edit and return to playback
         run: |
           npm install --prefix rehearsals --ignore-scripts --no-audit --no-fund playwright@1.62.1
