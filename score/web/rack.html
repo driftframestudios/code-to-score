@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio rack · Window Seat · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <span class="meter">120 BPM · 4/4</span>
+    <output id="position" aria-live="off"></output>
+  </div>
+</header>
+<main>
+  <div class="title">
+    <h1>Window Seat</h1>
+    <p id="notice" role="status">Play a tape. Tap a glass step or turn up the delay.</p>
+  </div>
+  <section id="shelf" aria-labelledby="shelf-title">
+    <h2 id="shelf-title">Tapes</h2>
+    <div id="tapes" role="group" aria-label="Loop a pair of bars"></div>
+  </section>
+  <div class="stack">
+    <section id="sequence" aria-labelledby="track">
+      <h2><span id="track">Glass sequencer</span> <small id="range"></small></h2>
+      <div class="row">Guitar <span>Fixed</span></div>
+      <div class="steps" id="guitar"></div>
+      <div class="row">Glass <span>Tap to add or remove a pluck</span></div>
+      <div class="steps" id="glass" role="group" aria-label="Glass steps"></div>
+      <div class="readings">
+        <p>Kept <span id="kept"></span></p>
+        <p><b id="activity">Playing</b> <span id="sounding"></span></p>
+      </div>
+    </section>
+    <div id="home">
+      <section id="effects" aria-labelledby="effect">
+        <h2><span id="effect">Glass delay</span>
+          <button id="expand" aria-haspopup="dialog">Expand ↗</button>
+        </h2>
+        <div class="controls">
+          <div class="face">
+            <div id="dial" tabindex="0" role="slider" aria-label="Glass delay in milliseconds"
+              aria-valuemin="0" aria-orientation="vertical" aria-describedby="hint"></div>
+          </div>
+          <div class="entry">
+            <label for="exact">Draft delay (ms)</label>
+            <div class="field">
+              <button id="minus" aria-label="Decrease delay">−</button>
+              <input id="exact" type="number" inputmode="numeric" min="0" required aria-describedby="hint">
+              <button id="plus" aria-label="Increase delay">+</button>
+            </div>
+            <p id="hint">Drag up or down. Zero removes the repeats.</p>
+          </div>
+          <div class="monitor ink">
+            <div id="change">Draft</div>
+            <pre><code>plucks = <span id="literal"></span>
+delay_ms = <span id="milliseconds"></span></code></pre>
+            <div id="listen" role="group" aria-label="Listen on the next bar">
+              <button id="draft">Draft</button>
+              <button id="plain">Plain</button>
+              <button id="saved">Kept</button>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="undo">Undo keep</button>
+          <button id="cancel">Cancel edit</button>
+          <button id="keep">Keep draft</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <!-- instruments -->
+</main>
+<dialog aria-label="Expanded glass delay">
+  <div id="expanded"></div>
+  <button id="close">Back to rack</button>
+</dialog>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

@@ -3,7 +3,7 @@ type Voice = "guitar" | "pluck";
 type Lane = "guitar" | "plucks";
 type Branch = "if" | "elif";
 type Pattern = { guitar: number[]; plucks: number[]; branch: Branch };
-type Patch = Pattern & { attack: number; level: number };
+type Patch = Pattern & { attack: number; level: number; echoes?: Hit[] };
 type Bar = { edges: number[]; name: string; guitar: string[]; plucks: string[]; drums: Hit[]; bed: Hit[] };
 type Score = {
   proposal?: { source: number; origin: string; slots: number[]; level: number; attack: number };

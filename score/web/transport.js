@@ -55,7 +55,8 @@ function sampler(song) {
           const pool = bar[lane];
           const key = pool[p[lane].indexOf(slot) % pool.length];
           const level = pluck ? 10 ** (p.level / 20) : 1;
-          for (const [delay, , l, r] of song.gains[voice]) {
+          const taps = pluck && p.echoes ? p.echoes : song.gains[voice];
+          for (const [delay, , l, r] of taps) {
             if (take.dry && delay) continue;
             add(
               start + bar.edges[slot] + delay,

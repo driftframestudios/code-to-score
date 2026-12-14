@@ -1,0 +1,246 @@
+body {
+  background-image: linear-gradient(#fff1 1px, transparent 1px), linear-gradient(90deg, #fff1 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.bar, main { width: min(100%, 1200px); }
+main {
+  display: grid;
+  grid-template-columns: clamp(226px, 25%, 282px) minmax(0, 1fr);
+  gap: 20px;
+}
+.title {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  color: var(--paper);
+}
+h1 { font-size: clamp(32px, 4.5vw, 58px); }
+.title p { font-weight: 600; }
+section {
+  border: 3px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink);
+  padding: clamp(14px, 1.7vw, 22px);
+}
+#shelf { background: #cbb7ff; }
+#tapes, .stack { display: grid; gap: 22px; min-width: 0; }
+#tapes { margin-top: 16px; }
+#tapes button {
+  --tape: var(--mint);
+  position: relative;
+  padding: 17px 12px 14px;
+  color: var(--ink);
+  text-align: left;
+  background: linear-gradient(var(--ink) 7px, var(--tape) 7px);
+  border: 3px solid var(--ink);
+  border-radius: 9px;
+  box-shadow: 0 5px var(--ink);
+  transition: transform .25s;
+}
+#tapes button:nth-child(2) { --tape: var(--gold); }
+#tapes button:nth-child(3) { --tape: #ff957b; }
+#tapes button[aria-pressed="true"] {
+  outline: 4px solid var(--paper);
+  transform: rotate(-2deg);
+}
+#tapes button[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 12px;
+  right: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 50%;
+  width: 24px;
+  line-height: 24px;
+  text-align: center;
+}
+#tapes strong { display: block; font-size: clamp(18px, 1.8vw, 24px); letter-spacing: -.04em; }
+#tapes span, .row, #change, label { font: 700 15px/1.35 var(--mono); }
+#tapes i {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 11px 0;
+  padding: 6px;
+  border-radius: 10px;
+  background: linear-gradient(var(--ink) 46%, var(--paper) 46% 54%, var(--ink) 54%);
+}
+#tapes i::before, #tapes i::after {
+  content: "";
+  width: clamp(36px, 4vw, 46px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(var(--ink) 0 30%, transparent 31% 48%, var(--paper) 49% 62%, transparent 63%),
+    repeating-conic-gradient(var(--paper) 0 24deg, var(--ink) 24deg 60deg);
+}
+@keyframes wind { to { transform: rotate(1turn); } }
+.running #tapes [aria-pressed="true"] i::before,
+.running #tapes [aria-pressed="true"] i::after { animation: wind 3s linear infinite; }
+#range { color: var(--ink); }
+.row { display: flex; gap: .75em; align-items: baseline; margin: 12px 0 6px; }
+.row span { margin-left: auto; font-size: 13px; text-align: right; }
+.steps {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 12px);
+}
+.steps > * {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: #e5dac2;
+  border-radius: 7px;
+  border: 2px solid var(--ink);
+  font: 700 16px var(--mono);
+  min-width: 0;
+  padding: 5px 0;
+}
+.steps .hit { background: var(--gold); text-decoration: underline 3px; }
+.steps button {
+  box-shadow: 0 4px 0 var(--ink);
+  height: 58px;
+}
+.steps button::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+.steps button[aria-pressed="true"] { background: var(--mint); }
+.steps button[aria-pressed="true"]::before { background: currentColor; }
+.steps .now { outline: 3px solid var(--blue); outline-offset: 1px; }
+.readings { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 6px 26px; }
+.readings p { font-weight: 700; }
+.readings span { font: 600 15px var(--mono); color: var(--deep); }
+#effects { background: #a7f3de; }
+#expand { background: transparent; color: var(--ink); border: 2px solid; font-size: 16px; }
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 2fr;
+  align-items: center;
+  gap: 15px;
+  margin: 14px 0 18px;
+}
+.face {
+  justify-self: center;
+  width: min(100%, 158px);
+  padding: 11%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 135deg, #a7f3de 90deg, transparent 90deg),
+    radial-gradient(#a7f3de 61%, transparent 62%),
+    repeating-conic-gradient(from -1deg, var(--ink) 0 2deg, transparent 2deg 15deg);
+}
+#dial {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: ns-resize;
+  touch-action: none;
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  background: radial-gradient(circle at 34% 32%, #505b83, var(--ink) 70%);
+  box-shadow: inset 0 0 0 2px var(--paper), 0 6px var(--ink), 0 10px 9px #11182f4a;
+}
+#dial::after {
+  content: "";
+  position: absolute;
+  inset: 9% 46% 58%;
+  background: var(--gold);
+  border-radius: 6px;
+  transform-origin: 50% 124%;
+  transform: rotate(var(--angle));
+}
+.field, #listen, .actions { display: flex; align-items: center; gap: 6px; }
+.field { margin: 8px 0; }
+.field input {
+  width: 74px;
+  min-width: 0;
+  height: 48px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  color: var(--ink);
+  text-align: center;
+  font: 700 23px var(--mono);
+  appearance: textfield;
+}
+.field input::-webkit-inner-spin-button { appearance: none; }
+.field button { font-size: 22px; padding: 0; border-radius: 50%; }
+#hint { max-width: 26ch; font-size: 14px; }
+.monitor { padding: 16px; border-radius: 12px; }
+#change { color: var(--mint); }
+pre { white-space: pre-wrap; font-size: 16px; margin: 8px 0; }
+code span { color: var(--gold); }
+#listen button { flex: 1; padding: 4px; border-radius: 8px; border: 1px solid #fff5da80; }
+#listen [aria-pressed="true"] { background: var(--paper); color: var(--ink); text-decoration: underline; }
+.actions { gap: 10px; flex-wrap: wrap; }
+#undo { margin-right: auto; }
+#keep { background: var(--blue); }
+button:disabled { opacity: 1; background: #c9ddda !important; color: #46575e; box-shadow: none; }
+dialog {
+  color: var(--ink);
+  background: var(--paper);
+  padding: 16px;
+  width: min(96%, 720px);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+}
+dialog::backdrop { background: #11182fd4; }
+dialog .face { width: min(100%, 230px); }
+dialog .controls { grid-template-columns: 1fr 1fr; }
+dialog .monitor { grid-column: 1 / -1; }
+dialog > button { margin: 20px 10px 0 0; }
+@media (max-width: 1010px) {
+  .controls { grid-template-columns: .9fr 1fr; }
+  .monitor { grid-column: 1 / -1; }
+  .face { width: 125px; padding: 14px; }
+}
+@media (max-width: 790px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .title { gap: 0 14px; }
+  .title p { font-size: 14px; }
+  #shelf { padding: 8px; }
+  #shelf h2 { display: none; }
+  #tapes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  #tapes button { padding: 10px 2px 3px; text-align: center; border: 2px solid; }
+  #tapes button[aria-pressed="true"] { outline-width: 2px; }
+  #tapes button[aria-pressed="true"]::after { top: 52%; left: 50%; translate: -50% -50%; width: 18px; line-height: 18px; background: var(--paper); color: var(--ink); }
+  #tapes strong { font-size: clamp(13px, 3vw, 18px); }
+  #tapes i { margin: 3px; padding: 1px; }
+  #tapes i::before, #tapes i::after { width: 23px; }
+  #tapes span { font-size: 12px; }
+  .stack { gap: 16px; }
+  .readings { display: grid; margin-top: 14px; gap: 1px; }
+  .readings span { font-size: 13px; }
+  .row { margin: 7px 0 5px; }
+  .row span { font-size: 12px; }
+  .steps { gap: 5px; }
+  .steps button { height: 48px; }
+  .steps > * { font-size: 14px; }
+}
+@media (max-width: 510px) {
+  section { padding: 12px; }
+  .controls, dialog .controls { grid-template-columns: minmax(68px, 1fr) minmax(144px, 1.4fr); gap: 10px; }
+  .face, dialog .face { width: min(100%, 122px); padding: 10%; }
+  .actions { gap: 6px; }
+  .actions button { padding: 7px; font-size: 14px; }
+  .field input { width: 56px; }
+  .field { gap: 3px; }
+  #hint { font-size: 13px; }
+  dialog { padding: 7px; }
+  dialog .controls { grid-template-columns: 1fr; justify-items: center; }
+  dialog .face { width: 165px; padding: 16px; }
+  dialog .monitor { width: 100%; }
+  dialog .entry { text-align: center; }
+  dialog .field { justify-content: center; }
+  #position { font-size: 12px; text-align: right; }
+}
+@media (forced-colors: active) {
+  #dial::after, .steps button[aria-pressed="true"]::before { background: ButtonText; }
+  [aria-pressed="true"], .steps .hit { outline: 3px double Highlight; }
+  button:disabled { color: GrayText; }
+}
