@@ -83,7 +83,7 @@ function pilotArt(id, notes, slot, playing, bar) {
           type(0, 233, pitch(i), ink, 28) + dot(0, 274 - height, 8, ink)
         : repeat(5, k => box(-3, 149 + 21 * k, 6, 12, slate));
       return at(68 + 72 * i, 0, stalk + flag(i, 250 - height - 5) +
-        box(-28, 269, 56, 52, i === active ? coral : slate) + type(0, 305, i, cream));
+        box(-28, 269, 56, 52, i === active ? coral : slate) + type(0, 305, i + 1, i === active ? ink : cream));
     });
   }
 
@@ -171,7 +171,7 @@ function pilotArt(id, notes, slot, playing, bar) {
       box(28 + start * 73, 215, 292, 126, gold, 14) +
       repeat(8, i => at(65 + i * 73, 277, box(-31, -55, 62, 112, ink) +
         type(0, -6, pitch(i), has(i) ? mint : slate, 32) + box(-24, 8, 48, 40, i === active ? cream : slate) +
-        type(0, 38, i, i === active ? ink : cream)));
+        type(0, 38, i + 1, i === active ? ink : cream)));
   }
 
   function echo() {
@@ -309,7 +309,7 @@ function pilotArt(id, notes, slot, playing, bar) {
       }) + box(28, 211, 584, 132, ink, 13) + repeat(8, i => {
         const x = 47 + i * 69;
         return box(x, 228, 60, 43, has(i) ? mint : slate) + box(x, 283, 60, 43, has(i) ? gold : slate) +
-          type(x + 30, 259, pitch(i), has(i) ? ink : cream, 27) + type(x + 30, 314, i, has(i) ? ink : cream, 27) +
+          type(x + 30, 259, pitch(i), has(i) ? ink : cream, 27) + type(x + 30, 314, i + 1, has(i) ? ink : cream, 27) +
           (i === active ? box(x - 7, 221, 6, 112, cream) : "");
       });
   }
