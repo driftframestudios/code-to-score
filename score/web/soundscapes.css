@@ -1,0 +1,128 @@
+body {
+  background-image: linear-gradient(#fff1 1px, transparent 1px), linear-gradient(90deg, #fff1 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+main,.bar { width: min(100%, 1260px); }
+.title, .row, .options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.title { color: var(--paper); margin-bottom: 16px; }
+h1 { font-size: clamp(34px, 4vw, 56px); }
+#message { font-weight: 600; }
+#start { border: 2px solid var(--paper); font-size: 22px; padding: 4px; margin-left: -24px; }
+#shelf { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: clamp(10px, 1.7vw, 20px); }
+#shelf button {
+  --label: var(--mint);
+  color: var(--ink);
+  background: linear-gradient(var(--ink) 8%,var(--label) 8% 92%,var(--ink) 92%);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  padding: 18px 14px;
+  text-align: left;
+  box-shadow: 0 5px #0c103c;
+  position: relative;
+  transition: transform .22s;
+}
+#shelf button:nth-child(2) { --label: #fdadcc; }
+#shelf button:nth-child(3) { --label: var(--gold); }
+#shelf button:nth-child(4) { --label: #ccc0ff; }
+#shelf button b { font-size: clamp(16px,1.95vw,25px); letter-spacing:-.045em; }
+#shelf button[aria-pressed=true] { outline: 4px solid var(--paper); transform: rotate(-1.8deg); }
+#shelf button[aria-pressed=true]::after { content: "✓"; position:absolute; bottom: 10%; right: 8%; font-size: 18px; }
+#shelf button i {
+  display:flex; justify-content:space-between;
+  background: repeating-linear-gradient(to right, #fff5da66 0 1px, transparent 1px 12px) center / 46% 18px no-repeat,
+    linear-gradient(var(--ink) 48%,var(--paper) 48% 52%,var(--ink) 52%);
+  border-radius: 10px;
+  margin: 6px 0;
+  padding: 4px 6px;
+}
+#shelf button i::before,#shelf button i::after {
+  content:"";
+  border-radius:50%;
+  width:clamp(26px,3.2vw,44px);
+  aspect-ratio:1;
+  background:radial-gradient(var(--ink) 0 23%, transparent 24% 50%, var(--label) 51% 61%, var(--ink) 62% 64%, var(--paper) 65%),
+    repeating-conic-gradient(var(--paper) 0 22deg,var(--ink) 22deg 60deg);
+}
+@keyframes wind { to { transform: rotate(1turn); } }
+.running #shelf [aria-pressed=true] i::before,.running #shelf [aria-pressed=true] i::after { animation:wind 4s linear infinite; }
+.rack { display:grid; grid-template-columns: 1fr 1fr; gap:18px; margin: 24px 0; }
+section { border: 3px solid var(--ink); box-shadow: 0 5px var(--ink); padding: clamp(14px,1.7vw,22px); }
+h2 { flex-wrap:wrap; gap:6px; }
+small { color: var(--deep); font-size: 14px; }
+#shelf span, .row, #status, label, .python strong { font: 600 14px/1.35 var(--mono); }
+.display,.python { color:var(--paper);background:var(--ink);border-radius:13px;padding:16px;margin:16px 0; }
+.row { color:var(--mint); }
+#movement { color:var(--gold); font-size:18px; }
+#harmony { font-size:18px; }
+#cue { margin: 10px 0; }
+#lights { display:flex;gap:4px;margin-top:12px; }
+#lights i { flex:1;height:28px;background:#3a4260;border-radius:5px; }
+#lights i.on { background:var(--mint); }
+#lights i.now { outline:3px solid var(--gold);outline-offset:1px; }
+#seek { width: 100%; margin: 0; height: 36px; display:block; }
+#form { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px; }
+#form button { text-align:left; background:#f2deb0; color:var(--ink); padding:5px 9px; font-size:15px; border-radius:8px; }
+#form [aria-pressed=true] { background:var(--gold); box-shadow:inset 0 0 0 2px var(--ink); text-decoration:underline; }
+#edit { background:#b9f1e6; }
+#edit h2 { margin-bottom: 16px; }
+.options { gap: 8px; align-items:end; }
+.options > * { flex:1 1 auto; }
+label { display:block; }
+input[type=number],select {
+  font:700 16px system-ui,sans-serif;
+  display:block; margin-top:4px;
+  width:100%; min-height:44px;
+  color:var(--ink); background:var(--paper);
+  border:2px solid; border-radius:8px; padding:7px 10px;
+}
+input[type=number] { max-width:150px; }
+select { padding-right:20px; }
+#end, #loop { width:100%; margin-top:12px; }
+.options [aria-pressed=true], #loop[aria-pressed=true],#end[aria-pressed=true] { background:var(--gold); color:var(--ink); box-shadow:inset 0 0 0 2px var(--ink); }
+.options [aria-pressed=true]::before, #loop[aria-pressed=true]::before,#end[aria-pressed=true]::before { content:"✓ "; }
+#scope { margin-top:14px; font-weight:700; }
+#pads > div { display:grid; grid-template-columns:repeat(var(--slots),minmax(0,1fr)); gap:5px; margin:8px 0 14px; }
+#pads > div::before { content:"Bar " attr(data-bar); grid-column:1/-1; font:600 14px var(--mono); }
+#pads button {
+  background:#e6f8ec;
+  color:var(--ink);border:2px solid var(--ink);border-radius:7px;box-shadow:0 3px var(--ink);
+  padding:4px 0; font:700 14px var(--mono);min-width:0;
+}
+#pads button::before { content:"○"; display:block; }
+#pads [aria-pressed=true] { background:var(--gold); }
+#pads [aria-pressed=true]::before { content:"●"; }
+#pads .now { outline:3px solid var(--blue); }
+#instructions, #status { margin: 12px 0; }
+.python strong {color:var(--mint);}
+pre { white-space:pre-wrap; font-size:15px; margin-top:8px; }
+button:disabled { opacity:1; background:#cedddf; color:#415569; }
+@media (max-width:950px) {
+  .bar { gap:12px; }
+  #start { margin:0; }
+  .rack { grid-template-columns:1fr; }
+  #shelf button { padding:15px 8px; }
+  #shelf span { font-size:12px; }
+}
+@media (max-width:720px) {
+  #shelf { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #shelf button i { padding:2px; margin: 3px 0; }
+  #shelf button { padding:12px 9px; }
+  .title { gap:2px; font-size:14px; }
+  #form button { font-size:14px; }
+  .options button { padding-inline:10px; }
+  #clock { font-size:12px; text-align:right; }
+}
+@media (max-width:560px) { #pads > div { grid-template-columns:repeat(var(--compact),minmax(0,1fr)); } }
+@media (max-width:420px) {
+  .bar {gap:6px;}
+  .brand { font-size:15px; }
+  #start { min-width:34px; }
+  #clock { max-width:46px; }
+  .display,.python { padding:12px; }
+  #shelf button[aria-pressed=true]::after { font-size:13px; right:6px; }
+  #shelf button b { font-size:15px; }
+  input[type=number] { max-width:100px; }
+}
+@media (forced-colors:active) {
+  [aria-pressed=true], #lights i.on { border: 3px double Highlight; }
+}
