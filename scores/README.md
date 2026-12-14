@@ -1,6 +1,6 @@
 # Arrange a piece from named phrases
 
-Run these commands at the repository root. The first prints the written lead attacks in performance order. The second renders the whole song, including the backing.
+To hear a complete piece from a file, run these commands at the repository root. To edit a loop in your browser, [start the studio](../README.md#run-the-studio-locally). The first prints the written lead attacks in performance order. The second renders the whole song, including the backing.
 
 ```sh
 uv run --locked python -m score.compose scores/night-train.json --trace

@@ -10,6 +10,7 @@ Open `rehearsals/index.html`. Choose **Afterglow** to hear the complete Encore. 
 
 | What the musician wants | Where to start | Bring back |
 | --- | --- | --- |
+| A running studio | [Check startup](../AGENTS.md#check-startup-from-a-terminal) | The listening address and a player that opened. |
 | A new local model or an A/B comparison | [Soundcheck a model](local-models.md) | Runner, identity evidence, elapsed time and first changed step |
 | A different figure over the same beat | [Arrange and compare](arrange.md) | A reference, a variation and the time of the first changed attack |
 | Two possible answers to a guitar part | [Coordinate the players](coordinate.md) | Two named proposals, the accepted revision and a way to replay each answer |

@@ -6,7 +6,7 @@ Start with a complete song, compare two versions of a melody or ask an optional 
 
 ![Free Play showing a Velvet keyboard rhythm on the left and the local AI’s rising arpeggio on the right](docs/free-play.png)
 
-[Developer guide](docs/development.md) · [Working with a coding agent](AGENTS.md) · [Music runbooks](runbooks/README.md) · [Studio plans](planning/README.md)
+[Play online](https://infratone.org/) · [Run locally](#run-the-studio-locally) · [Explore the instruments](#find-your-way-around) · [Work with a coding agent](AGENTS.md)
 
 ## Run the studio locally
 
@@ -20,7 +20,9 @@ cd code-to-score
 uv run --locked --extra local python -m score.live
 ```
 
-The last command builds the players, starts the server and opens **Free Play** in your browser. Keep the terminal open. Tap a rhythm and choose **Use rules** to hear an answer immediately. Press Ctrl+C to stop.
+Keep the terminal open while you play. The command builds the studio and starts a local server. When **Free Play** opens, tap a rhythm and choose **Use rules** to hear an answer. Press Ctrl+C in the terminal to stop.
+
+**If the browser stays closed**, open [the local studio](http://127.0.0.1:8765/) or copy the address printed in the terminal. Add `--no-browser` to choose the tab yourself, or `--port 8766` if another app uses port 8765.
 
 For a folder you can play offline, run `uv run --locked python -m score.home` and open **rehearsals/index.html**.
 
@@ -32,13 +34,13 @@ In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX o
 
 [Choose a model and check memory](docs/local-models.md) · [Rehearse with a coding agent](runbooks/local-models.md) · [Check a failed request](score/diagnostics.md)
 
-To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. For a browser with no local model, [host the studio with Cloudflare Workers AI](docs/cloudflare.md). A coding agent can [prepare a separate installation in your own account](runbooks/cloudflare.md). For an existing Node host, [route AI requests through Cloudflare](docs/cloudflare.md#serve-the-players-from-godaddy). See [offline, Node and static hosting](docs/delivery.md) for sizes and link previews.
+### Hear a change
 
 Choose [**Take the studio tour**](score/tour.md) to hear six Python decisions. Follow the moving score, switch takes and open any instrument.
 
 Listen to **Window Seat** or **Glass reply** and open its editor. Compare two answers to an AI engineering question or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. Open **Developer docs** for the playback clock, editable Python examples, local inference and release instructions. The service blueprint and reading notes travel with the players.
 
-To share a mix, copy the browser address on a hosted studio or use **Full view**. Local links work on a machine with the same studio running. The [musical settings](score/freeplay.md#send-a-mix) travel without your written brief.
+Share a mix with **Full view** or copy the browser address. The link carries your [musical settings](score/freeplay.md#send-a-mix). Your written brief stays out of the link. A local link opens on a computer running the studio at that address.
 
 Select **Loop** to hear edits on each return. Clear it to finish the pass. In Window Seat, switch between a pair of bars and the song. Soundscapes can loop a passage or play through to the closing chord.
 
@@ -118,7 +120,15 @@ uv run --locked python -m score.compose scores/night-train.json
 
 For Window Seat, [save a proposed rhythm](score/session.md) from the command line to compare two full tracks and keep the version you prefer. The local session has its own history, separate from the browser tab.
 
+## Share the studio
+
+- **Send a playable folder.** Run `uv run --locked python -m score.delivery`. Extract `rehearsals/delivery/studio-offline.zip` and open `index.html`. Keep the players, sounds and docs together.
+- **Host the players.** [Choose a static site or a Node ZIP](docs/delivery.md). The browser plays the music and can generate rule-based answers.
+- **Offer hosted AI.** [Set up Workers AI](docs/cloudflare.md) on your account or [connect your Node host](docs/cloudflare.md#serve-the-players-from-godaddy).
+
 ## Make a contribution
+
+[Developer guide](docs/development.md) · [Agent instructions](AGENTS.md) · [Music runbooks](runbooks/README.md) · [Studio plans](planning/README.md)
 
 Bring a short phrase, the code that changes it and a way to hear the original again. [Contribution steps](CONTRIBUTING.md) cover review and source checks. [Choose a branch](docs/branches.md) for an experiment or a wider rehearsal. [Design decisions](DESIGN.md) explain the tradeoffs. [Studio issues](https://github.com/driftframestudios/code-to-score/issues) track upcoming work.
 

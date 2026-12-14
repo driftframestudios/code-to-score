@@ -116,10 +116,11 @@ def run(app, *, browser=False):
         address = f"http://{ADDRESS}/"
         print(f"Open {address} · Press Ctrl+C to stop.", flush=True)
         if browser:
-            import webbrowser
             from threading import Thread
 
-            Thread(target=webbrowser.open, args=(address,), daemon=True).start()
+            from .launcher import open_studio
+
+            Thread(target=open_studio, args=(address,), daemon=True).start()
 
     web.run_app(
         app,

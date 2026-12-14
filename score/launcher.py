@@ -1,14 +1,42 @@
-"""Start an installed Ollama for this session. The musician owns existing servers."""
+"""Open the local studio and manage only the runner started for this session."""
 
 import os
 import shutil
 import socket
 import subprocess
+import sys
 from contextlib import contextmanager
 from pathlib import Path
 from time import monotonic, sleep
 
 from .inference.models import RUNTIMES
+
+
+def open_studio(address: str) -> None:
+    """Keep the running studio available when the desktop declines a new tab."""
+    try:
+        if sys.platform == "darwin":
+            # Launch Services knows the default browser. Ask it once, even on Macs
+            # where browser automation is unavailable.
+            opened = (
+                subprocess.run(
+                    ["/usr/bin/open", address],
+                    check=False,
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=8,
+                ).returncode
+                == 0
+            )
+        else:
+            import webbrowser
+
+            opened = webbrowser.open(address)
+    except (OSError, subprocess.TimeoutExpired):
+        opened = False
+    if not opened:
+        print(f"The studio is running. Open {address} in your browser.", flush=True)
 
 
 def listening(port):

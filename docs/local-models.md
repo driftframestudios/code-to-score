@@ -6,7 +6,7 @@ Open a terminal in your checkout and run the studio. The first run installs the 
 uv run --locked --extra local python -m score.live
 ```
 
-The command builds the players, starts the local web server and opens your browser. If another studio uses port 8765, append `--port 8766`. Use `--no-browser` to open the printed address yourself. After uv has cached the packages, add `--offline` after `run` to use that cache. Press Ctrl+C to stop the studio. [Set up Python and a runner](setup.md) for your operating system.
+The command builds the players, starts the local web server and requests a browser tab. You can open the printed address while the terminal stays open. If another studio uses port 8765, append `--port 8766`. Use `--no-browser` to open the printed address yourself. After uv has cached the packages, add `--offline` after `run` to use that cache. Press Ctrl+C to stop the studio. [Set up Python and a runner](setup.md) for your operating system.
 
 With Ollama selected, the launcher reuses the service on port 11434 or starts an installed copy with cloud access disabled. It keeps your model directory and stops its own child on exit. Check the settings of an existing service yourself. Use `--no-runner` to manage the process yourself. For other providers, start the runner you want before choosing **Find models**.
 

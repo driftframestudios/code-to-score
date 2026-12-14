@@ -4,7 +4,11 @@ Have Git and uv? [Play Window Seat](#play-window-seat). The studio runs locally 
 
 ## Play with local AI
 
-Run `uv run --locked --extra local python -m score.live` in the checkout. The launcher builds the players, serves the studio and opens your browser. It starts an installed Ollama when selected and available, or reuses your running service. Choose **Local AI studio** in Free Play. [Find a model and hear its first answer](local-models.md). Press Ctrl+C to stop the studio. The offline studio uses the same musical controls.
+Run `uv run --locked --extra local python -m score.live` in the checkout. Wait for the terminal to print the studio address. If you need to open the tab yourself, use that address. On macOS the launcher asks the system to open your default browser once.
+
+For a terminal session, append `--no-browser`. If port 8765 is busy, append `--port 8766` and open the new address.
+
+The launcher starts an installed Ollama when selected and available, or reuses your running service. Choose **Local AI studio** in Free Play. [Find a model and hear its first answer](local-models.md). Press Ctrl+C to stop the studio. The offline studio uses the same musical controls.
 
 ## Mac
 
