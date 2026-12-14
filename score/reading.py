@@ -13,6 +13,7 @@ READINGS = {
         "windows",
         "context",
         "duet",
+        "ensemble",
         "exchange",
         "gateway",
         "interlock",
