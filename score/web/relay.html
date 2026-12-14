@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who plays next? · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <span class="meter">120 BPM · 4/4</span>
+    <output aria-live="off" id="position"></output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <h1>Who plays next?</h1>
+  <p class="lede">Guitar and keys open together. Four phrases line up for a turn. Change the order and listen for the first reply.</p>
+  <div class="modes" role="group" aria-label="Experiment">
+    <button data-mode="queue"><i aria-hidden="true">01</i>Release order</button>
+    <button data-mode="join"><i aria-hidden="true">02</i>Join voices</button>
+    <button data-mode="retry"><i aria-hidden="true">03</i>Retry an edit</button>
+  </div>
+  <section class="ink" id="timeline">
+    <div class="title"><h2>Browser playback</h2><span id="active"></span><button id="solo" aria-pressed="false">Solo replies</button></div>
+    <div id="grid" aria-hidden="true"></div>
+    <p id="now"></p>
+    <p>Edits enter on the next available bar. The beat follows the audio clock.</p><p id="note" role="status"></p>
+  </section>
+  <div class="desk">
+    <section>
+      <div class="heading"><h2 id="title">Release order</h2><button id="reset">Reset</button></div>
+      <div class="controls" id="queue">
+        <label>Release rule<select id="rule"></select></label>
+        <label>Consumer<select id="worker"></select></label>
+        <label>Queue capacity<select id="limit"><option value="4">Four slots</option><option value="2">Two slots</option></select></label>
+      </div>
+      <div class="controls" id="join" hidden>
+        <label>Delivery<select id="route"></select></label>
+        <label>Keys<select id="lag"></select></label>
+        <label>Deadline after release<select id="deadline"><option value="3">Three beats</option><option value="1">One beat</option></select></label>
+      </div>
+      <div id="retry" hidden>
+        <p id="receipt"></p>
+        <div id="actions"></div>
+      </div>
+      <p id="hint" role="status"></p>
+      <div class="title"><strong>Simulated timing</strong><span id="chosen"></span></div>
+      <div id="trace"></div>
+      <p id="guide"></p>
+    </section>
+    <section class="ink">
+      <h2>Python</h2>
+      <pre id="call"></pre><pre id="code" tabindex="0"></pre>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

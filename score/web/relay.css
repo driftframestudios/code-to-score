@@ -1,0 +1,85 @@
+body {
+  background-image: radial-gradient(circle, #fff2 1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+h1,.lede {color:var(--paper)}
+h1 {font-size:clamp(2.1rem,5vw,4.7rem);line-height:1.08}
+.lede {margin:10px 0 20px;font-size:1.1rem}
+.modes,.desk {display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.modes button {display:flex;align-items:center;gap:12px;text-align:left;font-size:clamp(1rem,2vw,1.2rem);background:var(--paper);color:var(--ink)}
+.modes i {display:grid;place-items:center;font:700 1rem var(--mono);border-radius:8px;width:2.3em;height:2.3em;background:var(--ink);color:var(--mint)}
+.modes button[aria-pressed=true]{background:var(--mint);box-shadow:0 4px var(--ink)}
+.modes button[aria-pressed=true] i {border-radius:50%;transform:rotate(-8deg)}
+.modes [aria-pressed=true]:after {content:"✓";margin-left:auto}
+.desk {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}
+section {box-shadow:0 5px var(--ink)}
+#timeline {margin:18px 0;padding-block:18px}
+.title,.heading,#actions {display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#active {margin-left:auto}
+#grid {display:grid;grid-template-columns:4.4rem repeat(16,minmax(0,1fr));font:700 1rem var(--mono);gap:5px;margin:10px 0}
+#grid b {align-self:center}
+#grid span {display:grid;place-items:center;min-height:29px;border-radius:6px;color:var(--paper);background:#ffffff15}
+#grid span:nth-child(-n+17) {background:transparent;font-weight:500;font-size:.85em}
+#grid .first,#grid .second {background:var(--gold);color:var(--ink)}
+#grid .second {background:var(--mint)}
+#grid .current {outline:2px solid var(--paper);outline-offset:1px}
+#grid span:nth-child(-n+17).current {background:var(--coral);color:var(--ink)}
+#now,#active,#chosen,#receipt,#trace p {font:700 1rem/1.4 var(--mono)}
+#now,#active,#code {color:var(--mint)}
+#now,#now+p {display:inline-block;margin-right:14px}
+#now+p,#guide {font-size:.95rem}
+#receipt,#hint,#call {margin:12px 0}
+label {font-weight:700}
+select {display:block;width:100%;margin-top:5px;background-color:var(--paper);border-radius:9px;border:2px solid var(--ink);color:inherit;padding-left:8px;font-weight:600}
+.controls {display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.controls label {flex:1 1 180px;min-width:0}
+#trace {margin:10px 0}
+#trace div,#trace p {border-radius:10px;background:#18204012;margin-top:6px;padding:8px}
+#trace div {display:grid;grid-template-columns:1.45fr repeat(5,1fr) 1.3fr;align-items:center;gap:4px}
+#trace span {display:grid;text-align:center;font-size:.82rem}
+#trace b {font:700 1.2rem var(--mono)}
+#trace span:last-of-type {background:var(--ink);color:var(--mint);border-radius:6px}
+#trace span.due {outline:2px solid var(--deep);border-radius:6px}
+#trace strong {text-align:center}
+#trace strong:first-child {background:var(--gold);border-radius:6px;padding:6px}
+#trace .Keys strong:first-child {background:var(--mint)}
+#actions {justify-content:start}
+#actions button:first-child {background:var(--mint);color:var(--ink)}
+#solo {border:1px solid var(--paper)}
+#solo[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#solo[aria-pressed=true]:before {content:"✓ "}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(.81rem,1.12vw,1rem)}
+#call {padding:10px;border-radius:8px;background:#ffffff17}
+#code {max-height:29rem;overflow:auto}
+@media(max-width:1000px) {
+ .desk {grid-template-columns:1fr}
+ .modes button {padding:10px;gap:7px}
+}
+@media(max-width:680px) {
+ .modes {gap:7px}
+ #active {margin:0;order:3;flex-basis:100%}
+ #timeline h2 {font-size:1.12rem}
+ #solo {font-size:.88rem;padding:7px}
+ .modes button {flex-direction:column;align-items:flex-start;position:relative;font-size:.94rem}
+ .modes i {font-size:.8rem}
+ .modes [aria-pressed=true]:after {position:absolute;right:9px;top:10px}
+ #grid {grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;font-size:.88rem}
+ #grid b {grid-column:1/-1;font-size:.86rem}
+ #grid span {border-radius:4px;min-height:24px}
+ #trace div {grid-template-columns:repeat(5,minmax(0,1fr))}
+ #trace strong:first-child {grid-column:1/4}
+ #trace strong:last-child {grid-area:1/4/2/6}
+ .controls {gap:8px}
+ .controls label {flex-basis:174px}
+ .heading h2 {font-size:1.2rem}
+}
+@media(max-width:420px){
+ .modes button {padding:8px;font-size:.875rem}
+ #timeline {padding:12px}
+ #grid {gap:2px;font-size:.8rem}
+ #grid .current {outline-offset:0}
+ #trace span {font-size:.72rem}
+ #trace div {gap:1px;padding:5px}
+ .brand {white-space:normal;font-size:1rem}
+ output {font-size:12px;white-space:nowrap}
+}
