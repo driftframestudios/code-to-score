@@ -50,7 +50,8 @@ def _local(row):
 class _Wire(httpx.AsyncBaseTransport):
     """Apply the byte limit before Ollama or LangChain can parse a response."""
 
-    def __init__(self, model, transport, check):
+    def __init__(self, model, transport, check, limits):
+        self.context, self.output = limits
         self.check = check
         self.model = model
         self.transport = transport or httpx.AsyncHTTPTransport(trust_env=False, retries=0)
@@ -112,9 +113,9 @@ class _Wire(httpx.AsyncBaseTransport):
         prompt, output = body["prompt_eval_count"], body["eval_count"]
         if (
             type(prompt) is not int
-            or not 0 < prompt <= CONTEXT - OUTPUT
+            or not 0 < prompt <= self.context - self.output
             or type(output) is not int
-            or not 0 < output <= OUTPUT
+            or not 0 < output <= self.output
         ):
             raise Unavailable(Problem.CAPACITY)
         self.content = message["content"]
@@ -190,7 +191,24 @@ class Lane:
         self._lock = asyncio.Lock()
         self._pending = 0
 
-    async def run(self, prompt=None, schema=None, *, seconds=45, timing=None, check=None):
+    async def run(
+        self,
+        prompt=None,
+        schema=None,
+        *,
+        seconds=45,
+        timing=None,
+        check=None,
+        limits=(CONTEXT, OUTPUT),
+    ):
+        context, output = limits
+        if (
+            type(context) is not int
+            or type(output) is not int
+            or not 0 < output <= OUTPUT
+            or not output < context <= CONTEXT
+        ):
+            raise ValueError("Choose a context and reply within the local budget.")
         if os.environ.get("OLLAMA_API_KEY"):
             raise Unavailable(Problem.AUTH)
         if self._pending >= 2:
@@ -202,7 +220,7 @@ class Lane:
         try:
             async with asyncio.timeout(seconds), self._lock:
                 entered = monotonic()
-                wire = _Wire(self.model, self.transport, check)
+                wire = _Wire(self.model, self.transport, check, (context, output))
                 async with httpx.AsyncClient(
                     base_url=URL, transport=wire, trust_env=False
                 ) as client:
@@ -217,8 +235,8 @@ class Lane:
                             cache=False,
                             temperature=0,
                             reasoning=False,
-                            num_ctx=CONTEXT,
-                            num_predict=OUTPUT,
+                            num_ctx=context,
+                            num_predict=output,
                             format=schema,
                             client_kwargs={
                                 "trust_env": False,
