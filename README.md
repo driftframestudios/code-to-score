@@ -38,6 +38,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Who gets the fill? | Route one trigger to a bass, pad or rest and restore the previous arrangement. | [Behavioral patterns](score/routing.md) |
 | Build an instrument | Replace a lead or a whole family, then hear which settings two copies share. | [Creational patterns](score/families.md) |
 | Film tapes | Play a study from each film, compare alternate takes and move a part into a new meter. | [Tape transfer and original recordings](score/tapes.md) |
+| Note Atlas | Trace a note through a collection, find a missing ending and play a tree or a graph. | [Follow a note](score/atlas.md) |
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
 | Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
 | Motif and order | Audition a melody as a queue or a stack. Follow each note out of the deque. | [Lists and cubes](score/selector.md) · [Python and Java](docs/deques.md) |

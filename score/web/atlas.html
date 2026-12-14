@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Note Atlas · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Note Atlas</strong>
+    <button id="play" class="primary">▶ Play</button>
+    <button id="reset">Restore</button>
+    <output id="clock" aria-live="off">Step 0</output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="head">
+    <div>
+      <h1>Follow a note</h1>
+      <p>Change one Python operation. Pick a result to trace it back to the original.</p>
+    </div>
+    <div class="panel">
+      <label>Lead sound<select id="tone"><option value="reel">Afterglow</option><option value="plain">Plain</option></select></label>
+      <label>Listen to<select id="mix"><option value="all">Full mix</option><option value="part">Lead only</option><option value="solo">Traced note</option></select></label>
+    </div>
+  </div>
+  <div id="groups" role="group" aria-label="Collection"></div>
+  <div class="rack">
+    <section aria-label="Python operation" class="settings">
+      <div id="topics" role="group" aria-label="Operation"></div>
+      <div id="choices" role="group" aria-label="Compare results"></div>
+      <pre id="code"></pre>
+      <p id="guide"></p>
+      <strong id="cost"></strong>
+      <details><summary>Inspect Python inputs</summary>
+        <pre id="input"></pre>
+        <p>Match each MIDI pitch to the same index in steps. None gives the lead a rest.</p>
+      </details>
+    </section>
+    <section class="ink">
+      <h2><span id="title">Written</span><small>4/4 · 120 bpm</small></h2>
+      <div id="grid" aria-hidden="true"></div>
+      <p id="detail" aria-live="polite"></p>
+      <div class="captions"><b>Source</b><b>Result</b></div>
+      <div id="map">
+        <div id="source" role="group" aria-label="Original, by source number"></div>
+        <svg id="paths" aria-hidden="true"></svg>
+        <div id="result" role="group" aria-label="Result, by output position"></div>
+        <p id="empty" hidden></p>
+      </div>
+      <p class="key">Each # identifies one source event. The top strip shows time in eighth notes. A dash marks the written rest.</p>
+      <p id="status" role="status"></p>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
