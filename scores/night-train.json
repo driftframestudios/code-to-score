@@ -1,0 +1,30 @@
+{
+  "parts": {
+    "call": {"play": "tide", "voice": "guitar", "transpose": -12},
+    "answer": {"play": "reply", "voice": "glass"},
+    "lead": {"play": "theme", "voice": "keys"},
+    "high": {"play": "tide", "voice": "glass"},
+    "last": {"play": "chord", "voice": "keys"},
+    "closed": {"gate": {"echo": "answer", "after": 3}, "before": 4},
+    "open": {"echo": {"gate": "answer", "before": 4}, "after": 3},
+    "duet": {"together": ["call", "answer"]},
+    "platform": {"then": ["call", "answer", "call", "closed"]},
+    "windows": {"then": ["duet", "high", "duet", "open"]},
+    "tunnel": {"then": ["last", "closed", "last", "open"]},
+    "return": {"then": ["lead", "duet", {"together": ["call", "lead"]}, "open"]}
+  },
+  "form": {"then": [
+    "platform", "windows", {"repeat": "tunnel", "times": 2},
+    "return", "windows", "return", {"then": ["call", "answer", "duet", "last"]}
+  ]},
+  "backing": [
+    "bare", "bare", "warm", "warm",
+    "warm", "warm", "warm", "warm",
+    "bare", "bare", "bare", "bare",
+    "half", "half", "half", "half",
+    "half", "half", "half", "half",
+    "warm", "warm", "warm", "warm",
+    "warm", "warm", "warm", "warm",
+    "half", "half", "bare", "bare"
+  ]
+}

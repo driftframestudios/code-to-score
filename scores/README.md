@@ -1,0 +1,46 @@
+# Arrange a piece from named phrases
+
+Run these commands at the repository root. The first prints the written lead attacks in performance order. The second renders the whole song, including the backing.
+
+```sh
+uv run --locked python -m score.compose scores/night-train.json --trace
+uv run --locked python -m score.compose scores/night-train.json
+```
+
+Open **rehearsals/night-train.wav**. The guitar calls at the opening. Glass answers at two seconds. At eight seconds the same parts play together. In the [editable score](night-train.json), `platform` plays the two parts in sequence. `duet` starts them on the same beat.
+
+## Change the signal order
+
+Listen at 18 seconds (bar 10) and 22 seconds (bar 12). Both bars start with the `answer` motif. In bar 10 a gate removes the echo. In bar 12 the first pluck leaves the gate and generates an echo on step four.
+
+```json
+{
+  "closed": {"gate": {"echo": "answer", "after": 3}, "before": 4},
+  "open": {"echo": {"gate": "answer", "before": 4}, "after": 3}
+}
+```
+
+Copy the score to **rehearsals/alternate.json**. In `tunnel`, replace the first `closed` with `open`. Render the copy and compare those bars again. The change reaches both uses of `tunnel`. To change just one occurrence, give the variation a new name and use it only there.
+
+```sh
+uv run --locked python -m score.compose rehearsals/alternate.json
+```
+
+## Write a score
+
+Use a UTF-8 JSON object with three fields. **parts** names expressions, **form** selects or combines them, and **backing** supplies one style per bar. Choose `bare` for just the authored parts, `warm` for syncopation and `half` for half-time. The backing owns the bass and runs through a four-bar progression in F♯ major. The clock counts eighths from zero, at 120 quarter notes per minute in 4/4.
+
+| Expression | Result |
+| --- | --- |
+| `{"play":"tide","voice":"guitar","transpose":-12}` | Play a [named motif](../score/motifs.md) using guitar, glass or keys. Optional transposition moves all pitches in semitones within the motif’s range. |
+| `{"then":["call","answer"]}` | Start each phrase after the previous one ends. Lengths add. |
+| `{"together":["call","answer"]}` | Keep simultaneous attacks. The longest part sets the length. |
+| `{"repeat":"duet","times":2}` | Play the phrase twice. Each use retains its own timing. |
+| `{"gate":"answer","before":4}` | Keep attacks before step four. Earlier notes can ring out. |
+| `{"echo":"answer","after":3}` | Repeat each attack once at 45% gain three eighths later, within the original passage. |
+
+The [compiler](../score/compose.py) walks the form as a tree of operations. Named references can share a phrase. A reference back to a current ancestor would create a cycle. One traversal produces the same ordered attacks for the trace and the [stereo mixer](../score/accompaniment.py). Tied events keep their written order. The trace gives absolute eighths, MIDI pitches, voice and gain for the authored parts. The backing is listed by bar.
+
+Use up to 64 bars and 2,048 authored attacks. The compiler limits input to 64 KiB, nesting to 32 levels and expansion to 4,096 visited expressions. It rejects an oversized arrangement before allocating the audio buffer. A failed render leaves an earlier WAV available.
+
+[Work with a coding agent](../AGENTS.md) · [Studio overview](../README.md)
