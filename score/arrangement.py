@@ -50,10 +50,12 @@ def render(data, bank):
     return np.tanh(audio * data["drive"])
 
 
-def window_seat(as_audio=False):
+def window_seat(as_audio=False, *, proposal=None):
     data, bank = instruments()
     raw = samples(bank)
     if as_audio:
         return wav(render(data, raw))
     data["bank"] = {key: encode(value) for key, value in raw.items()}
+    if proposal:
+        data["proposal"] = proposal
     return page("studio", data)
