@@ -28,7 +28,7 @@ uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --wi
 
 Open the printed loopback address. **Ask local AI** sends the brief and rhythm to the local runner. You can change its choices or restore the previous arrangement. [See what runs where](score/freeplay.md) · [Check a failed request](score/diagnostics.md)
 
-To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. For a browser with no local model, [host the studio with Cloudflare Workers AI](docs/cloudflare.md). See [offline, Node and static hosting](docs/delivery.md) for the size measurements and link preview settings.
+To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. For a browser with no local model, [host the studio with Cloudflare Workers AI](docs/cloudflare.md). A coding agent can [prepare a separate installation in your own account](runbooks/cloudflare.md). See [offline, Node and static hosting](docs/delivery.md) for the size measurements and link preview settings.
 
 Choose [**Take the studio tour**](score/tour.md) to hear six Python decisions. Follow the moving score, switch takes and open any instrument.
 
