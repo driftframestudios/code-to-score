@@ -2,7 +2,9 @@
 
 A musician selects two bars of guitar and the empty region that follows. They ask for a short reply, one octave lower, with the bass and drums locked. The studio shows the target, the retrieved example and the proposed notes. They can shorten the answer, play it, keep it or return to their original loop.
 
-Replay a saved suggestion in tests. The [local gateway experiment](https://github.com/driftframestudios/code-to-score/issues/26) also requires an actual offline run with installed weights. The film demonstrations supply examples of timing and review. Measure inference separately on the receiving machine.
+[Try the LangChain pilot](local-reply.md) · [Open the service blueprint](ai-systems-service-blueprint.html) · [See the evidence](engineering-evidence.md)
+
+The optional LangChain command can already select a rhythm with an installed model. Replay a fixed suggestion in tests. The [local gateway experiment](https://github.com/driftframestudios/code-to-score/issues/26) also requires an actual offline run with installed weights. The film demonstrations supply examples of timing and review. Measure inference separately on the receiving machine.
 
 ## Follow one request
 

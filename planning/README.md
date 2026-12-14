@@ -2,6 +2,8 @@
 
 Open a complete song, play a section and change a part. A musician can reach the same edit from a drawing, a Python expression or a request to a local model. The track keeps playing while they decide which version to keep.
 
+[Run the local reply](local-reply.md) · [Inspect the service blueprint](ai-systems-service-blueprint.html) · [Check the engineering evidence](engineering-evidence.md)
+
 [See the instrument studies](studio.md) · [Explore the pattern catalog](patterns.md) · [Follow the studio issues](https://github.com/driftframestudios/code-to-score/issues/17)
 
 ![Window Seat with two selected bars, a Python operation and controls for auditioning the answer](studio.svg)
@@ -10,9 +12,9 @@ Open a complete song, play a section and change a part. A musician can reach the
 
 Start with [One note early](../README.md#try-the-first-comparison). [#3](https://github.com/driftframestudios/code-to-score/issues/3) defines the editor's handoff and a second person's replay. Record the accepted source and the heard and visible cue. [#4](https://github.com/driftframestudios/code-to-score/issues/4) then brings that exact comparison to a local command. The [film inventory](pilots.md) gives later transfers the same starting point.
 
-For the first interactive session, load **Window Seat**. Loop bars 9–10. Move the plucks one eighth earlier on the record and watch the source change from `(1, 4, 7)` to `(0, 3, 6)`. Both parts now strike together. Switch the second `if` to `elif` on a copy. The guitar takes the shared slots and the plucks disappear. Restore both parts. This combines a proven film cue with a proposed full-length song.
+For the first interactive session, load **Window Seat**. Loop bars 9–10. Move the plucks one eighth earlier on the record and watch the source change from `(1, 4, 7)` to `(0, 3, 6)`. Both parts now strike together. Switch the second `if` to `elif` on a copy. The guitar takes the shared slots and the plucks disappear. Restore both parts. [Play the full arrangement](../score/README.md) or restore the original rhythm and try a different ending.
 
-Select the two bars again. Ask the local agent to vary only the reply. Audition the candidate, discard it and keep playing. Repeat with the model disconnected. A musician should still have the track, the manual edit and an explanation of the affected notes. Invite a listener to make a variation of their own.
+Run the [local reply](local-reply.md) to vary only the plucks in the written arrangement. Audition the candidate, undo the edit and keep playing. The future live agent will use the current browser selection and its revision. The [service blueprint](ai-systems-service-blueprint.html) marks those decisions separately.
 
 ## Where to work
 

@@ -2,6 +2,8 @@
 
 Use **Python for the score and local agent, TypeScript with native ES modules for the first interface, Web Audio for playback and SQLite for projects and retrieval**. Start with a local browser and one Python application. Keep the reviewed offline renderer for film exports and timing comparisons. These are proposed choices. The [first instrument](../score/README.md) ships as a standalone page with native JavaScript checked by TypeScript. The service and project store are future work.
 
+The [LangChain rehearsal](local-reply.md) runs as an optional local command. The browser plays the resulting proposal independently. See [what the trial established](engineering-evidence.md).
+
 ## A thin path from a checkout to a song
 
 1. Reproduce the [reference film](https://github.com/driftframestudios/code-to-score/issues/3) in its pinned Python 3.12 environment using uv. Start with a standard-library event trace, then the original NumPy synthesis, Pillow or Skia drawings and PyAV exports. Validate dependencies on each supported platform. Keep the film environment reproducible if the player adopts a newer interpreter.
