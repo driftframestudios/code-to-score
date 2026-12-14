@@ -23,7 +23,7 @@ The two pad envelopes set attack, decay, sustain and release independently. Comp
 
 ## Compare the same melody
 
-Choose **Restore score** and **Solo lead**. Halo uses the soft guitar, Velvet uses electric piano and [Afterglow](afterglow.md) uses the Super Reel pluck. Glass, Dub, Acid and Plain use the same written pitches. The builder matches the first third of each note by root mean square level, with a peak ceiling. Compare by ear at a comfortable volume. **Mono** averages left and right.
+Choose **Restore score** and **Solo lead**. Halo uses the soft guitar, Velvet uses electric piano and [Afterglow](afterglow.md) uses the Super Reel pluck. Glass, Dub, Acid and Plain use the same written pitches. The builder matches the first third of a second of each note by root mean square level, with a peak ceiling. Compare by ear at a comfortable volume. **Mono** averages left and right.
 
 | Rhythm | First C♯5 | A♯4 | Next downbeat |
 | --- | --- | --- | --- |

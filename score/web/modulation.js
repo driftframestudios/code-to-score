@@ -54,10 +54,10 @@
   /** @type {Bank} */
   const moves = {
     Steady: "The bass and kit keep the same figure for two bars.",
-    Stop: "The rhythm section skips its attacks on the last beat. The melody continues.",
+    Stop: "The rhythm section skips its final 500 ms of attacks. The melody continues.",
     Echo: "A rim hit 250 ms before the end repeats every 187.5 ms. Two repeats land in the opening.",
     Roll: "Eight snare hits fill the last 500 ms and come back to the opening kick.",
-    "Half-time": "One snare replaces two per bar. The eighth note still lasts 250 ms.",
+    "Half-time": "One snare replaces two per bar. The melody keeps its timing.",
   };
   const mapped = select("target"),
     palette = select("palette"),
