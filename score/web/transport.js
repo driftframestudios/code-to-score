@@ -5,8 +5,8 @@ function voices(song, pattern, slot) {
   return song.rules[pattern.branch].outcomes[mask];
 }
 
-/** @param {Score} song */
-function sampler(song) {
+/** @param {Score} song @param {(take:Take)=>Hit[]} [events] */
+function sampler(song, events) {
   /** @type {Map<string,Float32Array>} */
   const waves = new Map();
   /** @param {string} key */
@@ -45,6 +45,10 @@ function sampler(song) {
       const bar = song.bars[take.bar];
       if (!take.dry && !take.solo) {
         for (const [at, key, l, r] of [...bar.bed, ...bar.drums]) add(start + at, key, l, r);
+      }
+      if (events) {
+        for (const [at, key, l, r] of events(take)) add(start + at, key, l, r);
+        continue;
       }
       const p = take.patch;
       for (let slot = 0; slot < bar.edges.length - 1; slot++) {
@@ -88,9 +92,10 @@ function barFrames(song, bar) {
  * @param {(bar:number, direction:number)=>number} adjacent
  * @param {(playing:boolean, message?:string)=>void} state
  * @param {number} initialBar
+ * @param {(take:Take)=>Hit[]} [events] Generated events for one bar, relative to its start.
  */
-function transport(song, snapshot, adjacent, state, initialBar = 0) {
-  const mix = sampler(song);
+function transport(song, snapshot, adjacent, state, initialBar = 0, events) {
+  const mix = sampler(song, events);
   const guard = 0.09;
   /** @type {AudioContext | undefined} */
   let context;

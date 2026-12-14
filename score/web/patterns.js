@@ -1,0 +1,373 @@
+(() => {
+  /** @typedef {string|null} Cell */
+  /** @typedef {{call:Cell[],answer:Cell[],steps:number}} Passage */
+  /** @typedef {{motif:string, copy:string|null, op:string, option:string, pins:Record<number,{note:Cell, origin:Cell}>}} Plan */
+  /** @typedef {Patch & {bars: Hit[][], name:string}} Arrangement */
+  /** @param {string} id */
+  function get(id) {
+    return /** @type {HTMLElement} */ (document.getElementById(id));
+  }
+  /** @param {string} id */
+  function select(id) {
+    return /** @type {HTMLSelectElement} */ (get(id));
+  }
+  /** @param {string} id */
+  function button(id) {
+    return /** @type {HTMLButtonElement} */ (get(id));
+  }
+  /** @param {Element} el @param {boolean} state */
+  function pressed(el, state) {
+    el.setAttribute("aria-pressed", String(state));
+  }
+  /** @type {Score & {recipes: Record<string,Record<string,Record<string,Passage>>>, sources:Record<string,string>, sounds:Record<string,Hit[]>}} */
+  const song = JSON.parse(get("data").textContent ?? "");
+  const motif = select("motif"),
+    note = select("note");
+  const patterns = document.querySelectorAll("button[data-op]");
+  /** @type {Record<string,[string,string]>} */
+  const lessons = {
+    "": [
+      "What should the answer do?",
+      "Choose a colored pattern above. Python supplies a second part. Try another setting, then keep the version you prefer.",
+    ],
+    Composite: [
+      "Set the order",
+      "Sequence joins the guitar and glass end to end. Parallel stacks both in bar 1. The backing continues through bar 2.",
+    ],
+    Visitor: [
+      "Transpose the answer",
+      "A visitor walks both parts. It changes only the answer. An octave down subtracts 12 from each MIDI pitch. A fifth up adds 7.",
+    ],
+    Factory: [
+      "Build a voice",
+      "A factory makes a sound and its envelope together. Glass rings into an echo. Guitar has a dry attack. Keys swell more slowly. The written pitches stay the same.",
+    ],
+    heapq: [
+      "Break the tie",
+      "At 2.75 s, the echo switch and snare share a time. Python uses their insertion order. Hit first leaves that snare dry. The hit at 3.75 s gets echo either way.",
+    ],
+  };
+  /** @type {Plan} */
+  let kept = { motif: motif.value, copy: null, op: "", option: "", pins: {} };
+  let draft = kept,
+    useNew = false,
+    solo = false;
+  /** @type {Plan[]} */
+  const history = [];
+  /** @type {Plan[]} */
+  const commits = [];
+  /** @type {number[]} */
+  let clashes = [];
+  /** @type {Arrangement} */
+  let patch;
+  /** @param {Cell} sound */
+  function label(sound) {
+    if (!sound) return "Rest";
+    if (sound === "dry" || sound === "echo") return "Snare · " + sound;
+    return sound.replace("-", " · MIDI ");
+  }
+  /** @param {number} step */
+  const at = (step) => "bar " + (1 + Math.floor(step / 8)) + ", eighth " + (step % 8);
+  for (const key of ["glass-73", "glass-66", "glass-70", "glass-75", "glass-78", "dry", "echo", ""]) {
+    const name = key.includes("-")
+      ? key.replace("glass-", "Glass ")
+      : key === "dry"
+        ? "Dry snare"
+        : key === "echo"
+          ? "Echo snare"
+          : "Rest";
+    note.add(new Option(name, key));
+  }
+
+  // The two rows stay in place so that keyboard focus survives a new take.
+  /** @type {HTMLElement[][]} */
+  const pads = [[], []];
+  for (let bar = 0; bar < 2; bar++) {
+    const track = document.createElement("div");
+    track.className = "track";
+    const title = document.createElement("div");
+    title.className = "bar-name";
+    title.textContent = "Bar " + (bar + 1) + " · " + song.bars[bar].name;
+    const names = document.createElement("em");
+    names.textContent = " Guitar / Answer";
+    title.append(names);
+    track.append(title);
+    for (const row of [0, 1]) {
+      for (let slot = 0; slot < 8; slot++) {
+        const step = 8 * bar + slot;
+        const cell = document.createElement(row ? "button" : "span");
+        cell.className = "pad";
+        if (row) cell.onclick = () => pin(step);
+        track.append(cell);
+        pads[row].push(cell);
+      }
+    }
+    get("score").append(track);
+  }
+
+  /** @returns {Passage} */
+  function generated() {
+    const { motif, copy, op, option } = draft;
+    if (!op)
+      return { call: song.recipes[motif].Composite.Sequence.call, answer: Array(16).fill(null), steps: 8 };
+    const result = song.recipes[motif][op][option];
+    const answer = copy ? song.recipes[copy][op][option].answer : result.answer;
+    return { ...result, answer };
+  }
+
+  /** @param {Passage} original */
+  function merge(original) {
+    clashes = [];
+    const answer = original.answer.map((cell, step) => {
+      const pin = draft.pins[step];
+      if (!pin) return cell;
+      if (pin.origin !== cell && pin.note !== cell) {
+        clashes.push(step);
+        if (useNew) return cell;
+      }
+      return pin.note;
+    });
+    return { ...original, answer };
+  }
+
+  /** @param {number} step */
+  function pin(step) {
+    const pins = { ...draft.pins };
+    const sound = note.value || null;
+    if (pins[step]?.note === sound) delete pins[step];
+    else pins[step] = { note: sound, origin: generated().answer[step] };
+    update({ pins });
+  }
+  /** @param {Partial<Plan>} changes */
+  function update(changes) {
+    history.push(draft);
+    if (history.length > 64) history.shift();
+    draft = { ...draft, ...changes };
+    useNew = false;
+    refresh();
+  }
+
+  /** @param {Passage} row @returns {Arrangement} */
+  function arrange(row) {
+    /** @type {Hit[][]} */
+    const bars = [[], []];
+    for (const lane of [row.call, row.answer]) {
+      lane.forEach((sound, step) => {
+        if (!sound) return;
+        const bar = Math.floor(step / 8);
+        const start = song.bars[bar].edges[step % 8];
+        for (const [offset, key, left, right] of song.sounds[sound]) {
+          bars[bar].push([start + offset, key, left, right]);
+        }
+      });
+    }
+    return {
+      bars,
+      name: draft.option || "Guitar",
+      guitar: [],
+      plucks: [],
+      attack: 0,
+      level: 0,
+      branch: "if",
+    };
+  }
+
+  const deck = transport(
+    song,
+    (bar) => ({ bar, patch, dry: false, solo }),
+    (bar) => 1 - bar,
+    (running, message) => {
+      get("play").textContent = running ? "Ⅱ Pause" : "▶ Play";
+      get("message").textContent =
+        message || (running ? "Edits enter on the next available bar." : "Playback paused.");
+      deck.draw(paint);
+    },
+    0,
+    (take) => /** @type {Arrangement} */ (take.patch).bars[take.bar],
+  );
+
+  function paint() {
+    const { bar, slot, take } = deck.position();
+    const where = "Bar " + (bar + 1) + " · " + slot;
+    if (get("position").textContent !== where) get("position").textContent = where;
+    const queued = take.patch !== patch || take.solo !== solo;
+    const state = queued
+      ? "Playing " + /** @type {Arrangement} */ (take.patch).name + " · edit queued"
+      : draft === kept
+        ? "Kept"
+        : "Preview";
+    if (get("state").textContent !== state) get("state").textContent = state;
+    for (const row of pads)
+      row.forEach((el, index) => el.classList.toggle("now", deck.playing() && index === bar * 8 + slot));
+    if (deck.playing()) deck.draw(paint);
+  }
+
+  /** @param {Passage} original @param {Passage} passage */
+  function showPython(original, passage) {
+    const { op, option, motif, copy } = draft;
+    get("input").textContent = op
+      ? 'from score.patterns import build\npart = build(\n    "' +
+        motif +
+        '", "' +
+        op +
+        '",\n    "' +
+        option +
+        '"' +
+        (copy ? ',\n    answer_motif="' + copy + '"' : "") +
+        "\n)"
+      : 'from score.motifs import pick\ncall = pick("' + motif + '")\nanswer = ()';
+    const entries = original.answer.flatMap((sound, index) => (sound ? [index] : []));
+    const starts = op ? entries : original.call.flatMap((sound, i) => (sound ? [i] : []));
+    get("generated").textContent = (op ? "Answer" : "Guitar") + " · steps from zero · " + starts.join(", ");
+    get("implementation").hidden = !op;
+    get("code").textContent = song.sources[op] ?? "";
+    get("span").textContent = "Pattern · " + original.steps + " eighths";
+    get("events").replaceChildren();
+    for (const [index, event] of original.call.entries()) {
+      for (const [name, src, played] of [
+        ["Guitar", event, event],
+        ["Answer", original.answer[index], passage.answer[index]],
+      ]) {
+        if (!src && !played) continue;
+        const line = document.createElement("p");
+        line.textContent =
+          name + " · " + at(index) + " · " + label(src) + (played !== src ? " → " + label(played) : "");
+        get("events").append(line);
+      }
+    }
+  }
+
+  function refresh() {
+    const original = generated();
+    const passage = merge(original);
+    const { op, option, copy, pins } = draft;
+    patch = arrange(passage);
+    motif.value = draft.motif;
+    get("name").textContent = op ? op + " · " + option : "Choose a pattern to add a part";
+    patterns.forEach((el) => pressed(el, el.getAttribute("data-op") === op));
+    const [job, description] = lessons[op];
+    get("job").textContent = job;
+    get("listen").textContent = description;
+    get("how").textContent =
+      (op === "heapq" ? "D = dry snare. E = snare with echo." : "Numbers show MIDI pitches.") +
+      " Tap an answer pad to pin a note. Tap it with the same note to restore the pattern.";
+    if (draft !== kept)
+      get("message").textContent = deck.playing()
+        ? "Changes enter on the next available bar."
+        : "Press Play to compare the two bars.";
+    const settings = get("settings");
+    if (settings.dataset.op !== op) {
+      settings.dataset.op = op;
+      settings.replaceChildren();
+      for (const key of Object.keys(song.recipes[draft.motif][op] ?? {})) {
+        const btn = document.createElement("button");
+        btn.textContent = key;
+        btn.onclick = () => update({ option: key });
+        settings.append(btn);
+      }
+    }
+    for (const btn of settings.children)
+      pressed(/** @type {HTMLElement} */ (btn), btn.textContent === option);
+    get("reference").hidden = !op || op === "heapq";
+    get("link").textContent = copy ? "Link answer" : "Detach answer";
+    get("relation").textContent = copy
+      ? "The answer keeps " + copy + ". Change the guitar motif to hear them diverge."
+      : "Both parts follow the guitar motif. Detach the answer to freeze its input. The notes stay the same until the motif changes.";
+    get("conflict").hidden = !clashes.length;
+    get("overlap").textContent = "Choose which notes to keep at " + clashes.map(at).join(" · ") + ".";
+    pressed(get("new"), useNew);
+    pressed(get("mine"), !useNew);
+    [passage.call, passage.answer].forEach((row, lane) => {
+      row.forEach((sound, i) => {
+        const pad = pads[lane][i];
+        const pitch = Number(sound?.split("-")[1]);
+        pad.textContent = sound ? (pitch ? String(pitch) : sound === "echo" ? "E" : "D") : "·";
+        const title = (lane ? "Answer" : "Guitar") + " · " + at(i) + " · " + label(sound);
+        pad.setAttribute("aria-label", title);
+        pad.title = title;
+        pad.classList.toggle("full", !!sound);
+        pad.style.setProperty(
+          "--height",
+          sound ? (pitch ? Math.round((pitch - 54) * 0.66 + 8) : 19) + "px" : "3px",
+        );
+        if (lane) {
+          const pinned = !!pins[i] && !(useNew && clashes.includes(i));
+          pad.classList.toggle("pinned", pinned);
+          pressed(pad, pinned);
+        }
+      });
+    });
+    button("keep").disabled = button("discard").disabled = draft === kept;
+    button("undo").disabled = !history.length && !commits.length;
+    button("clear").disabled = !Object.keys(pins).length;
+    pressed(get("solo"), solo);
+    showPython(original, passage);
+    if (deck.playing()) deck.revise();
+    else deck.seek(0);
+    paint();
+  }
+
+  motif.onchange = () => update({ motif: motif.value });
+  patterns.forEach((el) =>
+    el.addEventListener("click", () => {
+      const op = el.getAttribute("data-op") ?? "";
+      if (draft.op !== op)
+        update({
+          op,
+          option: Object.keys(song.recipes[draft.motif][op])[0],
+          copy: op === "heapq" ? null : draft.copy,
+        });
+    }),
+  );
+  button("link").onclick = () => update({ copy: draft.copy ? null : draft.motif });
+  button("clear").onclick = () => update({ pins: {} });
+  button("solo").onclick = () => {
+    solo = !solo;
+    refresh();
+  };
+  button("mine").onclick = () => {
+    useNew = false;
+    refresh();
+  };
+  button("new").onclick = () => {
+    useNew = true;
+    refresh();
+  };
+  button("keep").onclick = () => {
+    const pins = { ...draft.pins },
+      original = generated();
+    for (const id of Object.keys(pins)) {
+      const i = Number(id);
+      if (useNew && clashes.includes(i)) delete pins[i];
+      else pins[i] = { ...pins[i], origin: original.answer[i] };
+    }
+    commits.push(kept);
+    if (commits.length > 64) commits.shift();
+    kept = draft = { ...draft, pins };
+    history.length = 0;
+    useNew = false;
+    refresh();
+    get("message").textContent = "Kept in this tab. Undo restores the previous take.";
+  };
+  button("discard").onclick = () => {
+    draft = kept;
+    history.length = 0;
+    useNew = false;
+    refresh();
+    get("message").textContent = "Restored the kept take.";
+  };
+  button("undo").onclick = () => {
+    const previous = history.pop();
+    if (previous) draft = previous;
+    else kept = draft = commits.pop() ?? kept;
+    get("message").textContent = "Restored the previous take.";
+    useNew = false;
+    refresh();
+  };
+  button("play").onclick = () => (deck.playing() ? deck.stop() : void deck.start());
+  button("restart").onclick = () => {
+    deck.seek(0);
+    paint();
+  };
+  refresh();
+})();

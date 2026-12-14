@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pattern studio · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <div class="transport">
+      <button class="primary" id="play">▶ Play</button>
+      <button id="restart" aria-label="Return to bar 1" title="Return to bar 1">↤</button>
+    </div>
+    <span class="meter">120 BPM · 4/4</span>
+    <output id="position" aria-live="off">Bar 1 · 0</output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="intro">
+    <h1>Pattern studio</h1>
+    <label>Guitar motif
+      <select id="motif">
+        <option value="tide">Tide</option>
+        <option value="reply">Reply</option>
+        <option value="theme">Theme</option>
+      </select>
+    </label>
+  </div>
+  <div class="choices" role="group" aria-label="Fill the answer track with a Python operation">
+    <button data-op="Composite">
+      <svg viewBox="0 0 64 54" aria-hidden="true"><path d="M1 5h30v21H1zM33 28h30v21H33z"/><circle cx="48" cy="15" r="10"/></svg>
+      <span>Composite<b>Arrange two parts</b></span>
+    </button>
+    <button data-op="Visitor">
+      <svg viewBox="0 0 64 54" aria-hidden="true"><path d="M0 4h13v24H0zM18 16h13v24H18zM36 27h13v24H36zM35 0h22v13L46 24 35 13z"/></svg>
+      <span>Visitor<b>Shift the answer</b></span>
+    </button>
+    <button data-op="Factory">
+      <svg viewBox="0 0 64 54" aria-hidden="true"><circle cx="16" cy="28" r="15"/><path d="M33 4h12v46H33zM49 4h13v12H49zM49 20h13v30H49z"/></svg>
+      <span>Factory<b>Build a voice</b></span>
+    </button>
+    <button data-op="heapq">
+      <svg viewBox="0 0 64 54" aria-hidden="true"><path d="M32 2 46 16 32 30 18 16z"/><circle cx="13" cy="41" r="12"/><circle cx="51" cy="41" r="12"/></svg>
+      <span>heapq<b>Break a tie</b></span>
+    </button>
+  </div>
+
+  <section class="ink" aria-label="Two-bar sequencer">
+    <div class="row top">
+      <h2 id="name">Choose a pattern to add a part</h2>
+      <div class="row"><span id="state"></span><button id="solo" aria-pressed="false">Solo pair</button></div>
+    </div>
+    <div id="score" aria-label="Eighth notes">
+      <div class="names" aria-hidden="true"><b>Guitar</b><b>Answer</b></div>
+    </div>
+    <div class="row" id="edits">
+      <div class="row">
+        <label>Write a note <select id="note" aria-describedby="how"></select></label>
+        <button id="clear">Clear edits</button>
+      </div>
+      <div class="row history">
+        <button id="undo">↶ Undo</button>
+        <button id="discard">Discard</button>
+        <button id="keep">Keep</button>
+      </div>
+    </div>
+    <p id="how">Numbers show MIDI pitches. Tap an answer pad to pin a note. Tap it with the same note to restore the pattern.</p>
+    <div id="conflict" hidden>
+      <p id="overlap"></p>
+      <div class="row" role="group" aria-label="Audition overlapping edits">
+        <button id="mine">My edits</button><button id="new">New notes</button>
+      </div>
+    </div>
+  </section>
+  <div id="study">
+    <section>
+      <h2 id="job">Fill the answer track</h2>
+      <div id="settings" role="group" aria-labelledby="job"></div>
+      <p id="listen"></p>
+      <div id="reference">
+        <button id="link"></button>
+        <p id="relation"></p>
+      </div>
+      <p id="message" role="status">Press Play to hear the guitar and backing. Add a part while the loop runs.</p>
+    </section>
+    <section class="ink source">
+      <h2>Python <small id="span"></small></h2>
+      <pre id="input"></pre>
+      <p id="generated"></p>
+      <details id="implementation">
+        <summary>See the Python behind this part</summary>
+        <pre id="code" tabindex="0"></pre>
+      </details>
+      <details>
+        <summary>Read the generated events</summary>
+        <div id="events"></div>
+      </details>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
