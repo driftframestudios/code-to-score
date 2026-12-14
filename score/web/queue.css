@@ -9,7 +9,7 @@ main > p {
   font-size: clamp(16px, 1.5vw, 21px);
   margin-top: 6px;
 }
-nav,
+main nav,
 .pair,
 .paths,
 #slots,
@@ -17,22 +17,22 @@ nav,
   display: grid;
   gap: 10px;
 }
-nav {
+main nav {
   grid-template-columns: repeat(6, 1fr);
   margin: 18px 0;
 }
-nav button {
+main nav button {
   background: var(--deep);
   border: 2px solid #879eff;
 }
-nav button[aria-pressed="true"],
+main nav button[aria-pressed="true"],
 #pulse button[aria-pressed="true"] {
   background: var(--gold);
   color: var(--ink);
   border-color: currentColor;
   box-shadow: inset 0 -5px #aa6d0d;
 }
-nav button[aria-pressed="true"]:before {
+main nav button[aria-pressed="true"]:before {
   content: "✓ ";
 }
 .pair {
@@ -149,10 +149,10 @@ pre span {
   .pair {
     grid-template-columns: 1fr;
   }
-  nav {
+  main nav {
     grid-template-columns: repeat(3, 1fr);
   }
-  nav button {
+  main nav button {
     padding: 6px 3px;
     font-size: 15px;
   }
@@ -164,7 +164,7 @@ pre span {
   .brand i {
     display: none;
   }
-  nav {
+  main nav {
     gap: 5px;
     margin: 10px 0;
   }
