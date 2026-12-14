@@ -325,7 +325,13 @@
   }
   const repeat = /** @type {HTMLInputElement} */ (get("repeat-pass"));
   repeat.onchange = () => {
-    if (live) live.node.loop = repeat.checked;
+    if (!live || !context) return;
+    if (!repeat.checked) {
+      // Finish the current pass, even when earlier repeats share this source.
+      const elapsed = Math.max(0, context.currentTime - live.start);
+      live.start += Math.floor(elapsed / live.span) * live.span;
+    }
+    live.node.loop = repeat.checked;
   };
   function replace() {
     if (!context) return;
