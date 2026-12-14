@@ -1,4 +1,4 @@
-"""Rehearse One note early with the original Python and stereo mix."""
+"""Play One note early or make an arrangement in Window Seat."""
 
 import argparse
 from pathlib import Path
@@ -9,10 +9,18 @@ from .rehearsal import lesson, transcript
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "piece",
+        nargs="?",
+        choices=("one-note-early", "window-seat"),
+        default="one-note-early",
+    )
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--trace", action="store_true", help="print each eighth")
     options.add_argument("-o", "--output", type=Path, help="write an .html or .wav file")
     args = parser.parse_args()
+    if args.trace and args.piece == "window-seat":
+        parser.error("Choose one-note-early for the list transcript.")
     if args.trace:
         for e in transcript():
             print(
@@ -23,14 +31,19 @@ def main():
 
     from .export import encode, page, publish, wav
 
-    target = args.output or Path("rehearsals/one-note-early.html")
+    target = args.output or Path(f"rehearsals/{args.piece}.html")
     if target.suffix.lower() not in (".html", ".wav"):
         parser.error("Choose an .html or .wav file.")
     try:
-        data, audio = lesson()
-        content = wav(audio)
-        if target.suffix.lower() == ".html":
-            content = page("lesson", dict(data, audio=encode(content)))
+        if args.piece == "window-seat":
+            from .arrangement import window_seat
+
+            content = window_seat(as_audio=target.suffix.lower() == ".wav")
+        else:
+            data, audio = lesson()
+            content = wav(audio)
+            if target.suffix.lower() == ".html":
+                content = page("lesson", {**data, "audio": encode(content)})
         publish(target, content)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"Could not save {target}. {exc}\n")

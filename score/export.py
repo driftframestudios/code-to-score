@@ -44,6 +44,8 @@ def page(name, data):
         encoding="utf8"
     )
     script = (WEB / f"{name}.js").read_text(encoding="utf8")
+    if name == "studio":
+        script = (WEB / "transport.js").read_text(encoding="utf8") + "\n" + script
     return (
         template.replace("/* style */", style)
         .replace("/* player */", script)
