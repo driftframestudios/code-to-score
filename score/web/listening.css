@@ -1,0 +1,150 @@
+.bar,
+.actions,
+.heading {
+  flex-wrap: wrap;
+}
+.bar label,
+.actions label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  min-height: 44px;
+}
+input {
+  width: 20px;
+  height: 20px;
+}
+.bar input {
+  accent-color: var(--mint);
+}
+.bar select {
+  font-weight: 700;
+  color: var(--ink);
+  background-color: var(--paper);
+}
+.heading {
+  justify-content: space-between;
+  color: var(--paper);
+  margin-bottom: 20px;
+}
+h1 {
+  font-size: clamp(32px, 4vw, 60px);
+}
+.desk,
+#reports {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px;
+}
+.desk {
+  background: var(--mint);
+  align-items: center;
+}
+.desk > div + div {
+  border-left: 2px solid;
+  padding-left: 24px;
+}
+#origin {
+  font-size: 21px;
+}
+p {
+  line-height: 1.45;
+  margin-top: 8px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+#ask {
+  background: var(--deep);
+}
+#choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+}
+#choices button {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.9fr) repeat(8, 1fr);
+  align-items: center;
+  text-align: left;
+  gap: 6px;
+  background: var(--ink);
+  padding: 12px;
+  font-size: clamp(17px, 1.6vw, 24px);
+}
+#choices button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--ink);
+}
+#choices span {
+  display: grid;
+  place-items: center;
+  background: #fff2;
+  border: 1px solid #aaa6;
+  border-radius: 8px;
+  font: 700 13px var(--mono);
+  padding: 6px;
+}
+#choices [aria-pressed="true"] span {
+  background: var(--paper);
+}
+#choices span::after {
+  content: attr(data-hit);
+  font-size: clamp(18px, 2.5vw, 38px);
+  line-height: 1.1;
+}
+#choices span.now {
+  background: var(--mint);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.key {
+  color: var(--paper);
+  margin: 14px 0;
+}
+#reports {
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+#reports section + section {
+  background: var(--lilac);
+}
+#reports p:last-child {
+  font-weight: 700;
+}
+@media (max-width: 790px) {
+  .desk,
+  #reports {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .desk > div + div {
+    border: 0;
+    padding: 12px 0 0;
+    border-top: 2px solid;
+  }
+  #choices button {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    padding: 10px;
+  }
+  #choices b {
+    grid-column: 1/-1;
+  }
+  #choices span {
+    padding: 5px 0;
+  }
+  .bar {
+    gap: 6px 12px;
+  }
+  .bar .brand {
+    margin-right: auto;
+  }
+  .bar .primary {
+    min-width: 86px;
+  }
+}

@@ -16,6 +16,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "listening": (
+        "Hear the pickup",
+        "Compare two arrangers and hear what changes when a phrase drops out of search.",
+    ),
     "phase": (
         "Crossing point",
         "Turn three notes against four beats and find the next shared downbeat.",
