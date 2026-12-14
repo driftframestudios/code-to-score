@@ -20,6 +20,7 @@ TARGETS = {"D♯m7": CHORDS[1], "Bmaj7": (59, 63, 66, 70)}
 FIGURE = ARPEGGIO[:8]
 SCOPE = "studio/voicing-v1/bar-2/upper/120bpm/eighths"
 PROJECT = "studio"
+SOURCE_BYTES = 128
 
 
 def lead(target: str, *, leap=False) -> tuple[int, ...]:
@@ -174,9 +175,12 @@ async def reply(lane, raw):
         "choices": rows,
     }
     answer = await lane.run(
-        [("system", prompt), ("human", json.dumps(context))], schema, seconds=8
+        [("system", prompt), ("human", json.dumps(context))],
+        schema,
+        seconds=8,
+        reply_bytes=SOURCE_BYTES,
     )
-    return read_choices(answer.content, schema, limit=128)
+    return read_choices(answer.content, schema, limit=SOURCE_BYTES)
 
 
 def main():

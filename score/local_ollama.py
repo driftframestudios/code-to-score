@@ -14,7 +14,7 @@ from .inference.models import RUNTIMES
 from .inference.protocol import Problem, Refusal, ReplyError, Unavailable
 from .inference.protocol import local as _local
 from .inference.providers import Compatible, Provider, candidates, client_for, read
-from .inference.replies import check_size, provider_object, read_choices
+from .inference.replies import RESULT_BYTES, check_size, provider_object, read_choices
 
 URL = "http://127.0.0.1:11434"
 CONTEXT, OUTPUT = 2048, 96
@@ -168,11 +168,11 @@ def _provider_errors():
         raise Unavailable(Problem.REPLY) from None
 
 
-def _choice(content, schema):
+def _choice(content, schema, limit):
     """The studio asks for one flat JSON object of approved integer or string choices."""
     if schema is None:
         raise Unavailable(Problem.REPLY)
-    read_choices(content, schema)
+    read_choices(content, schema, limit=limit)
 
 
 def _authorize(check):
@@ -287,11 +287,14 @@ class Lane:
         timing=None,
         check=None,
         limits=(CONTEXT, OUTPUT),
+        reply_bytes=RESULT_BYTES,
     ):
         context, output = limits
         if (
             type(context) is not int
             or type(output) is not int
+            or type(reply_bytes) is not int
+            or not 0 < reply_bytes <= RESULT_BYTES
             or not 0 < output <= OUTPUT
             or not output < context <= CONTEXT
         ):
@@ -322,7 +325,7 @@ class Lane:
                     measured,
                 )
                 if prompt is not None and self._validator:
-                    self._validator(reply.content, schema)
+                    self._validator(reply.content, schema, reply_bytes)
             guard()
             if timing is not None:
                 timing.update(queue=entered - start, **measured)

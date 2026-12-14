@@ -217,6 +217,28 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(json.loads(report.text)["last_reason"])
         self.assertNotIn("private", report.text + paused.text)
 
+    async def test_voicing_counts_only_replies_that_fit_its_source_budget(self):
+        from score import voicing
+
+        lane = self.local.ManagedLane(self.lane.model, transport=self.lane.transport)
+        source = voicing.sources()[0]
+        request = json.dumps({
+            "scope": voicing.SCOPE,
+            "revision": 4,
+            "chord": "D♯m7",
+            "register": "close",
+            "pin": lane.model.digest,
+            "sources": {source["id"]: source["digest"]},
+        })
+        self.reply = json.dumps({"source": source["id"]}).ljust(129)
+        with self.assertRaises(self.local.Unavailable):
+            await voicing.reply(lane, request)
+        report = lane.stats()
+        self.assertEqual((report["succeeded"], report["last_reason"]), (0, "too_large"))
+        self.reply = self.reply[:-1]
+        self.assertEqual(await voicing.reply(lane, request), {"source": source["id"]})
+        self.assertEqual(lane.stats()["succeeded"], 1)
+
     async def test_offline_runner_releases_one_real_probe_after_the_pause(self):
         import httpx
 
