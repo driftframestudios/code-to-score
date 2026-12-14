@@ -22,11 +22,17 @@ ENTRY_BUDGET = 100_000
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def build(site: Path, origin=None):
+def build(site: Path, origin=None, *, hosted=False):
     """Rebuild from the written scores in isolation. Admit only runtime files."""
     with TemporaryDirectory() as work:
         subprocess.run(
-            [sys.executable, "-B", "-m", "score.home"],
+            [
+                sys.executable,
+                "-B",
+                "-m",
+                "score.home",
+                *(["--cloudflare"] if hosted else []),
+            ],
             cwd=work,
             env={**os.environ, "PYTHONPATH": str(ROOT)},
             stdout=subprocess.DEVNULL,
@@ -39,6 +45,8 @@ def build(site: Path, origin=None):
         for asset in ("patchbay-cloud.js", "freeplay-bank.js"):
             shutil.copyfile(source / asset, site / asset)
         shutil.copytree(source / "home-audio", site / "home-audio")
+    if hosted:
+        shutil.copyfile(ROOT / "cloudflare/headers.txt", site / "_headers")
     home = site / "index.html"
     install_identity(site, origin)
     compact(site)
@@ -107,7 +115,12 @@ def main():
         action="store_true",
         help="Identify the clean Git checkout in release.json.",
     )
+    parser.add_argument(
+        "--cloudflare", action="store_true", help="Build the Workers AI site."
+    )
     args = parser.parse_args()
+    if args.cloudflare:
+        args.static_only = True
     revision = review_revision() if args.release else None
     args.output.mkdir(parents=True, exist_ok=True)
     # A previous export can contain a musician's own recordings. Keep it intact.
@@ -117,7 +130,11 @@ def main():
     with TemporaryDirectory(dir=args.output) as tmp:
         stage = Path(tmp)
         site = stage / "site"
-        build(site, args.origin)
+        if args.cloudflare:
+            from .cloud_music import write_catalog
+
+            write_catalog()
+        build(site, args.origin, hosted=args.cloudflare)
         (site / "release.json").write_text(
             json.dumps({"revision": revision}) + "\n", encoding="utf8"
         )

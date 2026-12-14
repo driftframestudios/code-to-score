@@ -30,6 +30,8 @@ The controls show your next edit. The two displays follow the sounding bar. **Qu
 
 In the [local studio](../README.md), **Ask local AI** sends your brief, palette and call to the local arranger. Python supplies the chord voicings, available replies and instruments. The model picks four settings from the same menus you can edit. You keep the lead sound and the rhythm you played.
 
+In the [Cloudflare studio](../docs/cloudflare.md), **Ask Cloudflare AI** sends your brief, palette and call to Workers AI. A part from another instrument supplies its eight-step guide. The original recording stays in the browser.
+
 Keep listening while the request runs. Cancel it, change a step or start a new request to withdraw the old one. A timeout or invalid reply leaves the loop intact. **Restore arrangement** brings back the preceding settings until your next manual edit.
 
 ## How the call sets the rhythm

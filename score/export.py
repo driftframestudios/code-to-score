@@ -35,7 +35,7 @@ def encode(data):
     return base64.b64encode(data).decode("ascii")
 
 
-def link_home(player: bytes, *, local=False) -> bytes:
+def link_home(player: bytes, *, local=False, hosted=False) -> bytes:
     """Give complete studio exports a home link. Single-room files travel alone."""
     linked, found = re.subn(
         rb'<(div|strong) class="brand"><i[^>]*></i>[^<]+</\1>',
@@ -46,10 +46,19 @@ def link_home(player: bytes, *, local=False) -> bytes:
     if not found:
         raise ValueError("Include a studio brand in the room header.")
     record = (WEB / "record.html").read_bytes()
-    if local:
+    if hosted:
+        if b"<title>" not in linked:
+            raise ValueError(
+                "Give each studio room a title before marking its AI provider."
+            )
+        linked = linked.replace(
+            b"<title>", b'<meta name="hosted-ai" content="cloudflare"><title>', 1
+        )
+    if local or hosted:
+        provider = b"Cloudflare AI" if hosted else b"local AI"
         record = record.replace(
             b"<!-- live request -->",
-            b'<a href="freeplay.html#request">Ask local AI for a track</a>',
+            b'<a href="freeplay.html#request">Ask ' + provider + b" for a track</a>",
         )
     return linked.replace(b"</main>", b"</main>\n" + record, 1)
 

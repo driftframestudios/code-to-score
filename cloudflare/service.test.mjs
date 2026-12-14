@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { reserve } from "./quota.mjs";
+import { respond } from "./service.mjs";
+
+const origin = "https://studio.example";
+const part = { brief: "A quiet bounce", palette: "Halo", call: [0, 3, 6] };
+function request(path, data, source = origin) {
+  return new Request(origin + path, {
+    method: "POST",
+    headers: { origin: source, "content-type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+function studio(cap) {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE quota (id INTEGER PRIMARY KEY, day INTEGER, used INTEGER)");
+  const sql = { exec: (statement, ...args) => ({ toArray: () => db.prepare(statement).all(...args) }) };
+  const counters = { day: 1, calls: 0 };
+  const env = {
+    PACE: { limit: async () => ({ success: true }) },
+    BUDGET: { getByName: () => ({ reserve: (n) => reserve(sql, counters.day, cap, n) }) },
+    AI: {
+      run: async (_, options) => {
+        counters.calls++;
+        const fields = options.response_format.json_schema.properties;
+        return {
+          response: Object.fromEntries(
+            Object.entries(fields).map(([name, choice]) => [name, choice.enum[0]]),
+          ),
+        };
+      },
+    },
+  };
+  return { env, counters };
+}
+
+test("The last daily place can play a single answer. A comparison needs two places.", async () => {
+  const { env, counters } = studio(3);
+  const compare = () => respond(request("/compare", { omit: false }), env);
+  const single = () => respond(request("/compose", part), env);
+  assert.equal((await compare()).status, 200);
+  assert.equal((await compare()).status, 429);
+  const finishes = await Promise.all([single(), single()]);
+  assert.deepEqual(finishes.map((r) => r.status).sort(), [200, 429]);
+  assert.equal(counters.calls, 3);
+  counters.day++;
+  assert.equal((await compare()).status, 200);
+  assert.equal(counters.calls, 5);
+});
+
+test("A rejected request leaves the allowance available. A bad model reply costs one call.", async () => {
+  const { env, counters } = studio(1);
+  for (const [req, status] of [
+    [request("/compose", part, "https://elsewhere.example"), 403],
+    [request("/compose", { ...part, call: [2, 2] }), 400],
+    [request("/compose", { ...part, brief: "x".repeat(2048) }), 413],
+    [request("/unknown", part), 404],
+  ])
+    assert.equal((await respond(req, env)).status, status);
+  env.PACE.limit = async () => ({ success: false });
+  assert.equal((await respond(request("/compose", part), env)).status, 429);
+  assert.equal(counters.calls, 0);
+  env.PACE.limit = async () => ({ success: true });
+  env.AI.run = async () => ({ response: { ...part } });
+  const result = await respond(request("/compose", part), env);
+  assert.equal(result.status, 502);
+  assert.deepEqual(await result.json(), { code: "reply" });
+  assert.equal((await respond(request("/compose", part), env)).status, 429);
+});
+
+test("A late first comparison can never dispatch the second call", async () => {
+  const { env, counters } = studio(2);
+  const held = Promise.withResolvers();
+  const run = env.AI.run;
+  env.AI.run = async (...args) => {
+    const reply = await run(...args);
+    await held.promise;
+    return reply;
+  };
+  const result = await respond(request("/compare", { omit: true }), env, 30);
+  assert.equal(result.status, 504);
+  held.resolve();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(counters.calls, 1);
+});

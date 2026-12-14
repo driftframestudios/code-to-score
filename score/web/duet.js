@@ -47,6 +47,8 @@
   custom.disabled = true;
   select("phrase").add(custom);
   el("model").hidden = !song.local;
+  proposals.disclose("ask", "your instructions, note positions, pads and reply settings");
+  if (proposals.hosted) write("instructions", "Instructions for Cloudflare AI");
   /** @param {number} n @returns {Line} */
   const empty = (n) => Array(n).fill(null);
   function phrase() {
@@ -344,6 +346,11 @@
   /** @param {boolean} local */
   async function ask(local) {
     if (replyLock.checked || recording || request || occupied() || draft) return;
+    if (local && proposals.hosted && !input("intent").value.trim()) {
+      tell("Describe how the second part should answer your call.");
+      input("intent").focus();
+      return;
+    }
     const entry = jam.checked ? entrance(0) : undefined;
     if (!propose("repeat", "").notes.some(Boolean)) {
       tell("That phrase leaves the answer silent. Add a call note or change the rhythm.");
@@ -378,7 +385,8 @@
         shape = result.shape;
       }
       if (request !== turn) return;
-      draft = propose(shape, local ? "AI answer · " + shape : "Rule-based echo");
+      const author = proposals.hosted ? proposals.provider : "AI answer";
+      draft = propose(shape, local ? author + " · " + shape : "Rule-based echo");
       const first = draft.notes.findIndex(Boolean);
       tell(draft.origin + " · audition the gold notes or edit them before keeping.");
       write(

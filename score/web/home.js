@@ -331,9 +331,11 @@
     studioLink.replace(query);
   }
   const studio = /** @type {HTMLIFrameElement} */ (get("instrument"));
-  get("agency").textContent = data.local
-    ? "Tap a rhythm. Choose Ask local AI for an answer from Qwen3 on this computer, or use the offline rules."
-    : "Write your part and hear a rule-based answer. Start the local Python studio to ask AI.";
+  get("agency").textContent = document.querySelector('meta[name="hosted-ai"][content="cloudflare"]')
+    ? "Tap a rhythm and try the browser rules. Choose “Ask Cloudflare AI” to send your brief, sound palette and rhythm to Cloudflare Workers AI. Recordings stay in your browser."
+    : data.local
+      ? "Tap a rhythm. Choose Ask local AI for an answer from Qwen3 on this computer, or use the offline rules."
+      : "Write your part and hear a rule-based answer. Start the local Python studio to ask AI.";
   function pauseStudio() {
     studio.contentWindow?.postMessage({ kind: "studio-pause" }, "*");
   }

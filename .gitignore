@@ -241,3 +241,9 @@ traces/
 *.mov
 *.mp4
 *.mid
+
+# Workers build products and local credentials
+/cloudflare/catalog.json
+node_modules/
+.wrangler/
+.dev.vars*

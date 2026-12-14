@@ -45,7 +45,7 @@ READINGS = {
         "retrieval",
         "visual-instruments",
     ],
-    "docs": ["setup", "transport", "development", "delivery"],
+    "docs": ["setup", "transport", "development", "delivery", "cloudflare"],
 }
 
 

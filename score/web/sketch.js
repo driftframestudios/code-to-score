@@ -41,6 +41,12 @@
   for (const [id, slots] of Object.entries(references))
     ref.add(new Option("Window Seat " + id.split("-")[1] + " · " + slots.join(" "), id));
   el("model").hidden = !song.local;
+  proposals.disclose("ask", "your instructions, direction, bar range, parts, chords, rhythm reference and track locks");
+  if (proposals.hosted) {
+    el("instructions").textContent = "Instructions for Cloudflare AI";
+    button("write").setAttribute("aria-describedby", "ai-scope");
+    el("notice").textContent = "Try a direction or tap a bar to write by hand.";
+  }
   words.value = select("intent").value;
 
   /** @type {Piece} */
@@ -216,11 +222,11 @@
           form.some((f, k) => typeof f !== "string" || !song.density[briefs[brief][k]].includes(f))
         )
           throw new Error();
-        author = "AI arrangement";
+        author = proposals.hosted ? proposals.provider : "AI arrangement";
       } catch (error) {
         if (pending === task) {
           pending = null;
-          tell(proposals.recovery(error) + " Clear Ask local AI to use the recipe.");
+          tell(proposals.recovery(error) + " Clear “" + proposals.ask + "” to use the recipe.");
           display();
         }
         return;
@@ -453,7 +459,7 @@
       ? "Cancel request"
       : direct
         ? "Use reference rhythm"
-        : "Write preview";
+        : proposals.hosted && local.checked ? "Send to Cloudflare AI" : "Write preview";
     paint();
   }
   function paint() {

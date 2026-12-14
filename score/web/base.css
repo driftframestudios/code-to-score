@@ -366,6 +366,7 @@ header .bar a.brand:is(:hover, :focus-visible) {
   padding:14px; margin:0; border:3px solid var(--ink); background:var(--paper);
   border-radius:18px; box-shadow:0 5px 0 var(--ink); color:var(--ink); text-align:left;
 }
+html:has(meta[name="hosted-ai"][content="cloudflare"]) :is(#setup, #record-menu a[href="developer.html#local-ai"]) {display:none}
 #record-menu strong {display:block;font-size:24px;margin:0 8px 6px}
 #record-menu a {display:block;line-height:1.35;padding:12px 9px;border-radius:8px;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 #record-menu a:first-of-type,#record-menu a:is(:hover,:focus-visible) {background:var(--mint)}

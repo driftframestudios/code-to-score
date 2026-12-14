@@ -9,6 +9,7 @@
   const checked = (id) => /** @type {HTMLInputElement} */ (get(id)).checked;
   /** @type {{local:boolean,sources:Record<number,{clip:string,slots:number[]}>,performances:Record<string,string>,passes:Pass[]}} */
   const data = JSON.parse(get("data").textContent || "");
+  const route = proposals.hosted ? "hosted model" : "local model";
   const names = ["Original", "Space for a vocal", "Pickup"];
   let pass = data.passes[0],
     choice = 2;
@@ -104,13 +105,18 @@
   /** @param {number[]} hits */
   const slots = (hits) => hits.join(" · ") || "none";
   function draw() {
-    const model = pass.route === "local model";
-    get("origin").textContent = model ? "AI answers · Qwen3 8B" : "Python · rule replay";
+    const model = pass.route === route;
+    const cloud = proposals.hosted && model;
+    get("origin").textContent = model
+      ? "AI answers · " + (cloud ? proposals.provider : "Qwen3 8B")
+      : "Python · rule replay";
     get("explain").textContent = model
-      ? "The model chose a source for each part. Python checked the notes and mixed the takes."
+      ? cloud
+        ? "Cloudflare chose a source bar for each part. The browser checked the notes and plays the matching mixes."
+        : "The model chose a source for each part. Python checked the notes and mixed the takes."
       : "Python chose the highest ranked alternative during export. " +
         (data.local
-          ? "Ask local AI to choose from the same sources."
+          ? proposals.ask + " to choose from the same sources."
           : "Use the local evaluation command in score/listening.md to ask Qwen3.");
     get("choices").replaceChildren();
     get("reports").replaceChildren();
@@ -165,7 +171,7 @@
       (model ? "Live comparison" : "Export comparison") +
       " · " +
       pass.total +
-      " ms including search and mixing" +
+      (cloud ? " ms for both choices on the server" : " ms including search and mixing") +
       (pass.gateway ? " · Gateway circuit " + pass.gateway.circuit : "") +
       ". Steps run from 0 to 7 in each bar.";
     now = -1;
@@ -188,6 +194,7 @@
   button("rules").onclick = rules;
   get("omit").onchange = rules;
   button("ask").hidden = !data.local;
+  proposals.disclose("ask", "your choice to include or skip bar 57");
   button("cancel").onclick = () => {
     retire();
     status("Cancelled. Your last comparison is ready.");
@@ -198,7 +205,7 @@
     /** @param {number[]} a @param {number[]} b */
     const same = (a, b) => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
     if (
-      result.route !== "local model" ||
+      result.route !== route ||
       !Number.isInteger(result.total) ||
       result.total < 0 ||
       !same(result.original, reference.original) ||
@@ -207,7 +214,9 @@
       result.clips[0] !== reference.clips[0] ||
       !Array.isArray(result.takes) ||
       result.takes.length !== reference.takes.length ||
-      !["closed", "open", "half-open"].includes(result.gateway?.circuit ?? "")
+      (proposals.hosted
+        ? "gateway" in result
+        : !["closed", "open", "half-open"].includes(result.gateway?.circuit ?? ""))
     )
       return false;
     return result.takes.every((row, index) => {

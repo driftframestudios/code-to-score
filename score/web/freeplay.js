@@ -211,7 +211,7 @@
 
   let previous = "";
   const titles = new Map([
-    ["Local AI", "AI answer"],
+    [proposals.provider, "AI answer"],
     ["Rules", "Rule-based answer"],
     ["Linked mix", "Linked answer"],
   ]);
@@ -262,8 +262,8 @@
     el("origin").textContent = origin;
     status(message);
     const explain =
-      origin === "Local AI"
-        ? "The local model chose"
+      origin === proposals.provider
+        ? proposals.hosted ? proposals.provider + " chose" : "The local model chose"
         : origin === "Rules"
           ? "The keyword rules chose"
           : "Your mix uses";
@@ -340,6 +340,10 @@
   }
   async function ask() {
     if (!song.local || !brief.reportValidity()) return;
+    if (proposals.hosted && /[\p{C}\p{Z}]/u.test(brief.value.trim().replaceAll(" ", ""))) {
+      status("Use plain spaces and visible characters in the brief.");
+      return;
+    }
     cancel();
     const token = new AbortController();
     pending = token;
@@ -354,7 +358,7 @@
       if (pending !== token) return;
       if (token.signal.aborted || !valid(result)) throw Error();
       pending = undefined;
-      perform(result, "Local AI");
+      perform(result, proposals.provider);
     } catch (error) {
       if (pending === token) {
         pending = undefined;
@@ -435,6 +439,7 @@
   brief.oninput = cancel;
   el("ask").onclick = ask;
   el("ask").hidden = !song.local;
+  proposals.disclose("ask", "your brief, sound palette and eight-step rhythm");
   el("setup").hidden = song.local;
   el("cancel").onclick = cancel;
   for (const key of fields) {
@@ -623,7 +628,9 @@
     selected
       ? "Reopened the musical settings. Press Play to hear them."
       : song.local
-        ? "Use rules or send your brief and beat to local AI."
+        ? proposals.hosted
+          ? "Try the rules or ask Cloudflare AI for an answer."
+          : "Use rules or send your brief and beat to local AI."
         : "Offline. Try space, jazz or drive in your brief.",
   );
 })();
