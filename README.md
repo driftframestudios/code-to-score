@@ -27,14 +27,19 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Area | What you can do | Where to start |
 | --- | --- | --- |
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
+| Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
+| Audible Patterns | Find the Python, sound and picture behind a film. See which pieces you can edit here. | [Film catalog](score/catalog.md) |
 | One note early | See how changing a shared list shifts a melody against steady drums. | [Player, timing and transcript](score/reference/README.md) |
 | One space left | Hear what a queue does when it fills. Compare waiting, dropping, cancellation and priority. | [Queue player and plain mix](score/queue.md) |
 | Motifs | Play one melody over two grooves or move a whole chord by the same interval. | [Phrase catalog](score/motifs.md) |
 | Night Train | Build a full song from reusable parts. Hear how an echo changes when you move a gate. | [Editable score and renderer](scores/README.md) |
 | Saved sessions | Compare a rhythm over a whole song, keep a revision and reopen it later. | [Window Seat sessions](score/session.md) |
-| Local musician | Audition a rhythm from another part of the song. Try a fixed example first, then use LangChain and a locally installed model. | [Set up a reply](planning/local-reply.md) |
+| Phrase search | Find an ending by note order or hear a pickup in the bar before it. | [Search](score/search.md) · [Source library](score/library.md) |
+| Recorded arranger | Inspect the selection, choose a mood and hear a suggestion against your saved take. | [First reply](score/suggestion.md) · [Preferences](score/context.md) · [Request controls](score/orchestrator.md) |
+| Listening comparisons | Compare takes in both orders. Follow a missing note back to the choice that changed it. | [Compare two takes](score/compare.md) · [Trace a note](score/trace.md) |
+| Local model | Audition a rhythm from another part of the song. Try a fixed example first, then use LangChain and a locally installed model. | [Set up a reply](planning/local-reply.md) |
 | Studio development | Follow a Python event into browser playback, audio export and testing. | [Code map and checks](docs/development.md) |
-| Design and research | Explore plans for whole scores, live duets, musical search and agent coordination. | [Studio roadmap](planning/README.md) · [Engineering findings](planning/engineering-evidence.md) |
+| Design and research | Explore plans for live duets, more instruments and agent coordination. | [Studio roadmap](planning/README.md) · [Engineering findings](planning/engineering-evidence.md) |
 
 ## Play another example or export a song
 

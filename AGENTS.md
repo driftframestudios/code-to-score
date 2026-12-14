@@ -41,6 +41,20 @@ For a Window Seat request that should survive a restart, run `uv run --locked py
 
 Give the editor the original, the proposal and the first beat to compare. Wait for approval of that named take and base before running `keep`. If the acknowledgment is lost, repeat the exact `keep` command with the same proposal name, base revision and editor. When the base changes, reopen it and ask for review of a fresh preview.
 
+## Rehearse an answer on the saved score
+
+Use the [recorded arranger](score/orchestrator.md) for a repeatable rhythm edit. The following example assumes the musician chose bars 9–10 and session status shows revision 0. Check that `pickup` is an unused name. Keep saved preferences under the musician’s control.
+
+```sh
+uv run --locked python -m score.search "two-step pickup"
+uv run --locked python -m score.context push --base 0 --bar 9
+uv run --locked python -m score.context push --base 0 --bar 9 --preview pickup
+```
+
+Check which [sources and preferences](score/context.md) the arranger actually received. It can choose between bars 49 and 57. A preference for fewer attacks favors 49. The written pickup at 57 lands on step 7. Report the selected source and listen at 17.75 seconds. Return the preview and the base revision to the editor for a decision.
+
+If the answer surprises you, [trace that eighth](score/trace.md) with `uv run --locked python -m score.trace push --case all`. These are isolated replays on the original score. Compare the current take separately. For a request involving other tracks, check the [tool permissions](score/tools.md) before promising an edit.
+
 ## Coordinate a larger arrangement
 
 - Write down meter, tempo unit, key, section lengths, bass owner and the revision everyone starts from. Give collaborators separate lanes or time ranges. Use the same reference bar for every comparison.

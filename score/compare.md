@@ -21,4 +21,10 @@ The report compares two runs on the original revision. Each starts with the same
 
 `first_pass` counts runs that produced the target rhythm on the first try. `after_repair` counts additional matches after a retry. The target describes an engineering check. You may prefer either take. Record that judgment separately.
 
-To compare an installed model, first follow [local model setup](../planning/local-reply.md#ask-the-local-model). In the same Python environment as `answer.py`, run `python -m score.compare push --local`. This opt-in run records the installed model digest and the prompt version. Both players use the written voicing so the comparison isolates rhythm. Repeating a run replaces that mood’s local comparison files.
+To compare an installed model, first follow [local model setup](../planning/local-reply.md#ask-the-local-model). Run this command from the repository root.
+
+```sh
+uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 python -m score.compare push --local
+```
+
+This opt-in run records the installed model digest and the prompt version. Both players use the written voicing so the comparison isolates rhythm. Repeating a run replaces that mood’s local comparison files.

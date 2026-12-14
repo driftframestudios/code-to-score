@@ -32,7 +32,7 @@ uv run --locked python -m score.trace sparse --case permission --off
 - **Score time** counts stereo sample frames at 48 kHz. Slots 0–7 mark eighths in a bar. The selected event uses the original score time and the matching position in the clip.
 - **Elapsed time** uses the host's monotonic clock. The report records bank preparation separately. The measured stages cover selection, retrieval, a recorded reply, validation, audio preparation and file handoff when reached. Stage durations include any scheduling time. The usable plan reaches preview after validation. The audio buffer reaches handoff before the clip is written. A fallback render runs after a stopped request.
 - **Deadline** means the host's 45-second review limit. Only the late case sets a musical deadline. It tests a one-eighth window on the host clock.
-- **Unobserved times** appear as `null`. The fixture runs locally with recorded choices. It has no model calls or external instrumentation. Queue wait, context packing, model load, prompt evaluation, generation, first token, actual playback and speaker onset remain unmeasured. Compare the same task and operating system before drawing timing conclusions. Use the [two-order comparison](compare.py) for listening preferences.
+- **Unobserved times** appear as `null`. The fixture runs locally with recorded choices. It has no model calls or external instrumentation. Queue wait, context packing, model load, prompt evaluation, generation, first token, actual playback and speaker onset remain unmeasured. Compare the same task and operating system before drawing timing conclusions. Use the [two-order comparison](compare.md) for listening preferences.
 
 ## Keep or clear the evidence
 
