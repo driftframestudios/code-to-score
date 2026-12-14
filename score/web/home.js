@@ -107,6 +107,21 @@
     else player.currentTime = 0;
     return player.play();
   }
+  /** @param {string} id @param {string} message @param {boolean} [loading] */
+  function report(id, message, loading = false) {
+    const line = get(id);
+    line.classList.toggle("is-loading", loading);
+    line.textContent = message;
+  }
+  /** @param {HTMLAudioElement} player @param {string} id @param {string} message */
+  function halt(player, id, message) {
+    if (!player.paused) player.pause();
+    if (get(id).classList.contains("is-loading")) {
+      player.removeAttribute("src");
+      player.load();
+      report(id, message);
+    }
+  }
   const audio = new Audio();
   // One audible preview at a time. Both decks reuse clips the score already owns.
   const sample = new Audio();
@@ -116,7 +131,7 @@
     spin = 0;
   function silence() {
     preview++;
-    if (!sample.paused) sample.pause();
+    halt(sample, "listenFor", cue());
     cancelAnimationFrame(spin);
     cassette.classList.remove("running");
     get("listen").textContent = "▶ Listen";
@@ -137,12 +152,13 @@
     stop();
     const ticket = ++preview;
     sample.loop = /** @type {HTMLInputElement} */ (get("again")).checked;
+    get("listen").textContent = "■ Stop";
+    report("listenFor", glass ? "Loading Glass reply…" : "Loading Window Seat…", true);
     try {
       await replay(sample, data.clips[glass ? "mirror" : "original"]);
       if (preview !== ticket) return;
-      get("listenFor").textContent = cue();
+      report("listenFor", cue());
       cassette.classList.add("running");
-      get("listen").textContent = "■ Stop";
       follow();
     } catch {
       if (preview === ticket) {
@@ -201,7 +217,7 @@
   function stop() {
     generation++;
     cancelAnimationFrame(frame);
-    if (!audio.paused) audio.pause();
+    halt(audio, "result", lessons[current].options[choice][2]);
     get("play").textContent = "▶ Play";
     get("roll")
       .querySelectorAll(".now")
@@ -221,12 +237,13 @@
     silence();
     const id = ++generation;
     audio.loop = /** @type {HTMLInputElement} */ (get("cycle")).checked;
-    const [, key, info] = lessons[current].options[choice];
+    const [label, key, info] = lessons[current].options[choice];
+    get("play").textContent = "■ Stop";
+    report("result", "Loading " + label + "…", true);
     try {
       await replay(audio, data.clips[key]);
       if (id === generation) {
-        get("result").textContent = info;
-        get("play").textContent = "■ Stop";
+        report("result", info);
         draw();
       }
     } catch {

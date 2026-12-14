@@ -9,7 +9,7 @@ from pathlib import Path
 from . import duet, workers
 from .arrangement import render, samples
 from .band import instruments
-from .export import page, publish, wav
+from .export import link_home, page, publish, wav
 from .identity import install_identity
 from .reading import guides
 from .session_store import ORIGINAL
@@ -136,6 +136,7 @@ def comparisons(*, write_to: Path | None = None):
 
 
 def build():
+    path = Path("rehearsals/index.html")
     for room in (*ROOMS, "tour"):
         command = {
             "window-seat": ("score", "window-seat"),
@@ -143,8 +144,9 @@ def build():
             "one-space-left": ("score.queue_study",),
         }.get(room, ("score." + room,))
         subprocess.run([sys.executable, "-B", "-m", *command], check=True)
-    path = Path("rehearsals/index.html")
-    publish(path, page("home", comparisons(write_to=path.parent)))
+        player = path.with_name(room + ".html")
+        publish(player, link_home(player.read_bytes()))
+    publish(path, link_home(page("home", comparisons(write_to=path.parent))))
     install_identity(path.parent)
     guides(path.parent)
     print(path.resolve().as_uri())

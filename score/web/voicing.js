@@ -274,6 +274,7 @@
   function retire() {
     pending?.abort();
     pending = undefined;
+    el("status").classList.remove("is-loading");
     button("cancel").hidden = true;
   }
   /** @param {Route} route @param {Source|undefined} row @param {string} message */
@@ -359,6 +360,7 @@
     }
     const controller = new AbortController();
     pending = controller;
+    el("status").classList.add("is-loading");
     button("cancel").hidden = false;
     write(
       "status",

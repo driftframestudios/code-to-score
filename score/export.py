@@ -4,6 +4,7 @@ import base64
 import io
 import json
 import os
+import re
 import wave
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -32,6 +33,19 @@ def wav(audio):
 
 def encode(data):
     return base64.b64encode(data).decode("ascii")
+
+
+def link_home(player: bytes) -> bytes:
+    """Give complete studio exports a home link. Single-room files travel alone."""
+    linked, found = re.subn(
+        rb'<(div|strong) class="brand"><i[^>]*></i>[^<]+</\1>',
+        b'<a class="brand" href="index.html"><i aria-hidden="true"></i>Code to Score</a>',
+        player,
+        count=1,
+    )
+    if not found:
+        raise ValueError("Include a studio brand in the room header.")
+    return linked
 
 
 def page(name, data):
