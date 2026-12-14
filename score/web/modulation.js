@@ -520,9 +520,10 @@
   };
   get("play").onclick = () => (live || pending ? stop() : void start());
   get("clear").onclick = resetMapping;
+  const sliders = Array.from(document.querySelectorAll("input")).filter((input) => input.type === "range");
   get("reset").onclick = () => {
     for (const key of [palette, feel, transition, seed, gate]) key.selectedIndex = 0;
-    for (const slider of document.querySelectorAll('input[type="range"]')) slider.value = slider.defaultValue;
+    for (const slider of sliders) slider.value = slider.defaultValue;
     press("solo", false);
     press("lead", false);
     press("mono", false);
@@ -537,7 +538,7 @@
       else redraw();
     };
   let queued = 0;
-  document.querySelectorAll('input[type="range"]').forEach(
+  sliders.forEach(
     (slider) =>
       (slider.oninput = () => {
         clearTimeout(queued);
