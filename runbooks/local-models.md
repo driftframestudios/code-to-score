@@ -2,6 +2,8 @@
 
 Start with [the soundcheck](../docs/local-models.md). Identify the runner the musician wants, the approved model, the phrase you may share, the tracks you may edit and the starting revision. Keep installation, inference and accepting a take separate. Use synthetic inputs until the musician chooses a phrase.
 
+For a terminal rehearsal, use `uv run --locked --extra local python -m score.live --no-browser --no-runner`. The studio still builds and serves the players. Leave off `--no-runner` when the musician wants the launcher to manage an installed Ollama. Check the printed address before opening a player. Stop only the session you started.
+
 ## Inspect before asking
 
 ```sh

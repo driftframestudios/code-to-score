@@ -17,22 +17,18 @@ Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/
 ```sh
 git clone https://github.com/driftframestudios/code-to-score.git
 cd code-to-score
-uv run --locked python -m score.home
-```
-
-Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**.
-
-**Free Play** opens first. Pick a sound and tap a rhythm. **Use rules** fills the gaps in your browser.
-
-### Bring your own local model
-
-Start your preferred local chat server. From the checkout, run the studio with its optional Python packages.
-
-```sh
 uv run --locked --extra local python -m score.live
 ```
 
-Open the printed address. In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX or vLLM. Choose **Find models**, select a model and press **Test and use**. Listen to the test bar before asking for your own arrangement. Test a second model to compare answers or assign the bass and drums separately.
+The last command builds the players, starts the server and opens **Free Play** in your browser. Keep the terminal open. Tap a rhythm and choose **Use rules** to hear an answer immediately. Press Ctrl+C to stop.
+
+For a folder you can play offline, run `uv run --locked python -m score.home` and open **rehearsals/index.html**.
+
+### Bring your own local model
+
+The studio uses Qwen3 8B on Ollama as its reference. You choose which models to install. The launcher reuses Ollama or starts an installed copy on your computer. For other runners, start the server in your preferred app.
+
+In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX or vLLM. Choose **Find models**, select a model and press **Test and use**. Listen to the test bar before asking for your own arrangement. Test a second model to compare answers or assign the bass and drums separately.
 
 [Choose a model and check memory](docs/local-models.md) · [Rehearse with a coding agent](runbooks/local-models.md) · [Check a failed request](score/diagnostics.md)
 

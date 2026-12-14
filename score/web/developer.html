@@ -51,7 +51,7 @@ print([step * 250 for step in plucks])</pre>
 <p>The shared transport schedules audio against the Web Audio clock. A control can change before the next safe boundary. The display follows the scheduled take. A very late change can wait an extra bar. Pause and resume preserve the interrupted audio.</p>
 <a href="docs/transport.md.html">Follow the playback lifecycle</a></article></div></section>
 <section id="local-ai"><h2>Ask a local model to write an answer</h2>
-<p>Start a local chat server. Run the studio from your checkout and open the printed address. Choose <strong>Local AI studio</strong> in Free Play.</p>
+<p>Run the studio from your checkout. It builds the players, starts the web server and opens your browser. It can start an installed Ollama. For other runners, start the service yourself. Choose <strong>Local AI studio</strong> in Free Play.</p>
 <pre>uv run --locked --extra local python -m score.live</pre>
 <p>Choose <strong>Find models</strong> and <strong>Test and use</strong>. The test sends a short example. Press <strong>Play test bar</strong> to hear it. <strong>Ask local AI</strong> sends your brief, rhythm, palette and available gaps to your chosen runner. Test two models to compare replies or assign parts.</p>
 <a href="docs/local-models.md.html">Choose a runner and check memory</a>

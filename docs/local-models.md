@@ -1,12 +1,16 @@
 # Choose a local model
 
-Open a terminal in your checkout and run the studio. The first run installs the optional Python packages. You supply the local chat model and start its server.
+Open a terminal in your checkout and run the studio. The first run installs the optional Python packages. You choose which models to install.
 
 ```sh
 uv run --locked --extra local python -m score.live
 ```
 
-Open the address it prints. If another studio uses port 8765, append `--port 8766`. After uv has cached the packages, add `--offline` after `run` to use that cache. Press Ctrl+C to stop the studio. [Set up Python and a runner](setup.md) for your operating system.
+The command builds the players, starts the local web server and opens your browser. If another studio uses port 8765, append `--port 8766`. Use `--no-browser` to open the printed address yourself. After uv has cached the packages, add `--offline` after `run` to use that cache. Press Ctrl+C to stop the studio. [Set up Python and a runner](setup.md) for your operating system.
+
+With Ollama selected, the launcher reuses the service on port 11434 or starts an installed copy with cloud access disabled. It keeps your model directory and stops its own child on exit. Check the settings of an existing service yourself. Use `--no-runner` to manage the process yourself. For other providers, start the runner you want before choosing **Find models**.
+
+For the [Qwen3 8B reference](../score/gateway.md#check-your-machine), you can download the model once in a second terminal with `ollama pull qwen3:8b` while the service runs. You can also use an installed model or play with **Use rules**.
 
 ## Hear a model before sending a brief
 

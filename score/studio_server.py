@@ -111,16 +111,23 @@ def application(lane, desk, propose, endpoint, studio=None):
     return app
 
 
-def run(app):
+def run(app, *, browser=False):
+    def ready(_):
+        address = f"http://{ADDRESS}/"
+        print(f"Open {address} · Press Ctrl+C to stop.", flush=True)
+        if browser:
+            import webbrowser
+            from threading import Thread
+
+            Thread(target=webbrowser.open, args=(address,), daemon=True).start()
+
     web.run_app(
         app,
         host=HOST,
         port=PORT,
         handler_cancellation=True,
         access_log=None,
-        print=lambda _: print(
-            f"Open http://{ADDRESS}/ · Press Ctrl+C to stop.", flush=True
-        ),
+        print=ready,
     )
 
 

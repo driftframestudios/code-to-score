@@ -6,7 +6,29 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, patch
 
-from score import live
+from score import launcher, live
+
+
+class LocalRunner(unittest.TestCase):
+    def test_reuse_a_running_service_and_reap_only_our_own_child(self):
+        with (
+            patch.dict(launcher.os.environ, {"OLLAMA_API_KEY": "", "OLLAMA_ORIGINS": "*"}),
+            patch.object(launcher, "listening", side_effect=[True, False, True]),
+            patch.object(launcher.shutil, "which", return_value="/installed/ollama"),
+            patch.object(launcher.subprocess, "Popen") as spawn,
+        ):
+            with launcher.local_runner("MLX"), launcher.local_runner("Ollama"):
+                spawn.assert_not_called()
+            child = spawn.return_value
+            child.poll.return_value = None
+            with self.assertRaises(KeyboardInterrupt), launcher.local_runner("Ollama"):
+                env = spawn.call_args.kwargs["env"]
+                self.assertEqual(env["OLLAMA_HOST"], "127.0.0.1:11434")
+                self.assertEqual(env["OLLAMA_NO_CLOUD"], "1")
+                self.assertNotIn("OLLAMA_ORIGINS", env)
+                raise KeyboardInterrupt
+            child.terminate.assert_called_once()
+            child.wait.assert_called_once()
 
 
 @unittest.skipUnless(

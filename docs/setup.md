@@ -4,7 +4,7 @@ Have Git and uv? [Play Window Seat](#play-window-seat). The studio runs locally 
 
 ## Play with local AI
 
-Start your local chat server. Run `uv run --locked --extra local python -m score.live` in the checkout and open the printed address. Choose **Local AI studio** in Free Play. [Find a model and hear its first answer](local-models.md). Press Ctrl+C to stop the studio. The offline studio uses the same musical controls.
+Run `uv run --locked --extra local python -m score.live` in the checkout. The launcher builds the players, serves the studio and opens your browser. It starts an installed Ollama when selected and available, or reuses your running service. Choose **Local AI studio** in Free Play. [Find a model and hear its first answer](local-models.md). Press Ctrl+C to stop the studio. The offline studio uses the same musical controls.
 
 ## Mac
 
@@ -62,7 +62,7 @@ Expect Python **3.12** and your architecture. On 64-bit Windows, look for `win-a
 
 Try the [recorded arranger](../score/context.md) first. For a live reply, install [Ollama for Mac](https://docs.ollama.com/macos) or [Ollama for Windows](https://docs.ollama.com/windows). Ollama supports CPU and GPU on Apple silicon and CPU on Intel Macs. Check the vendor’s current system requirements before choosing a model.
 
-Quit the background app from the menu bar or system tray. Start one [local-only server](https://docs.ollama.com/faq) in a dedicated terminal. Leave that window open.
+For the usual setup, [launch the studio](#play-with-local-ai). For manual control, add `--no-runner` to the studio command. Quit the Ollama background app from the menu bar or system tray before starting your own [local-only server](https://docs.ollama.com/faq) in a dedicated terminal.
 
 **Mac · Terminal**
 
