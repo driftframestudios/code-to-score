@@ -2,7 +2,7 @@
 
 Play **Where did the ending go?** in [Film tapes](../score/tapes.md). GBED and GBDE light the same four positions. The original film puts a moving frame around the notes it found. A musician can see the match begin at index 6 and cross a bar line.
 
-In [Tape windows](../score/windows.md), drag that frame across the twelve notes. Hear the chosen four and see the slice in Python. A stride of four skips the ending. A stride of two finds it. The next experiment is to ask a local arranger for a smaller set of starts that keeps that ending.
+In [Tape windows](../score/windows.md), drag that frame across the twelve notes. Hear the chosen four and see the slice in Python. A stride of four skips the ending. A stride of two finds it. Ask the local arranger for fewer windows. It suggests checking 0, 3 and 6. Preview the last slice over the same backing and decide whether to keep that search.
 
 ## What works today
 
@@ -100,7 +100,7 @@ Cover every [studio room](../score/home.py) and both home decks. The five record
 
 ## Build in this order
 
-1. **Prove one shared edit.** Rehearse the single-note proposal above with a person and a coding agent. Then try the retrieval window. Changing stride should reveal which candidates disappear. Let the player compare both answers.
+1. **Prove one shared edit.** Compare [a single note and its linked part](../score/note.md). Then change stride in [Tape windows](../score/windows.md). Both players offer local Python rules. Passing a live visual selection to a model remains a separate experiment.
 2. **Share a rack.** Connect the two ordering films to one chain. Follow with the cable views for chords and gain. Verify the unaffected part by ear or against the scheduled notes.
 3. **Expose silent differences.** Bring over the reader, pairing board, ready queue, rotor and deadlines. Use the remaining film rows as the completion list. Keep every mix reachable, including plain sounds. Add the Super Reel views where a selection can explain a real change.
 4. **Keep both cameras usable.** On desktop, pair the highlighted Python line and result with the instrument. In portrait, recompose the artwork. Keep the two reels side by side, the pairing board aligned and the drum pads in a square. Keep the current note, pitch change, Preview and Back together. Move arrangement and destination below the stage on small screens. Provide keyboard stepping, a text list and still states for reduced motion.
