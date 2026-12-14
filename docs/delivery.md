@@ -16,6 +16,8 @@ Open `rehearsals/delivery/site/index.html`. For a second build use a fresh desti
 | Use GoDaddy Node Hosting | Upload `studio-node.zip`. Its root contains package.json, index.js and site/. The Node 22 server uses built-in modules. |
 | Publish link previews | Add `--origin https://studio.example`, replacing the example with the approved HTTPS site root. The builder adds a canonical URL and a versioned 1200 × 630 social image. Local builds leave the host undecided. |
 
+The portable studio plays rule-based replies and recorded examples. Start the local studio to use the model and [inspect a request](../score/diagnostics.md). On a phone, check that a swipe across the service blueprint moves between stages while the page scrolls vertically.
+
 ## Upload one reviewed build to GoDaddy
 
 Make a clean checkout of the approved commit. Use an empty directory outside the checkout or inside the ignored `rehearsals/` tree.
@@ -51,7 +53,7 @@ The studio runs on the visitor’s device. The home page requests an excerpt whe
 
 ## Measure like for like
 
-I used a clean build of the studio before compact delivery and a fresh build of the same 26 players. I measured files in bytes with decimal units, gzip level 9 for each standalone HTML file and DEFLATE level 6 inside each ZIP. The earlier ZIP contained player HTML and the lazy Patchbay sample. I left out the standalone Seven WAV, optional recordings and development tools. The current ZIP includes the new portable readings and artwork.
+I used a clean build of the studio before compact delivery and a fresh build of the same 26 players. I measured files in bytes with decimal units, gzip level 9 for each standalone HTML file and DEFLATE level 6 inside each ZIP. The earlier ZIP contained player HTML and the lazy Patchbay sample. I left out the standalone Seven WAV, optional recordings and development tools. The compact build in this comparison included the portable readings and artwork. Later releases also include Free Play and the listening desk.
 
 | Payload | Before | Compact delivery |
 | --- | ---: | ---: |
@@ -67,6 +69,6 @@ The home page moved seven recordings out of its HTML. The arpeggio player comput
 ## Check a release
 
 1. Generate from reviewed sources. Keep unpublished material out of the named guides, score definitions and artwork. The builder reads an explicit set of guides and starts with an empty rehearsal folder.
-2. Open the offline copy with networking off. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
+2. Open the offline copy with networking off. In Free Play, change the rhythm and press Play. The first play loads `freeplay-bank.js`. Check that the rule-based reply plays and the floating record opens. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
 3. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
 4. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.
