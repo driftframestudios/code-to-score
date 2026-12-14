@@ -28,6 +28,19 @@ For a request such as “leave space for the guitar at the end of the bar,” tr
 
 Use `together` to explore doubled attacks and `push` for a pickup. The current model route selects from approved bars for one pair in the written score. It produces a file for review. Keep the browser transport running independently of model timing.
 
+## Build and review a complete score
+
+Use the [Night Train composition guide](scores/README.md#arrange-with-a-coding-agent) when the musician wants a longer arrangement. Read the JSON as data. Use the score compiler to expand the parts, inspect the attacks and render a stereo WAV.
+
+```sh
+uv run --locked python -m score.compose scores/night-train.json --trace
+uv run --locked python -m score.compose scores/night-train.json
+```
+
+For a Window Seat request that should survive a restart, run `uv run --locked python -m score.session status` first. Use the [session commands](score/session.md) to preview a new named proposal on the reported base revision. A model suggestion carries level and attack as well as timing. A saved session currently stores rhythm changes. Identify that difference if you carry a pattern across.
+
+Give the editor the original, the proposal and the first beat to compare. Wait for approval of that named take and base before running `keep`. If the acknowledgment is lost, repeat the exact `keep` command with the same proposal name, base revision and editor. When the base changes, reopen it and ask for review of a fresh preview.
+
 ## Coordinate a larger arrangement
 
 - Write down meter, tempo unit, key, section lengths, bass owner and the revision everyone starts from. Give collaborators separate lanes or time ranges. Use the same reference bar for every comparison.

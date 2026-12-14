@@ -10,6 +10,9 @@ Run the [local studio](../README.md#run-the-studio-locally) first. Each command 
 | A section or a shared beat | [Song and conditions](../score/window_seat.py) → [band](../score/band.py) → [arrangement](../score/arrangement.py) | Listen to the two voices separately and together. Keep the chord change and drums in time. |
 | A control or the playhead | [Studio](../score/web/studio.js) → [transport](../score/web/transport.js) | Move a ring, cross a bar boundary and undo. The next pair should keep its own rhythm. |
 | An output format | [Command](../score/__main__.py) → [file writer](../score/export.py) | Open the new file and repeat after interrupting a replacement. |
+| A producer waiting for space | [Queue decisions](../score/queue_study.py) → [sound](../score/queue_music.py) → [player](../score/web/queue.js) | Compare Cancel and Drop newest. Inspect the reason for the same silence. |
+| A song built from phrases | [Motifs](../score/motifs.py) → [score compiler](../score/compose.py) → [mixer](../score/accompaniment.py) | Move one echo and compare the ordered trace and stereo render. |
+| An accepted Window Seat rhythm | [Session commands](../score/session.py) → [SQLite transactions](../score/session_store.py) | Retry a keep after reopening. Check that you get the original revision. |
 | A model suggestion | [Retriever and receiver](../answer.py) → [instrument](../score/web/studio.js) | Compare a fixed proposal with the original. Replay the wrong-source case in the [receiver tests](../tests/test_reply.py). |
 
 Python supplies both the displayed condition and the outcomes for each combination of guitar and pluck membership. JavaScript reads those outcomes and schedules samples on the browser audio clock. The tuple fields accept slot numbers as data. The Python renderer produces a reference mix for comparison.
