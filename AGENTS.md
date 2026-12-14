@@ -40,6 +40,10 @@ For a request such as “leave space for the guitar at the end of the bar,” tr
 
 Use `together` to explore doubled attacks and `push` for a pickup. The current model route selects from approved bars for one pair in the written score. It produces a file for review. Keep the browser transport running independently of model timing.
 
+## Arrange with the musician
+
+Start the [live studio](score/freeplay.md) for an authorized local session. Opening the page and playing the initial pattern exercise browser rules. Use Ask local AI for a real inference run. Record which path supplied the notes, the selected palette, the proposed changes and the listener’s decision. Keep private briefs out of links, logs and commits.
+
 ## Build and review a complete score
 
 Use the [Night Train composition guide](scores/README.md#arrange-with-a-coding-agent) when the musician wants a longer arrangement. Read the JSON as data. Use the score compiler to expand the parts, inspect the attacks and render a stereo WAV.

@@ -36,7 +36,8 @@ def build(site: Path, origin=None):
         site.mkdir()
         for room in (*ROOMS, "tour", "index"):
             shutil.copyfile(source / f"{room}.html", site / f"{room}.html")
-        shutil.copyfile(source / "patchbay-cloud.js", site / "patchbay-cloud.js")
+        for asset in ("patchbay-cloud.js", "freeplay-bank.js"):
+            shutil.copyfile(source / asset, site / asset)
         shutil.copytree(source / "home-audio", site / "home-audio")
     home = site / "index.html"
     install_identity(site, origin)

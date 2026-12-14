@@ -2,7 +2,7 @@
   /** @param {string} id */
   const get = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
   /** @typedef {{beats:number[],audio:string}} Clip */
-  /** @type {{clips:Record<string,Clip>,rooms:Record<string,[string,string]>,arrival:Record<string,string>,guides:Record<string,string>}} */
+  /** @type {{local:boolean,clips:Record<string,Clip>,rooms:Record<string,[string,string]>,arrival:Record<string,string>,guides:Record<string,string>}} */
   const data = JSON.parse(get("data").textContent || "");
   /** @typedef {[name:string, sample:string, result:string]} Option */
   /** @type {{topic:string,title:string,badge:string,task:string,guide:string,options:Option[]}[]} */
@@ -149,6 +149,7 @@
       : "Listen for three plucks in each bar. Turn the pluck ring to move them against the guitar.";
   }
   async function listen() {
+    pauseStudio();
     stop();
     const ticket = ++preview;
     sample.loop = /** @type {HTMLInputElement} */ (get("again")).checked;
@@ -163,8 +164,7 @@
     } catch {
       if (preview === ticket) {
         silence();
-        get("listenFor").textContent =
-          "Check the home-audio folder beside index.html and try Listen again.";
+        get("listenFor").textContent = "Check the home-audio folder beside index.html and try Listen again.";
       }
     }
   }
@@ -235,6 +235,7 @@
   }
   async function start() {
     silence();
+    pauseStudio();
     const id = ++generation;
     audio.loop = /** @type {HTMLInputElement} */ (get("cycle")).checked;
     const [label, key, info] = lessons[current].options[choice];
@@ -314,9 +315,34 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pauseBoth();
   });
+  const studio = /** @type {HTMLIFrameElement} */ (get("instrument"));
+  get("agency").textContent = data.local
+    ? "Tap a rhythm. Choose Ask local AI for an answer from Qwen3 on this computer, or use the offline rules."
+    : "Write your part and hear a rule-based answer. Start the local Python studio to ask AI.";
+  function pauseStudio() {
+    studio.contentWindow?.postMessage({ kind: "studio-pause" }, "*");
+  }
+  window.addEventListener("message", (event) => {
+    if (
+      event.source !== studio.contentWindow ||
+      (location.protocol !== "file:" && event.origin !== location.origin)
+    )
+      return;
+    const detail = event.data;
+    if (
+      detail?.kind === "studio-height" &&
+      Number.isInteger(detail.height) &&
+      detail.height > 200 &&
+      detail.height < 5500
+    )
+      studio.height = String(detail.height);
+    if (detail?.kind === "studio-audio") pauseBoth();
+  });
+  studio.src = "freeplay.html?embed=1";
   const groups = {
     All: Object.keys(data.rooms),
     "Songs and sound": [
+      "freeplay",
       "afterglow",
       "soundscapes",
       "window-seat",
@@ -338,7 +364,18 @@
       "one-space-left",
       "one-note-early",
     ],
-    "AI engineering": ["listening", "windows", "sketch", "duet", "stream", "interlock", "voicing", "relay", "modulation"],
+    "AI engineering": [
+      "freeplay",
+      "listening",
+      "windows",
+      "sketch",
+      "duet",
+      "stream",
+      "interlock",
+      "voicing",
+      "relay",
+      "modulation",
+    ],
   };
   /** @param {string[]} paths @param {string} [label] */
   function showRooms(paths, label = "All") {

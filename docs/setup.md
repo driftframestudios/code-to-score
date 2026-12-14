@@ -2,6 +2,10 @@
 
 Have Git and uv? [Play Window Seat](#play-window-seat). The studio runs locally with Python 3.12, NumPy and a browser. A model is optional.
 
+## Play with local AI
+
+Set up the [approved local model](../score/gateway.md). From the checkout, run `uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --with aiohttp==3.14.5 python -m score.live`. Open the address printed after the score builds. Choose **Ask local AI** in Free Play to request an arrangement. Press Ctrl+C in the terminal to close the local server. The offline studio uses the same musical controls.
+
 ## Mac
 
 Check [Apple menu → About This Mac](https://support.apple.com/en-us/116943). Open Terminal and run `uname -m`.

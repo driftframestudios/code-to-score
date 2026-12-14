@@ -20,6 +20,14 @@ uv run --locked python -m score.home
 
 Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**.
 
+**Free Play** opens first. Pick a sound and tap a rhythm. The answer fills the spaces you leave. **Use rules** runs in the browser. To ask Qwen3 for a fresh arrangement, [check the local model](score/gateway.md) and launch the studio from the checkout.
+
+```sh
+uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --with aiohttp==3.14.5 python -m score.live
+```
+
+Open the printed loopback address. **Ask local AI** sends the brief and rhythm to the local runner. You can change its choices or restore the previous arrangement. [See what runs where](score/freeplay.md).
+
 To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. The optional live model runs from a checkout. See [offline, Node and static hosting](docs/delivery.md) for the size measurements and link preview settings.
 
 Choose [**Take the studio tour**](score/tour.md) to hear six Python decisions. Follow the moving score, switch takes and open any instrument.

@@ -1,0 +1,207 @@
+"""Play an eight-bar exchange. The musician owns the call and both lead sounds."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .afterglow_voices import voice as afterglow
+from .arpeggio import indices
+from .band import event, kit
+from .compose import distinct
+from .export import encode, page, pcm, publish
+from .reference.instruments import glass
+from .reference.lesson import RATE, STEP_SAMPLES
+from .soundscapes import voice
+
+PALETTES = ("Glass", "Halo", "Velvet", "Acid", "Afterglow", "Plain")
+# Bass and four close-position lead tones. The pad doubles the leads an octave down.
+CHORDS = {
+    "F♯maj7": (42, (66, 70, 73, 77)),
+    "D♯m7": (39, (63, 66, 70, 73)),
+    "Bmaj7": (35, (66, 70, 71, 75)),
+    "C♯7": (37, (65, 68, 71, 73)),
+    "G♯m7": (32, (66, 68, 71, 75)),
+    "Emaj7": (40, (64, 68, 71, 75)),
+}
+PROGRESSIONS = {
+    "Sunrise": ["F♯maj7", "C♯7", "D♯m7", "Bmaj7", "F♯maj7", "G♯m7", "Bmaj7", "C♯7"],
+    "Undertow": ["D♯m7", "Bmaj7", "F♯maj7", "C♯7", "D♯m7", "Bmaj7", "Emaj7", "C♯7"],
+    "Turnaround": ["G♯m7", "C♯7", "F♯maj7", "D♯m7", "G♯m7", "C♯7", "Bmaj7", "F♯maj7"],
+}
+PATHS = {name: indices(4, name) for name in ("up", "down", "bounce")}
+# Kick, backbeat and bass onsets in eighths.
+GROOVES = {
+    "House": ((0, 2, 4, 6), (2, 6), (1, 3, 5, 7)),
+    "Two-step": ((0, 3, 5.5), (2, 6), (0, 2.5, 4, 7)),
+    "Half-time": ((0, 3.5, 6), (4,), (0, 3.5, 6)),
+}
+CHOICES = {
+    "harmony": tuple(PROGRESSIONS),
+    "direction": tuple(PATHS),
+    "groove": tuple(GROOVES),
+    "reply": ("Space", "Offbeats", "Ripple"),
+}
+
+
+def answer(call: tuple[int, ...], reply: str) -> tuple[int, ...]:
+    """Give the answer a free eighth, even if the call takes every offbeat.
+
+    >>> answer((0, 3, 6), "Offbeats")
+    (1, 5, 7)
+    >>> answer((1, 3, 5, 7), "Offbeats")
+    (0,)
+    """
+    gaps = tuple(slot for slot in range(8) if slot not in call)
+    if reply == "Ripple":
+        return gaps
+    if reply == "Offbeats":
+        return tuple(slot for slot in gaps if slot % 2) or gaps[:1]
+    if reply == "Space":
+        return gaps[-1:]
+    raise ValueError("Choose a reply rhythm.")
+
+
+def read_request(raw):
+    if not isinstance(raw, (bytes, str)) or len(raw) > 4096:
+        raise ValueError("Send a short arrangement request.")
+    request = json.loads(raw, object_pairs_hook=distinct)
+    if type(request) is not dict or request.keys() != {"brief", "palette", "call"}:
+        raise ValueError("Send your brief, palette and call.")
+    brief, call = request["brief"], request["call"]
+    if (
+        request["palette"] not in PALETTES
+        or type(brief) is not str
+        or not 1 <= len(brief) <= 180
+        or not brief.strip()
+        or not brief.isprintable()
+    ):
+        raise ValueError("Choose a palette and write a brief of up to 180 characters.")
+    if (
+        type(call) is not list
+        or not 1 <= len(call) <= 7
+        or any(type(i) is not int or i not in range(8) for i in call)
+        or call != sorted(set(call))
+    ):
+        raise ValueError("Send one to seven distinct eighths in order.")
+    return request
+
+
+async def propose(lane, raw):
+    """Ask for four choices. The studio supplies every permitted onset and voice."""
+    request = read_request(raw)
+    schema = {
+        "type": "object",
+        "properties": {
+            key: {"type": "string", "enum": list(values)} for key, values in CHOICES.items()
+        },
+        "required": list(CHOICES),
+        "additionalProperties": False,
+    }
+    instruction = (
+        "Arrange eight bars of music for this brief and fixed palette. "
+        "The call lists zero-based eighth notes per bar. Choose a reply using its "
+        "listed free slots. Match the harmony (Sunrise bright, Undertow minor, "
+        "Turnaround jazzy), arpeggio direction and drum groove. Return JSON."
+    )
+    request["replies"] = {
+        name: answer(tuple(request["call"]), name) for name in CHOICES["reply"]
+    }
+    response = await lane.run(
+        [("system", instruction), ("human", json.dumps(request))], schema, seconds=15
+    )
+    if type(response.content) is not str or len(response.content) > 256:
+        raise ValueError("Return one short arrangement.")
+    result = json.loads(response.content, object_pairs_hook=distinct)
+    if (
+        type(result) is not dict
+        or result.keys() != CHOICES.keys()
+        or any(result[k] not in values for k, values in CHOICES.items())
+    ):
+        raise ValueError("Choose one option for each musical decision.")
+    return {"palette": request["palette"], **result}
+
+
+def sample(wave):
+    """Level-match the opening eighth, with headroom for sharp attacks."""
+    rms = np.sqrt(np.mean(wave[:STEP_SAMPLES] ** 2))
+    return encode(pcm(wave * min(0.24 / rms, 0.97 / np.max(np.abs(wave)))))
+
+
+def bank():
+    sounds = {name: sample(wave) for name, wave in kit().items()}
+    for chord, (root, notes) in CHORDS.items():
+        sounds["bass-" + chord] = sample(afterglow("bass", root, 0.37))
+        sounds["pad-" + chord] = sample(
+            sum(afterglow("pad", midi - 12, 2.25) for midi in notes)
+        )
+    for midi in sorted({note for _, notes in CHORDS.values() for note in notes}):
+        for name in PALETTES:
+            match name:
+                case "Glass":
+                    wave = glass(midi, False)
+                case "Afterglow":
+                    wave = afterglow("pluck", midi, 0.62)
+                case _:
+                    wave = voice("finger" if name == "Halo" else name.lower(), midi)
+            sounds[f"{name}-{midi}"] = sample(wave)
+    return sounds
+
+
+def rhythm(kicks, backbeat, bass):
+    return {
+        "bass": [event(slot, "bass", 0.51) for slot in bass],
+        "drums": [
+            *(event(slot, "kick", 0.68) for slot in kicks),
+            *(event(slot, "snare", 0.40, 0.08) for slot in backbeat),
+            *(event(slot, "hat", 0.12 if slot % 2 else 0.064, -0.32) for slot in range(8)),
+        ],
+    }
+
+
+def desk(local=False):
+    # An eight-bit key indexes all playable calls. Each has at least one note and one gap.
+    calls = [tuple(i for i in range(8) if mask & (1 << i)) for mask in range(1, 255)]
+    return page(
+        "freeplay",
+        {
+            "local": local,
+            "rate": RATE,
+            "drive": 1.22,
+            "bars": [
+                {"edges": [i * STEP_SAMPLES for i in range(9)], "drums": [], "bed": []}
+            ]
+            * 8,
+            "bank": {},
+            "palettes": PALETTES,
+            "choices": CHOICES,
+            "chords": {name: notes for name, (_, notes) in CHORDS.items()},
+            "progressions": PROGRESSIONS,
+            "paths": PATHS,
+            "rhythms": {name: rhythm(*parts) for name, parts in GROOVES.items()},
+            "fill": [
+                event(6.5, "rim", 0.12, -0.4),
+                event(7, "brush", 0.22),
+                event(7.5, "rim", 0.18, 0.4),
+            ],
+            "replies": {
+                name: [answer(call, name) for call in calls] for name in CHOICES["reply"]
+            },
+        },
+    )
+
+
+def publish_desk(local=False):
+    """Keep the sample bank beside the player so file URLs work offline."""
+    path = Path("rehearsals/freeplay.html")
+    payload = json.dumps(bank(), separators=(",", ":"))
+    script = (
+        f'document.dispatchEvent(new CustomEvent("freeplay-bank",{{detail:{payload}}}));'
+    )
+    publish(path.with_name("freeplay-bank.js"), script.encode())
+    publish(path, desk(local=local))
+    return path
+
+
+if __name__ == "__main__":
+    print(publish_desk().resolve().as_uri())

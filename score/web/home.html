@@ -13,13 +13,21 @@
 <!-- preview -->
 <!-- /preview -->
 <style>/* style */</style>
-<header><div class="bar"><div class="brand"><i></i>Code to Score</div><nav><a id="all" href="#rooms">All instruments</a><a href="#compare">AI examples</a><a href="developer.html">Developer docs</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a></nav></div></header>
+<header><div class="bar"><div class="brand"><i></i>Code to Score</div><nav><a href="#free-play">Free Play</a><a id="all" href="#rooms">All instruments</a><a href="#compare">AI examples</a><a href="developer.html">Developer docs</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a></nav></div></header>
 <main>
-<div class="welcome"><h1>Play and write music</h1><a href="tour.html">▶ Take the studio tour</a></div>
+<div id="free-play">
+  <div class="session-heading">
+    <h1>Free Play</h1>
+    <p id="agency"></p>
+    <a id="full-play" href="freeplay.html">Full view</a>
+  </div>
+  <iframe id="instrument" title="Free Play · your call and the arranger’s answer" height="930"></iframe>
+</div>
+<div class="welcome"><h2>Play and write music</h2><a href="tour.html">▶ Take the studio tour</a></div>
 <p class="intro">Edit a song, follow the Python or hear how an AI decision changes the music.</p>
 <noscript>
   <style>
-    #preparing, #preparing + noscript, .bench, .note, #pins, #rooms, #filters, #players,
+    #free-play, a[href="#free-play"], .quick-record, #preparing, #preparing + noscript, .bench, .note, #pins, #rooms, #filters, #players,
     .welcome a, #all, a[href="#compare"] { display: none }
     #preparing ~ header, #preparing ~ main { display: block }
   </style>

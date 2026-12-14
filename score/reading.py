@@ -15,6 +15,7 @@ READINGS = {
         "duet",
         "ensemble",
         "exchange",
+        "freeplay",
         "gateway",
         "interlock",
         "listening",
