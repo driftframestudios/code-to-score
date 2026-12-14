@@ -48,7 +48,8 @@
     return wave;
   }
 
-  let order = reel.edits.Master;
+  const firstEdition = "Encore";
+  let order = reel.edits[firstEdition];
   // Offsets below zero carry ringing notes from the original previous bar,
   // even when Social jumps to the middle of the master.
   /** @param {number} bar */
@@ -473,7 +474,9 @@
     label.append(title, knob, amount);
     el("knobs").append(label);
   }
-  for (const name of Object.keys(reel.edits)) select("edition").add(new Option(name));
+  for (const [name, sequence] of Object.entries(reel.edits))
+    select("edition").add(new Option(name + " · " + clock(sequence.length * 2), name));
+  select("edition").value = firstEdition;
   /** @param {string} name */
   function voiceName(name) {
     const label = name === "muted" || name === "open" ? name + " guitar" : name;

@@ -20,6 +20,12 @@ Keep the source revision, relative replay command, meter, tempo unit, motif, cho
 
 A local example uses a 250 ms grid. First round 460 ms to the nearest mark, then add 100 ms. Reverse the operations in the second take. The starts should be 600 and 500 ms. A reverb tail from the preceding phrase can hide the gap even with correct timestamps. Mute the tail and repeat before changing the operation.
 
+## Compare a chord with its arpeggio
+
+Hold the harmony, bass and tempo fixed. First play the chord together. Then spread its notes over an explicit grid. Record the chord indices in order, including repeats, the phase at the chord change and the last release. A set of pitches loses the order that makes the figure recognizable.
+
+Use [the Encore rehearsal](../../../runbooks/arrange.md) for a two-take comparison. The fourth pluck enters 375 ms after the dance kit. Its echo follows 188 ms later. Identify both in the mix before treating a second attack as a duplicate. For a streamed suggestion record when a complete valid note arrived separately from when it sounded. Replay a late reply against the same backing and check the accepted take after cancellation.
+
 ## Hand the decision back
 
 Record the listener’s preference beside the local take IDs. Keep the editor’s choice separate. A sample listening note might read “I like the softer lead in B. I heard the 100 ms gap more clearly in A. The editor kept A for the lesson and saved B for the outro.”

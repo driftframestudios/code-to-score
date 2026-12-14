@@ -4,7 +4,7 @@ Code to Score is a local music studio for learning Python by making music. Chang
 
 Start with a complete song, compare two versions of a melody or ask an optional local model to suggest a part. Python builds a standalone HTML player. Your browser plays the music and handles edits.
 
-[Developer guide](docs/development.md) · [Working with a coding agent](AGENTS.md) · [Studio plans](planning/README.md)
+[Developer guide](docs/development.md) · [Working with a coding agent](AGENTS.md) · [Music runbooks](runbooks/README.md) · [Studio plans](planning/README.md)
 
 ## Run the studio locally
 
@@ -33,7 +33,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Area | What you can do | Where to start |
 | --- | --- | --- |
 | Play the decision | Compare retrieval, prompt budgets, deadlines, worker costs and tool permissions. Pin a take to return to it in this tab. | [Listening guide](planning/learning.md) · [AI systems service blueprint](planning/ai-systems-service-blueprint.html) |
-| Afterglow | Play all three Super Reel edits, isolate a voice and fade in wobble, shoegaze or glitch. | [Score and sound palette](score/afterglow.md) |
+| Afterglow | Play the full 2:40 Super Reel Encore, follow the arpeggio or blend in wobble, shoegaze and glitch. | [Score and sound palette](score/afterglow.md) |
 | Double Take | Reorder a gate and delay, patch an instrument and hear how long its echoes last. | [Structural patterns](score/patchbay.md) |
 | Who gets the fill? | Route one trigger to a bass, pad or rest and restore the previous arrangement. | [Behavioral patterns](score/routing.md) |
 | Build an instrument | Replace a lead or a whole family, then hear which settings two copies share. | [Creational patterns](score/families.md) |

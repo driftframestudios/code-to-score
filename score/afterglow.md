@@ -1,6 +1,6 @@
 # Afterglow
 
-Play the Super Reel score, take out the guitar or drums, and bring in a different sound over a few bars. The same instruments work in a Python arrangement.
+Start with the complete 2:40 Super Reel Encore, take out the guitar or drums, and bring in a different sound over a few bars. The same instruments work in a Python arrangement.
 
 ```sh
 uv run --locked python -m score.afterglow
@@ -16,9 +16,13 @@ Open the printed local address. The file holds all three edits and a bank of syn
 
 **Source** shows the time in the long arrangement. Change editions at the Social drum return and the player keeps that passage at 0:44. If the new cut skips the current passage, playback starts at its opening.
 
+## Hear a chord one note at a time
+
+At **Dance arpeggio** (2:00) the pluck starts on F♯, A♯, C♯, A♯ and E♯. In [dance_bar](afterglow_cues.py), indices 0, 1, 2, 1 and 3 choose those notes from a four-note chord. Turn **Pluck** off and back on. The pads hold the harmony through the change. [Rehearse a variation](../runbooks/arrange.md) to move the fourth note while the kick keeps time.
+
 ## Fade between sounds
 
-Choose **Encore**, then **Dance**. Leave the parts on. Press **Play** and choose **Shaped**. With a two-bar fade, the blend takes four seconds at 120 quarter notes per minute in 4/4. Choose **Original** to return. While paused, either button selects its sound immediately. The waveforms show the left channel before the blend.
+Choose **Encore**, then **Dance arpeggio**. Leave the parts on. Press **Play** and choose **Shaped**. With a two-bar fade, the blend takes four seconds at 120 quarter notes per minute in 4/4. Choose **Original** to return. While paused, either button selects its sound immediately. The waveforms show the left channel before the blend.
 
 - **Wobble** bends pitch with a 2 Hz change in playback position.
 - **Shoegaze** mixes in four delayed copies, from 27 to 127 milliseconds behind the attack.

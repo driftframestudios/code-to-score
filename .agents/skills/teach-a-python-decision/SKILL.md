@@ -30,6 +30,10 @@ uv run --locked python -B -m unittest discover -s tests -p test_search.py -v
 
 The first example expects `[6]` and reports `[0]`. Both queries still match once. Restore the query and rerun. If both edits pass, check that the test output names the function. Register the module with `doctest.DocTestSuite` in its [test file](../../../tests/test_search.py). Keep a single discovery route.
 
+## Hand off a prediction
+
+Give a second reviewer the starting score, the one input to change and a nearby event to preserve. Ask them to predict the result before reading your observation. For the [Encore figure](../../../runbooks/arrange.md), a change to one chord index can leave the note count and pitch set intact. Compare the fourth and fifth pitches. If the prediction holds in Python and the sound still differs, follow the direct note and its echo into the mix. A passing example establishes the local decision. It takes a playback comparison to check the listener’s result.
+
 ## Decide how far to test
 
 1. **Predict and replay.** For a new behavior, write the expected outcome first. For a review, run the original, change one input in a scratch copy, then restore it. Preserve the author’s working files. If the prediction fails, follow that input through the branch, yield or write where the two outcomes diverge. Confirm the intended contract before changing an expectation.

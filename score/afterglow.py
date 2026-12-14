@@ -13,8 +13,10 @@ from pathlib import Path
 import numpy as np
 
 from .afterglow_cues import (
+    ARPEGGIO,
     BAR,
     BARS,
+    DANCE_BARS,
     FINAL_CHORD,
     MASTER_SECONDS,
     RETURN,
@@ -52,6 +54,8 @@ def bars(edition: str) -> tuple[int, ...]:
     [44, 20]
     >>> [bars("Social")[i] * 2 for i in (5, 6, 13, 14)]
     [10, 36, 50, 110]
+    >>> bars("Encore")[56] * 2, bars("Encore")[-1] * 2
+    (112, 158)
     """
     return tuple(i for start, end in EDITS[edition] for i in range(start // 2, end // 2))
 
@@ -133,7 +137,7 @@ class Arrangement:
                 REVEAL: "Return",
                 MASTER_SECONDS - 2 * int(BAR): "Closing",
                 MASTER_SECONDS: "Bells",
-                MASTER_SECONDS + RETURN: "Dance",
+                MASTER_SECONDS + RETURN: "Dance arpeggio",
                 MASTER_SECONDS + FINAL_CHORD: "Final chord",
             },
         }
@@ -158,8 +162,32 @@ def panel(index, hits):
     }
 
 
-def arrange(melodies: Mapping[int, Phrase] | None = None) -> Arrangement:
-    """Change a verse or chorus lead while retaining the rhythm section and accents."""
+def arrange(
+    melodies: Mapping[int, Phrase] | None = None,
+    *,
+    dance: Mapping[int, tuple[int, ...]] | None = None,
+) -> Arrangement:
+    """Edit the master lead or supply sixteen chord indices for a dance bar.
+
+    Dance bar zero starts at 2:00. The fourth index chooses the returning note.
+
+    >>> higher = (*ARPEGGIO[:3], 3, *ARPEGGIO[4:])
+    >>> def pitches(order):
+    ...     return tuple(c.sound.pitch for c in encore_cues({0: order})
+    ...                  if c.at in (RETURN + 0.375, RETURN + 0.5)
+    ...                  and isinstance(c.sound, Note) and c.sound.voice == "pluck")
+    >>> [pitches(order) for order in (ARPEGGIO, higher)]
+    [(70, 77), (77, 77)]
+    """
+    for bar, pattern in (dance or {}).items():
+        if type(bar) is not int or bar not in range(DANCE_BARS):
+            raise ValueError(f"Choose a dance bar from 0 to {DANCE_BARS - 1}.")
+        if (
+            not isinstance(pattern, tuple)
+            or len(pattern) != len(ARPEGGIO)
+            or any(type(i) is not int or i not in range(4) for i in pattern)
+        ):
+            raise ValueError("Supply sixteen chord indices from 0 to 3 as a tuple.")
     edits = melodies or {}
     for bar, notes in edits.items():
         if (
@@ -175,7 +203,7 @@ def arrange(melodies: Mapping[int, Phrase] | None = None) -> Arrangement:
             raise ValueError("Choose a beat in [0, 4) and MIDI pitches from 0 to 127.")
     score = Arrangement()
     score.passage((cue for i in range(BARS) for cue in phrase(i, edits.get(i))), tail=False)
-    score.passage(encore_cues(), tail=True)
+    score.passage(encore_cues(dance), tail=True)
     return score
 
 

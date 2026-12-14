@@ -44,7 +44,7 @@ ROOMS = {
     ),
     "afterglow": (
         "Afterglow",
-        "Play all three Super Reel edits, isolate a voice and fade in wobble, shoegaze or glitch.",
+        "Play the full 2:40 Super Reel Encore, follow the arpeggio or blend in wobble, shoegaze and glitch.",
     ),
     "duet": ("Trade phrases", "Record on five pads and play a harmony."),
     "decisions": ("Follow a choice", "Hear which notes an elif skips."),

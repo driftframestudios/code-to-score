@@ -5,7 +5,7 @@ order, including echo offsets. Cue times are seconds within the master or dance 
 """
 
 import math
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
@@ -17,6 +17,8 @@ REVEAL = 44
 RETURN = 8
 FINAL_CHORD = 46
 TAIL_SECONDS = 48
+DANCE_BARS = round((FINAL_CHORD - RETURN) / BAR)
+ARPEGGIO = (0, 1, 2, 1, 3, 2, 1, 2) * 2
 
 # A phrase pairs each beat offset with a MIDI note. MIDI 66 is F-sharp above middle C.
 Phrase = tuple[tuple[float, int], ...]
@@ -142,7 +144,7 @@ def phrase(bar: int, melody: Phrase | None = None) -> Iterator[Cue]:
             )
 
 
-def encore_cues() -> Iterator[Cue]:
+def encore_cues(dance: Mapping[int, tuple[int, ...]] | None = None) -> Iterator[Cue]:
     """The tail starts at the end of the long cut. Its clock begins at zero."""
     for at, pitch in ((0.85, 78), (2.2, 73), (3.5, 80), (6.55, 82)):
         bell = Note("pluck", pitch, 1)
@@ -151,8 +153,8 @@ def encore_cues() -> Iterator[Cue]:
     for pitch in (54, 61, 65, 70):
         for side in (-1, 1):
             yield Cue(5.8, Note("pad", pitch, 2.25, side), 0.032, side * 0.65)
-    for bar in range(round((FINAL_CHORD - RETURN) / BAR)):
-        yield from dance_bar(bar)
+    for bar in range(DANCE_BARS):
+        yield from dance_bar(bar, dance.get(bar, ARPEGGIO) if dance else ARPEGGIO)
     for j, pitch in enumerate((54, 61, 66, 70, 73, 80)):
         yield Cue(
             FINAL_CHORD + 0.037 * j,
@@ -163,7 +165,7 @@ def encore_cues() -> Iterator[Cue]:
     yield Cue(FINAL_CHORD, Note("bass", 42, 1.75), 0.51)
 
 
-def dance_bar(bar: int) -> Iterator[Cue]:
+def dance_bar(bar: int, pattern: tuple[int, ...] = ARPEGGIO) -> Iterator[Cue]:
     at = RETURN + bar * BAR
     minor = bar % 4 in (2, 3)
     root = 39 if minor else 42
@@ -202,8 +204,7 @@ def dance_bar(bar: int) -> Iterator[Cue]:
                 0.053,
                 side * 0.72,
             )
-    for i in range(16):
-        degree = (0, 1, 2, 1, 3, 2, 1, 2)[i % 8]
+    for i, degree in enumerate(pattern):
         pitch = notes[degree] + (12 if (i // 4 + bar) % 4 == 3 else 0)
         arp = Note("pluck", pitch, 0.32)
         yield Cue(
