@@ -1,10 +1,12 @@
 // A single, optional server-to-server hop for managed hosts that receive /api/*.
 // Never replay a failed POST. The Worker may have reserved a call already.
+const { createHmac, randomBytes } = require("node:crypto");
 const paths = new Set(["compose", "duet", "arrange", "voicing", "compare"].map(name => "/api/" + name));
 
-function musicRelay({ site, worker }, send = fetch) {
+function musicRelay({ site, worker }, send = fetch, key = process.env.STUDIO_RELAY_KEY) {
+  const signed = worker === "https://api." + new URL(site).hostname;
   if (new URL(site).origin !== site || !site.startsWith("https://") || site === worker ||
-      !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(worker)) {
+      (!signed && !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(worker))) {
     throw new Error("Set the studio origin and the separate HTTPS Worker address at build time.");
   }
 
@@ -26,6 +28,8 @@ function musicRelay({ site, worker }, send = fetch) {
 
     if (Number(req.headers["content-length"]) > 2048) return finish(413, { code: "size" });
 
+    if (signed && !/^[0-9a-f]{64}$/.test(key ?? "")) return finish(503, { code: "offline" });
+
     const cancel = new AbortController();
     res.once("close", () => cancel.abort());
     try {
@@ -36,10 +40,18 @@ function musicRelay({ site, worker }, send = fetch) {
         size += chunk.copy(body, size);
       }
       if (!size || !req.complete || res.destroyed) return finish(400, { code: "input" });
+      const payload = body.subarray(0, size);
+      const headers = { "Content-Type": "application/json", Origin: site };
+      if (signed) {
+        const stamp = Math.floor(Date.now() / 1000) + "." + randomBytes(16).toString("hex");
+        const mac = createHmac("sha256", Buffer.from(key, "hex"))
+          .update("POST\n" + site + "\n" + worker + req.url + "\n" + stamp + "\n")
+          .update(payload).digest("hex");
+        headers["X-Studio-Signature"] = stamp + "." + mac;
+      }
       const response = await send(worker + req.url, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Origin: site },
-        body: body.subarray(0, size),
+        headers, body: payload,
         redirect: "error",
         signal: AbortSignal.any([cancel.signal, AbortSignal.timeout(16000)]),
       });

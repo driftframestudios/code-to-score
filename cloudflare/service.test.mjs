@@ -17,11 +17,15 @@ function request(path, data, source = origin) {
 function studio(cap) {
   const db = new DatabaseSync(":memory:");
   db.exec("CREATE TABLE quota (id INTEGER PRIMARY KEY, day INTEGER, used INTEGER)");
-  const sql = { exec: (statement, ...args) => ({ toArray: () => db.prepare(statement).all(...args) }) };
+  db.exec("CREATE TABLE receipts (nonce TEXT PRIMARY KEY, expires INTEGER)");
+  const sql = { exec(statement, ...args) {
+    const rows = db.prepare(statement).all(...args);
+    return { toArray: () => rows };
+  } };
   const counters = { day: 1, calls: 0 };
   const env = {
     PACE: { limit: async () => ({ success: true }) },
-    BUDGET: { getByName: () => ({ reserve: (n) => reserve(sql, counters.day, cap, n) }) },
+    BUDGET: { getByName: () => ({ reserve: (n, receipt) => reserve(sql, counters.day, cap, n, receipt, Math.floor(Date.now() / 1000)) }) },
     AI: {
       run: async (_, options) => {
         counters.calls++;
@@ -121,4 +125,45 @@ test("Only a configured studio can relay a musical request. It spends one shared
   assert.equal(sends, 2);
   assert.equal((await respond(request("/api/compose", part), env)).status, 429);
   assert.equal(counters.calls, 1);
+});
+
+test("Only a signed take can spend the allowance at the relay host, once", async () => {
+  const { musicRelay } = await import("../hosting/relay.js");
+  const { Readable } = await import("node:stream");
+  const { randomBytes } = await import("node:crypto");
+  const { env, counters } = studio(3);
+  const worker = "https://api.studio.example";
+  const key = randomBytes(32).toString("hex");
+  Object.assign(env, { STUDIO_ORIGIN: origin, RELAY_ORIGIN: worker, STUDIO_RELAY_KEY: key });
+  let limitChecks = 0;
+  env.PACE.limit = async () => ({ success: ++limitChecks < 6 });
+  let sent;
+  async function play(secret) {
+    const relay = musicRelay({ site: origin, worker }, (url, init) => {
+      sent = () => new Request(url, init);
+      return respond(sent(), env);
+    }, secret);
+    const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(part))]), {
+      url: "/api/compose", complete: true, method: "POST",
+      headers: { origin, "content-type": "application/json", "x-studio-signature": "discard" },
+    });
+    let status;
+    await relay(req, { once() {}, writeHead(code) { status = code; }, end() {} });
+    return status;
+  }
+  assert.equal(await play(""), 503);
+  assert.equal(sent, undefined);
+  assert.equal(await play(randomBytes(32).toString("hex")), 403);
+  for (const source of [origin, worker]) {
+    const direct = new Request(worker + "/api/compose", request("/compose", part, source));
+    assert.equal((await respond(direct, env)).status, 403);
+  }
+  assert.equal(limitChecks, 0);
+  assert.equal(await play(key), 200);
+  const changed = new Request(sent(), { body: JSON.stringify({ ...part, call: [1] }) });
+  assert.equal((await respond(changed, env)).status, 403);
+  assert.equal((await respond(sent(), env)).status, 429);
+  assert.equal(counters.calls, 1);
+  assert.equal(await play(key), 200);
+  assert.equal(counters.calls, 2);
 });

@@ -136,7 +136,7 @@ def main():
     parser.add_argument(
         "--worker-origin",
         type=public_origin,
-        help="Relay music from Node to one workers.dev origin when edge routes miss.",
+        help="Relay from Node to the studio’s api subdomain or a legacy workers.dev address.",
     )
     args = parser.parse_args()
     hosted = args.cloudflare or args.node_with_cloudflare
@@ -147,8 +147,11 @@ def main():
         if (
             not args.node_with_cloudflare
             or args.origin == args.worker_origin
-            or not re.fullmatch(
-                r"https://[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev", args.worker_origin
+            or not (
+                args.worker_origin == args.origin.replace("https://", "https://api.", 1)
+                or re.fullmatch(
+                    r"https://[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev", args.worker_origin
+                )
             )
         ):
             parser.error("Use a separate Worker address with --node-with-cloudflare.")

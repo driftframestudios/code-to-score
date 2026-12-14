@@ -15,7 +15,7 @@ class Failure extends Error {
   }
 }
 
-async function readScore(request) {
+async function readBody(request) {
   if (Number(request.headers.get("content-length")) > bytes) throw new Failure("size", 413);
   const body = new Uint8Array(bytes);
   let used = 0;
@@ -25,11 +25,27 @@ async function readScore(request) {
     body.set(chunk, used);
     used += chunk.byteLength;
   }
-  try {
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body.subarray(0, used)));
-  } catch {
-    throw new Failure("input", 400);
-  }
+  return body.subarray(0, used);
+}
+
+const unhex = (value) => Uint8Array.from(value.match(/../g), (pair) => parseInt(pair, 16));
+
+// Verify the exact bytes sent by Node. Browser Origin alone cannot identify the relay.
+async function authenticate(request, secret, body) {
+  const signature = request.headers.get("X-Studio-Signature") || "";
+  const match = /^(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(signature);
+  if (!match || !/^[0-9a-f]{64}$/.test(secret ?? "")) throw new Failure("access", 403);
+  const [, stamp, nonce, mac] = match;
+  if (Math.abs(Math.floor(Date.now() / 1000) - Number(stamp)) > 30) throw new Failure("access", 403);
+  const key = await crypto.subtle.importKey("raw", unhex(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+  const prefix = new TextEncoder().encode(
+    "POST\n" + request.headers.get("origin") + "\n" + request.url + "\n" + stamp + "." + nonce + "\n",
+  );
+  const message = new Uint8Array(prefix.length + body.length);
+  message.set(prefix);
+  message.set(body, prefix.length);
+  if (!(await crypto.subtle.verify("HMAC", key, unhex(mac), message))) throw new Failure("access", 403);
+  return { nonce, expires: Number(stamp) + 30 };
 }
 
 async function choose(ai, instruction, evidence, choices) {
@@ -74,15 +90,26 @@ async function choose(ai, instruction, evidence, choices) {
   return value;
 }
 
+// While moving an existing installation only the named studio and previous
+// host can keep their own routes. A fresh API hostname always requires a signature.
+export function needsSignature(url, env) {
+  if (url.origin === env.RELAY_ORIGIN) return true;
+  if (url.origin === env.STUDIO_ORIGIN || url.origin === env.LEGACY_RELAY_ORIGIN) return false;
+  return Boolean(env.RELAY_ORIGIN || env.STUDIO_RELAY_KEY);
+}
+
 export async function respond(request, env, deadlineMs = 15000) {
   const url = new URL(request.url);
+  const signed = needsSignature(url, env);
+  if (signed && (url.origin !== env.RELAY_ORIGIN || !url.pathname.startsWith("/api/")))
+    return reply({ code: "input" }, 404);
   // Older studio tabs still use the original unprefixed paths on the full-site Worker.
   const path = url.pathname.startsWith("/api/") ? url.pathname.slice(4) : url.pathname;
   if (!routes.has(path)) return reply({ code: "input" }, 404);
   if (request.method !== "POST") return reply({ code: "input" }, 405);
   const origin = request.headers.get("origin");
   const relay = env.STUDIO_ORIGIN && origin === env.STUDIO_ORIGIN && url.pathname.startsWith("/api/");
-  if ((origin !== url.origin && !relay) || request.headers.has("upgrade"))
+  if ((!relay && (signed || origin !== url.origin)) || request.headers.has("upgrade"))
     return reply({ code: "access" }, 403);
   if (
     url.search ||
@@ -96,18 +123,21 @@ export async function respond(request, env, deadlineMs = 15000) {
     if (expired || request.signal.aborted) throw new Failure("deadline", 504);
   }
   async function perform() {
+    const body = signed ? await readBody(request) : null;
+    const receipt = signed ? await authenticate(request, env.STUDIO_RELAY_KEY, body) : undefined;
     const peer = request.headers.get("CF-Connecting-IP") || "local";
     if (!(await env.PACE.limit({ key: peer })).success) throw new Failure("rate", 429);
-    const input = await readScore(request);
+    const raw = body ?? await readBody(request);
     let play;
     try {
+      const input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw));
       play = plan(path, input);
     } catch {
       throw new Failure("input", 400);
     }
     active();
     const cost = path === "/compare" ? 2 : 1;
-    if (!(await env.BUDGET.getByName("studio").reserve(cost))) throw new Failure("capacity", 429);
+    if (!(await env.BUDGET.getByName("studio").reserve(cost, receipt))) throw new Failure("capacity", 429);
     let remaining = cost;
     const output = await play(async (...args) => {
       active();
