@@ -8,6 +8,8 @@ Start with the musician’s request. Identify the piece, bar range, tracks you m
 
 Use [the branch guide](docs/branches.md). Iterate on `dev` and push a checked fast-forward to `main` when the user authorizes that route. When they request independent review, submit the exact revision and merge after the checks and review pass. Give parallel agents separate files and tell one integrator which score, entry point and commit to combine. Use `stg` for broad rehearsals. Keep `snapshot` fixed for comparison. Publishing code and accepting a musician’s take are separate decisions.
 
+When a tool, grant, timing rule or model route changes, follow it through the [service blueprint](planning/ai-systems-service-blueprint.html). Update the affected handoff and evidence. Check the corresponding [listening example](score/home.py) against the same score and limits. Keep simulated timing separate from measured runs.
+
 ## Start a session
 
 Run these commands at the repository root. Use [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.12. Check the destination first and choose a new name when a previous rehearsal matters.

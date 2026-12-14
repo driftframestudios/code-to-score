@@ -15,10 +15,12 @@ Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/
 ```sh
 git clone https://github.com/driftframestudios/code-to-score.git
 cd code-to-score
-uv run --locked python -m score window-seat
+uv run --locked python -m score.home
 ```
 
-Already have a checkout? Run the last command at its root. Open the printed file address or double-click **rehearsals/window-seat.html**. Choose **Play from start** for the whole song or **Play** for the selected two bars. The generated player works offline. You can close the terminal.
+Run the last command at the repository root. It builds the players in **rehearsals/**. Open the final printed address or double-click **rehearsals/index.html**. Compare two answers to the same musical request, or choose **All instruments** to go straight to a song. The players run offline. Keep the folder together when you move it. The Python guides and service blueprint live alongside it in the checkout.
+
+To build just the song below, run `uv run --locked python -m score window-seat` and open **rehearsals/window-seat.html**. Choose **Play from start** for the whole song or **Play** for the selected two bars.
 
 ![Window Seat with a section list, a guitar and glass pluck timeline, editable rings, Python conditions and sound controls](docs/window-seat.png)
 
@@ -28,6 +30,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 
 | Area | What you can do | Where to start |
 | --- | --- | --- |
+| Play the decision | Compare retrieval, prompt budgets, deadlines, worker costs and tool permissions. Pin a take to return to it in this tab. | [Listening guide](planning/learning.md) · [AI systems service blueprint](planning/ai-systems-service-blueprint.html) |
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
 | Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
 | Motif and order | Audition a melody as a queue or a stack. Follow each note out of the deque. | [Lists and cubes](score/selector.md) · [Python and Java](docs/deques.md) |
@@ -35,7 +38,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Where did the plucks go? | Hear how the same rhythm changes when Python reaches a second condition. Compare two source bars and isolate the glass part. | [Compare takes](score/decisions.md) |
 | Python session | Reverse a complete phrase in your own Python interpreter and preview the returned notes while the browser plays. | [Reshape an answer](score/exchange.md) |
 | Trade phrases | Record two bars on the pads. Audition an echo or a local model’s harmony, then edit either part. | [Play a duet](score/duet.md) |
-| Arrangement desk | Write eight bars from a brief, lock a part and rewrite the ending by hand or with the local model. | [Write a piece](score/sketch.md) |
+| Arrangement desk | Write eight bars from a brief, protect a part and rewrite the ending by hand or with the local model. | [Write a piece](score/sketch.md) |
 | Studio rack | Tap a rhythm, adjust a delay and compare the next bar with the kept take. | [Tape and dial controls](score/rack.md) |
 | Pattern editor | Build a second part with Python operations. Decide which notes survive a new motif. | [Track editor](score/patterns.md) · [Trace a note](score/note.md) |
 | Audible Patterns | Find the Python, sound and picture behind a film. See which pieces you can edit here. | [Film catalog](score/catalog.md) |
