@@ -1,0 +1,23 @@
+# Listen across the bar line
+
+Play [Window Seat](../score/README.md) to edit a song in 4/4. For a shorter comparison, run **Seven** from the repository root.
+
+```sh
+uv run --locked python -m score.seven
+```
+
+Open **rehearsals/seven.html** and press **Play**. The guitar marks groups of three, two and two eighths. Choose **One eighth earlier**. The last glass attack moves from slot 6 to 5, on top of the guitar. **Original** restores the written pickup. Try cancelling the edit during a bar. Compare with **rehearsals/seven.wav**, a stereo render of the written two-bar loop. Both files are replaced on the next render.
+
+## Why two bars have different lengths
+
+The [Python clock](../score/clock.py) uses a rational number of samples per eighth. At 113 quarter notes per minute, each eighth lasts 30/113 seconds. It rounds each absolute sample boundary once, then subtracts the start of the bar. At 48 kHz the first bar spans 89,204 samples and the second spans 89,203. The loop repeats that fixed 178,407-frame recording. The extra glass echo near the end returns over the first chord.
+
+[The offline render](../score/arrangement.py) and the [browser mixer](../score/web/transport.js) use the same onsets and sample bank. Both mix backing, drums and written voices in order. The browser carries the preceding bar’s release tails into each new bar. These arrangements limit each tail to the next bar. The sample bank travels inside the page and the player decodes each voice on first use.
+
+## Check an interruption
+
+- During playback, resize the window. The display follows the audio clock. The current bar and the next downbeat already have audio buffers. A revision replaces the next buffer if at least 90 ms remain after preparation. Inside that guard the existing downbeat stands and the edit waits for a later bar.
+- Leave the tab and return. The player pauses and offers **Resume**. A long delay that exhausts prepared audio also pauses playback. Seeking retires the old sources. A new play request owns its own callbacks. When replacing a player, call `dispose()` to remove its listeners and release the audio context.
+- Compare the scheduled downbeat and the first changed attack with the WAV. Browser buffer times describe scheduled sound. Measure speaker or headphone delay separately on the listening device.
+
+[Developer notes](development.md) · [Seven score](../score/seven.py)

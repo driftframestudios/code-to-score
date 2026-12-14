@@ -27,7 +27,7 @@ function sampler(song) {
   // preceding take's tails, even when the new bar uses a different rhythm.
   /** @param {Take} previous @param {Take} current */
   return function mix(previous, current) {
-    const size = song.bar;
+    const size = barFrames(song, current.bar);
     const left = new Float32Array(size);
     const right = new Float32Array(size);
     /** @param {number} at @param {string} key @param {number} l @param {number} r @param {number} [rise] */
@@ -41,13 +41,13 @@ function sampler(song) {
       }
     }
     for (const [offset, take] of [previous, current].entries()) {
-      const start = (offset - 1) * size;
+      const start = offset ? 0 : -barFrames(song, previous.bar);
       const bar = song.bars[take.bar];
       if (!take.dry && !take.solo) {
         for (const [at, key, l, r] of [...bar.bed, ...bar.drums]) add(start + at, key, l, r);
       }
       const p = take.patch;
-      for (let slot = 0; slot < 8; slot++) {
+      for (let slot = 0; slot < bar.edges.length - 1; slot++) {
         for (const voice of voices(song, p, slot)) {
           const pluck = voice === "pluck";
           if (take.solo && !pluck) continue;
@@ -58,7 +58,7 @@ function sampler(song) {
           for (const [delay, , l, r] of song.gains[voice]) {
             if (take.dry && delay) continue;
             add(
-              start + (slot * size) / 8 + delay,
+              start + bar.edges[slot] + delay,
               key,
               l * level,
               r * level,
@@ -76,30 +76,53 @@ function sampler(song) {
   };
 }
 
+/** @param {Score} song @param {number} bar */
+function barFrames(song, bar) {
+  const edges = song.bars[bar].edges;
+  return edges[edges.length - 1];
+}
+
 /** @param {Score} song
  * @param {(bar:number)=>Take} snapshot
  * @param {(bar:number, direction:number)=>number} adjacent
  * @param {(playing:boolean, message?:string)=>void} state
+ * @param {number} initialBar
  */
-function transport(song, snapshot, adjacent, state) {
+function transport(song, snapshot, adjacent, state, initialBar = 0) {
   const mix = sampler(song);
-  const duration = song.bar / song.rate;
+  const guard = 0.09;
   /** @type {AudioContext | undefined} */
   let context;
   /** @type {Cue[]} */
   let queue = [];
   let generation = 0,
     timer = 0,
-    starting = false;
-  let bar = 8,
+    starting = false,
+    disposed = false;
+  let bar = initialBar,
     offset = 0;
+  let frame = 0;
+  /** @param {() => void} paint */
+  function draw(paint) {
+    const ticket = generation;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (!disposed && ticket === generation) paint();
+    });
+  }
 
-  /** @param {AudioContext} ctx @param {Take} previous @param {Take} take @param {number} at @param {number} [seek] */
-  function schedule(ctx, previous, take, at, seek = 0) {
+  /** @param {AudioContext} ctx @param {Take} previous @param {Take} take */
+  function prepare(ctx, previous, take) {
     const { left, right } = mix(previous, take);
-    const audio = ctx.createBuffer(2, song.bar, song.rate);
+    const audio = ctx.createBuffer(2, left.length, song.rate);
     audio.copyToChannel(left, 0);
     audio.copyToChannel(right, 1);
+    return audio;
+  }
+
+  /** @param {AudioContext} ctx @param {AudioBuffer} audio @param {Take} take
+   * @param {number} at @param {number} [seek] */
+  function schedule(ctx, audio, take, at, seek = 0) {
     const source = ctx.createBufferSource();
     source.buffer = audio;
     const gain = ctx.createGain();
@@ -109,87 +132,110 @@ function transport(song, snapshot, adjacent, state) {
       gain.disconnect();
     };
     if (!queue.length) {
-      at = ctx.currentTime + 0.035;
       gain.gain.setValueAtTime(0, at);
       gain.gain.linearRampToValueAtTime(1, at + 0.012);
     }
     source.start(at, seek);
-    queue.push({ take, at: at - seek, source, gain });
+    queue.push({ take, at: at - seek, end: at - seek + audio.duration, source, gain });
   }
 
   function position() {
-    const ctx = context;
-    if (!ctx || !queue.length) return { bar, offset, take: snapshot(bar) };
-    const now = ctx.currentTime;
+    const now = context?.currentTime ?? 0;
     const cue = queue.findLast((c) => c.at <= now) ?? queue[0];
-    return {
-      bar: cue.take.bar,
-      offset: Math.min(duration - 1 / song.rate, Math.max(0, now - cue.at)),
-      take: cue.take,
-    };
+    const take = cue?.take ?? snapshot(bar);
+    const size = barFrames(song, take.bar);
+    const seconds = cue ? Math.max(0, now - cue.at) : offset;
+    const sample = Math.min(size - 1, Math.floor(seconds * song.rate));
+    const slot = song.bars[take.bar].edges.findLastIndex((edge) => edge <= sample);
+    return { bar: take.bar, offset: sample / song.rate, progress: sample / size, slot, take };
+  }
+
+  /** @param {Cue} cue */
+  function retire(cue) {
+    cue.source.stop();
+    cue.source.disconnect();
+    cue.gain.disconnect();
   }
 
   function stop(message = "") {
     generation++;
     starting = false;
     clearInterval(timer);
+    cancelAnimationFrame(frame);
     ({ bar, offset } = position());
     const now = context?.currentTime ?? 0;
     for (const cue of queue) {
+      if (disposed || context?.state !== "running" || cue.at > now) {
+        retire(cue);
+        continue;
+      }
       cue.gain.gain.cancelScheduledValues(now);
       cue.gain.gain.setTargetAtTime(0, now, 0.004);
       cue.source.stop(now + 0.025);
     }
     queue = [];
-    state(false, message);
+    if (!disposed) state(false, message);
   }
 
-  /** @param {AudioContext} ctx */
-  function refill(ctx) {
-    while (queue.length > 1 && queue[1].at <= ctx.currentTime) queue.shift();
-    const tail = queue.at(-1);
-    if (!tail || queue.length > 1) return;
-    const at = tail.at + duration;
-    if (at - ctx.currentTime > 0.32) return;
-    if (at - ctx.currentTime < 0.018) {
-      stop("Playback paused. Press Play to resume.");
+  // Prepare the next downbeat while the current bar plays. A delayed drawing
+  // callback can skip a frame without moving a scheduled note. Replacement
+  // stays reversible until a fresh buffer is ready and the guard still holds.
+  function revise() {
+    const ctx = context;
+    if (!ctx || !queue.length) return;
+    if (queue[1] && queue[1].at <= ctx.currentTime) queue.shift();
+    const [current, next] = queue;
+    if (next && current.end - ctx.currentTime < guard) return;
+    const fresh = snapshot(adjacent(current.take.bar, 1));
+    if (next && fresh.patch === next.take.patch && fresh.solo === next.take.solo && fresh.dry === next.take.dry)
       return;
+    try {
+      const audio = prepare(ctx, current.take, fresh);
+      const lead = current.end - ctx.currentTime;
+      if (next) {
+        if (lead < guard) return;
+        retire(next);
+        queue.pop();
+      } else if (lead < 0.018) {
+        stop("Playback paused. Resume to continue.");
+        return;
+      }
+      schedule(ctx, audio, fresh, current.end);
+    } catch {
+      stop("Audio preparation paused. Resume to retry.");
     }
-    schedule(ctx, tail.take, snapshot(adjacent(tail.take.bar, 1)), at);
   }
 
   async function start() {
-    if (starting || queue.length) return;
+    if (disposed || playing() || document.hidden) return;
     const ticket = ++generation;
     starting = true;
     state(true);
     try {
       const ctx = (context ??= new AudioContext({ sampleRate: song.rate }));
       ctx.onstatechange = () => {
-        if (queue.length && ctx.state !== "running") stop("Audio paused. Press Play to resume.");
+        if (ticket === generation && queue.length && ctx.state !== "running")
+          stop("Audio paused. Resume to continue.");
       };
       await ctx.resume();
       if (ticket !== generation) return;
-      schedule(ctx, snapshot(adjacent(bar, -1)), snapshot(bar), 0, offset);
-      refill(ctx);
-      timer = window.setInterval(() => refill(ctx), 45);
+      if (ctx.state !== "running") {
+        stop("Audio paused. Resume to continue.");
+        return;
+      }
+      const take = snapshot(bar);
+      const audio = prepare(ctx, snapshot(adjacent(bar, -1)), take);
+      const next = snapshot(adjacent(bar, 1));
+      const upcoming = prepare(ctx, take, next);
+      schedule(ctx, audio, take, ctx.currentTime + 0.035, offset);
+      schedule(ctx, upcoming, next, queue[0].end);
       starting = false;
+      timer = window.setInterval(() => {
+        if (ticket === generation && queue[1]?.at <= ctx.currentTime) revise();
+      }, 45);
     } catch {
-      if (ticket === generation) stop("Check browser audio access and press Play.");
+      if (ticket === generation) stop("Check browser audio access and resume.");
     }
-  }
-
-  // A change can arrive after the next bar was prepared. Retire the old copy
-  // while there is still time to rebuild it. Inside the guard the cue is committed.
-  function revise() {
-    const next = queue[1];
-    if (!context || !next || next.at - context.currentTime < 0.09) return;
-    const fresh = snapshot(next.take.bar);
-    if (fresh.patch === next.take.patch && fresh.solo === next.take.solo && fresh.dry === next.take.dry)
-      return;
-    next.source.stop();
-    queue.pop();
-    refill(context);
   }
 
   function playing() {
@@ -203,8 +249,26 @@ function transport(song, snapshot, adjacent, state) {
     offset = 0;
     if (resume) void start();
   }
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && playing()) stop("Playback paused. Press Play to resume.");
-  });
-  return { playing, position, seek, start, stop, revise };
+  function pauseHidden() {
+    if (document.hidden && playing()) stop("Playback paused. Resume to continue.");
+  }
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    stop();
+    document.removeEventListener("visibilitychange", pauseHidden);
+    window.removeEventListener("pagehide", leave);
+    if (context) {
+      context.onstatechange = null;
+      void context.close();
+    }
+  }
+  /** @param {PageTransitionEvent} event */
+  function leave(event) {
+    if (!event.persisted) dispose();
+    else if (playing()) stop("Playback paused. Resume to continue.");
+  }
+  document.addEventListener("visibilitychange", pauseHidden);
+  window.addEventListener("pagehide", leave);
+  return { playing, position, seek, start, stop, revise, draw, dispose };
 }

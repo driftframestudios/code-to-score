@@ -1,10 +1,12 @@
 """Write the rhythm section and build a reusable bank of mono instruments."""
 
 from dataclasses import asdict
+from fractions import Fraction
 from functools import lru_cache
 
 import numpy as np
 
+from .clock import eighth_edges
 from .reference.instruments import bass, glass, saw_bass, string
 from .reference.lesson import RATE, STEP_SAMPLES
 from .reference.music import TAU, clock, tone
@@ -30,7 +32,7 @@ def kit():
 
 def event(slot, name, level, pan=0.0):
     return (
-        round(slot * STEP_SAMPLES),
+        round(Fraction(str(slot)) * STEP_SAMPLES),
         name,
         round(level * (1 - pan) ** 0.5, 6),
         round(level * (1 + pan) ** 0.5, 6),
@@ -122,7 +124,7 @@ def instruments():
     bank = kit()
     bank["breath"] = bank["brush"][::-1]
     bars = []
-    for bar in range(1, LENGTH + 1):
+    for bar, edges in enumerate(eighth_edges(LENGTH), 1):
         name, root, chord, notes = harmony(bar)
         guitar = []
         for shape in (chord, (*chord[:3], notes[1]), (*chord[:3], notes[2])):
@@ -137,6 +139,7 @@ def instruments():
         bars.append(
             {
                 "name": name,
+                "edges": edges,
                 "guitar": guitar,
                 "plucks": plucks,
                 "drums": list(percussion(bar)),
@@ -145,6 +148,7 @@ def instruments():
         )
     data = {
         "rate": RATE,
+        "meter": (4, 4),
         "drive": 1.20,
         "bar": BAR,
         "form": FORM,
