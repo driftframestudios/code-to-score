@@ -14,6 +14,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "routing": (
+        "Who gets the fill?",
+        "Route one trigger to a bass, pad or rest and restore the previous arrangement.",
+    ),
     "patchbay": (
         "Double Take",
         "Reorder a gate and delay, patch an instrument and hear how long its echoes last.",

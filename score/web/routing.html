@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who gets the fill? · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button id="play" class="primary">▶ Play</button>
+    <span class="meter">120 BPM · 4/4</span>
+    <output id="position" aria-live="off">Bar 1 · 0</output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="title"><h1>Who gets the fill?</h1><button id="solo" aria-pressed="false">Solo fill</button></div>
+  <div class="routes" role="group" aria-label="Route each note">
+    <button data-route="Chain">
+      <svg viewBox="0 0 72 52" aria-hidden="true"><path d="M9 26H58"/><circle cx="10" cy="26" r="7"/><circle cx="58" cy="26" r="11"/></svg>
+      <span>Chain<b>First available</b></span>
+    </button>
+    <button data-route="Observer">
+      <svg viewBox="0 0 72 52" aria-hidden="true"><path d="M9 26H30L58 11M30 26L58 41"/><circle cx="10" cy="26" r="7"/><circle cx="58" cy="11" r="8"/><circle cx="58" cy="41" r="8"/></svg>
+      <span>Observer<b>Every listener</b></span>
+    </button>
+    <button data-route="Mediator">
+      <svg viewBox="0 0 72 52" aria-hidden="true"><path d="M9 26H33L58 11M33 26L58 41"/><circle cx="10" cy="26" r="7"/><rect x="26" y="18" width="15" height="16"/><circle cx="58" cy="11" r="8"/><circle cx="58" cy="41" r="8"/></svg>
+      <span>Mediator<b>Split registers</b></span>
+    </button>
+  </div>
+  <section class="ink">
+    <div class="title"><h2>Trace a trigger</h2><span id="playing"></span></div>
+    <div id="grid"></div>
+    <p id="path" role="status"></p>
+    <div class="row">
+      <label>Section<select id="section"></select></label>
+      <label>Pad listens<select id="pads"></select></label>
+      <label>Timing<select id="timing"></select></label>
+    </div>
+  </section>
+  <div class="desk">
+    <section>
+      <h2>Shape the repeat</h2>
+      <div class="row">
+        <label>Score<select id="score"></select></label>
+        <label>Last two steps<select id="fill"></select></label>
+        <label>Reader<select id="reader"></select></label>
+        <label>Pitch<select id="visitor"></select></label>
+      </div>
+      <p>Parentheses repeat twice. A dot marks a rest. A cross marks a step the playback reader missed.</p>
+      <div class="actions">
+        <button id="undo">Undo</button><button id="redo">Redo</button>
+        <button id="save">Save snapshot</button><button id="recall">Recall</button>
+        <button id="original">Original</button>
+      </div>
+      <p id="message" role="status">Press Play. Change the route while the fill repeats.</p>
+    </section>
+    <section class="ink study">
+      <label>Python <select id="topic"></select></label>
+      <p id="about"></p>
+      <pre id="code" tabindex="0"></pre>
+      <p id="try">Try this Python example</p>
+      <pre id="example"></pre>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
