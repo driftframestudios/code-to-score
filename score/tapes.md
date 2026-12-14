@@ -28,6 +28,8 @@ The importer intercepts each renderer before encoding. It compares the cameras' 
 
 ## Check a comparison
 
+Switch from **Who answers first?** to **Did the hit land?** in Study loop. The new part starts on its own two-second clock. Choose **Window Seat**, move to bar 29 and change films again. The new part keeps bar 29 under it.
+
 The times below are seconds on the original recording. Follow the [cue map](tape_references.py) for other scenes and alternate timing. The study isolates the affected notes with a quiet pulse, soft guitar or plain tone, and a kit for drum examples. The film supplies the original instrumentation, dynamics and backing.
 
 | Decision | Moment to compare |

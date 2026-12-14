@@ -143,9 +143,11 @@
   }
   function rebuild() {
     const playing = deck?.playing();
-    const bar = deck && destination === book.tapes[songs.selectedIndex - 1] ? deck.position().bar : 0;
+    const next = book.tapes[songs.selectedIndex - 1];
+    // A study has one bar. Only a continuing soundscape has a position to carry over.
+    const bar = next && next === destination ? deck.position().bar : 0;
     deck?.dispose();
-    destination = book.tapes[songs.selectedIndex - 1];
+    destination = next;
     const size = Math.round((mix.span * book.rate) / 1000);
     const bars = destination?.bars ?? [
       { edges: [0, size], name: "Study", guitar: [], plucks: [], bed: [], drums: [] },
