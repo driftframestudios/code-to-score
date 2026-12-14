@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hold the common tones · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <strong class="brand"><i aria-hidden="true"></i>Code to Score</strong>
+    <button class="primary" id="play">▶ Play</button>
+    <button id="restart" aria-label="Return to bar one" title="Return to bar one">↤</button>
+    <span class="meter">120 BPM · 4/4</span>
+    <output id="clock" aria-live="off">Bar 1 · 1</output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="heading">
+    <h1>Hold the common tones</h1>
+    <label>Second chord <select id="chord"></select></label>
+  </div>
+  <div class="pair">
+    <section class="ink" aria-label="Compare the two bars">
+      <div class="line"><h2>F♯maj7 <span>→</span> <span id="to"></span></h2><b id="mode"></b></div>
+      <svg id="contour" aria-hidden="true" viewBox="0 0 720 152"></svg>
+      <div id="keys" aria-hidden="true"></div>
+      <div class="line legend"><span>○ Opening chord</span><span>◆ Moving note</span><span>● Same pitch</span></div>
+      <div class="line"><h2>Bar 2</h2><span>Tap a note or press 1–8</span></div>
+      <div id="steps" role="group" aria-label="Audition a pluck in bar two"></div>
+      <p id="trace"></p>
+    </section>
+    <section class="controls" aria-label="Choose a preview">
+      <h2>Compare the answers</h2>
+      <div class="switches">
+        <button id="nearest">Nearest motif</button>
+        <button id="rule">Local rule</button>
+      </div>
+      <p>Nearest uses the chord in root position. The rule holds shared notes and minimizes the distance the others move.</p>
+      <label>Top voice for the rule and arranger
+        <select id="register"><option value="close">Close voicing</option><option value="leap">Raise an octave</option></select>
+      </label>
+      <hr>
+      <h2>Ask for a turn</h2>
+      <p>Rise to the top, then come back down. The arranger picks a source for bar 2. The bass and drums keep their parts.</p>
+      <div class="switches">
+        <button id="recorded">Recorded example</button>
+        <button id="model" hidden>Ask local model</button>
+        <button id="cancel" hidden>Cancel request</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+    <section class="shelf">
+      <div class="line"><h2>Sources for bar 2</h2><b id="matches"></b></div>
+      <p>Allow a source to hear its figure in the answer. Matches count identical positions in the eight-note pattern from bar 1.</p>
+      <div id="pool"></div>
+    </section>
+    <section class="proof">
+      <h2>Follow the change</h2>
+      <p id="first"></p>
+      <p id="moves"></p>
+      <p id="compare"></p>
+      <details>
+        <summary>Trace the Python choices</summary>
+        <pre id="source"></pre>
+        <p id="version"></p>
+      </details>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

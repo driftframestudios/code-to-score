@@ -58,6 +58,7 @@ def page(name, data):
         "arpeggio",
         "stream",
         "interlock",
+        "voicing",
         "studio",
         "seven",
         "rack",

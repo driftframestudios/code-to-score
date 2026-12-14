@@ -14,6 +14,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "voicing": (
+        "Hold the common tones",
+        "Keep three notes in place, change the fourth and trace the answer to its source.",
+    ),
     "interlock": (
         "Interlock",
         "Give two players the same queue and hear which notes miss their beats.",
