@@ -56,7 +56,8 @@
     </div>
     <div class="row" id="edits">
       <div class="row">
-        <label>Write a note <select id="note" aria-describedby="how"></select></label>
+        <button id="trace" aria-pressed="false" aria-controls="trace-panel">Trace notes</button>
+        <label id="writing">Write a note <select id="note" aria-describedby="how"></select></label>
         <button id="clear">Clear edits</button>
       </div>
       <div class="row history">
@@ -65,7 +66,32 @@
         <button id="keep">Keep</button>
       </div>
     </div>
-    <p id="how">Numbers show MIDI pitches. Tap an answer pad to pin a note. Tap it with the same note to restore the pattern.</p>
+    <p id="how"></p>
+    <div id="trace-panel" hidden>
+      <div class="inspector">
+        <h2 id="location"></h2>
+        <p id="origin"></p>
+        <p id="version"></p>
+        <label for="interval"><span id="parameter"></span><b id="delta"></b></label>
+        <input id="interval" type="range" step="1">
+        <label id="scope"><input type="checkbox" id="linked"> Change both linked notes</label>
+      </div>
+      <div class="call">
+        <label for="call">Python <small id="import"></small></label>
+        <textarea id="call" rows="2" maxlength="96" spellcheck="false" autocapitalize="off"
+                  autocorrect="off" autocomplete="off" aria-describedby="effect"></textarea>
+        <p id="effect" role="status"></p>
+        <div class="row">
+          <button id="preview">Preview</button>
+          <button id="restore">Reset call</button>
+          <button id="return">Back to note</button>
+        </div>
+        <details>
+          <summary id="lines"></summary>
+          <pre id="handler" tabindex="0"></pre>
+        </details>
+      </div>
+    </div>
     <div id="conflict" hidden>
       <p id="overlap"></p>
       <div class="row" role="group" aria-label="Audition overlapping edits">

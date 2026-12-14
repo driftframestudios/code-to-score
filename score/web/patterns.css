@@ -446,3 +446,129 @@ summary {
     gap: 5px;
   }
 }
+.pad[aria-current="true"] {
+  box-shadow: inset 0 0 0 3px var(--coral);
+}
+.pad[aria-current="true"]::after {
+  content: "◆";
+  position: absolute;
+  top: -5px;
+  left: -3px;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--coral);
+  width: 18px;
+  border-radius: 6px;
+}
+#trace-panel {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 20px;
+  margin-top: 16px;
+  border-top: 1px solid #677698;
+  padding-top: 18px;
+  scroll-margin-top: 96px;
+}
+.inspector {
+  background: var(--lilac);
+  color: var(--ink);
+  padding: clamp(14px, 2vw, 24px);
+  border-radius: 15px;
+}
+#origin,
+#version,
+#effect {
+  font: 600 15px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+#origin {
+  margin: 8px 0;
+}
+.inspector label[for="interval"] {
+  justify-content: space-between;
+  margin-top: 16px;
+}
+#delta {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 6px 12px;
+  font: 600 24px/1.2 var(--mono);
+  border-radius: 9px;
+}
+#interval {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+}
+#scope {
+  min-height: 44px;
+  cursor: pointer;
+}
+#linked {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.call {
+  min-width: 0;
+}
+.call label {
+  font-size: 20px;
+}
+#call {
+  display: block;
+  margin: 10px 0;
+  width: 100%;
+  color: var(--mint);
+  background: #080e20;
+  border: 2px solid var(--mint);
+  border-radius: 12px;
+  padding: 10px;
+  font: 600 clamp(16px, 1.45vw, 21px)/1.4 var(--mono);
+  resize: vertical;
+}
+#call[aria-invalid="true"] {
+  border-color: var(--coral);
+}
+#effect {
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+.ink #preview {
+  background: var(--mint);
+  color: var(--ink);
+}
+#handler {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--mint);
+}
+.pad,
+#return {
+  scroll-margin-top: 96px;
+}
+@media (max-width: 800px) {
+  #trace-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #origin,
+  #version,
+  #effect {
+    font-size: 14px;
+  }
+  .inspector label[for="interval"] {
+    margin-top: 8px;
+  }
+}
+.pad.linked {
+  outline: 2px dashed var(--coral);
+  outline-offset: -3px;
+}
+.call label {
+  flex-wrap: wrap;
+}
+.call small {
+  font-size: clamp(13px, 1.15vw, 16px);
+}

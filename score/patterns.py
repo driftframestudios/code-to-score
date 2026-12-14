@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import note as editor
 from .accompaniment import Attack
 from .band import backing, event, kit, percussion
 from .compose import Passage, combine
@@ -197,6 +198,10 @@ def studio():
         for key in song["call"] + song["answer"]
         if key and "-" in key
     }
+    edits = {key: editor.choices(key) for key in sorted(keys | {"dry", "echo"})}
+    keys.update(
+        choice["key"] for rows in edits.values() for choice in rows if "-" in choice["key"]
+    )
     sounds = _sounds(bank, keys)
     return {
         "rate": RATE,
@@ -211,6 +216,10 @@ def studio():
             key: encode(pcm(wave / np.max(np.abs(wave)))) for key, wave in bank.items()
         },
         "sounds": sounds,
+        "edits": edits,
+        "handlers": {
+            fn.__name__: editor.source(fn) for fn in (editor.transpose, editor.snare)
+        },
         "recipes": recipes,
         "sources": {
             "Composite": getsource(compose) + "\n" + getsource(combine),
