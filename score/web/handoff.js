@@ -175,6 +175,17 @@ function registerTake(read, pause) {
   stage.setAttribute("aria-label", "Free Play");
   stage.innerHTML = '<button type="button">← Back to instrument</button>';
   const back = /** @type {HTMLButtonElement} */ (stage.firstElementChild);
+  const opening = document.createElement("div");
+  opening.className = "studio-status is-loading";
+  opening.setAttribute("role", "status");
+  const message = document.createElement("span");
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "primary";
+  retry.textContent = "Try again";
+  opening.append(message, retry);
+  let reminder = 0;
+  stage.append(opening);
   document.body.append(stage);
   let frame = document.createElement("iframe");
   const origin = location.protocol === "file:" ? "*" : location.origin;
@@ -205,11 +216,26 @@ function registerTake(read, pause) {
       reply: response.value,
     });
     if (part?.palette) query.set("palette", part.palette);
-    frame.remove();
-    frame = document.createElement("iframe");
-    frame.title = "Free Play workbench";
-    frame.src = "freeplay.html?" + query;
-    stage.append(frame);
+    // A retry owns a fresh window, but keeps the same part and reply settings.
+    function connect() {
+      clearTimeout(reminder);
+      frame.remove();
+      frame = document.createElement("iframe");
+      frame.title = "Free Play workbench";
+      opening.hidden = false;
+      opening.classList.add("is-loading");
+      message.textContent = "Opening Free Play…";
+      retry.hidden = true;
+      reminder = window.setTimeout(() => {
+        opening.classList.remove("is-loading");
+        message.textContent = "Free Play is taking longer than usual. Wait or try again.";
+        retry.hidden = false;
+      }, 5000);
+      frame.src = "freeplay.html?" + query;
+      stage.append(frame);
+    }
+    retry.onclick = connect;
+    connect();
     resume.hidden = false;
     launch.textContent = "Replace mix in Free Play";
     enter();
@@ -223,6 +249,8 @@ function registerTake(read, pause) {
       return;
     if (event.data?.kind === "return-instrument") close();
     if (event.data?.kind === "mix-ready" && event.ports[0]) {
+      clearTimeout(reminder);
+      opening.hidden = true;
       event.ports[0].postMessage(transfer ?? null);
       event.ports[0].close();
       transfer = undefined;

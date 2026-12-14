@@ -654,4 +654,5 @@
           : "Use rules or send your brief and beat to local AI."
         : "Offline. Try space, jazz or drive in your brief.",
   );
+  if (embedded) parent.postMessage({ kind: "workbench-ready" }, location.protocol === "file:" ? "*" : location.origin);
 })();

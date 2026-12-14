@@ -35,3 +35,24 @@
     to { transform: rotate(1turn); }
   }
 }
+
+/* These are moving keys, independent of the timer and of playable steps. */
+.reply-steps {display:flex;gap:5px;margin-top:10px;width:min(100%,17rem);height:14px}
+.reply-steps i {background:#57e3c8;flex:1;border-radius:3px;transform-origin:bottom}
+.reply-steps i:nth-child(2n) {background:#ffca48;flex:2}
+.reply-steps i:nth-child(3n) {background:#ff714b}
+.reply-steps i:nth-child(4n) {background:#b59aff;flex:3}
+.ai-wait:is([data-room=duet],[data-room=listening]) i:nth-child(4) {margin-right:12px}
+@media(prefers-reduced-motion:no-preference) {
+  .ai-wait:not([hidden]) {animation:cue-reply .24s ease-out both}
+  .reply-steps i {animation:reply-key 1.6s ease-in-out infinite}
+  .reply-steps i:nth-child(2) {animation-delay:-1.4s}
+  .reply-steps i:nth-child(3) {animation-delay:-1.2s}
+  .reply-steps i:nth-child(4) {animation-delay:-1s}
+  .reply-steps i:nth-child(5) {animation-delay:-.8s}
+  .reply-steps i:nth-child(6) {animation-delay:-.6s}
+  .reply-steps i:nth-child(7) {animation-delay:-.4s}
+  .reply-steps i:nth-child(8) {animation-delay:-.2s}
+}
+@keyframes cue-reply {from {opacity:.6;transform:translateY(4px)}}
+@keyframes reply-key {0%,45%,100%{transform:scaleY(.36);opacity:.7}20%{transform:scaleY(1);opacity:1}}

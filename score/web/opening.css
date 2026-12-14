@@ -1,0 +1,75 @@
+/* The score owns the wait. Its cover has no network dependencies. */
+.pressing {
+  position:relative; isolation:isolate; overflow:hidden;
+  flex:1; min-height: min(86svh, 100vh); display:grid; place-items:center;
+  padding:28px 14px; background:
+    radial-gradient(ellipse at center, #223dba 0%, #13256f88 43%, transparent 70%),
+    linear-gradient(#a8baff12 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, #a8baff12 1px, transparent 1px) 0 0 / 32px 32px, #101934;
+  color:#fff5da; text-align:center;
+}
+.pressing-face {display:grid;gap:12px;justify-items:center;width:min(80%,36rem);perspective:900px}
+.pressing strong {font:800 clamp(26px,4.8vw,58px)/1.07 "Avenir Next",system-ui,sans-serif;letter-spacing:-.012em;text-wrap:balance}
+.pressing p {color:#57e3c8;font:700 clamp(14px,1.8vw,17px)/1.45 var(--mono);margin:0}
+.pressing progress {width:min(100%,17rem);accent-color:#57e3c8}
+.pressing progress[hidden] + .bank-steps {display:none}
+.bank-steps {display:grid;grid-template-columns:1fr 1fr;width:min(100%,17rem);font:600 14px/1.2 var(--mono)}
+.record-deck {width:min(100%,36vw,54svh,394px);height:auto;display:block;overflow:visible;
+  transform:rotateX(17deg) rotateZ(-7deg);margin:0 0 clamp(12px,4vh,40px);
+  filter:drop-shadow(0 20px 11px #03072175)}
+.record-deck .vinyl {transform-origin:118px 117px}
+.meter-bars path {stroke:#57e3c8;stroke-width:13;transform-origin:0 75px}
+.meter-bars path:nth-child(3n){stroke:#ff714b}
+.meter-bars path:nth-child(3n+2){stroke:#ffca48}
+.meter-bars path:nth-child(4n){stroke:#b59aff}
+.sleeves {position:absolute;inset:-12%;display:grid;grid-template-columns:1.25fr .75fr 1.1fr .65fr 1fr .8fr 1.25fr;
+  grid-template-rows:1.5fr 1fr 1.6fr 1.1fr 1.2fr;gap:9px;transform:rotate(-9deg);z-index:-1;pointer-events:none}
+.sleeves i {--tone:#2440ca;background:var(--tone);opacity:.84;transform-origin:left;backface-visibility:hidden}
+.sleeves i:nth-child(1){grid-area:1/1/3/2;--tone:#ff714b;border-bottom-right-radius:55%}
+.sleeves i:nth-child(2){grid-area:1/2/2/4;--tone:#57e3c8}
+.sleeves i:nth-child(3){grid-area:2/2;--tone:#ffca48}
+.sleeves i:nth-child(4){grid-area:3/1/4/3;background:repeating-linear-gradient(90deg,#2945d8 0 12%,#172eb5 12% 15%)}
+.sleeves i:nth-child(5){grid-area:4/1/6/2;--tone:#b59aff}
+.sleeves i:nth-child(6){grid-area:5/2/6/4;--tone:#ffca48}
+.sleeves i:nth-child(7){grid-area:1/6/2/8;--tone:#b59aff}
+.sleeves i:nth-child(8){grid-area:2/7/4/8;--tone:#57e3c8;border-bottom-left-radius:100%}
+.sleeves i:nth-child(9){grid-area:2/6;border-radius:100% 0 0 0;background:repeating-radial-gradient(circle at 100% 100%,#ffca48 0 12px,#11182f 13px 18px)}
+.sleeves i:nth-child(10){grid-area:4/6/5/8;--tone:#ff714b}
+.sleeves i:nth-child(11){grid-area:5/7;--tone:#ffca48}
+.sleeves i:nth-child(12){grid-area:5/5/6/7}
+.pressing.failed :is(.sleeves,.record-deck){display:none}
+.pressing.leaving {position:fixed;inset:0;z-index:6;margin:0;pointer-events:none}
+#studio-window {position:relative;isolation:isolate}
+#studio-window .pressing.failed button {pointer-events:auto}
+#studio-window .pressing:not(.leaving) + iframe {visibility:hidden}
+#studio-window .pressing {position:absolute;inset:0 0 auto;min-height:0;height:clamp(340px,65svh,660px);
+  z-index:2;pointer-events:none;border-radius:20px}
+@media(max-width:670px) {
+  .record-deck {width:min(65vw,55svh,315px)}
+  .sleeves {inset:-7% -31%;gap:6px}
+  .pressing-face {width:84%}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .record-deck {animation:float-deck 3s ease-in-out infinite alternate}
+  .record-deck .vinyl {animation:studio-reel 2.5s linear infinite}
+  .record-deck .key-press {animation:play-key 2s steps(1,end) infinite}
+  .meter-bars path {animation:studio-meter .66s ease-in-out infinite alternate}
+  .sleeves i {animation:riff 3.2s ease-in-out infinite alternate}
+  :is(.meter-bars path,.sleeves i):nth-child(2n) {animation-delay:-.54s}
+  :is(.meter-bars path,.sleeves i):nth-child(3n) {animation-delay:-1.16s}
+  :is(.meter-bars path,.sleeves i):nth-child(4n+1) {animation-delay:-2.42s}
+  .pressing.leaving {animation:open-sleeve .52s ease-out forwards}
+  .leaving .record-deck {animation:lift-needle .42s cubic-bezier(.22,.76,.3,1) both}
+  .leaving .sleeves i:nth-child(n) {animation:lift-sleeve .45s ease-in both}
+  .leaving .sleeves i:nth-child(even) {animation-delay:60ms}
+  .leaving :is(p,strong,progress,.bank-steps) {visibility:hidden}
+  .quick-entry > main {animation:press-play .28s cubic-bezier(.2,.8,.4,1) both}
+}
+@keyframes float-deck {to{transform:rotateX(6deg) rotateZ(-3deg) translateY(-7px)}}
+@keyframes play-key {25%{transform:translateX(22px)}50%{transform:translateX(-22px)}75%{transform:translateX(44px)}}
+@keyframes studio-meter {from{transform:scaleY(.28)}to{transform:scaleY(1)}}
+@keyframes riff {0%,35%{transform:perspective(580px) rotateY(0)}65%,100%{transform:perspective(580px) rotateY(32deg) translateY(-9%);opacity:.55}}
+@keyframes open-sleeve {from{opacity:1}to{opacity:0}}
+@keyframes lift-sleeve {to{transform:perspective(440px) rotateY(86deg) translateY(-60%);opacity:0}}
+@keyframes lift-needle {to{transform:rotateZ(3deg) translateY(-35%) scale(1.18);opacity:0}}
+@keyframes press-play {from{opacity:.88;translate:0 4px}to{opacity:1;translate:0 0}}

@@ -55,9 +55,15 @@ def link_home(player: bytes, *, local=False, hosted=False) -> bytes:
             b"<title>", b'<meta name="hosted-ai" content="cloudflare"><title>', 1
         )
     if local and not hosted and b"/* soundcheck */" in linked:
-        linked = linked.replace(b"/* soundcheck */", (WEB / "soundcheck.js").read_bytes(), 1)
-        linked = linked.replace(b"<!-- soundcheck -->", (WEB / "soundcheck.html").read_bytes(), 1)
-        linked = linked.replace(b"</style>", (WEB / "soundcheck.css").read_bytes() + b"</style>", 1)
+        linked = linked.replace(
+            b"/* soundcheck */", (WEB / "soundcheck.js").read_bytes(), 1
+        )
+        linked = linked.replace(
+            b"<!-- soundcheck -->", (WEB / "soundcheck.html").read_bytes(), 1
+        )
+        linked = linked.replace(
+            b"</style>", (WEB / "soundcheck.css").read_bytes() + b"</style>", 1
+        )
     if local or hosted:
         provider = b"Cloudflare AI" if hosted else b"local AI"
         record = record.replace(
@@ -80,6 +86,7 @@ def page(name, data):
     style = (WEB / "base.css").read_text(encoding="utf8") + (WEB / f"{name}.css").read_text(
         encoding="utf8"
     )
+    style += "\n" + (WEB / "opening.css").read_text(encoding="utf8")
     script = (WEB / f"{name}.js").read_text(encoding="utf8")
     if name in ("freeplay", "sketch", "duet", "listening", "voicing"):
         style += "\n" + (WEB / "ai-wait.css").read_text(encoding="utf8")
@@ -126,7 +133,9 @@ def page(name, data):
     return (
         template.replace("/* style */", style)
         .replace(
-            "/* player */", script + '\ndocument.getElementById("preparing").remove();'
+            "/* player */",
+            script
+            + '\ndocument.getElementById("preparing").dispatchEvent(new Event("studio-ready"));',
         )
         .replace("<!-- score -->", payload)
         .encode()
