@@ -15,7 +15,7 @@ Choose a small input a reader can change. Show what the function returns and whi
 uv run --locked python -B -m unittest discover -s tests -p test_search.py
 ```
 
-Register the module with `doctest.DocTestSuite` in its [test file](tests/test_search.py). Keep failure paths and broader cases in the unit tests. Put listening impressions in the rehearsal notes.
+Register the module with `doctest.DocTestSuite` in its [test file](tests/test_search.py). A failure can be the lesson. Show which notes reached the caller before the exception. Keep broader cases and recovery in the unit tests. Put listening impressions in the rehearsal notes. See [how to choose the next check](.agents/skills/teach-a-python-decision/SKILL.md#decide-how-far-to-test) for a review with another person or agent.
 
 ## Check the proposed files
 

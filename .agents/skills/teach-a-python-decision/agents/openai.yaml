@@ -1,0 +1,4 @@
+interface:
+  display_name: "Teach a Python Decision"
+  short_description: "Predict a small change and replay it with doctest"
+  default_prompt: "Use $teach-a-python-decision to show one observable failure in a docstring and choose the next check."

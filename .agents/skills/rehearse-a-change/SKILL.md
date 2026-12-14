@@ -5,6 +5,8 @@ description: Compare a programming edit against a musical reference when event o
 
 # Rehearse a change
 
+For a Python decision, [start with a small executable example](../teach-a-python-decision/SKILL.md). Have a second reader predict the result before comparing it with playback.
+
 Start with a reference revision, a phrase, the selected operation and the beat that should sound different. For a spelling change, read the edited sentence directly.
 
 1. Ask which object the player reads and when it takes its snapshot. Keep repeated events ordered. Use a mapping for lookup and an immutable sequence for simultaneous notes.

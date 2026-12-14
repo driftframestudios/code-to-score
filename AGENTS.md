@@ -64,6 +64,8 @@ If the answer surprises you, [trace that eighth](score/trace.md) with `uv run --
 
 ## Choose a check
 
+Start a Python review with [one editable docstring](.agents/skills/teach-a-python-decision/SKILL.md) when the result fits a short example. Give the next reviewer the input and command first. Compare predictions, replay the failure in a scratch copy and confirm the original still passes. Move to the caller or full suite when the risk crosses that boundary.
+
 - Use [rehearse-a-change](.agents/skills/rehearse-a-change/SKILL.md) for order, shared state or timing. Preserve the [source handoff](score/reference/README.md) and leave film masters upstream.
 - Use [audition-a-palette](.agents/skills/audition-a-palette/SKILL.md) when changing instruments, envelopes or effects.
 - Use [review-a-proposal](.agents/skills/review-a-proposal/SKILL.md) for permissions, affected bars, retries and acceptance.
