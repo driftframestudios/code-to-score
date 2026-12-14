@@ -1,0 +1,244 @@
+.heading {
+  color: var(--paper);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0 0 18px;
+}
+h1 {
+  font-size: clamp(38px, 5vw, 70px);
+  letter-spacing: -0.06em;
+}
+header button:not(.primary),
+.ink button {
+  background: #303a57;
+}
+.desk,
+.work,
+.brief {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.desk {
+  grid-template-columns: minmax(263px, 1fr) minmax(0, 3fr);
+  align-items: start;
+}
+.brief {
+  background: var(--gold);
+  gap: 13px;
+}
+label {
+  font-weight: 700;
+}
+.brief label:not([hidden]) {
+  display: block;
+}
+.brief select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+select,
+textarea {
+  font: inherit;
+  padding: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid;
+  border-radius: 8px;
+  min-height: 44px;
+  max-width: 100%;
+}
+select {
+  padding-right: 22px;
+}
+textarea {
+  resize: vertical;
+}
+.between {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+input {
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+}
+.tools,
+#steps {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  align-items: center;
+}
+#steps {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+#steps button {
+  min-width: 0;
+  padding-inline: 0;
+  font: 700 16px var(--mono);
+}
+button[aria-pressed="true"],
+.ink button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--mint);
+}
+button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+#steps button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px;
+}
+.sheet {
+  display: grid;
+  grid-template-columns: 108px repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 16px;
+  align-items: stretch;
+}
+.sheet b {
+  grid-column: span 2;
+  border-top: 3px solid var(--mint);
+  color: var(--mint);
+  padding: 4px;
+  text-align: center;
+  font: 600 14px var(--mono);
+}
+.sheet label {
+  align-self: center;
+  font-size: 15px;
+}
+.sheet input {
+  accent-color: var(--mint);
+  margin: 0 3px 0 0;
+}
+.sheet button {
+  padding: 5px 4px;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  font: 600 14px var(--mono);
+  border-radius: 7px;
+}
+.sheet button[aria-current="true"] {
+  outline: 2px solid var(--paper);
+  outline-offset: 1px;
+}
+.sheet button[data-on="true"] {
+  background: var(--paint);
+  color: var(--ink);
+}
+.sheet button[data-play="true"] {
+  box-shadow: inset 0 -5px var(--paper);
+}
+.sheet i {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 20px;
+}
+.sheet em {
+  width: 12.5%;
+  background: currentColor;
+  height: 2px;
+}
+.sheet em.hit {
+  height: 85%;
+}
+.sheet em.beat {
+  height: 100%;
+  background: var(--paper);
+}
+p {
+  margin-top: 9px;
+  line-height: 1.38;
+}
+#source {
+  font: 600 15px/1.5 var(--mono);
+}
+#keep {
+  background: var(--deep);
+}
+#notice {
+  margin: 0;
+}
+@media (max-width: 950px) {
+  .desk {
+    grid-template-columns: 1fr;
+  }
+  .brief {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  .brief h2,
+  #notice {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 650px) {
+  .bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .bar .brand {
+    font-size: 0;
+  }
+  .brand i {
+    font-size: 20px;
+  }
+  #rewind,
+  .primary {
+    font-size: 15px;
+    min-width: 0;
+    padding: 6px 9px;
+  }
+  output {
+    font-size: 13px;
+  }
+  .sheet {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .sheet label {
+    grid-column: 1/-1;
+  }
+  .sheet label::before {
+    content: "Lock ";
+  }
+  .sheet span {
+    display: none;
+  }
+  .sheet b {
+    font-size: 12px;
+    padding: 2px;
+  }
+  .sheet button {
+    padding: 4px 2px;
+    font-size: 12px;
+  }
+  #steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .brief {
+    grid-template-columns: 1fr;
+  }
+  .tools button {
+    font-size: 15px;
+    padding-inline: 10px;
+  }
+  h2 {
+    flex-wrap: wrap;
+  }
+}
+
+#shape:empty {
+  display: none;
+}
+#shape {
+  font-size: 0.95rem;
+}
