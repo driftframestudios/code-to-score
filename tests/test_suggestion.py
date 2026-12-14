@@ -1,3 +1,4 @@
+import doctest
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -5,6 +6,11 @@ from unittest.mock import patch
 
 from score import suggestion as music
 from score.session_store import ORIGINAL, head, keep, read, session, stage
+
+
+def load_tests(loader, tests, pattern):
+    tests.addTests(doctest.DocTestSuite(music))
+    return tests
 
 
 class Review(unittest.TestCase):

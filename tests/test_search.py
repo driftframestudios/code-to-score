@@ -1,9 +1,16 @@
+import doctest
 import unittest
 from dataclasses import replace
 
+from score import search as phrase_search
 from score.library import Library, audition, examples
 from score.reference.lesson import RATE, STEP_SAMPLES
 from score.search import search
+
+
+def load_tests(loader, tests, pattern):
+    tests.addTests(doctest.DocTestSuite(phrase_search))
+    return tests
 
 
 class SearchTest(unittest.TestCase):

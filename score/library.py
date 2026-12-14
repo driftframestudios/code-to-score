@@ -35,7 +35,7 @@ def _slug(value):
 class Phrase:
     """Slots are eighths relative to the downbeat of the labeled bar.
 
-    >>> pickup = examples()[-1]
+    >>> pickup = next(p for p in examples() if p.id == "one-note-early")
     >>> pickup.bar, pickup.slots[0], pickup.onset(0)
     (10, -1, 71)
     """

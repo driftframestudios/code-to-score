@@ -7,6 +7,16 @@ git fetch origin main
 git switch -c lesson/queue-order origin/main
 ```
 
+## Teach one decision in a docstring
+
+Choose a small input a reader can change. Show what the function returns and which neighboring event stays in place. In [phrase search](score/search.py), swapping the last two notes moves the match from position 6 to position 0. Try swapping them in the first query and rerun the check.
+
+```sh
+uv run --locked python -B -m unittest discover -s tests -p test_search.py
+```
+
+Register the module with `doctest.DocTestSuite` in its [test file](tests/test_search.py). Keep failure paths and broader cases in the unit tests. Put listening impressions in the rehearsal notes.
+
 ## Check the proposed files
 
 Stage the files you intend to share by name. Review the entire patch locally. Use original or cleared material. Keep private notes, identifying examples, credentials, personal paths, model files and raw recordings outside the checkout. Use invented data for a repeatable demonstration.
