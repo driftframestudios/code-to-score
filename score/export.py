@@ -59,6 +59,7 @@ def page(name, data):
         "soundscapes",
         "sketch",
         "duet",
+        "decisions",
     ):
         script = (WEB / "transport.js").read_text(encoding="utf8") + "\n" + script
     return (
