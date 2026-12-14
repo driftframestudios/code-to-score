@@ -1,8 +1,18 @@
 """Turn the reference film's cues into a score you can stop and inspect."""
 
+from bisect import bisect_right
 from inspect import getsource
+from operator import itemgetter
 
-from .reference.lesson import RATE, STEP_SAMPLES, STEPS_PER_BAR, plan
+from .reference.lesson import (
+    FPS,
+    RATE,
+    STEP_FRAMES,
+    STEP_SAMPLES,
+    STEPS_PER_BAR,
+    plan,
+    remove,
+)
 
 NAMES = ("C", "C♯", "D", "D♯", "E", "E♯", "F♯", "G", "G♯", "A", "A♯", "B")
 
@@ -29,6 +39,16 @@ def transcript(cues=None):
         }
 
 
+def repeat_frames(cues, events):
+    """Use the film clock to find the sounding event on each side of the first wrap."""
+    first = next(c for c in cues if c.scene.action is remove and c.local and c.index == 0)
+    boundary = first.step * STEP_FRAMES
+    for frame in (boundary - 1, boundary):
+        sample = frame * RATE // FPS
+        event = bisect_right(events, sample, key=itemgetter("sample")) - 1
+        yield {"frame": frame, "sample": sample, "event": event}
+
+
 def lesson():
     from .reference.music import mix
 
@@ -45,9 +65,11 @@ def lesson():
                 "step": cue.step,
             }
 
+    events = list(transcript(cues))
     return {
         "rate": RATE,
         "samples": STEP_SAMPLES,
-        "events": list(transcript(cues)),
+        "events": events,
+        "stills": list(repeat_frames(cues, events)),
         "scenes": scenes,
     }, mix(cues)

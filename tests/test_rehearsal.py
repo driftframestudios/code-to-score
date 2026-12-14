@@ -27,12 +27,23 @@ class Rehearsal(unittest.TestCase):
         html = page("lesson", dict(data, audio=encode(wav(audio))))
         payload = html.split(b'id="data">')[1].split(b"</script>")[0]
         player = json.loads(payload)
+        for still, expected in zip(
+            player["stills"], [(425, 6, 6, 73), (426, 7, 0, 78)], strict=True
+        ):
+            event = player["events"][still["event"]]
+            self.assertEqual(
+                (still["frame"], event["slot"], event["index"], event["pitch"]), expected
+            )
+            self.assertEqual(still["sample"], expected[0] * 2000)
         with wave.open(io.BytesIO(base64.b64decode(player["audio"]))) as take:
-            for frame, hz in [(234, 698), (420, 554), (426, 740), (432, 554), (762, 698)]:
+            # Isolate the two frames at the wrap so a late attack cannot mask drift.
+            for frame, hz in [(234, 698), (425, 554), (426, 740), (432, 554), (762, 698)]:
                 cue = player["events"][frame // 6]
-                self.assertEqual(cue["sample"], frame * 2000)
+                self.assertEqual(cue["sample"], (frame // 6) * lesson.STEP_SAMPLES)
                 take.setpos(frame * 2000)
-                raw = np.frombuffer(take.readframes(9600), "<i2")
+                raw = np.frombuffer(
+                    take.readframes(2000 if frame in (425, 426) else 9600), "<i2"
+                )
                 mono = raw.reshape(-1, 2).mean(axis=1)
                 spectrum = abs(np.fft.rfft(mono * np.hanning(len(mono)), 48000))
                 self.assertAlmostEqual(425 + np.argmax(spectrum[425:905]), hz, delta=4)

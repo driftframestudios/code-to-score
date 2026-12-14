@@ -26,7 +26,11 @@ Every scene starts from the same tuple. The player takes its snapshot after the 
 | 18 s | 432 | 0 | The drums start a bar while the player reaches C♯5 at index 1. |
 | 31.75 s | 762 | 7 | Slice assignment restores E♯5 at index 7. |
 
-Indices, frames and slots start at zero. In both film layouts, compare frames 425 and 426. The filled dot jumps to the first column while the underline advances to the final drum slot. The quarter-note kick continues under the half-time snare. The underlying mix uses seed 307 and a peak of 0.86. The WAV export rounds that mix to signed 16-bit samples.
+Select **Before · 425** and **Repeat · 426** to hold either frame. The first shows C♯ at index 6. One frame later the dot lands on F♯ at index 0 and the drum triangle advances to slot 7. Open **Follow the change without sound** and choose a time to pause at the start of that note. The transcript highlights its row. Use the arrows to step by eighths.
+
+The player draws both stills from the score. It finds the last note that started at or before the selected film frame. The comparison uses the film’s 24 fps clock, independent of browser repaint timing. A one-frame delay at the repeat would leave C♯ sounding at frame 426. The test checks both sides of this boundary against the decoded mix.
+
+Indices, frames and slots start at zero. In the film the underline marks the same drum slot. The quarter-note kick continues under the half-time snare. The underlying mix uses seed 307 and a peak of 0.86. The WAV export rounds that mix to signed 16-bit samples.
 
 The original camera puts the source beside the note columns in landscape and above them in portrait. It uses Avenir Next and Menlo on macOS, with DejaVu Sans and DejaVu Sans Mono as alternatives. The local player uses installed fonts and stacks the sounding notes above the source on small screens.
 
