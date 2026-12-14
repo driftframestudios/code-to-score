@@ -108,9 +108,25 @@
       // The home document arrives before its first instrument. Keep navigation available.
       stage.prepend(panel);
       panel.querySelector("strong").textContent = "Free Play";
-      label.textContent = "Opening the workbench…";
+      // An iframe can emit load for a browser error page. Wait for the player itself.
       const frame = stage.querySelector("iframe");
-      frame.addEventListener("load", reveal, {once:true});
+      function waiting() {
+        panel.classList.remove("failed");
+        retry.hidden = true;
+        label.textContent = "Opening the workbench…";
+        return setTimeout(() => failed("Free Play is taking longer than usual. Wait or try again."), 5000);
+      }
+      let reminder = waiting();
+      retry.onclick = () => {
+        reminder = waiting();
+        frame.src = frame.src;
+      };
+      frame.addEventListener("workbench-ready", () => {
+        clearTimeout(reminder);
+        panel.classList.remove("failed");
+        retry.hidden = true;
+        reveal();
+      }, {once:true});
     }, {once:true});
     // The page can finish loading before the last bank finishes decoding.
     window.addEventListener("load", () => {

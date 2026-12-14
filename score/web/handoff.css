@@ -170,4 +170,6 @@ body:has(#mix-room[open]) {
   position:absolute;inset:45% 0 auto;pointer-events:none;
   text-align:center;color:var(--paper);font:700 1.1rem/1.5 var(--mono)
 }
+#mix-room .studio-status:not([hidden]) + iframe {visibility:hidden}
+#mix-room .studio-status button {pointer-events:auto; margin:8px}
 #mix-room .studio-status::before {width:3.2rem;vertical-align:middle}

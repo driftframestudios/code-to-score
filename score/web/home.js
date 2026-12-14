@@ -346,6 +346,7 @@
     )
       return;
     const detail = event.data;
+    if (detail?.kind === "workbench-ready") studio.dispatchEvent(new Event("workbench-ready"));
     if (
       detail?.kind === "studio-height" &&
       Number.isInteger(detail.height) &&
