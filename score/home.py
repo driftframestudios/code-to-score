@@ -6,7 +6,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from . import duet, workers
+from . import duet, freeplay, listening, sketch, voicing, workers
 from .arrangement import render, samples
 from .band import instruments
 from .export import link_home, page, publish, wav
@@ -16,6 +16,10 @@ from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
 ROOMS = {
+    "freeplay": (
+        "Free Play",
+        "Write a call and build an eight-bar arrangement around the gaps.",
+    ),
     "listening": (
         "Hear the pickup",
         "Compare two arrangers and hear what changes when a phrase drops out of search.",
@@ -139,7 +143,13 @@ def comparisons(*, write_to: Path | None = None):
     }
 
 
-def build():
+def build(*, local=False):
+    desks = {
+        "sketch": sketch.desk,
+        "voicing": voicing.desk,
+        "duet": duet.desk,
+        "listening": listening.desk,
+    }
     path = Path("rehearsals/index.html")
     for room in (*ROOMS, "tour"):
         command = {
@@ -147,10 +157,16 @@ def build():
             "one-note-early": ("score", "one-note-early"),
             "one-space-left": ("score.queue_study",),
         }.get(room, ("score." + room,))
-        subprocess.run([sys.executable, "-B", "-m", *command], check=True)
         player = path.with_name(room + ".html")
+        if room == "freeplay":
+            freeplay.publish_desk(local=local)
+        elif room in desks:
+            publish(player, desks[room](local=local))
+        else:
+            subprocess.run([sys.executable, "-B", "-m", *command], check=True)
         publish(player, link_home(player.read_bytes()))
-    publish(path, link_home(page("home", comparisons(write_to=path.parent))))
+    data = comparisons(write_to=path.parent)
+    publish(path, link_home(page("home", {**data, "local": local})))
     install_identity(path.parent)
     guides(path.parent)
     print(path.resolve().as_uri())

@@ -1,0 +1,431 @@
+(() => {
+  /** @typedef {{harmony:string,direction:string,groove:string,reply:string}} Choices */
+  /** @typedef {Choices & {palette:string}} Arrangement */
+  /** @typedef {(number|null)[]} Notes */
+  /** @typedef {{bar:number,slot:number,playing:boolean,notes:Notes} & Arrangement} Frame */
+  /** @typedef {{hits:Hit[],call:Notes,answer:Notes,chord:string}} Part */
+  /** @typedef {Patch & {parts: Part[], plan:Arrangement}} Mix */
+  /** @typedef {{
+   * local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
+   * chords:Record<string,number[]>,progressions:Record<string,string[]>,
+   * paths:Record<string,number[]>, replies:Record<string,number[][]>,
+   * rhythms:Record<string,{bass:Hit[],drums:Hit[]}>,fill:Hit[]
+   * }} Library */
+  const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
+  const input = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ (el(id));
+  const song = /** @type {Score & Library} */ (JSON.parse(el("data").textContent || ""));
+  const fields = /** @type {(keyof Choices)[]} */ (Object.keys(song.choices));
+  const select = (/** @type {keyof Choices} */ id) => /** @type {HTMLSelectElement} */ (el(id));
+  const brief = input("brief");
+  const params = new URLSearchParams(location.search);
+  const presets = {
+    space: "Leave space over a warm, slow groove.",
+    drive: "Build a bright driving rhythm with a rising answer.",
+  };
+  const preset = params.get("brief");
+  brief.value =
+    preset === "space" || preset === "drive" ? presets[preset] : "A jazzy two-step with a bouncing answer.";
+  const sound = params.get("palette");
+  let palette = sound && song.palettes.includes(sound) ? sound : "Glass";
+  let call = [0, 3, 6];
+  const slots = Array.from({ length: 8 }, (_, i) => i);
+  const mask = (/** @type {number[]} */ taps) => taps.reduce((bits, i) => bits | (1 << i), 0);
+  const embedded = params.has("embed") && parent !== window;
+
+  /** @param {string} text */
+  function rules(text) {
+    const airy = /\b(space|sparse|slow|soft|ambient|quiet)\b/i.test(text);
+    const drive = /\b(drive|driving|house|dance|bright|fast)\b/i.test(text);
+    return {
+      harmony: /jazz/i.test(text) ? "Turnaround" : airy || /minor/i.test(text) ? "Undertow" : "Sunrise",
+      direction: /fall|down/i.test(text) ? "down" : /up|ris/i.test(text) ? "up" : "bounce",
+      groove: airy ? "Half-time" : drive ? "House" : "Two-step",
+      reply: airy ? "Space" : drive || call.length > 4 ? "Ripple" : "Offbeats",
+    };
+  }
+
+  // Capture a whole mix for each downbeat. An edit leaves the sounding bar and its release intact.
+  /** @returns {Mix} */
+  function arrange() {
+    const plan = {
+      palette,
+      harmony: select("harmony").value,
+      direction: select("direction").value,
+      groove: select("groove").value,
+      reply: select("reply").value,
+    };
+    const answer = song.replies[plan.reply][mask(call) - 1];
+    const path = song.paths[plan.direction];
+    const rhythm = song.rhythms[plan.groove];
+    const parts = song.progressions[plan.harmony].map((chord, bar) => {
+      /** @type {Hit[]} */
+      const hits = [];
+      if (input("pad").checked) hits.push([0, "pad-" + chord, 0.3, 0.34]);
+      if (input("bass").checked) {
+        for (const [at, , left, right] of rhythm.bass) hits.push([at, "bass-" + chord, left, right]);
+      }
+      if (input("drums").checked) {
+        hits.push(...rhythm.drums);
+        if (bar % 4 === 3) hits.push(...song.fill);
+      }
+      /** @param {"call"|"answer"} role @param {number[]} taps @param {number[]} order */
+      function phrase(role, taps, order) {
+        const enabled = input(role).checked;
+        /** @type {Notes} */
+        const notes = Array(8).fill(null);
+        taps.forEach((slot, i) => {
+          // Keep the contour moving across bar lines, even with one free step.
+          const phase = role === "answer" ? bar * taps.length : 0;
+          const note = song.chords[chord][order[(phase + i) % order.length]];
+          notes[slot] = note;
+          const gain = i === 0 ? 0.69 : 0.57;
+          const left = role === "call";
+          if (enabled)
+            hits.push([
+              song.bars[bar].edges[slot],
+              plan.palette + "-" + note,
+              gain * (left ? 1 : 0.65),
+              gain * (left ? 0.65 : 1),
+            ]);
+        });
+        return notes;
+      }
+      return {
+        chord,
+        hits,
+        call: phrase("call", call, [0, 2, 1, 3, 2, 0, 3]),
+        answer: phrase("answer", answer, path),
+      };
+    });
+    return { parts, plan, guitar: call, plucks: answer, branch: "if", level: 0, attack: 0 };
+  }
+
+  /** @type {Mix} */
+  let mix;
+  const deck = transport(
+    song,
+    (bar) => ({ bar, patch: mix, dry: false, solo: false }),
+    (bar, delta) => (bar + delta + 8) % 8,
+    (playing, message) => {
+      el("play").textContent = playing ? "Ⅱ Pause" : "▶ Play";
+      if (playing && embedded) parent.postMessage({ kind: "studio-audio" }, "*");
+      el("audio").textContent = message || "";
+      paint();
+    },
+    0,
+    (take) => /** @type {Mix} */ (take.patch).parts[take.bar].hits,
+  );
+
+  /** @param {"call"|"answer"} role @param {Frame} frame */
+  function drawArt(role, { notes, slot, playing }) {
+    const tint = role === "call" ? "var(--coral)" : "var(--mint)";
+    const stars = notes.map((n, i) => {
+      const y = n ? 288 - (n - 62) * 14 : 178;
+      const now = i === slot && playing;
+      const mark =
+        role === "call"
+          ? '<circle r="25"/><circle r="8" fill="var(--ink)"/>'
+          : '<path d="M0 -31 29 0 0 31 -29 0Z"/>';
+      return `<g transform="translate(${40 + i * 80} ${y})">
+        <path d="M0 ${25 - y}V${330 - y}" stroke="#435277" stroke-width="3"/>
+        ${n ? `<path d="M0 0V${330 - y}" stroke="${tint}" stroke-width="6"/>${mark}` : '<circle r="7" fill="#8998b7"/>'}
+        ${now ? '<circle r="36" stroke="white" stroke-width="4" fill="none"/>' : ""}
+      </g>`;
+    });
+    el(role + "-art").innerHTML = `<svg viewBox="0 0 640 360" fill="${tint}">
+      <g stroke="#334368" stroke-width="2">${slots.map((i) => `<path d="M0 ${36 + i * 40}h640"/>`).join("")}</g>
+      <path d="M0 316Q160 160 320 280T640 200V360H0Z" opacity=".18"/>
+      ${stars.join("")}</svg>`;
+  }
+
+  let previous = "";
+  function paint() {
+    const { bar, slot, take } = deck.position();
+    const active = /** @type {Mix} */ (take.patch);
+    const playing = deck.playing();
+    const key = [bar, slot, playing, active === mix].join("/");
+    if (previous !== key) {
+      previous = key;
+      const part = active.parts[bar];
+      el("beat").textContent = `${bar + 1} · ${part.chord}`;
+      const frame = { bar, slot, playing, ...active.plan };
+      drawArt("call", { ...frame, notes: part.call });
+      drawArt("answer", { ...frame, notes: part.answer });
+      for (const i of slots) {
+        el("chords").children[i].setAttribute("aria-current", String(i === bar));
+        for (const row of ["taps", "reply-taps"])
+          el(row).children[i].classList.toggle("playing", playing && slot === i);
+      }
+      el("pending").hidden = active === mix;
+    }
+    if (playing) deck.draw(paint);
+  }
+
+  /** @param {string} message */
+  function status(message, loading = false) {
+    el("status").textContent = message;
+    el("status").classList.toggle("is-loading", loading);
+    el("cancel").hidden = !loading;
+  }
+  /** @type {AbortController|undefined} */
+  let pending;
+  function cancel() {
+    if (!pending) return;
+    pending.abort();
+    pending = undefined;
+    status("Request canceled. Your loop is ready.");
+  }
+
+  /** @param {string} origin @param {string} message */
+  function update(origin, message) {
+    cancel();
+    mix = arrange();
+    el("origin").textContent = origin;
+    el("answer-title").textContent =
+      origin === "Local AI" ? "AI answer" : origin === "Rules" ? "Rule-based answer" : "Your edit";
+    status(message);
+    const explain =
+      origin === "Local AI"
+        ? "The local model chose"
+        : origin === "Rules"
+          ? "The keyword rules chose"
+          : "Your mix uses";
+    const p = mix.plan;
+    el("credit").textContent =
+      `${explain} ${p.harmony}, ${p.direction}, ${p.groove} and ${p.reply}. Python supplies the chords, the available gaps and the ${palette} sounds.`;
+    for (const button of el("palettes").children)
+      button.setAttribute("aria-pressed", String(button.textContent === palette));
+    for (const i of slots) {
+      const tap = el("taps").children[i];
+      tap.setAttribute("aria-pressed", String(call.includes(i)));
+      const hit = mix.plucks.includes(i);
+      const response = el("reply-taps").children[i];
+      response.classList.toggle("on", hit);
+      response.textContent = hit ? "◆" : "·";
+      response.setAttribute("aria-label", `Step ${i + 1}, ${hit ? "answer" : "rest"}`);
+      el("chords").children[i].textContent = mix.parts[i].chord;
+    }
+    previous = "";
+    if (deck.playing()) deck.revise();
+    else deck.seek(0);
+    paint();
+  }
+  /** @type {{plan:Choices, origin:string}|undefined} */
+  let prior;
+  /** @param {Choices} choices @param {string} origin */
+  function perform(choices, origin) {
+    prior = { plan: mix.plan, origin: el("origin").textContent || "Your edit" };
+    el("restore").hidden = false;
+    choose(choices);
+    update(origin, "Arrangement ready. Listen or restore the previous one.");
+  }
+  el("restore").onclick = () => {
+    if (!prior) return;
+    choose(prior.plan);
+    update(prior.origin, "Previous arrangement restored.");
+    prior = undefined;
+    el("restore").hidden = true;
+    el("play").focus({ preventScroll: true });
+  };
+  function manual() {
+    prior = undefined;
+    el("restore").hidden = true;
+    update("Your edit", "Play your changes or try another brief.");
+  }
+
+  /** @param {number[]} taps */
+  function setCall(taps) {
+    if (
+      !Array.isArray(taps) ||
+      !taps.length ||
+      taps.length > 7 ||
+      [...taps].some((i) => !slots.includes(i)) ||
+      new Set(taps).size !== taps.length
+    ) {
+      if (!pending) status("Leave at least one beat for each part.");
+      return false;
+    }
+    call = [...taps].sort((a, b) => a - b);
+    manual();
+    return true;
+  }
+  /** @param {Choices} choice */
+  function choose(choice) {
+    for (const key of fields) select(key).value = choice[key];
+  }
+
+  /** @param {unknown} result @returns {result is Arrangement} */
+  function valid(result) {
+    if (!result || typeof result !== "object" || Object.keys(result).length !== fields.length + 1)
+      return false;
+    const plan = /** @type {Arrangement} */ (result);
+    return plan.palette === palette && fields.every((k) => song.choices[k].includes(plan[k]));
+  }
+  async function ask() {
+    if (!song.local || !brief.reportValidity()) return;
+    cancel();
+    const token = new AbortController();
+    pending = token;
+    status("Asking local AI. You can keep playing.", true);
+    const timeout = setTimeout(() => token.abort(), 20000);
+    try {
+      const response = await fetch("/compose", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brief: brief.value.trim(), palette, call }),
+        signal: token.signal,
+      });
+      const result = response.ok ? await response.json() : null;
+      if (pending !== token) return;
+      if (token.signal.aborted || !valid(result)) throw Error();
+      pending = undefined;
+      perform(result, "Local AI");
+    } catch {
+      if (pending === token) {
+        pending = undefined;
+        status("Your loop is still ready. Ask local AI again or use rules.");
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  // Load the shared bank once, on the first gesture. A retry replaces a failed download.
+  /** @type {Promise<void>|undefined} */
+  let loading;
+  function bank() {
+    if (!loading)
+      loading = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        const receive = (/** @type {Event} */ event) => {
+          song.bank = /** @type {CustomEvent} */ (event).detail;
+        };
+        document.addEventListener("freeplay-bank", receive, { once: true });
+        script.onload = script.onerror = () => {
+          document.removeEventListener("freeplay-bank", receive);
+          script.remove();
+          if (song.bank.kick) resolve();
+          else {
+            loading = undefined;
+            reject();
+          }
+        };
+        script.src = "freeplay-bank.js";
+        document.head.append(script);
+      });
+    return loading;
+  }
+  /** @type {symbol|undefined} */
+  let starting;
+  function pause() {
+    starting = undefined;
+    el("play").textContent = "▶ Play";
+    el("audio").classList.remove("is-loading");
+    deck.stop();
+  }
+  async function toggle() {
+    if (starting || deck.playing()) {
+      pause();
+      return;
+    }
+    const gesture = Symbol();
+    starting = gesture;
+    el("play").textContent = "Cancel";
+    el("audio").textContent = "Loading instruments…";
+    el("audio").classList.add("is-loading");
+    try {
+      await Promise.all([deck.audio().resume(), bank()]);
+      if (starting !== gesture || document.hidden) return;
+      starting = undefined;
+      el("audio").classList.remove("is-loading");
+      await deck.start();
+    } catch {
+      if (starting === gesture) {
+        pause();
+        el("audio").textContent =
+          "Check audio access and freeplay-bank.js beside the player, then try Play again.";
+      }
+    }
+  }
+  el("play").onclick = toggle;
+  el("stop").onclick = () => {
+    pause();
+    deck.seek(0);
+    paint();
+  };
+  el("request").onsubmit = (event) => {
+    event.preventDefault();
+    perform(rules(brief.value), "Rules");
+  };
+  brief.oninput = cancel;
+  el("ask").onclick = ask;
+  el("ask").hidden = !song.local;
+  el("setup").hidden = song.local;
+  el("cancel").onclick = cancel;
+  for (const key of fields) {
+    for (const value of song.choices[key]) select(key).add(new Option(value, value));
+    select(key).onchange = manual;
+  }
+  for (const id of ["pad", "bass", "drums", "call", "answer"]) input(id).onchange = manual;
+  for (const name of song.palettes) {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.onclick = () => {
+      palette = name;
+      manual();
+    };
+    el("palettes").append(button);
+  }
+  for (const i of slots) {
+    const tap = document.createElement("button");
+    tap.textContent = String(i + 1);
+    tap.onclick = () => setCall(call.includes(i) ? call.filter((n) => n !== i) : [...call, i]);
+    el("taps").append(tap);
+    const response = document.createElement("span");
+    response.setAttribute("role", "img");
+    el("reply-taps").append(response);
+    const chord = document.createElement("button");
+    chord.onclick = () => {
+      deck.seek(i);
+      paint();
+    };
+    el("chords").append(chord);
+  }
+  if (embedded) {
+    document.body.classList.add("embedded");
+    function sizeFrame() {
+      parent.postMessage({ kind: "studio-height", height: document.body.offsetHeight }, "*");
+    }
+    const observer = new ResizeObserver(sizeFrame);
+    window.addEventListener("pageshow", sizeFrame);
+    requestAnimationFrame(sizeFrame);
+    observer.observe(el("play").closest("header") || document.body);
+    observer.observe(document.querySelector("main") || document.body);
+    window.addEventListener("message", (event) => {
+      if (
+        event.source === parent &&
+        (location.protocol === "file:" || event.origin === location.origin) &&
+        event.data?.kind === "studio-pause" &&
+        (starting || deck.playing())
+      )
+        pause();
+    });
+  }
+  window.addEventListener("pagehide", () => {
+    cancel();
+    if (starting) pause();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancel();
+      if (starting) pause();
+    }
+  });
+  choose(rules(brief.value));
+  update(
+    "Rules",
+    song.local
+      ? "Use rules or send your brief and beat to local AI."
+      : "Offline. Try space, jazz or drive in your brief.",
+  );
+})();

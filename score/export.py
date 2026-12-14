@@ -45,7 +45,8 @@ def link_home(player: bytes) -> bytes:
     )
     if not found:
         raise ValueError("Include a studio brand in the room header.")
-    return linked
+    record = (WEB / "record.html").read_bytes()
+    return linked.replace(b"</main>", b"</main>\n" + record, 1)
 
 
 def page(name, data):
@@ -68,6 +69,7 @@ def page(name, data):
     if name == "patterns":
         script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
     if name in (
+        "freeplay",
         "windows",
         "routing",
         "tapes",

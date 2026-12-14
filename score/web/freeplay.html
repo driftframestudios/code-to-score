@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Play · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <div class="brand"><i aria-hidden="true"></i>Code to Score</div>
+    <button class="primary" id="play">▶ Play</button>
+    <button id="stop">Stop</button>
+    <label class="pass"><input id="repeat-pass" type="checkbox" checked> Loop</label>
+    <output id="beat" aria-live="off"></output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="intro">
+    <h1>Free Play</h1>
+    <p>Tap the steps. Hear a reply in the gaps.</p>
+    <a id="setup" href="developer.html#local-ai" target="_top">Set up local AI</a>
+  </div>
+  <section class="console" aria-label="Arrange the loop">
+    <div class="strip">
+      <b id="sound">Lead sound</b>
+      <div id="palettes" role="group" aria-labelledby="sound"></div>
+    </div>
+    <form id="request">
+      <label for="brief">Brief</label>
+      <input id="brief" maxlength="180" type="text" pattern=".*\S.*" autocomplete="off" required>
+      <button id="rule" type="submit">Use rules</button>
+      <button id="ask" type="button" hidden>Ask local AI</button>
+      <button id="cancel" type="button" hidden>Cancel</button>
+      <button id="restore" type="button" hidden>Restore arrangement</button>
+    </form>
+    <div class="feedback">
+      <strong id="origin"></strong>
+      <b id="pending" hidden>Queued</b>
+      <p class="studio-status" id="status" role="status"></p>
+    </div>
+    <p id="audio" class="studio-status" role="status"></p>
+  </section>
+  <div class="pair">
+    <section id="call-panel">
+      <h2>Your call <label><input id="call" type="checkbox" checked> Hear call</label></h2>
+      <div id="call-art" class="art" aria-hidden="true"></div>
+      <div id="taps" class="steps" role="group" aria-label="Your eight steps"></div>
+    </section>
+    <section id="answer-panel">
+      <h2><span id="answer-title">Rule-based answer</span> <label><input id="answer" type="checkbox" checked> Hear answer</label></h2>
+      <div id="answer-art" class="art" aria-hidden="true"></div>
+      <div id="reply-taps" class="steps" role="group" aria-label="Answer rhythm"></div>
+    </section>
+  </div>
+  <section class="mix ink" aria-labelledby="track">
+    <h2 id="track">Eight bars <span>120 BPM · 4/4</span></h2>
+    <div id="chords" role="group" aria-label="Start at a chord"></div>
+    <div class="selects">
+      <label>Harmony<select id="harmony"></select></label>
+      <label>Arpeggio<select id="direction"></select></label>
+      <label>Groove<select id="groove"></select></label>
+      <label>Reply rhythm<select id="reply"></select></label>
+    </div>
+    <div class="tracks">
+      <label><input id="pad" type="checkbox" checked> Chords</label>
+      <label><input id="bass" type="checkbox" checked> Bass</label>
+      <label><input id="drums" type="checkbox" checked> Drums</label>
+    </div>
+    <p id="credit"></p>
+  </section>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

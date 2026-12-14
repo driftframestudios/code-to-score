@@ -350,3 +350,30 @@ header .bar a.brand:is(:hover, :focus-visible) {
 :where(.bar button, [role="tab"], #preview, #saved, #hear, #audition, #listen, #play) {
   transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
+/* The record occupies its own space at the end of the page. */
+.quick-record {height:calc(76px + env(safe-area-inset-bottom));}
+.quick-record > button {
+  position:fixed; z-index:8; right:14px; bottom:calc(12px + env(safe-area-inset-bottom));
+  width:56px; height:56px; border-radius:50%; border:3px solid var(--paper);
+  box-shadow:0 3px 0 var(--ink),0 5px 20px #11182f55;
+  background: radial-gradient(circle,var(--ink) 7%,var(--coral) 8% 30%,transparent 31%),
+    conic-gradient(from 40deg,transparent,#fff5da47,transparent 25%,transparent 50%,#fff5da47,transparent 75%),
+    repeating-radial-gradient(circle,var(--ink) 0 3px,#343c57 3px 4px);
+}
+#record-menu {
+  position:fixed; inset:auto 14px calc(80px + env(safe-area-inset-bottom)) auto;
+  width:min(315px,calc(100vw - 28px)); max-height:calc(95dvh - 86px); overflow:auto;
+  padding:14px; margin:0; border:3px solid var(--ink); background:var(--paper);
+  border-radius:18px; box-shadow:0 5px 0 var(--ink); color:var(--ink); text-align:left;
+}
+#record-menu strong {display:block;font-size:24px;margin:0 8px 6px}
+#record-menu a {display:block;line-height:1.35;padding:12px 9px;border-radius:8px;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#record-menu a:first-of-type,#record-menu a:is(:hover,:focus-visible) {background:var(--mint)}
+#preparing ~ .quick-record,.embedded .quick-record {display:none}
+@media (max-width:600px) {
+  .quick-record > button {width:46px;height:46px;right:8px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .quick-record > button {transition:rotate .48s ease-out}
+  .quick-record > button:is(:hover,:focus-visible) {rotate:110deg}
+}
