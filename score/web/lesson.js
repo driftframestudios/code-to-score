@@ -1,5 +1,5 @@
 const byId = (id) => document.getElementById(id);
-const { rate, samples, events, scenes, audio } = JSON.parse(byId("data").textContent);
+const { rate, samples, events, stills, scenes, audio } = JSON.parse(byId("data").textContent);
 const player = document.querySelector("audio");
 const seek = byId("scrub");
 const play = byId("play");
@@ -7,6 +7,7 @@ const step = samples / rate;
 const last = events.length - 1;
 const buttons = new Map();
 let current = -1;
+let frozen = null;
 
 function append(parent, tag, label) {
   const element = document.createElement(tag);
@@ -25,21 +26,48 @@ for (const [name, scene] of Object.entries(scenes)) {
 const notes = Array.from({ length: 8 }, () => append(byId("notes"), "b", ""));
 const drums = notes.map((_, i) => append(byId("drums"), "b", i % 2 ? "+" : 1 + i / 2));
 const body = document.querySelector("tbody");
-for (const e of events) {
+for (const [index, e] of events.entries()) {
   const row = body.insertRow();
-  for (const value of [
-    (e.sample / rate).toFixed(2),
-    e.bar,
-    e.slot,
-    e.action + " [" + e.index + "]",
-    e.note,
-  ]) {
+  const time = append(row.insertCell(), "button", (e.sample / rate).toFixed(2));
+  time.onclick = () => {
+    player.pause();
+    move(index);
+  };
+  for (const value of [e.bar, e.slot, e.action + " [" + e.index + "]", e.note]) {
     row.insertCell().textContent = value;
   }
 }
 
-function show(index) {
-  if (index === current) return;
+const transcript = document.querySelector("details");
+const scroll = document.querySelector(".scroll");
+function revealRow() {
+  if (transcript.open) {
+    const row = body.rows[current];
+    scroll.scrollTop = row.offsetTop - (scroll.clientHeight - row.offsetHeight) / 2;
+  }
+}
+transcript.ontoggle = revealRow;
+
+const comparison = document.querySelector(".comparison");
+const frames = stills.map((still, i) => {
+  const label = i === 0 ? "Before" : "Repeat";
+  const button = append(comparison, "button", label + " · " + still.frame);
+  button.onclick = () => {
+    player.pause();
+    cancelAnimationFrame(frame);
+    show(still.event, still);
+    player.currentTime = still.sample / rate;
+    if (document.querySelector(".pair").getBoundingClientRect().bottom > innerHeight) {
+      comparison.scrollIntoView({ block: "start" });
+    }
+  };
+  return button;
+});
+
+function show(index, still = null) {
+  if (index === current && still === frozen) return;
+  frozen = still;
+  frames.forEach((button, i) => button.setAttribute("aria-pressed", String(stills[i] === still)));
   const e = events[index];
   if (events[current]?.action !== e.action) {
     const scene = scenes[e.action];
@@ -58,10 +86,13 @@ function show(index) {
     });
     byId("status").textContent = scene.caption;
   }
+  body.rows[current]?.removeAttribute("aria-current");
+  body.rows[index].setAttribute("aria-current", "true");
   current = index;
+  if (player.paused) revealRow();
   seek.value = index;
   seek.setAttribute("aria-valuetext", "Bar " + e.bar + ", eighth " + (e.slot + 1) + ", " + e.note);
-  byId("position").textContent = (e.sample / rate).toFixed(2) + " s";
+  byId("position").textContent = ((still ?? e).sample / rate).toFixed(2) + " s";
   byId("read").textContent = "player[" + e.index + "] → " + e.pitch;
   byId("sounding").textContent = "Bar " + e.bar + " · " + e.note;
   byId("prev").disabled = index === 0;
@@ -87,7 +118,8 @@ player.onplay = () => {
 player.onpause = () => {
   play.textContent = "▶ Play";
   cancelAnimationFrame(frame);
-  draw();
+  if (!frozen) draw();
+  revealRow();
 };
 play.onclick = async () => {
   if (!player.paused) return player.pause();

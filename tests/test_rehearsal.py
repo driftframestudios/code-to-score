@@ -27,6 +27,14 @@ class Rehearsal(unittest.TestCase):
         html = page("lesson", dict(data, audio=encode(wav(audio))))
         payload = html.split(b'id="data">')[1].split(b"</script>")[0]
         player = json.loads(payload)
+        for still, expected in zip(
+            player["stills"], [(425, 6, 6, 73), (426, 7, 0, 78)], strict=True
+        ):
+            event = player["events"][still["event"]]
+            self.assertEqual(
+                (still["frame"], event["slot"], event["index"], event["pitch"]), expected
+            )
+            self.assertEqual(still["sample"], expected[0] * 2000)
         with wave.open(io.BytesIO(base64.b64decode(player["audio"]))) as take:
             for frame, hz in [(234, 698), (420, 554), (426, 740), (432, 554), (762, 698)]:
                 cue = player["events"][frame // 6]
