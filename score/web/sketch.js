@@ -194,7 +194,7 @@
       const task = new AbortController();
       pending = task;
       display();
-      tell("Choosing a form locally. Edit any note to withdraw the request.");
+      tell("Waiting for the local model. Keep listening or edit a note to cancel.");
       try {
         const response = await fetch("/arrange", {
           method: "POST",
@@ -452,6 +452,7 @@
     button("write").disabled =
       !pending && (!rows.length || (local.checked && !direct && !words.value.trim()));
     el("shape").textContent = select("intent").value.includes(",") ? "Thin out the last four bars." : "";
+    el("notice").classList.toggle("is-loading", !!pending);
     button("write").textContent = pending
       ? "Cancel request"
       : direct

@@ -1,9 +1,45 @@
-<p id="preparing" role="status">Preparing the instruments…</p>
+<div id="preparing" data-banks="0">
+  <div class="loading-tape" aria-hidden="true"><span></span><span></span></div>
+  <p role="status">Opening the score…</p>
+  <progress aria-label="Sound bank transfers and preparations complete" hidden value="0"></progress>
+  <div class="bank-steps" aria-hidden="true"><span>Transfer</span><span>Prepare</span></div>
+  <button type="button" class="primary" hidden>Try again</button>
+</div>
 <noscript><style>#preparing { display: none }</style>Enable JavaScript to play this score.</noscript>
 <script>
-  // Register before the module so a missing dependency also has a recovery path.
-  window.addEventListener("load", () => {
-    const pending = document.getElementById("preparing");
-    if (pending && !pending.dataset.loading) pending.textContent = "Rebuild this player and open the new file.";
-  }, { once: true });
+  (() => {
+    const panel = document.getElementById("preparing");
+    const label = panel.querySelector("p");
+    const progress = panel.querySelector("progress");
+    const retry = panel.querySelector("button");
+    retry.onclick = () => location.reload();
+    const banks = Number(panel.dataset.banks);
+    function received(event) {
+      if (!event.target.matches?.("script[data-bank]")) return;
+      progress.value++;
+      label.textContent = "Received " + progress.value + " of " + banks + (banks === 1 ? " bank" : " banks");
+    }
+    if (banks) {
+      // Count each transfer and each decode once. The bar measures work, not time.
+      progress.max = 2 * banks;
+      progress.hidden = false;
+      label.textContent = "Loading " + banks + (banks === 1 ? " sound bank…" : " sound banks…");
+      document.addEventListener("load", received, true);
+    }
+    function failed(message) {
+      panel.querySelector(".loading-tape").hidden = true;
+      progress.hidden = true;
+      retry.hidden = false;
+      label.textContent = message;
+    }
+    panel.addEventListener("bank-error", () =>
+      failed("Check that the sounds folder is beside this player. Open it in a recent browser and try again.")
+    );
+    // The page can finish loading before the last bank finishes decoding.
+    window.addEventListener("load", () => {
+      document.removeEventListener("load", received, true);
+      if (panel.isConnected && !panel.dataset.loading && retry.hidden)
+        failed("The player stopped during startup. Try again or rebuild the score.");
+    }, {once: true});
+  })();
 </script>

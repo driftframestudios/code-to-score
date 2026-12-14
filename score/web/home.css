@@ -445,3 +445,17 @@ h1 {
   color: var(--paper);
   font-size: 1rem;
 }
+
+:is(#topics, #options, #filters, .choices) button,
+#cassette,
+#roll .hit {
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+#players a,
+#options button,
+#roll i {
+  animation: cue-up 160ms ease-out;
+}
+@keyframes cue-up {
+  from { opacity: 0.65; transform: translateY(4px); }
+}

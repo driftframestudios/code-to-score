@@ -352,7 +352,7 @@
     const turn = new AbortController();
     request = turn;
     refresh();
-    tell(local ? "Waiting for the local model. The band keeps playing." : "Preparing the echo.");
+    tell(local ? "Waiting for the local model. You can play your call while you wait." : "Preparing the echo.");
     try {
       let shape = "repeat";
       if (local) {
@@ -531,6 +531,7 @@
     button("hear").disabled = !draft?.notes.some(Boolean) || !!temporary;
     button("keep").disabled = button("hear").disabled;
     button("cancel").disabled = !draft && !request;
+    el("status").classList.toggle("is-loading", !!request);
     write("cancel", request ? "Cancel request" : "Discard");
     button("mute").disabled = !temporary;
     button("clear").disabled = taking || replyLock.checked || !piece.reply.some(Boolean);

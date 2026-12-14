@@ -2,12 +2,16 @@
 {
   const pending = document.getElementById("preparing");
   const data = document.getElementById("data");
-  if (!pending || !data) throw new Error("Missing score");
+  const progress = pending?.querySelector("progress");
+  const label = pending?.querySelector("p");
+  if (!pending || !data || !progress || !label) throw new Error("Missing score");
   pending.dataset.loading = "true";
   try {
     /** @type {Map<string, string>} */
     const sounds = new Map();
-    for (const tag of document.querySelectorAll("script[data-bank]")) {
+    const banks = document.querySelectorAll("script[data-bank]");
+    for (const [i, tag] of banks.entries()) {
+      label.textContent = "Preparing sound bank " + (i + 1) + " of " + banks.length + "…";
       const [index, body] = JSON.parse(tag.getAttribute("data-bank") || "null");
       tag.remove();
       const raw = atob(body);
@@ -31,6 +35,7 @@
         start += length;
       }
       if (start !== bytes.length) throw new Error("Incomplete sounds");
+      progress.value++;
     }
     data.textContent = (data.textContent || "").replace(/"@pcm\/([0-9a-f]{64})"/g, (_, key) => {
       const clip = sounds.get(key);
@@ -39,8 +44,7 @@
     });
     sounds.clear();
   } catch (error) {
-    pending.textContent =
-      "Keep the sounds folder beside the player, then reload the page in a recent browser.";
+    pending.dispatchEvent(new Event("bank-error"));
     throw error;
   }
   delete pending.dataset.loading;

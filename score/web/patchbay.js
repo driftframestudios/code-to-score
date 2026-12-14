@@ -19,7 +19,10 @@
     if (el(id).textContent !== text) el(id).textContent = text;
   }
   /** @param {string} text */
-  const status = (text) => write("status", text);
+  const status = (text, loading = false) => {
+    write("status", text);
+    el("status").classList.toggle("is-loading", loading);
+  };
   /** @type {Book} */
   const book = JSON.parse(el("data").textContent || "");
   const beat = 60 / book.bpm;
@@ -250,7 +253,12 @@
     if (cloud() && !organ) {
       pending = new AbortController();
       hold.disabled = true;
-      status("Loading Cloud organ… Stop or close the rack to cancel.");
+      status(
+        playing
+          ? "Loading Cloud organ… The current patch keeps playing."
+          : "Loading Cloud organ… Stop or close the rack to cancel.",
+        true,
+      );
       write("sample", "Requesting the sample bank…");
       const loaded = await loadOrgan(pending.signal);
       if (ticket !== revision) return;
@@ -260,7 +268,7 @@
     prepared = bind(ctx, cloud() ? { ...book.bank, ...organ } : book.bank);
     storage();
     if (value("backend") === "offline") {
-      status("Rendering the stereo mix…");
+      status("Rendering the stereo mix…", true);
       const offline = new OfflineAudioContext(2, Math.round(duration() * book.rate), book.rate);
       connect(offline, offline.destination, 0, prepared);
       const mix = await offline.startRendering();

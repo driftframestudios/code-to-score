@@ -99,6 +99,7 @@ def compact(folder: Path):
     loader = (WEB / "unpack.js").read_text(encoding="utf8")
     for room, tags in scripts.items():
         head, tail = pages[room]
+        head = head.replace('data-banks="0"', f'data-banks="{len(tags)}"', 1)
         data = json.dumps(scores[room], ensure_ascii=False, separators=(",", ":")).replace(
             "<", r"\u003c"
         )

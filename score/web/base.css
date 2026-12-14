@@ -199,12 +199,6 @@ p {
   }
 }
 
-#preparing {
-  padding: 24px;
-  background: var(--ink);
-  color: var(--mint);
-  font-weight: 700;
-}
 #preparing ~ header,
 #preparing ~ main {
   display: none;
@@ -252,4 +246,107 @@ label.pass input[type="checkbox"] {
   width: 20px;
   height: 20px;
   accent-color: var(--mint);
+}
+
+/* A turning reel marks a wait. Playback keeps its own beat indicator. */
+body:has(> #preparing) {
+  display: flex;
+  flex-direction: column;
+}
+#preparing {
+  padding: 24px;
+  background: var(--ink);
+  color: var(--mint);
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  font: 700 1rem/1.5 var(--mono);
+}
+#preparing progress {
+  width: min(100%, 17rem);
+  accent-color: var(--mint);
+}
+#preparing progress[hidden] + .bank-steps {
+  display: none;
+}
+.bank-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 17rem);
+  margin-top: -12px;
+  color: var(--paper);
+  font-size: 0.875rem;
+}
+.loading-tape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 13rem);
+  padding: 10px 20px;
+  border: 8px solid var(--paper);
+  border-bottom-width: 18px;
+  border-radius: 12px;
+  background:
+    linear-gradient(110deg, var(--coral) 30%, var(--gold) 30% 60%, var(--lilac) 60%) center / 20% 18px no-repeat,
+    var(--ink);
+}
+.loading-tape span,
+.studio-status.is-loading::before {
+  display: inline-block;
+  width: 1.2em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 46%, currentColor 49% 61%, transparent 64%),
+    repeating-conic-gradient(currentColor 0 24deg, transparent 25deg 90deg);
+  animation: studio-reel 1.6s linear infinite;
+}
+.loading-tape span {
+  width: 3rem;
+}
+.studio-status.is-loading::before {
+  content: "";
+  vertical-align: -0.24em;
+  margin-inline-end: 0.45em;
+}
+@keyframes studio-reel {
+  to { transform: rotate(1turn); }
+}
+
+/* Only a complete studio has a home page. Leave it reachable during startup. */
+header .bar:has(a.brand) {
+  flex-wrap: wrap;
+}
+header .bar a.brand {
+  color: inherit;
+  display: inline-flex;
+  text-decoration: none;
+  min-height: 44px;
+}
+header .bar a.brand:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+#preparing ~ header:has(a.brand) {
+  display: block;
+  order: -1;
+}
+#preparing ~ header .bar > :not(.brand, nav) {
+  display: none;
+}
+@media (max-width: 900px) {
+  header .bar a.brand {
+    font-size: 16px;
+    max-width: none;
+    white-space: nowrap;
+  }
+  header .bar a.brand i {
+    display: block;
+    font-size: inherit;
+  }
+}
+
+:where(.bar button, [role="tab"], #preview, #saved, #hear, #audition, #listen, #play) {
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
