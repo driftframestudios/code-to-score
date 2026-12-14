@@ -64,7 +64,7 @@
     (playing, message) => {
       button("play").textContent = playing ? "Ⅱ Pause" : "▶ Play";
       el("status").textContent =
-        message || silence() || (playing ? "Playing two bars on repeat." : "Playback paused.");
+        message || silence() || (playing ? "Playing two bars." : "Playback paused.");
       last = -1;
       deck.draw(paint);
     },
