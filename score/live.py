@@ -12,6 +12,7 @@ from .identity import ASSETS
 from .inference.models import RUNTIMES
 from .launcher import local_runner
 from .reading import READINGS
+from .routes import addresses, local_pages
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,7 +39,6 @@ def assets(site):
     files = {"/" + name: site / name for name in EXPORTS}
     if any(path.resolve() != path or not path.is_file() for path in files.values()):
         raise ValueError("Rebuild the complete studio before opening it.")
-    files["/"] = files["/index.html"]
     return files
 
 
@@ -49,6 +49,18 @@ def application(site, lane, studio=None):
     from .studio_server import HEADERS, check_host, routes
 
     files = assets(site)
+    aliases = {}
+    for source, address in addresses(EXPORTS).items():
+        files[address] = files.pop(source)
+        aliases[source] = address
+        if address != "/":
+            aliases[address + "/"] = address
+
+    async def redirect(request):
+        check_host(request)
+        suffix = request.rel_url.raw_query_string
+        destination = aliases[request.path] + ("?" + suffix if suffix else "")
+        return web.Response(status=308, headers={**HEADERS, "Location": destination})
 
     async def read(request):
         check_host(request)
@@ -67,6 +79,8 @@ def application(site, lane, studio=None):
     )
     for path in files:
         app.router.add_get(path, read)
+    for path in aliases:
+        app.router.add_get(path, redirect)
     return app
 
 
@@ -104,7 +118,9 @@ def main():
             stdout=subprocess.DEVNULL,
             check=True,
         )
-        app = application(Path(work) / "rehearsals", studio.lane, studio)
+        site = Path(work) / "rehearsals"
+        local_pages(site, addresses(EXPORTS))
+        app = application(site, studio.lane, studio)
         provider = None if args.no_runner else studio.lane.model.provider
         with local_runner(provider):
             try:

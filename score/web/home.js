@@ -179,7 +179,7 @@
     get("title").textContent = glass ? "B  /  Glass reply" : "A  /  Window Seat";
     get("span").textContent = glass ? "4 bars · 8 s" : "2 bars · 4 s";
     get("listenFor").textContent = cue();
-    get("edit").setAttribute("href", glass ? "duet.html" : "window-seat.html");
+    get("edit").setAttribute("href", studioPage(glass ? "duet.html" : "window-seat.html"));
     get("edit").textContent = glass
       ? "Record a call and shape the reply →"
       : "Edit the rings in Window Seat →";
@@ -279,7 +279,7 @@
     get("question").textContent = lesson.title;
     get("task").textContent = lesson.task;
     get("result").textContent = info;
-    get("guide").setAttribute("href", data.guides[lesson.guide]);
+    get("guide").setAttribute("href", studioPage(data.guides[lesson.guide]));
     topics.forEach((n, i) => n.setAttribute("aria-pressed", String(index === i)));
     const root = get("options");
     if (redraw) {
@@ -352,14 +352,14 @@
     if (detail?.kind === "studio-audio") pauseBoth();
     if (detail?.kind === "studio-mix" && typeof detail.query === "string" && detail.query.length < 380) {
       setup = studioLink.music(new URLSearchParams(detail.query));
-      get("full-play").setAttribute("href", "freeplay.html?" + setup);
+      get("full-play").setAttribute("href", studioPage("freeplay.html") + "?" + setup);
       share();
     }
   });
   const open = new URLSearchParams(setup);
   open.set("embed", "1");
-  get("full-play").setAttribute("href", "freeplay.html?" + setup);
-  studio.src = "freeplay.html?" + open;
+  get("full-play").setAttribute("href", studioPage("freeplay.html") + "?" + setup);
+  studio.src = studioPage("freeplay.html") + "?" + open;
   const groups = {
     All: Object.keys(data.rooms),
     "Songs and sound": [
@@ -407,7 +407,7 @@
       const [name, detail] = data.rooms[path];
       const a = document.createElement("a"),
         p = document.createElement("p");
-      a.href = path + ".html";
+      a.href = studioPage(path + ".html");
       a.textContent = name + " →";
       p.textContent = detail;
       a.append(p);

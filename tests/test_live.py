@@ -78,6 +78,12 @@ class LiveStudio(unittest.IsolatedAsyncioTestCase):
             return await route.handler(request)
 
         self.assertIsInstance(await visit("GET", "/"), web.FileResponse)
+        legacy = await visit("GET", "/duet.html?call=136&palette=Halo")
+        self.assertEqual(
+            (legacy.status, legacy.headers["Location"]),
+            (308, "/duet?call=136&palette=Halo"),
+        )
+        self.assertIsInstance(await visit("GET", "/duet"), web.FileResponse)
         with self.assertRaises(web.HTTPNotFound):
             await visit("GET", "/preview.wav")
         headers = {"Content-Type": "application/json"}

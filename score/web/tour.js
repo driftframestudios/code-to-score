@@ -288,7 +288,7 @@
     get("line").textContent = clip.line;
     get("effect").textContent = info.effects[side];
     get("open").textContent = "Open " + info.instrument + " →";
-    get("open").setAttribute("href", id === "ending" ? info.link + "#start=" + (side ? 6 : 0) : info.link);
+    get("open").setAttribute("href", studioPage(info.link) + (id === "ending" ? "#start=" + (side ? 6 : 0) : ""));
     get("status").textContent = "";
     chapters.forEach((b, i) => b.setAttribute("aria-current", String(i === scene)));
     for (const [i, key] of ["a", "b"].entries()) {

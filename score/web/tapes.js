@@ -333,7 +333,7 @@
     );
     if (films.value === "ending") {
       const link = document.createElement("a");
-      link.href = "windows.html#start=6";
+      link.href = studioPage("windows.html#start=6");
       link.textContent = "Play the ending in Tape windows";
       get("links").prepend(link);
     }

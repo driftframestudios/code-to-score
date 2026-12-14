@@ -134,6 +134,7 @@ def page(name, data):
         "decisions",
     ):
         script = (WEB / "transport.js").read_text(encoding="utf8") + "\n" + script
+    script = (WEB / "paths.js").read_text(encoding="utf8") + "\n" + script
     return (
         template.replace("/* style */", style)
         .replace(

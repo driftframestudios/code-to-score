@@ -17,6 +17,7 @@ from .compact import compact
 from .home import ROOMS
 from .identity import install_identity, public_origin
 from .reading import approved, guides
+from .routes import addresses, served_page
 
 LIMIT = 100_000_000
 ENTRY_BUDGET = 100_000
@@ -69,9 +70,14 @@ def review_revision() -> str:
     return git("rev-parse", "--verify", "HEAD")
 
 
-def archive(site, output, node, *, relay=None):
+def archive(site, output, node, *, relay=None, origin=None):
     """Publish only generated site files and the named Node entry points."""
     inventory = {}
+    paths = (
+        addresses(p.relative_to(site).as_posix() for p in sorted(site.rglob("*.html")))
+        if node
+        else {}
+    )
 
     def write(name, data):
         # The host may run the server under a different account after extraction.
@@ -86,11 +92,14 @@ def archive(site, output, node, *, relay=None):
                 if node and relative == "_headers":
                     continue  # Static asset instructions belong to the Worker only.
                 data = item.read_bytes()
+                if "/" + relative in paths:
+                    data = served_page(data, relative, paths, origin)
                 write(("site/" if node else "") + relative, data)
                 if node:
                     inventory[relative] = hashlib.sha256(data).hexdigest()
         if node:
             write("inventory.json", json.dumps(inventory))
+            write("routes.json", json.dumps(paths))
             for name in (
                 "index.js",
                 "package.json",
@@ -182,7 +191,9 @@ def main():
             packages = ("node-ai",) if hosted else ("offline", "node")
             for kind in packages:
                 target_zip = stage / f"studio-{kind}.zip"
-                digest = archive(site, target_zip, kind != "offline", relay=relay)
+                digest = archive(
+                    site, target_zip, kind != "offline", relay=relay, origin=args.origin
+                )
                 sums.append(f"{digest}  {target_zip.name}\n")
             (stage / "SHA256SUMS").write_text("".join(sums), encoding="ascii")
         if revision and review_revision() != revision:
