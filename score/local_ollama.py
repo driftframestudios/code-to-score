@@ -50,7 +50,8 @@ def _local(row):
 class _Wire(httpx.AsyncBaseTransport):
     """Apply the byte limit before Ollama or LangChain can parse a response."""
 
-    def __init__(self, model, transport):
+    def __init__(self, model, transport, check):
+        self.check = check
         self.model = model
         self.transport = transport or httpx.AsyncHTTPTransport(trust_env=False, retries=0)
         self.measurements = {}
@@ -70,6 +71,9 @@ class _Wire(httpx.AsyncBaseTransport):
         if path == "/api/chat" and len(request.content) > 4096:
             raise Unavailable(Problem.CAPACITY)
         request.headers["accept-encoding"] = "identity"
+        # ChatOllama yields during prompt preparation. Recheck at dispatch.
+        if path == "/api/chat" and self.check is not None:
+            self.check()
         response = await self.transport.handle_async_request(request)
         try:
             if response.status_code != 200:
@@ -198,7 +202,7 @@ class Lane:
         try:
             async with asyncio.timeout(seconds), self._lock:
                 entered = monotonic()
-                wire = _Wire(self.model, self.transport)
+                wire = _Wire(self.model, self.transport, check)
                 async with httpx.AsyncClient(
                     base_url=URL, transport=wire, trust_env=False
                 ) as client:
@@ -206,8 +210,6 @@ class Lane:
                         await _ready(client, self.model)
                     if prompt is None:
                         return self.model.digest
-                    if check:
-                        check()
                     with _provider_errors(), tracing_context(enabled=False):
                         model = ChatOllama(
                             model=self.model.name,

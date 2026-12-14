@@ -247,7 +247,12 @@ class _Turn:
                 )
             else:
                 # Keep async I/O on the turn task so Stop reaches the socket.
-                reply = await self.owner.async_reply(self.request, self.check)
+                try:
+                    reply = await self.owner.async_reply(self.request, self.check)
+                except Exception:
+                    # The score owner can distinguish a revoked grant from an SDK failure.
+                    self.check()
+                    raise
             self.enter("validation")
             answer = reply if type(reply) is Answer else Answer(reply)
             raw = answer.raw

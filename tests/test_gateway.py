@@ -51,6 +51,7 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
         self.reply = '{"source_bar":89}'
         self.after = {}
         self.body = None
+        self.withdraw = False
 
     async def serve(self, request):
         import httpx
@@ -61,6 +62,10 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
             case "/api/ps":
                 data = {"models": []}
             case "/api/show":
+                if self.withdraw:
+                    asyncio.get_running_loop().call_soon(
+                        self.room.library.revoke, "window-seat", "window-89"
+                    )
                 data = {
                     "model_info": {
                         "general.architecture": "test",
@@ -94,6 +99,13 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
             self.db.execute("SELECT name FROM takes WHERE name='room'").fetchone()
         )
         self.assertFalse(any(self.root.iterdir()))
+
+    async def test_withdraw_a_phrase_between_readiness_and_sending_the_prompt(self):
+        self.withdraw = True
+        result = await self.play()
+        self.assertIsNone(self.chat, "The withdrawn phrase reached the provider.")
+        self.assertEqual(result.status, "rejected")
+        self.unchanged()
 
     async def test_check_the_pin_on_both_sides_of_inference(self):
         saved = self.model.copy()

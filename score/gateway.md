@@ -34,7 +34,7 @@ Use an installed completion model that supports structured output and at least 2
 
 ## Follow the request
 
-1. [Selection](context.py) packs the score and accessible examples. [The gateway](gateway.py) sends the brief, guitar, plucks, preference and permitted bar numbers with their steps. The same bar numbers constrain the response schema.
+1. [Selection](context.py) packs the score and accessible examples. [The gateway](gateway.py) sends the brief, guitar, plucks, preference and permitted bar numbers with their steps. The same bar numbers constrain the response schema. The transport rechecks the selection and permissions just before sending the prompt.
 2. [The Ollama adapter](local_ollama.py) admits one active request and one cancellable waiter per shared lane. The model file budget is 6 GiB. It checks the server’s reported resident model sizes against 8 GiB before and after inference. These are admission checks. The operating system controls peak memory.
 3. The client uses loopback, disables proxy inheritance, redirects, LangSmith tracing and answer caching, and checks the pinned digest before and after the call. It requests up to 96 output tokens within 2,048 total and limits chat bodies to 4 KiB out and 8 KiB in before SDK parsing. It admits one complete JSON object of up to 256 UTF-8 bytes. An interrupted reply ends the request.
 4. [The coordinator](orchestrator.py) checks the source, project access and accepted revision again. It can ask for one replacement if a legal rhythm fails the score check. The 45-second turn covers waiting, generation, rendering and handoff. A late take stays out of the session.
