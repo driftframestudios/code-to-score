@@ -99,6 +99,9 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <details open><summary>Read the evidence labels</summary>
 <p><b>Observed</b> records the local rehearsal. <b>In code</b> identifies a rule the implementation owns. <b>Proposed</b> identifies a future decision. <b>Measure</b> names a result that still needs a receiving environment or listener. The issue links lead to the work that can resolve each question.</p>
 <p>The full map exports every stage and layer as JSON. The Markdown handoff keeps the selected stage, its owner and its review questions. The exports contain this synthetic example and the current focus. Personal recordings and model conversations stay outside the map.</p></details>
+<details open><summary>Hear the handoffs</summary>
+<p>Start with <a href="../score/arpeggio.md">one chord</a>. Follow the <a href="../score/stream.md">first complete note</a>, listen for <a href="../score/interlock.md">a worker missing its turn</a> or <a href="../score/voicing.md">withdraw a source</a>. The stream uses recorded arrivals and the queue uses simulated work times. The harmony player also offers a local model.</p>
+<p><a href="../score/phase.md">Follow the sample clock</a> · <a href="inference-and-music.md">Compare chunk boundaries, embedding handlers and model deployment</a></p></details>
 <details><summary>Review the local path</summary>
 <p>Start with the <a href="local-reply.md">replay instructions</a> and the <a href="engineering-evidence.md">evidence notes</a>. Follow the <a href="agent.md">orchestrator and gateway</a> or compare <a href="retrieval.md">retrieval strategies</a>. The duet can play a recorded or local answer. The session writer stores accepted revisions locally. Cross-device collaboration remains a design question.</p></details>
 </main>
@@ -145,7 +148,7 @@ const stages=[
  "p Measure packed tokens, dropped examples and remaining room for the result.",
  "m Test under the installed tokenizer with the longest supported brief."
  ]},
- {id:"plan",name:"Orchestration",owner:"Request coordinator",issues:[25,36],
+ {id:"plan",name:"Orchestration",owner:"Request coordinator",issues:[25,36,102],
  handoff:"The pilot runs lookup, a single decision and validation in order. The coordinator checks the revision, deadline and cancellation before publishing a preview.",
  check:"Stop the request after retrieval and retry. A late worker must lose permission to attach a draft.",
  cells:[
@@ -156,11 +159,11 @@ const stages=[
  "c Bind each request to a revision, reviewed operation and permitted sources.",
  "o Splitting rhythm and contour used 484 input tokens against 244 for one arranger. Both routes chose the same notes in this trial.",
  "c The host checks elapsed time before accepting the result. The review window is 45 s.",
- "p Record queue age, retries, cancellation and the first missed cutoff separately.",
+ "c Interlock simulates queue waits and missed notes for each line under two scheduling policies.",
  "c The coordinator drops late results and cleans up staged files. The player can keep sounding while a worker finishes."
  ]},
- {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34],
- handoff:"Before inference, the retriever ranks permitted phrases. The sparse query returned bars 89 and 93. The model chose bar 89. Authorization must also guard every future cached lookup.",
+ {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34,103],
+ handoff:"Before inference, the retriever ranks permitted phrases. The sparse query returned bars 89 and 93. The model chose bar 89. The harmony player checks source versions and scope before replaying a cached choice.",
  check:"Revoke a source and repeat a warm query. Check the selected bar, candidate list, cache and prompt.",
  cells:[
  "c Borrow a rhythm from the same tape.",
@@ -187,9 +190,9 @@ const stages=[
  "p Record the resolved model version, tool version and reason for any refusal.",
  "m Verify network isolation and bound bytes before SDK decoding. Test a missing model."
  ]},
- {id:"respond",name:"Response",owner:"Proposal validator",issues:[10,31,19],
+ {id:"respond",name:"Response",owner:"Proposal validator",issues:[10,31,19,101],
  handoff:"The receiver requires a complete JSON object and checks membership and rhythm before rendering. A proposed answer opens in a separate HTML file with an editable draft.",
- check:"Truncate the closing brace or duplicate the source field. The old preview and original arrangement must remain available.",
+ check:"Truncate the closing brace or duplicate the source field. The original arrangement must remain available. In First note in, queue a switch to Batch and cancel. Only the backing should repeat.",
  cells:[
  "o Hear the missing third pluck against the same guitar.",
  "o Hollow marks retain the previous slots. The source tuple shows the new rhythm.",
@@ -225,7 +228,7 @@ const stages=[
  "c Deterministic checks cover a wrong source and incomplete or repeated fields.",
  "p Keep synthetic failures by revision. Retain separate evaluation phrases for later comparisons.",
  "c The local trace includes stage timings. The musician chooses whether to export a replay.",
- "p Separate inference time, review time, audio preparation and speaker latency.",
+ "m Measure queue wait, first chunk, first valid note, final phrase, scheduled attack and speaker latency separately.",
  "o A recently used model returned the sparse proposal in 0.79 s. One exploratory run took 4.74 s.",
  "m Compare repeated cold and warm trials, missed bars and actual listener preference."
  ]}

@@ -2,7 +2,7 @@
 
 Open a complete song, play a section and change a part. A musician can reach the same edit from a drawing, a Python expression or a request to a local model. The track keeps playing while they decide which version to keep.
 
-[Play an engineering decision](learning.md) · [Run the local reply](local-reply.md) · [Inspect the service blueprint](ai-systems-service-blueprint.html) · [Check the engineering evidence](engineering-evidence.md)
+[Play an engineering decision](learning.md) · [Run the local reply](local-reply.md) · [Inspect the service blueprint](ai-systems-service-blueprint.html) · [Check the engineering evidence](engineering-evidence.md) · [Compare inference and retrieval choices](inference-and-music.md)
 
 [See the instrument studies](studio.md) · [Explore the pattern catalog](patterns.md) · [Follow the studio issues](https://github.com/driftframestudios/code-to-score/issues/17)
 
