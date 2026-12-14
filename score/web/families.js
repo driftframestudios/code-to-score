@@ -169,9 +169,6 @@
     tempo.setAttribute("aria-label", "Studio " + id + " tempo in quarter notes per minute");
     attack.oninput = () => {
       project.patch.attack.attack_ms = Number(attack.value);
-      preset.selectedIndex = replace.selectedIndex = 0;
-      stage.selectedIndex = 1;
-      stage.disabled = false;
       refresh("Prototype");
     };
     tempo.oninput = () => {
