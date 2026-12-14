@@ -7,7 +7,7 @@ uv run --locked python -m score.compose scores/night-train.json --trace
 uv run --locked python -m score.compose scores/night-train.json
 ```
 
-Open **rehearsals/night-train.wav**. The guitar calls at the opening. Glass answers at two seconds. At eight seconds the same parts play together. In the [editable score](night-train.json), `platform` plays the two parts in sequence. `duet` starts them on the same beat.
+Open **rehearsals/night-train.wav**. The guitar calls at the opening. The first glass pluck answers at 2.25 seconds, an eighth after bar two starts. At eight seconds the same parts play together. In the [editable score](night-train.json), `platform` plays the two parts in sequence. `duet` starts them on the same beat.
 
 ## Change the signal order
 
@@ -42,5 +42,16 @@ Use a UTF-8 JSON object with three fields. **parts** names expressions, **form**
 The [compiler](../score/compose.py) walks the form as a tree of operations. Named references can share a phrase. A reference back to a current ancestor would create a cycle. One traversal produces the same ordered attacks for the trace and the [stereo mixer](../score/accompaniment.py). Tied events keep their written order. The trace gives absolute eighths, MIDI pitches, voice and gain for the authored parts. The backing is listed by bar.
 
 Use up to 64 bars and 2,048 authored attacks. The compiler limits input to 64 KiB, nesting to 32 levels and expansion to 4,096 visited expressions. It rejects an oversized arrangement before allocating the audio buffer. A failed render leaves an earlier WAV available.
+
+## Arrange with a coding agent
+
+Give the agent a target, a part it may change and a sound to preserve. For example, “Keep the guitar, tempo and bass. Let the glass echo once more in the first half of each tunnel. Return both versions for review.”
+
+1. Start from the written score and save the variant under a fresh name in `rehearsals/`. Preserve the source revision with the local copy.
+2. Read the two traces. In this example, changing the shared phrase adds glass MIDI 73 at absolute eighths 76 and 108, with gain 0.45. The guitar entries and backing should agree. Divide the eighth number by four for seconds at this tempo.
+3. Render the whole piece and the alternative to separate files. Compare the extra attacks at 19 and 27 seconds and check the return of the keys. Give the musician both paths and a description of the exact difference.
+4. For a larger score, assign named parts on the same clock. Assemble each section with `then` and `together`. Give one contributor the backing. Check the combined trace for unexpected overlaps before rendering.
+
+A coding agent can write the arrangement as data and run the renderer. The [local model route](../planning/local-reply.md) currently selects a rhythm for Window Seat. Treat its suggestions as separate previews. The musician decides which parts to bring into a composition.
 
 [Work with a coding agent](../AGENTS.md) · [Studio overview](../README.md)
