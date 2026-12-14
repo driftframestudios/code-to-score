@@ -1,11 +1,13 @@
 // Serve only files in the generated site. No model, user session or filesystem endpoint.
+const { createHash } = require("node:crypto");
 const { createGzip } = require("node:zlib");
 const { createServer } = require("node:http");
-const { createReadStream, readdirSync, statSync } = require("node:fs");
-const { join, extname, sep } = require("node:path");
+const { createReadStream, readFileSync } = require("node:fs");
+const { join, extname } = require("node:path");
 
 const root = join(__dirname, "site");
 const types = {
+  ".json": "application/json; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
@@ -13,15 +15,30 @@ const types = {
   ".wav": "audio/wav",
 };
 const files = new Map();
-for (const name of readdirSync(root, { recursive: true })) {
+const inventory = require("./inventory.json");
+for (const [name, digest] of Object.entries(inventory)) {
   const type = types[extname(name)] || (name.endsWith("LICENSE") && "text/plain; charset=utf-8");
-  if (!type) continue;
+  if (!type || !/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*(\/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)*$/.test(name)) {
+    throw new Error("Unrecognized studio file. Upload the complete Node ZIP.");
+  }
   const path = join(root, name);
-  files.set("/" + name.split(sep).join("/"), { path, type, size: statSync(path).size });
+  const data = readFileSync(path);
+  if (createHash("sha256").update(data).digest("hex") !== digest) {
+    throw new Error(`Restore ${name} from the same release before starting the studio.`);
+  }
+  files.set("/" + name, { path, type, size: data.length });
+}
+if (!files.has("/index.html") || !files.has("/release.json")) {
+  throw new Error("The studio entry or release marker is missing.");
 }
 files.set("/", files.get("/index.html"));
+const revision = require("./site/release.json").revision ?? "local build";
+if (process.argv.includes("--verify")) {
+  console.log("Verified studio files for", revision);
+  process.exit(0);
+}
 
-createServer((req, res) => {
+const server = createServer((req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") return res.writeHead(405, { Allow: "GET, HEAD" }).end();
   const key = req.url.split("?")[0];
   const file = files.get(key);
@@ -57,4 +74,7 @@ createServer((req, res) => {
   fileStream.on("error", () => res.destroy());
   if (gzip) fileStream.pipe(createGzip().on("error", () => res.destroy())).pipe(res);
   else fileStream.pipe(res);
-}).listen(Number(process.env.PORT || 3000));
+});
+server.listen(Number(process.env.PORT || 3000), "0.0.0.0", () => {
+  console.log("Code to Score listening on", server.address().port, "for", revision);
+});

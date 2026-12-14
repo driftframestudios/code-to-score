@@ -6,7 +6,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "build": "node --check index.js",
+    "build": "node index.js --verify",
     "start": "node index.js"
   }
 }

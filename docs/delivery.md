@@ -16,11 +16,30 @@ Open `rehearsals/delivery/site/index.html`. For a second build use a fresh desti
 | Use GoDaddy Node Hosting | Upload `studio-node.zip`. Its root contains package.json, index.js and site/. The Node 22 server uses built-in modules. |
 | Publish link previews | Add `--origin https://studio.example`, replacing the example with the approved HTTPS site root. The builder adds a canonical URL and a versioned 1200 × 630 social image. Local builds leave the host undecided. |
 
+## Upload one reviewed build to GoDaddy
+
+Make a clean checkout of the approved commit. Use an empty directory outside the checkout or inside the ignored `rehearsals/` tree.
+
+```sh
+uv run --locked python -m score.delivery --release --output rehearsals/host
+cd rehearsals/host
+shasum -a 256 -c SHA256SUMS
+```
+
+For public link previews, include `--origin` with the final HTTPS site root when building. Without it the artwork and icons travel with the studio and the public address stays unset.
+
+1. Extract `studio-node.zip` in an empty folder. At its root, run `npm ci --omit=dev`, `npm run build` and `npm start`. The build checks every packaged asset against its digest. With PORT unset open http://localhost:3000/release.json and compare the full revision with `git rev-parse HEAD` in the source checkout. An ordinary local build reports a null revision.
+2. In Node Hosting choose the Node 22 runtime and upload **studio-node.zip** directly to Preview. Keep `package.json`, `index.js`, `.airo/config.json` and `site/` at the ZIP root. The platform supplies PORT. The server has zero runtime dependencies outside Node. It uses no database, schema setup, model service or application secrets. There is one ZIP for first install and updates.
+3. Confirm the build log reports verified files and the runtime log names the listening port and revision. If the dashboard retains a previous app’s commands, choose `npm run build` and `npm start`. Open the Preview root in a new tab. Check `/release.json`, open Developer docs, play a listening example and reload `/arpeggio.html` directly. Choose Arpeggio, press Play and change Direction to Down. Listen for the descending notes on the next bar.
+4. After publication repeat the check on the final domain. Keep the previous Node ZIP and checksum. For rollback, upload that exact archive and check its earlier revision. Browser storage belongs to its origin. Preview and the final domain can show different saves.
+
+A successful clean extraction establishes the local result. Record the Preview revision and playback check separately once the host receives the ZIP.
+
 ## What changes on a server?
 
 The studio runs on the visitor’s device. The home page requests an excerpt when the listener chooses one. The browser can synthesize a pluck, schedule a loop and apply an edit without calling an inference service. The writing and audio clocks stay independent.
 
-**GoDaddy.** The [Node app requirements](https://developer.godaddy.com/en/docs/api-users/hosting/app-requirements) call for a root package, build and start commands and the assigned PORT. The ZIP includes those commands and leaves node_modules out. To rehearse, extract the Node ZIP in a clean directory and run `npm install`, `npm run build` and `npm start`. Open http://localhost:3000/ with PORT unset. Check a cold entry, a ranged WAV request, a room and the docs. Keep the previous ZIP for rollback. The host needs a separate acceptance check after an upload.
+**GoDaddy.** The [Node app requirements](https://developer.godaddy.com/en/docs/api-users/hosting/app-requirements) call for a root package, build and start commands and the assigned PORT. The ZIP includes those commands and leaves node_modules out.
 
 **Vercel.** A [GitHub integration](https://vercel.com/docs/git/vercel-for-github) can give each branch a preview. Use a build environment with uv and Python 3.12, the static command above and the output directory `rehearsals/preview/site`. For tighter control over the build environment, generate the site in a trusted release job, map it to [Build Output API](https://vercel.com/docs/build-output-api/v3) static output, and submit the validated output with [prebuilt deployment](https://vercel.com/docs/cli/deploy#prebuilt). Check the receiving plan’s file and upload limits first. Keep deployment credentials out of pull request jobs.
 
@@ -46,6 +65,6 @@ The home page moved seven recordings out of its HTML. The arpeggio player comput
 ## Check a release
 
 1. Generate from reviewed sources. Keep unpublished material out of the named guides, score definitions and artwork. The builder reads an explicit set of guides and starts with an empty rehearsal folder.
-2. Open the offline copy with networking off. Play a home example, enter Turnaround and change direction. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
+2. Open the offline copy with networking off. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
 3. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
 4. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.

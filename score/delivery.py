@@ -2,23 +2,24 @@
 
 import argparse
 import gzip
+import hashlib
+import json
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from .compact import compact
 from .home import ROOMS
 from .identity import install_identity, public_origin
-from .reading import guides
+from .reading import approved, guides
 
 LIMIT = 100_000_000
 ENTRY_BUDGET = 100_000
 ROOT = Path(__file__).resolve().parents[1]
-HOST = ROOT / "hosting"
 
 
 def build(site: Path, origin=None):
@@ -47,20 +48,50 @@ def build(site: Path, origin=None):
     print(f"Home page gzip: {entry:,} bytes")
 
 
+def review_revision() -> str:
+    """Identify an unmodified checkout before stamping a release."""
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+    if git("status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("Build a release from a clean checkout of the reviewed commit.")
+    return git("rev-parse", "--verify", "HEAD")
+
+
 def archive(site, output, node):
-    """Keep the static tree separate from host scripts and build dependencies."""
-    with ZipFile(output, "x", ZIP_DEFLATED, compresslevel=6) as bundle:
+    """Publish only generated site files and the named Node entry points."""
+    inventory = {}
+
+    def write(name, data):
+        # The host may run the server under a different account after extraction.
+        entry = ZipInfo(name)
+        entry.external_attr = 0o100644 << 16
+        bundle.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=6)
+
+    with ZipFile(output, "x") as bundle:
         for item in sorted(site.rglob("*")):
             if item.is_file():
-                relative = item.relative_to(site)
-                bundle.write(item, Path("site") / relative if node else relative)
+                relative = item.relative_to(site).as_posix()
+                data = item.read_bytes()
+                write(("site/" if node else "") + relative, data)
+                if node:
+                    inventory[relative] = hashlib.sha256(data).hexdigest()
         if node:
-            for name in ("index.js", "package.json"):
-                bundle.write(HOST / name, name)
+            write("inventory.json", json.dumps(inventory))
+            for name in (
+                "index.js",
+                "package.json",
+                "package-lock.json",
+                ".airo/config.json",
+            ):
+                write(name, approved("hosting/" + name))
     size = output.stat().st_size
     if size >= LIMIT:
         raise ValueError(f"{output.name} reaches the {LIMIT:,} byte upload limit.")
     print(f"{output.name}: {size:,} bytes")
+    with output.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def main():
@@ -70,7 +101,13 @@ def main():
     parser.add_argument(
         "--origin", type=public_origin, help="HTTPS site root for public link previews."
     )
+    parser.add_argument(
+        "--release",
+        action="store_true",
+        help="Identify the clean Git checkout in release.json.",
+    )
     args = parser.parse_args()
+    revision = review_revision() if args.release else None
     args.output.mkdir(parents=True, exist_ok=True)
     # A previous export can contain a musician's own recordings. Keep it intact.
     if any(args.output.iterdir()):
@@ -80,9 +117,20 @@ def main():
         stage = Path(tmp)
         site = stage / "site"
         build(site, args.origin)
+        (site / "release.json").write_text(
+            json.dumps({"revision": revision}) + "\n", encoding="utf8"
+        )
         if not args.static_only:
+            sums = []
             for kind in ("offline", "node"):
-                archive(site, stage / f"studio-{kind}.zip", kind == "node")
+                target_zip = stage / f"studio-{kind}.zip"
+                digest = archive(site, target_zip, kind == "node")
+                sums.append(f"{digest}  {target_zip.name}\n")
+            (stage / "SHA256SUMS").write_text("".join(sums), encoding="ascii")
+        if revision and review_revision() != revision:
+            raise ValueError(
+                "The checkout moved during the build. Rebuild the requested commit."
+            )
         for item in stage.iterdir():
             item.rename(args.output / item.name)
     print((target / "index.html").resolve().as_uri())
