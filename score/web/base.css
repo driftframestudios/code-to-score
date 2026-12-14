@@ -371,7 +371,10 @@ header .bar a.brand:is(:hover, :focus-visible) {
 #record-menu a:first-of-type,#record-menu a:is(:hover,:focus-visible) {background:var(--mint)}
 #preparing ~ .quick-record,.embedded .quick-record {display:none}
 @media (max-width:600px) {
-  .quick-record > button {width:46px;height:46px;right:8px}
+  .quick-record {height:0}
+  .quick-record > button {width:44px;height:44px;right:8px;top:8px;bottom:auto}
+  body:not(.embedded):has(.quick-record) header .bar {padding-inline-end:60px}
+  #record-menu {inset:60px 8px auto auto}
 }
 @media (prefers-reduced-motion:no-preference) {
   .quick-record > button {transition:rotate .48s ease-out}

@@ -1,11 +1,12 @@
 """Share the loopback boundary between a single player and the full studio."""
 
+from enum import IntEnum
 from math import ceil
 
 from aiohttp import web
 
 from .gateway import Model
-from .local_ollama import ManagedLane, Unavailable
+from .local_ollama import ManagedLane, Problem, Unavailable
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -21,6 +22,26 @@ HEADERS = {
 }
 
 
+class RequestProblem(IntEnum):
+    INPUT = 400
+    ACCESS = 403
+    SIZE = 413
+    INTERNAL = 500
+
+
+def failure(problem: RequestProblem | Problem, wait_ms: int = 0):
+    """Share stable codes and the remaining pause. Keep provider text on the runner."""
+    status = int(problem) if isinstance(problem, RequestProblem) else 503
+    headers = HEADERS.copy()
+    if wait_ms:
+        headers["Retry-After"] = str(ceil(wait_ms / 1000))
+    return web.json_response(
+        {"code": problem.name.lower(), "retry_after_ms": wait_ms},
+        status=status,
+        headers=headers,
+    )
+
+
 def check_host(request):
     if request.headers.getall("Host", []) != [ADDRESS]:
         raise web.HTTPForbidden()
@@ -29,27 +50,36 @@ def check_host(request):
 def routes(lane, proposals):
     """Dispatch to a fixed set of local arrangers on the same inference lane."""
 
-    async def write(request):
+    async def diagnostics(request):
         check_host(request)
-        if (
-            request.headers.getall("Origin", []) != [f"http://{ADDRESS}"]
-            or request.content_type != "application/json"
-        ):
-            raise web.HTTPForbidden()
+        return web.json_response(lane.stats(), headers=HEADERS)
+
+    async def write(request):
         try:
+            check_host(request)
+            if (
+                request.headers.getall("Origin", []) != [f"http://{ADDRESS}"]
+                or request.content_type != "application/json"
+            ):
+                return failure(RequestProblem.ACCESS)
             plan = await proposals[request.path](lane, await request.read())
+            return web.json_response(plan, headers=HEADERS)
+        except web.HTTPForbidden:
+            return failure(RequestProblem.ACCESS)
+        except web.HTTPRequestEntityTooLarge:
+            return failure(RequestProblem.SIZE)
         except (ValueError, RecursionError):
-            raise web.HTTPBadRequest() from None
+            return failure(RequestProblem.INPUT)
+        except TimeoutError:
+            return failure(Problem.DEADLINE)
         except Unavailable as error:
-            response = web.HTTPServiceUnavailable(text=error.problem.value, headers=HEADERS)
-            if isinstance(lane, ManagedLane):
-                wait = lane.stats()["retry_after_ms"]
-                if wait:
-                    response.headers["Retry-After"] = str(ceil(wait / 1000))
-            raise response from None
-        return web.json_response(plan, headers=HEADERS)
+            wait = lane.stats()["retry_after_ms"] if isinstance(lane, ManagedLane) else 0
+            return failure(error.problem, wait)
+        except Exception:  # noqa: BLE001 — keep unexpected provider data out of HTTP logs
+            return failure(RequestProblem.INTERNAL)
 
     app = web.Application(client_max_size=2048)
+    app.router.add_get("/diagnostics", diagnostics)
     for endpoint in proposals:
         app.router.add_post(endpoint, write)
     return app

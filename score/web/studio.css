@@ -39,17 +39,17 @@ main {
   padding: var(--gap);
 }
 section,
-aside {
+main > aside {
   border-radius: 20px;
   padding: var(--panel);
 }
-aside {
+main > aside {
   background: var(--paper);
   align-self: stretch;
   display: flex;
   flex-direction: column;
 }
-aside small,
+main > aside small,
 .console small {
   color: #0d6559;
 }
@@ -112,13 +112,13 @@ aside small,
   clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
   background: var(--ink);
 }
-nav {
+main nav {
   display: flex;
   flex-direction: column;
   gap: 5px;
   flex: 1;
 }
-nav button {
+main nav button {
   display: flex;
   align-items: center;
   text-align: left;
@@ -128,7 +128,7 @@ nav button {
   color: var(--ink);
   line-height: 1.1;
 }
-nav button::before {
+main nav button::before {
   content: attr(data-bar);
   font: 600 13px var(--mono);
   background: var(--swatch);
@@ -136,14 +136,14 @@ nav button::before {
   padding: 5px 3px;
   border-radius: 6px;
 }
-nav button.selected {
+main nav button.selected {
   color: var(--paper);
   background: var(--ink);
 }
-nav button.selected:before {
+main nav button.selected:before {
   color: var(--ink);
 }
-nav button.selected:after {
+main nav button.selected:after {
   content: "◀";
   margin-left: auto;
   color: var(--mint);
@@ -559,7 +559,7 @@ details p {
   main {
     grid-template-columns: 1fr;
   }
-  aside {
+  main > aside {
     display: none;
   }
   .compact {
@@ -845,7 +845,7 @@ h2,
   .tape {
     margin: 13px 0 18px;
   }
-  nav button {
+  main nav button {
     min-height: 38px;
   }
 }

@@ -164,9 +164,9 @@ def build(*, local=False):
             publish(player, desks[room](local=local))
         else:
             subprocess.run([sys.executable, "-B", "-m", *command], check=True)
-        publish(player, link_home(player.read_bytes()))
+        publish(player, link_home(player.read_bytes(), local=local))
     data = comparisons(write_to=path.parent)
-    publish(path, link_home(page("home", {**data, "local": local})))
+    publish(path, link_home(page("home", {**data, "local": local}), local=local))
     install_identity(path.parent)
     guides(path.parent)
     print(path.resolve().as_uri())

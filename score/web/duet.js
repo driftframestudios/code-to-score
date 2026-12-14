@@ -352,7 +352,7 @@
     const turn = new AbortController();
     request = turn;
     refresh();
-    tell(local ? "Waiting for the local model. You can play your call while you wait." : "Preparing the echo.");
+    tell(local ? "Play your call while you wait. The answer will open as a preview." : "Preparing the echo.");
     try {
       let shape = "repeat";
       if (local) {
@@ -368,14 +368,7 @@
           call,
           intent: input("intent").value.trim(),
         };
-        const response = await fetch("/duet", {
-          method: "POST",
-          signal: turn.signal,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        });
-        if (!response.ok) throw Error();
-        const result = await response.json();
+        const result = await proposals.send("/duet", JSON.stringify(body), turn.signal);
         if (
           typeof result?.shape !== "string" ||
           Object.keys(result).length !== 1 ||
@@ -385,7 +378,7 @@
         shape = result.shape;
       }
       if (request !== turn) return;
-      draft = propose(shape, local ? "Local model · " + shape : "Echo");
+      draft = propose(shape, local ? "AI answer · " + shape : "Rule-based echo");
       const first = draft.notes.findIndex(Boolean);
       tell(draft.origin + " · audition the gold notes or edit them before keeping.");
       write(
@@ -393,9 +386,8 @@
         "Bar " + start() + " · written +" + Math.round((first * eighth * 1000) / song.rate) + " ms",
       );
       if (entry) schedule(draft, entry);
-    } catch {
-      if (request === turn)
-        tell("The model could not supply a valid answer. Request another or make an echo.");
+    } catch (error) {
+      if (request === turn) tell(proposals.recovery(error) + " You can still make an echo.");
     } finally {
       if (request === turn) {
         request = undefined;
@@ -531,7 +523,6 @@
     button("hear").disabled = !draft?.notes.some(Boolean) || !!temporary;
     button("keep").disabled = button("hear").disabled;
     button("cancel").disabled = !draft && !request;
-    el("status").classList.toggle("is-loading", !!request);
     write("cancel", request ? "Cancel request" : "Discard");
     button("mute").disabled = !temporary;
     button("clear").disabled = taking || replyLock.checked || !piece.reply.some(Boolean);

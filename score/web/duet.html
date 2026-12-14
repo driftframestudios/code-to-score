@@ -47,13 +47,14 @@
         <label>Rhythm<select id="rhythm"><option value="echo">Same grid</option><option value="late">Delay ⅛</option></select></label>
       </div>
       <div id="model" hidden>
-        <label>Local model direction<input type="text" id="intent" maxlength="180" value="Turn the melody upside down."></label>
-        <button id="ask">Ask local model</button>
+        <label>Instructions for local AI<input type="text" id="intent" maxlength="180" value="Turn the melody upside down."></label>
+        <button id="ask">Ask local AI</button>
       </div>
       <div class="line">
         <button id="echo">Make an echo</button>
         <label class="switch"><input type="checkbox" id="jam">Jam once during playback</label>
       </div>
+      <div id="ai-wait" hidden></div>
       <p id="rule"></p>
     </section>
     <section class="score ink">

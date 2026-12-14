@@ -3,16 +3,17 @@
 import argparse
 import asyncio
 import json
+from hashlib import sha256
 from pathlib import Path
 
 from .compare import TARGETS
 from .compose import distinct
 from .context import Selection
-from .ensemble import Comparison, Ensemble
+from .ensemble import Comparison, Ensemble, excerpts
 from .export import encode, page, publish
 from .library import Library, examples
-from .session_store import session
-from .window_seat import RULES, Rhythm
+from .session_store import change, session
+from .window_seat import RULES, Rhythm, rhythm
 
 
 def heard(part: Rhythm):
@@ -66,7 +67,11 @@ async def evaluate(lane=None, *, without_pickup=False):
 
 
 def audition(review):
-    return {**evidence(review), "clips": [encode(wav) for wav in review.clips]}
+    """Send fingerprints of the actual mixes. The browser already has the allowed audio."""
+    return {
+        **evidence(review),
+        "clips": [sha256(clip).hexdigest() for clip in review.clips],
+    }
 
 
 async def propose(lane, raw: bytes):
@@ -84,14 +89,29 @@ async def propose(lane, raw: bytes):
 def desk(local=False):
     # Both rule passes share the same guitar. Store matching audio once.
     bank = {}
+    sources = {}
     passes = []
     for omit in (False, True):
         review = asyncio.run(evaluate(without_pickup=omit))
-        keys = ["original", *(str(t.chosen) for t in review.takes)]
-        for key, clip in zip(keys, review.clips, strict=True):
+        result = audition(review)
+        for key, clip in zip(result["clips"], review.clips, strict=True):
             bank[key] = encode(clip)
-        passes.append({**evidence(review), "clips": keys})
-    return page("listening", {"local": local, "performances": bank, "passes": passes})
+        passes.append(result)
+        if local and not omit:
+            # Include alternatives that the rule pass did not choose. A live reply
+            # must identify the same notes and the same recording for that source.
+            for take in review.takes:
+                for bar in take.sources:
+                    slots = rhythm(bar).plucks
+                    score = change(review.before, 9, "plucks", slots)
+                    (clip,) = excerpts(9, (score,))
+                    key = sha256(clip).hexdigest()
+                    bank[key] = encode(clip)
+                    sources[bar] = {"clip": key, "slots": slots}
+    return page(
+        "listening",
+        {"local": local, "performances": bank, "passes": passes, "sources": sources},
+    )
 
 
 def main():

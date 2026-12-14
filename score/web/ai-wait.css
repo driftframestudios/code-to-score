@@ -1,0 +1,36 @@
+.ai-wait:not([hidden]) {
+  display: grid;
+  grid-template-columns: clamp(58px, 9vw, 82px) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px #4fe5cc;
+  background: #10162c;
+  color: #fff6db;
+  text-align: left;
+  font: 600 16px/1.35 system-ui, sans-serif;
+}
+.ai-wait svg {
+  display: block;
+  width: 100%;
+}
+.ai-wait b { color: #4fe5cc; }
+.ai-wait [role="timer"] {
+  color: #ffc743;
+  font: 700 15px/1 var(--mono, monospace);
+  text-align: center;
+  min-height: 1em;
+  grid-area: 2 / 1;
+}
+.ai-wait [role="status"] { grid-area: 1 / 2 / 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .ai-groove {
+    transform-origin: center;
+    animation: ai-spin 4.8s linear infinite;
+  }
+  @keyframes ai-spin {
+    to { transform: rotate(1turn); }
+  }
+}

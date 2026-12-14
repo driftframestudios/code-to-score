@@ -194,13 +194,11 @@
       const task = new AbortController();
       pending = task;
       display();
-      tell("Waiting for the local model. Keep listening or edit a note to cancel.");
+      tell("Keep listening or edit a note to cancel.");
       try {
-        const response = await fetch("/arrange", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: task.signal,
-          body: JSON.stringify({
+        form = await proposals.send(
+          "/arrange",
+          JSON.stringify({
             direction: brief,
             intent: words.value.trim(),
             start: first + 1,
@@ -210,20 +208,19 @@
             locks: parts.filter((_, r) => locks[r].checked),
             chords: draft.chords.map((i) => chords[i]),
           }),
-        });
-        if (!response.ok) throw new Error();
-        form = await response.json();
+          task.signal,
+        );
         if (
           !Array.isArray(form) ||
           form.length !== 4 ||
           form.some((f, k) => typeof f !== "string" || !song.density[briefs[brief][k]].includes(f))
         )
           throw new Error();
-        author = "Local model";
-      } catch {
+        author = "AI arrangement";
+      } catch (error) {
         if (pending === task) {
           pending = null;
-          tell("Check the local model and try again, or clear Ask the local model to use the recipe.");
+          tell(proposals.recovery(error) + " Clear Ask local AI to use the recipe.");
           display();
         }
         return;
@@ -452,7 +449,6 @@
     button("write").disabled =
       !pending && (!rows.length || (local.checked && !direct && !words.value.trim()));
     el("shape").textContent = select("intent").value.includes(",") ? "Thin out the last four bars." : "";
-    el("notice").classList.toggle("is-loading", !!pending);
     button("write").textContent = pending
       ? "Cancel request"
       : direct

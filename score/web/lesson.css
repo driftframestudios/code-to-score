@@ -11,14 +11,14 @@ main {
 h1 {
   font-size: clamp(26px, 4.5vw, 58px);
 }
-nav,
+main nav,
 .pair {
   display: grid;
   gap: 16px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 18px;
 }
-nav button {
+main nav button {
   background: var(--paper);
   color: var(--ink);
   font-size: clamp(14px, 1.7vw, 21px);
@@ -27,16 +27,16 @@ nav button {
   box-shadow: 0 5px var(--ink);
   border: 2px solid var(--ink);
 }
-nav button::before {
+main nav button::before {
   content: attr(data-take);
   display: block;
   font: 700 13px var(--mono);
   margin-bottom: 6px;
 }
-nav button[aria-pressed="true"] {
+main nav button[aria-pressed="true"] {
   background: var(--mint);
 }
-nav button[aria-pressed="true"]::before {
+main nav button[aria-pressed="true"]::before {
   content: "✓ " attr(data-take);
 }
 .pair {
@@ -158,11 +158,11 @@ th {
 }
 @media (max-width: 800px) {
   .pair,
-  nav {
+  main nav {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  nav button {
+  main nav button {
     padding: 8px 10px;
   }
   pre {
@@ -201,7 +201,7 @@ th {
   .transport button {
     padding: 8px;
   }
-  nav {
+  main nav {
     gap: 8px;
   }
   td,

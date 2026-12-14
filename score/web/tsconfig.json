@@ -8,5 +8,5 @@
     "module": "ESNext",
     "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "files": ["types.d.ts", "unpack.js", "transport.js", "tour.js", "tour-art.js", "tour-score.js", "phase.js", "voicing.js", "interlock.js", "stream.js", "arpeggio.js", "modulation.js", "relay.js", "atlas.js", "tapes.js", "families.js", "windows.js", "routing.js", "patchbay.js", "afterglow.js", "links.js", "jumps.js", "home.js", "listening.js", "pilot-art.js", "freeplay.js", "studio.js", "seven.js", "rack.js", "note.js", "patterns.js", "selector.js", "soundscapes.js", "sketch.js", "duet.js", "decisions.js"]
+  "files": ["types.d.ts", "unpack.js", "transport.js", "tour.js", "tour-art.js", "tour-score.js", "phase.js", "voicing.js", "interlock.js", "stream.js", "arpeggio.js", "modulation.js", "relay.js", "atlas.js", "tapes.js", "families.js", "windows.js", "routing.js", "patchbay.js", "afterglow.js", "links.js", "jumps.js", "home.js", "listening.js", "pilot-art.js", "freeplay.js", "studio.js", "seven.js", "rack.js", "note.js", "patterns.js", "selector.js", "soundscapes.js", "sketch.js", "ai-wait.js", "proposals.js", "duet.js", "decisions.js"]
 }

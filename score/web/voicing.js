@@ -32,7 +32,7 @@
     nearest: "Nearest motif",
     rule: "Local rule",
     recorded: "Recorded example",
-    model: "Local model",
+    model: "AI answer",
   };
   /** @typedef {keyof typeof roles} Route */
   /** @type {Source|undefined} */
@@ -311,7 +311,7 @@
   function change() {
     revision++;
     cache = undefined;
-    write("model", "Ask local model");
+    write("model", "Ask local AI");
     let rank = 0;
     for (const { row, allowed, rank: label } of pool) {
       label.textContent = allowed.checked ? `#${++rank} · ${row.matches}/8` : "Off";
@@ -329,7 +329,12 @@
   button("nearest").onclick = () =>
     show("nearest", eligible()[0], "The closest pattern uses the root-position chord.");
   button("rule").onclick = () => rule("Local rule restored. The first bar stays the same.");
-  button("cancel").onclick = () => rule("Request cancelled. The local rule is ready.");
+  /** @param {string} message */
+  function keepPlaying(message) {
+    retire();
+    write("status", message + " Keep this take or try Local rule.");
+  }
+  button("cancel").onclick = () => keepPlaying("Request cancelled.");
   button("model").hidden = !score.local;
 
   /** @param {boolean} live */
@@ -340,17 +345,17 @@
     /** @param {unknown} id @param {string} label */
     function accept(id, label) {
       if (performance.now() >= deadline) {
-        rule("Time ran out. The local rule is ready.");
+        keepPlaying("Time ran out.");
         return;
       }
       const row = eligible().find((s) => s.id === id);
       if (!row || JSON.stringify(scope()) !== key) {
-        rule("The source or score changed. The local rule is ready.");
+        keepPlaying("Check the selected sources and chord before asking again.");
         return;
       }
       if (live) {
         cache = { key, id: row.id };
-        write("model", "Replay local take");
+        write("model", "Replay AI answer");
       }
       show(live ? "model" : "recorded", row, label);
     }
@@ -360,14 +365,14 @@
     }
     const controller = new AbortController();
     pending = controller;
-    el("status").classList.add("is-loading");
+    el("status").classList.toggle("is-loading", !live);
     button("cancel").hidden = false;
     write(
       "status",
-      live ? "Waiting for the local model…" : "Rehearsing a recorded choice with a short simulated wait…",
+      live ? "Keep playing the current chord while you wait." : "Rehearsing a recorded choice with a short simulated wait…",
     );
     const timer = window.setTimeout(() => {
-      if (pending === controller) rule("Time ran out. The local rule is ready.");
+      if (pending === controller) keepPlaying("Time ran out.");
     }, 10000);
     try {
       if (!live) {
@@ -375,18 +380,13 @@
         if (controller === pending)
           accept("turn", "Recorded choice · Turn. This example uses a fixed reply.");
       } else {
-        const response = await fetch("/voicing", {
-          method: "POST",
-          body: key,
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-        });
-        if (!response.ok) throw Error();
-        const result = await response.json();
-        if (controller === pending) accept(result.source, "Local model choice. Press Local rule to compare.");
+        const result = await proposals.send("/voicing", key, controller.signal);
+        if (controller !== pending) return;
+        if (Object.keys(result).length !== 1 || typeof result.source !== "string") throw new Error();
+        accept(result.source, "Local AI chose the pattern. Press Local rule to compare.");
       }
-    } catch {
-      if (controller === pending) rule("The model reply was unavailable. The local rule is ready.");
+    } catch (error) {
+      if (controller === pending) keepPlaying(proposals.recovery(error));
     } finally {
       clearTimeout(timer);
     }
@@ -395,7 +395,7 @@
   button("model").onclick = () => void ask(true);
   function leave() {
     release();
-    if (pending) rule("Request retired. The local rule is ready.");
+    if (pending) keepPlaying("Request retired.");
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) leave();

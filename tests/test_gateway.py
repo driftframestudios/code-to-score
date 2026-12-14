@@ -8,7 +8,7 @@ import unittest
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from score import gateway
 from score.context import Selection
@@ -155,6 +155,51 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.lane.run(prompt, schema)).content, self.reply)
         with self.assertRaises(ValueError):
             await self.lane.run(prompt, schema, limits=(2048, 97))
+
+    @unittest.skipUnless(find_spec("aiohttp"), "Use the local studio dependencies")
+    async def test_studio_distinguishes_an_invalid_request_from_a_rejected_reply(self):
+        from aiohttp.test_utils import make_mocked_request
+
+        from score import duet
+        from score.studio_server import ADDRESS, routes
+
+        lane = self.local.ManagedLane(
+            gateway.Model(), transport=self.lane.transport, clock=lambda: 10
+        )
+        app = routes(lane, {"/duet": duet.reply})
+        headers = {
+            "Host": ADDRESS,
+            "Origin": f"http://{ADDRESS}",
+            "Content-Type": "application/json",
+        }
+
+        async def visit(body=None):
+            method, path = ("POST", "/duet") if body else ("GET", "/diagnostics")
+            request = make_mocked_request(method, path, headers=headers)
+            request.read = AsyncMock(return_value=body)
+            route = await app.router.resolve(request)
+            return await route.handler(request)
+
+        self.assertEqual(json.loads((await visit(b"{}")).text)["code"], "input")
+        self.assertIsNone(self.chat)
+        call = (
+            b'{"key":"C","mode":"trade","start":3,"bars":1,"call":[[1,2]],'
+            b'"density":"same","register":"middle","rhythm":"echo","intent":"private"}'
+        )
+        self.reply = '{"shape":"private"}'
+        rejected = await visit(call)
+        self.assertEqual(json.loads(rejected.text), {"code": "reply", "retry_after_ms": 0})
+        self.assertIsNotNone(self.chat)
+        with patch.object(
+            lane.transport, "handle_async_request", side_effect=OSError("private")
+        ):
+            self.assertEqual(json.loads((await visit(call)).text)["code"], "offline")
+            paused = await visit(call)
+        self.assertEqual(paused.status, 503)
+        self.assertEqual(paused.headers["Retry-After"], "10")
+        report = await visit()
+        self.assertEqual(json.loads(report.text)["availability"], "waiting")
+        self.assertNotIn("private", report.text + paused.text)
 
     async def test_offline_runner_releases_one_real_probe_after_the_pause(self):
         import httpx
