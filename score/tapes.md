@@ -16,6 +16,8 @@ One example is **Does the order matter?** Choose Velvet, then compare the two or
 
 Run this command from Code to Score. The [film sources](../film-sources/README.md) include both cameras and the earlier guitar and bass. Allow about 550 MiB for the local recordings and pictures. The first setup may download Python packages.
 
+Before rendering pictures, check the camera fonts. On machines without Avenir Next, Menlo or Georgia, install the DejaVu font family where the system font manager can find it. Include Sans, Sans Bold, Sans Mono and Serif. If Pillow reports “cannot open resource”, check that it can find `DejaVuSans.ttf`, `DejaVuSans-Bold.ttf` and `DejaVuSansMono.ttf`, then rerun the command. The ordinary studio runs with browser fonts.
+
 ```sh
 uv run --locked --with pillow==11.3.0 --with skia-python==144.1 --with av==19.1.0 python -m score.tapes --originals
 ```
