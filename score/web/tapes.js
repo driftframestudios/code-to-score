@@ -191,6 +191,7 @@
   repeatFilm.onchange = () => { master.loop = repeatFilm.checked; };
   master.onerror = () => write("credit", "Keep originals beside this player, then reload the page.");
   master.onplay = () => {
+    master.loop = repeatFilm.checked;
     if (deck.playing()) deck.stop();
   };
   get("start").onclick = () => {

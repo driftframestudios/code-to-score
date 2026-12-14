@@ -124,6 +124,7 @@ player.onpause = () => {
 play.onclick = async () => {
   if (!player.paused) return player.pause();
   try {
+    player.loop = loop.checked;
     await player.play();
   } catch (error) {
     if (error.name !== "AbortError")

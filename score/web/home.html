@@ -4,25 +4,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Code to Score · Play and write music</title>
 <style>/* style */</style>
-<header><div class="bar"><div class="brand"><i></i>Code to Score</div><nav><a href="#rooms">All instruments</a><a href="../planning/ai-systems-service-blueprint.html">AI service blueprint</a></nav></div></header>
+<header><div class="bar"><div class="brand"><i></i>Code to Score</div><nav><a id="all" href="#rooms">All instruments</a><a href="#compare">AI examples</a><a href="../planning/ai-systems-service-blueprint.html">AI service blueprint</a></nav></div></header>
 <main>
-<h1>Play the decision</h1>
-<p class="intro">Change one part of an AI system and hear what reaches the band.</p>
+<h1>Play and write music</h1>
+<p class="intro">Edit a song, follow the Python or hear how an AI decision changes the music.</p>
 <div class="bench">
+<section class="shelf ink">
+  <div class="flex"><h2>Listening room</h2><span id="span"></span></div>
+  <div class="choices" role="group" aria-label="Choose a recording">
+    <button id="window">Window Seat</button><button id="glass">Glass reply</button>
+  </div>
+  <div id="cassette" aria-hidden="true">
+    <b id="title"></b>
+    <div class="reels"><i></i><span></span><i></i></div>
+    <div id="strip"></div>
+  </div>
+  <p id="listenFor"></p>
+  <div class="flex"><button id="listen" class="primary">▶ Listen</button><label class="pass"><input type="checkbox" id="again"> Loop</label></div>
+  <a id="edit"></a>
+</section>
+<section class="instrument" id="compare" aria-label="Compare AI decisions">
 <div id="topics" role="group" aria-label="AI engineering examples"></div>
-<section class="instrument">
-<div class="flex"><h2 id="question"></h2><button id="play" class="primary">▶ Play</button></div>
+<h2 id="question"></h2>
 <p id="task"></p>
 <div id="options" role="group" aria-label="Change the input"></div>
 <div id="roll" aria-hidden="true"></div>
 <div class="flex"><p id="beat"></p><span id="timing"></span></div>
+<div class="flex compare"><button id="play" class="primary">▶ Play</button><label class="pass"><input type="checkbox" id="cycle"> Loop</label></div>
 <div id="result" role="status"></div>
 <div class="flex"><a id="guide">Read the Python guide</a><button id="pin" aria-pressed="false"></button></div>
 </section>
 </div>
-<p class="note">These local replays use fixed choices and simulated timing. Pin a discovery to revisit it in this tab. Every instrument is open.</p>
+<p class="note">The AI examples replay recorded choices and simulated timing. Pin one to hear it again in this tab.</p>
 <div id="pins"></div>
 <h2 id="rooms">Choose your instrument</h2>
+<div id="filters" role="group" aria-label="Filter instruments"></div>
 <nav id="players" aria-label="Studio players"></nav>
 <!-- recordings -->
 </main>

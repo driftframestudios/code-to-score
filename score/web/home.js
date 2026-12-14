@@ -101,6 +101,76 @@
     },
   ];
   const audio = new Audio();
+  // One audible preview at a time. Both decks reuse clips the score already owns.
+  const sample = new Audio();
+  const cassette = get("cassette");
+  let preview = 0,
+    spin = 0;
+  function silence() {
+    preview++;
+    sample.pause();
+    cancelAnimationFrame(spin);
+    cassette.classList.remove("running");
+    get("listen").textContent = "▶ Listen";
+    get("strip").style.setProperty("--position", "0%");
+  }
+  function follow() {
+    if (sample.paused) return;
+    if (sample.duration)
+      get("strip").style.setProperty("--position", (100 * sample.currentTime) / sample.duration + "%");
+    spin = requestAnimationFrame(follow);
+  }
+  async function listen() {
+    stop();
+    const ticket = ++preview;
+    sample.loop = /** @type {HTMLInputElement} */ (get("again")).checked;
+    sample.currentTime = 0;
+    try {
+      await sample.play();
+      if (preview !== ticket) return;
+      cassette.classList.add("running");
+      get("listen").textContent = "■ Stop";
+      follow();
+    } catch {
+      if (preview === ticket) {
+        silence();
+        get("listenFor").textContent = "Check audio access and choose a recording again.";
+      }
+    }
+  }
+  /** @param {boolean} glass */
+  function choose(glass) {
+    const playing = !sample.paused;
+    silence();
+    get("glass").setAttribute("aria-pressed", String(glass));
+    get("window").setAttribute("aria-pressed", String(!glass));
+    cassette.classList.toggle("glass", glass);
+    get("title").textContent = glass ? "B  /  Glass reply" : "A  /  Window Seat";
+    get("span").textContent = glass ? "4 bars · 8 s" : "2 bars · 4 s";
+    get("listenFor").textContent = glass
+      ? "The guitar calls for two bars. Listen for the glass notes answering in the next two."
+      : "Listen for three plucks in each bar. Turn the pluck ring to move them against the guitar.";
+    get("edit").setAttribute("href", glass ? "duet.html" : "window-seat.html");
+    get("edit").textContent = glass
+      ? "Record a call and shape the reply →"
+      : "Edit the rings in Window Seat →";
+    sample.src = "data:audio/wav;base64," + data.clips[glass ? "mirror" : "original"].audio;
+    if (playing) void listen();
+  }
+  get("window").onclick = () => choose(false);
+  get("glass").onclick = () => choose(true);
+  get("listen").onclick = () => (sample.paused ? void listen() : silence());
+  sample.onended = silence;
+  for (const [id, player] of /** @type {[string,HTMLAudioElement][]} */ ([
+    ["again", sample],
+    ["cycle", audio],
+  ])) {
+    const input = /** @type {HTMLInputElement} */ (get(id));
+    input.onchange = () => {
+      player.loop = input.checked;
+    };
+  }
+  choose(false);
   let current = 0,
     choice = 0,
     frame = 0,
@@ -136,7 +206,9 @@
     frame = requestAnimationFrame(draw);
   }
   async function start() {
+    silence();
     const id = ++generation;
+    audio.loop = /** @type {HTMLInputElement} */ (get("cycle")).checked;
     audio.currentTime = 0;
     try {
       await audio.play();
@@ -205,18 +277,58 @@
     marks();
   };
   audio.onended = stop;
-  window.addEventListener("pagehide", stop);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stop();
-  });
-  for (const [path, [name, detail]] of Object.entries(data.rooms)) {
-    const a = document.createElement("a"),
-      p = document.createElement("p");
-    a.href = path + ".html";
-    a.textContent = name + " ↗";
-    p.textContent = detail;
-    a.append(p);
-    get("players").append(a);
+  function pauseBoth() {
+    silence();
+    stop();
   }
+  window.addEventListener("pagehide", pauseBoth);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseBoth();
+  });
+  const groups = {
+    All: Object.keys(data.rooms),
+    "Songs and sound": [
+      "afterglow",
+      "soundscapes",
+      "window-seat",
+      "seven",
+      "rack",
+      "patchbay",
+      "families",
+      "tapes",
+    ],
+    Arpeggios: ["arpeggio", "stream", "interlock", "voicing", "phase"],
+    "Python patterns": [
+      "patterns",
+      "routing",
+      "atlas",
+      "decisions",
+      "selector",
+      "modulation",
+      "one-space-left",
+      "one-note-early",
+    ],
+    "AI engineering": ["sketch", "duet", "stream", "interlock", "voicing", "relay", "modulation"],
+  };
+  /** @param {string[]} paths @param {string} [label] */
+  function showRooms(paths, label = "All") {
+    get("players").replaceChildren();
+    for (const path of paths) {
+      const [name, detail] = data.rooms[path];
+      const a = document.createElement("a"),
+        p = document.createElement("p");
+      a.href = path + ".html";
+      a.textContent = name + " →";
+      p.textContent = detail;
+      a.append(p);
+      get("players").append(a);
+    }
+    for (const tab of get("filters").children)
+      tab.setAttribute("aria-pressed", String(tab.textContent === label));
+  }
+  for (const [label, paths] of Object.entries(groups))
+    button(get("filters"), label, () => showRooms(paths, label));
+  showRooms(groups.All);
+  get("all").onclick = () => showRooms(groups.All);
   show(0, 0, true);
 })();
