@@ -159,6 +159,31 @@ def rhythm(kicks, backbeat, bass):
     }
 
 
+def motif(notes, span):
+    """Fit the attacks to eight steps and reserve room for an answer.
+
+    >>> motif([(0, 66), (100, 69), (750, 73), (1750, 75)], 2000)
+    [0, 3, 7]
+    """
+    return sorted({min(7, int(8 * at / span + 0.5)) for at, *_ in notes})[:7]
+
+
+def pictures():
+    """Use the first audible variation. Keep the film source untouched."""
+    from .catalog import TAPES
+    from .tape_parts import studies
+
+    result = {}
+    for key, study in studies("").items():
+        take = next(item for item in study["choices"] if item["notes"])
+        result[key] = {
+            "title": TAPES[key].title,
+            "steps": motif(take["notes"], study["span"]),
+            "take": take["label"],
+        }
+    return result
+
+
 def desk(local=False):
     # An eight-bit key indexes all playable calls. Each has at least one note and one gap.
     calls = [tuple(i for i in range(8) if mask & (1 << i)) for mask in range(1, 255)]
@@ -175,6 +200,7 @@ def desk(local=False):
             "bank": {},
             "palettes": PALETTES,
             "choices": CHOICES,
+            "pictures": pictures(),
             "chords": {name: notes for name, (_, notes) in CHORDS.items()},
             "progressions": PROGRESSIONS,
             "paths": PATHS,

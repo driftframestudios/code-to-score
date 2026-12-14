@@ -45,11 +45,25 @@
       <h2>Your call <label><input id="call" type="checkbox" checked> Hear call</label></h2>
       <div id="call-art" class="art" aria-hidden="true"></div>
       <div id="taps" class="steps" role="group" aria-label="Your eight steps"></div>
+      <div class="view-picker">
+        <label for="call-view">Your view</label>
+        <button id="call-back" aria-label="Previous call view">←</button>
+        <select id="call-view"></select>
+        <button id="call-next" aria-label="Next call view">→</button>
+      </div>
+      <button id="apply-motif">Use this rhythm</button>
     </section>
     <section id="answer-panel">
       <h2><span id="answer-title">Rule-based answer</span> <label><input id="answer" type="checkbox" checked> Hear answer</label></h2>
       <div id="answer-art" class="art" aria-hidden="true"></div>
       <div id="reply-taps" class="steps" role="group" aria-label="Answer rhythm"></div>
+      <div class="view-picker">
+        <label for="answer-view">Answer view</label>
+        <button id="answer-back" aria-label="Previous answer view">←</button>
+        <select id="answer-view"></select>
+        <button id="answer-next" aria-label="Next answer view">→</button>
+      </div>
+      <div id="follow"></div>
     </section>
   </div>
   <section class="mix ink" aria-labelledby="track">

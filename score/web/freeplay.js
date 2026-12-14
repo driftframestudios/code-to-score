@@ -6,6 +6,7 @@
   /** @typedef {{hits:Hit[],call:Notes,answer:Notes,chord:string}} Part */
   /** @typedef {Patch & {parts: Part[], plan:Arrangement}} Mix */
   /** @typedef {{
+   * pictures:Record<string,{title:string,steps:number[],take:string}>,
    * local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
    * chords:Record<string,number[]>,progressions:Record<string,string[]>,
    * paths:Record<string,number[]>, replies:Record<string,number[][]>,
@@ -117,7 +118,7 @@
   );
 
   /** @param {"call"|"answer"} role @param {Frame} frame */
-  function drawArt(role, { notes, slot, playing }) {
+  function drawCurve(role, { notes, slot, playing }) {
     const tint = role === "call" ? "var(--coral)" : "var(--mint)";
     const stars = notes.map((n, i) => {
       const y = n ? 288 - (n - 62) * 14 : 178;
@@ -136,6 +137,66 @@
       <g stroke="#334368" stroke-width="2">${slots.map((i) => `<path d="M0 ${36 + i * 40}h640"/>`).join("")}</g>
       <path d="M0 316Q160 160 320 280T640 200V360H0Z" opacity=".18"/>
       ${stars.join("")}</svg>`;
+  }
+
+  /** @param {"call"|"answer"} role */
+  const view = (role) => /** @type {HTMLSelectElement} */ (el(role + "-view"));
+  for (const role of /** @type {const} */ (["call", "answer"])) {
+    const picker = view(role);
+    if (role === "answer") picker.add(new Option("Follow the reply", "auto"));
+    for (const [id, film] of Object.entries(song.pictures)) picker.add(new Option(film.title, id));
+    picker.add(new Option("Arpeggio", "arpeggio"));
+    picker.add(new Option("Pitch curve", "curve"));
+    picker.value = role === "call" ? "duet" : "auto";
+    picker.onchange = () => {
+      previous = "";
+      paint();
+    };
+    for (const [dir, delta] of /** @type {const} */ ([
+      ["back", -1],
+      ["next", 1],
+    ])) {
+      el(role + "-" + dir).onclick = () => {
+        picker.selectedIndex = (picker.selectedIndex + delta + picker.length) % picker.length;
+        picker.dispatchEvent(new Event("change"));
+      };
+    }
+  }
+  el("apply-motif").onclick = () => {
+    const study = song.pictures[view("call").value];
+    if (study && setCall(study.steps))
+      status("Loaded the rhythm of " + study.title + " · " + study.take + ". Your chords set the pitches.");
+  };
+
+  // A validated musical choice selects a local camera. The provider supplies no markup.
+  /** @param {Frame} frame */
+  function responseView(frame) {
+    if (frame.reply === "Ripple") return "arpeggio";
+    if (frame.reply === "Space") return "space";
+    if (frame.groove === "House") return "breakbeat";
+    if (frame.palette === "Afterglow") return "echo";
+    if (frame.palette === "Velvet") return "chords";
+    return "beat";
+  }
+
+  /** @param {"call"|"answer"} role @param {Frame} frame */
+  function drawArt(role, frame) {
+    const selected = view(role).value;
+    const id = selected === "auto" ? responseView(frame) : selected;
+    const film = song.pictures[id];
+    if (role === "answer") {
+      el("follow").textContent =
+        selected === "auto" ? frame.reply + " · " + (film?.title ?? "Arpeggio") : "Using your selected view";
+    } else {
+      const button = /** @type {HTMLButtonElement} */ (el("apply-motif"));
+      button.disabled = !film;
+      button.textContent = film ? "Use this rhythm" : "Choose a film for its rhythm";
+    }
+    if (id === "curve") {
+      drawCurve(role, frame);
+      return;
+    }
+    el(role + "-art").innerHTML = pilotArt(id, frame.notes, frame.slot, frame.playing, frame.bar);
   }
 
   let previous = "";

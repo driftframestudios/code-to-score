@@ -106,3 +106,6 @@ Cover every [studio room](../score/home.py) and both home decks. The five record
 4. **Keep both cameras usable.** On desktop, pair the highlighted Python line and result with the instrument. In portrait, recompose the artwork. Keep the two reels side by side, the pairing board aligned and the drum pads in a square. Keep the current note, pitch change, Preview and Back together. Move arrangement and destination below the stage on small screens. Provide keyboard stepping, a text list and still states for reduced motion.
 
 In a 360 × 760 browser rehearsal, the selected pad through Preview already occupied about 760 CSS pixels. Try the same change at 320 and 360 pixels and across the 800/801 layout change. Switch camera during a loop. Check that the same note stays selected, the scheduled sound continues once and focus returns to the changed pitch. A single replay can cover all three.
+## Play the film views
+
+[Free Play](../score/freeplay.md) redraws the films from the current call and answer. The Python projection reads the local tape studies. In the browser each drawing receives eight notes or rests and the transport position. The model returns a musical choice, and a local function selects a drawing for that choice. A visitor can override the camera without rescheduling the music. The table above describes further editing ideas for each original lesson.
