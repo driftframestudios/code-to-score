@@ -1,0 +1,254 @@
+.heading {
+  color: var(--paper);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 4px 14px;
+}
+h1 {
+  font-size: clamp(38px, 5vw, 70px);
+  line-height: 1;
+}
+.heading span,
+#source,
+#bar,
+.scope b,
+#knobs span {
+  font: 700 15px var(--mono);
+}
+.desk {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr;
+  gap: 16px;
+}
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.line,
+label,
+#markers,
+#pads,
+#parts,
+.pair {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.line,
+label {
+  justify-content: space-between;
+  font-weight: 700;
+}
+.line label {
+  flex: 1;
+  max-width: 300px;
+}
+select {
+  min-height: 44px;
+  padding: 6px 26px 6px 12px;
+  max-width: 100%;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--paper);
+}
+#source {
+  color: var(--mint);
+}
+.scope {
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  background: linear-gradient(130deg, #3e347c, #1b2449 65%);
+  padding: 14px;
+}
+.scope::before {
+  content: "";
+  inset: 0;
+  position: absolute;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(6.25% - 1px),
+    #fff2 calc(6.25% - 1px) 6.25%
+  );
+}
+.scope h2 {
+  display: inline;
+  position: relative;
+}
+.scope b {
+  position: absolute;
+  top: 18%;
+  left: 14px;
+  background: var(--mint);
+  color: var(--ink);
+  padding: 3px 7px;
+}
+.scope b:last-child {
+  top: 58%;
+  background: var(--coral);
+}
+#bar {
+  float: right;
+  margin-top: 6px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: clamp(190px, 19vw, 274px);
+}
+input[type="range"] {
+  min-height: 44px;
+  min-width: 0;
+  margin: 0;
+}
+.position input {
+  accent-color: var(--mint);
+  flex: 1;
+}
+#markers button {
+  background: var(--paper);
+  color: var(--ink);
+  padding-inline: 12px;
+}
+#parts button {
+  background: transparent;
+  border: 2px solid #8794c4;
+  flex: 1 1 84px;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+#parts [aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--ink);
+  border-color: var(--mint);
+}
+#parts [aria-pressed="true"]::before,
+.pair [aria-pressed="true"]::before {
+  content: "✓ ";
+}
+#parts [aria-pressed="false"] {
+  text-decoration: line-through;
+}
+.patch {
+  gap: 12px;
+}
+#pads {
+  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+#pads button {
+  background: var(--lilac);
+  color: var(--ink);
+  padding-inline: 0;
+  min-height: 78px;
+  min-width: 0;
+  box-shadow: 0 5px var(--ink);
+}
+#pads button:nth-child(4n + 1) {
+  background: var(--gold);
+}
+#pads button:nth-child(even) {
+  background: var(--mint);
+}
+#pads button:only-child {
+  grid-column: 1/-1;
+}
+#pads button:active {
+  transform: translateY(4px);
+  background: var(--coral);
+  box-shadow: 0 1px var(--ink);
+}
+#knobs label {
+  display: grid;
+  grid-template-columns: 6.5em 1fr 3em;
+  gap: 6px;
+}
+#knobs span {
+  text-align: right;
+}
+.pair button {
+  flex: 1;
+}
+.pair [aria-pressed="true"] {
+  background: var(--coral);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+meter {
+  width: 100%;
+  height: 15px;
+}
+#status {
+  min-height: 3em;
+}
+details {
+  color: var(--paper);
+  margin: 16px auto;
+}
+details p {
+  max-width: 72ch;
+}
+pre {
+  margin-block: 10px;
+  color: var(--mint);
+  white-space: pre-wrap;
+}
+@media (max-width: 980px) {
+  .desk {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 530px) {
+  .bar {
+    gap: 6px;
+  }
+  .brand {
+    font-size: 15px;
+    white-space: normal;
+    line-height: 1.05;
+  }
+  #clock {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  #pads {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #pads button {
+    min-height: 50px;
+  }
+  .scope h2 {
+    font-size: 20px;
+  }
+  #bar {
+    font-size: 13px;
+  }
+  .line label {
+    max-width: none;
+    flex-basis: 100%;
+  }
+}
+#home {
+  font-size: 20px;
+  padding-inline: 9px;
+  box-shadow: inset 0 0 0 2px #8494bd;
+}
+@media (max-width: 420px) {
+  #parts button {
+    flex-basis: 30%;
+  }
+}
+@media (max-width: 355px) {
+  #parts button {
+    flex-basis: 45%;
+  }
+  #clock {
+    font-size: 11px;
+  }
+}

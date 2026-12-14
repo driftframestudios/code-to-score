@@ -31,6 +31,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Area | What you can do | Where to start |
 | --- | --- | --- |
 | Play the decision | Compare retrieval, prompt budgets, deadlines, worker costs and tool permissions. Pin a take to return to it in this tab. | [Listening guide](planning/learning.md) · [AI systems service blueprint](planning/ai-systems-service-blueprint.html) |
+| Afterglow | Play all three Super Reel edits, isolate a voice and fade in wobble, shoegaze or glitch. | [Score and sound palette](score/afterglow.md) |
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
 | Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
 | Motif and order | Audition a melody as a queue or a stack. Follow each note out of the deque. | [Lists and cubes](score/selector.md) · [Python and Java](docs/deques.md) |

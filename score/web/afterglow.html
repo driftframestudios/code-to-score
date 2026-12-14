@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterglow · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <div class="brand"><i aria-hidden="true"></i>Code to Score</div>
+    <button class="primary" id="play">▶ Play</button>
+    <button id="home" aria-label="Return to start" title="Return to start">↤</button>
+    <output id="clock" aria-live="off">0:00 / 1:52</output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="heading">
+    <h1>Afterglow</h1>
+    <span>Super Reel · F♯ major · 120 BPM · 4/4</span>
+  </div>
+  <div class="desk">
+    <section class="ink">
+      <div class="line">
+        <label>Edition <select id="edition"></select></label>
+        <strong id="source"></strong>
+      </div>
+      <div class="scope">
+        <h2 id="section"></h2>
+        <span id="bar"></span>
+        <canvas id="waves" width="1160" height="360" role="img" aria-label="Original and shaped left-channel waveforms. The line follows playback."></canvas>
+        <b>Original</b><b>Shaped</b>
+      </div>
+      <label class="position">Jump to a bar <input type="range" min="1" value="1" id="seek"></label>
+      <div id="markers" aria-label="Jump to a cue" role="group"></div>
+      <h2>Parts</h2>
+      <p>Turn a part off to hear the rest of the arrangement.</p>
+      <div id="parts" role="group" aria-label="Included parts"></div>
+    </section>
+    <section class="patch">
+      <h2>Play along</h2>
+      <label>Instrument <select id="voice"></select></label>
+      <div id="pads" role="group" aria-label="Play a note"></div>
+      <h2>Shape the sound</h2>
+      <p>Adjust the second waveform. Fade between takes while the score plays or try either sound on the pads.</p>
+      <div id="knobs"></div>
+      <label>Fade length <select id="length">
+        <option value="1">1 bar</option><option selected value="2">2 bars</option>
+        <option value="4">4 bars</option><option value="8">8 bars</option>
+      </select></label>
+      <div class="pair"><button id="dry">Original</button><button id="wet">Shaped</button></div>
+      <meter id="blend" min="0" max="1" value="0" aria-label="Shaped signal in the mix"></meter>
+      <p id="status" role="status">Choose a passage or play a note.</p>
+    </section>
+  </div>
+  <details>
+    <summary>Where does the drum hit land?</summary>
+    <p>Social cuts straight from second 12 to second 36 of the master. Python keeps the notes on their original clock. The kick at 44 seconds lands 20 seconds into Social.</p>
+    <pre>bars("Social")[10] * 2   # 44
+bars("Master")[10] * 2   # 20</pre>
+    <p>The source clock stays with the music when you change editions. A passage missing from the new edit takes you to its opening.</p>
+  </details>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
