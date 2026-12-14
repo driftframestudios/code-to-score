@@ -277,5 +277,28 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) leave();
   });
+  registerTake(async () => {
+    const take = pass.takes[choice - 1];
+    const seconds = duration();
+    const notes = take?.played ?? pass.original;
+    const label = names[choice] + (seconds === 2 ? " · bar 9" : " · bars 9–10");
+    const origin = take ? pass.route + " · source bar " + take.chosen : "Written part";
+    const wave = await takeWav(data.performances[pass.clips[choice]]);
+    const rate = wave.sampleRate;
+    return [
+      {
+        label,
+        settings: origin + " · 120 BPM · glass plucks on " + slots(notes) + " over the band",
+        rate,
+        left: wave.getChannelData(0).slice(0, rate * seconds),
+        right: wave.getChannelData(1).slice(0, rate * seconds),
+        attacks: Array.from({ length: seconds / 2 }, (_, i) =>
+          notes.map((n) => rate * (i * 2 + n / 4)),
+        ).flat(),
+        palette: "Glass",
+        guides: [{ label: "Selected plucks", steps: notes }],
+      },
+    ];
+  }, stop);
   draw();
 })();

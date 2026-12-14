@@ -75,12 +75,12 @@
       .querySelectorAll(".active")
       .forEach((n) => n.classList.remove("active"));
   }
-  /** @param {AudioContext} ctx @param {string} key */
-  function sample(ctx, key) {
+  /** @param {string} key */
+  function sample(key) {
     const found = samples.get(key);
     if (found) return found;
     const raw = atob(book.bank[key]);
-    const data = ctx.createBuffer(1, raw.length / 2, book.rate);
+    const data = new AudioBuffer({ numberOfChannels: 1, length: raw.length / 2, sampleRate: book.rate });
     const wave = data.getChannelData(0);
     for (let i = 0; i < wave.length; i++) {
       const x = raw.charCodeAt(i * 2) + 256 * raw.charCodeAt(i * 2 + 1);
@@ -88,6 +88,35 @@
     }
     samples.set(key, data);
     return data;
+  }
+  // Use the same voice selection, envelopes and send for the stage and the stereo print.
+  /** @param {Project} project @param {number} count */
+  function phrase(project, count) {
+    const { patch } = project;
+    const step = 30 / project.clock.tempo;
+    return book.pitches.flatMap((note, i) => {
+      const key = (i < 4 ? patch.lead : patch.answer) + "-" + note;
+      return (patch.delay_ms ? [0, patch.delay_ms] : [0]).map((delay) => ({
+        key,
+        delay,
+        time: i * step + delay / 1000,
+        level: (delay ? 0.036 : 0.15) / Math.sqrt(count),
+        attack: patch.attack.attack_ms / 1000,
+      }));
+    });
+  }
+  /** @param {BaseAudioContext} ctx @param {number} start @param {ReturnType<typeof phrase>[number]} hit */
+  function strike(ctx, start, hit) {
+    const at = start + hit.time;
+    const source = ctx.createBufferSource(),
+      gain = ctx.createGain();
+    source.buffer = sample(hit.key);
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(hit.level, at + hit.attack);
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    source.start(at);
+    return { source, gain };
   }
   /** @param {Project[]} targets */
   async function play(targets) {
@@ -110,32 +139,17 @@
       const start = ctx.currentTime + 0.045;
       /** @param {Project} project @param {number} start */
       function queue(project, start) {
-        const notes = [];
-        const { patch } = project;
         const step = 30 / project.clock.tempo;
-        for (const [i, note] of book.pitches.entries()) {
-          const key = (i < 4 ? patch.lead : patch.answer) + "-" + note;
-          const sound = sample(ctx, key);
-          for (const delay of patch.delay_ms ? [0, patch.delay_ms] : [0]) {
-            const at = start + i * step + delay / 1000;
-            const source = ctx.createBufferSource(),
-              gain = ctx.createGain();
-            source.buffer = sound;
-            const level = (delay ? 0.036 : 0.15) / Math.sqrt(targets.length);
-            gain.gain.setValueAtTime(0, at);
-            gain.gain.linearRampToValueAtTime(level, at + patch.attack.attack_ms / 1000);
-            source.connect(gain);
-            gain.connect(ctx.destination);
-            sources.add(source);
-            notes.push(source);
-            source.onended = () => {
-              source.disconnect();
-              gain.disconnect();
-              if (sources.delete(source) && !sources.size && ticket === run) stop();
-            };
-            source.start(at);
-          }
-        }
+        const notes = phrase(project, targets.length).map((hit) => {
+          const { source, gain } = strike(ctx, start, hit);
+          sources.add(source);
+          source.onended = () => {
+            source.disconnect();
+            gain.disconnect();
+            if (sources.delete(source) && !sources.size && ticket === run) stop();
+          };
+          return source;
+        });
         return { start, step, notes, end: start + book.pitches.length * step };
       }
       // Each studio owns its return time. Sample the next patch once, just
@@ -311,5 +325,41 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
   });
+  /** @param {Project[]} projects */
+  async function renderStudios(projects) {
+    const rate = book.rate;
+    const hits = projects.flatMap((p) => phrase(p, projects.length));
+    const settings = projects
+      .map(
+        ({ patch, clock }) =>
+          patch.lead +
+          " → " +
+          patch.answer +
+          " · " +
+          clock.tempo +
+          " BPM · " +
+          patch.attack.attack_ms +
+          " ms attack · " +
+          patch.delay_ms +
+          " ms echo",
+      )
+      .join(" / ");
+    const end = Math.max(...hits.map((h) => Math.round(h.time * rate) + sample(h.key).length));
+    const ctx = new OfflineAudioContext(2, end, rate);
+    for (const hit of hits) strike(ctx, 0, hit);
+    const wave = await ctx.startRendering();
+    return {
+      label: "Studio " + projects.map((p) => (p === a ? "A" : "B")).join(" + "),
+      settings: "F♯maj7 · one pass · " + settings,
+      rate,
+      left: wave.getChannelData(0),
+      right: wave.getChannelData(1),
+      attacks: hits
+        .filter((h) => !h.delay)
+        .map((h) => Math.round(h.time * rate))
+        .sort((a, b) => a - b),
+    };
+  }
+  registerTake(() => Promise.all([renderStudios([a]), renderStudios([b]), renderStudios([a, b])]), stop);
   refresh("Preset");
 })();

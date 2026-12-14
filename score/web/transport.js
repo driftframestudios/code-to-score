@@ -37,13 +37,17 @@ function sampler(song, events) {
   const sample = samplesFor(song);
   // Each attack and all its echoes end within the following bar. Carry the
   // preceding take's tails, even when the new bar uses a different rhythm.
-  /** @param {Take} previous @param {Take} current */
-  return function mix(previous, current) {
+  /** @param {Take} previous @param {Take} current
+   * @param {number[]} [attacks] @param {number} [base] */
+  return function mix(previous, current, attacks, base = 0) {
     const size = barFrames(song, current.bar);
     const left = new Float32Array(size);
     const right = new Float32Array(size);
     /** @param {number} at @param {string} key @param {number} l @param {number} r @param {number} [rise] */
     function add(at, key, l, r, rise = 0) {
+      // A delayed tap can start here even if the note came from the previous bar.
+      // A ringing tail that started earlier is not another attack.
+      if (attacks && at >= 0 && at < size && (l || r)) attacks.push(base + at);
       const wave = sample(key);
       const end = Math.min(wave.length, size - at);
       for (let i = Math.max(0, -at); i < end; i++) {
@@ -99,6 +103,38 @@ function barFrames(song, bar) {
   return edges[edges.length - 1];
 }
 
+// Read on demand. A queued change is the musician’s selected version.
+/** @param {()=>StudioPart} read @param {()=>void} pause
+ * @param {()=>{label:string,steps:number[]}[]} [guides] */
+function offerPhrase(read, pause, guides) {
+  registerTake(() => {
+    const part = read();
+    if (!part.attacks.length || (!part.left.some(Boolean) && !part.right.some(Boolean)))
+      throw Error("This passage is silent. Add a note or include the backing, then try again.");
+    part.attacks.sort((a, b) => a - b);
+    // Reply prompts describe a rhythm. They never quantize the stereo print.
+    const prompts = guides?.().filter((guide) => guide.steps.length);
+    if (prompts?.length) part.guides = prompts;
+    return [part];
+  }, pause);
+}
+
+/** @param {Score} song @param {Pattern} patch @param {boolean} [solo] */
+function patternGuides(song, patch, solo = false) {
+  return [
+    { label: "Guitar", steps: solo ? [] : patch.guitar.filter((i) => voices(song, patch, i).includes("guitar")) },
+    { label: "Plucks", steps: patch.plucks.filter((i) => voices(song, patch, i).includes("pluck")) },
+  ];
+}
+
+/** @param {string} label @param {unknown[]} line */
+function barGuides(label, line) {
+  return [0, 1].map((bar) => ({
+    label: label + " · bar " + (bar + 1),
+    steps: line.slice(8 * bar, 8 * bar + 8).flatMap((note, i) => note ? [i] : []),
+  }));
+}
+
 const PASS_COMPLETE = "Pass complete.";
 
 /** @param {Score} song
@@ -111,6 +147,29 @@ const PASS_COMPLETE = "Pass complete.";
  */
 function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda) {
   const mix = sampler(song, events);
+  // Print the selected edits, even while an old downbeat is locked for playback.
+  // Keep the same release tails, stereo mix and integer bar boundaries as prepare().
+  /** @param {string} label @param {string} settings @param {number} [first]
+   * @param {number} [count] @returns {StudioPart} */
+  function phrase(label, settings, first = 0, count = song.bars.length) {
+    let length = 0;
+    for (let i = first; i < first + count; i++) length += barFrames(song, i);
+    if (length > song.rate * 30) throw Error("Choose a passage of 30 seconds or less.");
+    const left = new Float32Array(length), right = new Float32Array(length);
+    /** @type {number[]} */
+    const attacks = [];
+    let previous = snapshot(adjacent(first, -1));
+    let base = 0;
+    for (let i = first; i < first + count; i++) {
+      const take = snapshot(i);
+      const bar = mix(previous, take, attacks, base);
+      left.set(bar.left, base);
+      right.set(bar.right, base);
+      base += bar.left.length;
+      previous = take;
+    }
+    return { label, settings, rate: song.rate, left, right, attacks };
+  }
   const guard = 0.09;
   const repeat = /** @type {HTMLInputElement|null} */ (document.getElementById("repeat-pass"));
   // A normal pass ends when the next bar wraps to the start of its section.
@@ -150,10 +209,11 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
 
   /** @param {AudioContext} ctx @param {Take} previous @param {Take} take */
   function prepare(ctx, previous, take) {
-    const { left, right } = mix(previous, take);
-    const audio = ctx.createBuffer(2, left.length, song.rate);
-    audio.copyToChannel(left, 0);
-    audio.copyToChannel(right, 1);
+    // A transferred phrase already includes its mix, releases and instrument settings.
+    const { left, right } = take.original ?? mix(previous, take);
+    const audio = ctx.createBuffer(2, left.length, take.original?.rate ?? song.rate);
+    audio.getChannelData(0).set(left);
+    audio.getChannelData(1).set(right);
     return { take, audio };
   }
 
@@ -176,7 +236,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
         stop(PASS_COMPLETE);
       }
     };
-    if (!queue.length) {
+    if (!queue.length && (!take.original || seek > 0)) {
       gain.gain.setValueAtTime(0, at);
       gain.gain.linearRampToValueAtTime(1, at + 0.012);
     }
@@ -350,5 +410,5 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
   }
   document.addEventListener("visibilitychange", pauseHidden);
   window.addEventListener("pagehide", leave);
-  return { playing, position, route, seek, start, stop, revise, draw, dispose, timeline, audio };
+  return { playing, position, route, seek, start, stop, revise, draw, dispose, timeline, audio, phrase };
 }

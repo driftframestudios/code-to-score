@@ -157,3 +157,35 @@ document.addEventListener("visibilitychange", () => {
 player.src = "data:audio/wav;base64," + audio;
 show(0);
 window.addEventListener("pagehide", () => player.pause());
+
+registerTake(
+  async () => {
+    const selected = events[current];
+    const scene = scenes[selected.action];
+    const wave = await takeWav(audio);
+    /** @param {{sample:number}[]} line @param {string} label */
+    const excerpt = (line, label) => {
+      const start = line[0].sample;
+      const end = line[line.length - 1].sample + samples;
+      return {
+        label,
+        settings: scene.title + " · 120 BPM · " + scene.notes.join(" ") + " · melody over the band",
+        rate,
+        left: wave.getChannelData(0).slice(start, end),
+        right: wave.getChannelData(1).slice(start, end),
+        attacks: line.map((note) => note.sample - start),
+      };
+    };
+    return [
+      excerpt(
+        events.filter((note) => note.bar === selected.bar),
+        "Bar " + selected.bar,
+      ),
+      excerpt(
+        events.filter((note) => note.action === selected.action),
+        scene.title,
+      ),
+    ];
+  },
+  () => player.pause(),
+);

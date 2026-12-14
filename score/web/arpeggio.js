@@ -197,4 +197,13 @@
     edit(true);
   };
   edit(true);
+
+  offerPhrase(() => deck.phrase(
+    "Turnaround",
+    (draft.held ? "Held chords" : `${value("order")} · ${draft.steps} steps per bar · ${value("length")} ms`) +
+      " · " + value("voice") + (draft.solo ? " · solo" : " · full mix"),
+  ), deck.stop, () => draft.hits.map((hits, bar) => ({
+    label: "Bar " + (bar + 1) + (draft.held ? " · chord" : " · arpeggio"),
+    steps: [...new Set(hits.map(([at]) => Math.floor(4 * at / song.rate)))],
+  })));
 })();

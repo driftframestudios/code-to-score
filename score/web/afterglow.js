@@ -49,6 +49,7 @@
     return wave;
   }
 
+  const masterLevel = 0.65;
   const firstEdition = "Encore";
   let order = reel.edits[firstEdition];
   // Offsets below zero carry ringing notes from the original previous bar,
@@ -163,7 +164,7 @@
         master = ctx.createGain();
       dry.gain.value = 1 - ramp.to;
       wet.gain.value = ramp.to;
-      master.gain.value = 0.65;
+      master.gain.value = masterLevel;
       dry.connect(master);
       wet.connect(master);
       master.connect(ctx.destination);
@@ -520,6 +521,64 @@
       void graph?.ctx.close();
     }
   });
+  // The score writes its stereo doubles and delay taps as extra cues. Match only
+  // the offsets of the same recorded sample, including notes spanning a splice.
+  /** @type {Record<string,number[]>} */
+  const returns = { Guitar: [15, 155], Pluck: [188, 190, 270, 320], Kit: [25] };
+  /** @param {Entry[]} hits */
+  function onsets(hits) {
+    const starts = new Set(hits.map(([offset, key]) => key + ":" + offset));
+    return hits
+      .filter(
+        ([offset, key, , , part]) =>
+          offset >= 0 &&
+          parts.has(part) &&
+          !returns[part]?.some((ms) =>
+            starts.has(key + ":" + (offset - Math.round((ms * reel.rate) / 1000))),
+          ),
+      )
+      .map(([offset]) => offset);
+  }
+  registerTake(() => {
+    const start = Math.floor(at() / 2);
+    const length = Math.min(4, order.length - start);
+    const left = new Float32Array(size * length),
+      right = new Float32Array(left.length);
+    const wet = blend(),
+      attacks = [];
+    for (let b = 0; b < length; b++) {
+      const pair = passage(start + b);
+      for (const [i, line] of [left, right].entries()) {
+        for (let j = 0; j < size; j++)
+          line[b * size + j] = masterLevel * ((1 - wet) * pair.dry[i][j] + wet * pair.wet[i][j]);
+      }
+      for (const frame of onsets(reel.bars[order[start + b]].hits)) attacks.push(frame + b * size);
+    }
+    if (!attacks.length) throw Error("Choose a passage with notes or turn on another part.");
+    const settings = [
+      [...parts].join(", "),
+      Math.round(100 * wet) + "% shaped",
+      ...["wobble", "haze", "glitch"].map((id) => id + " " + input(id).value + "%"),
+    ].join(" · ");
+    attacks.sort((a, b) => a - b);
+    const label = select("edition").value + " · bar " + (start + 1);
+    const take = { label, settings, left, right, rate: reel.rate, attacks, palette: "Afterglow" };
+    if (length === 1) return [take];
+    const phrase = {
+      ...take,
+      label: select("edition").value + " · bars " + (start + 1) + "–" + (start + length),
+    };
+    if (attacks[0] >= size) return [phrase];
+    return [
+      {
+        ...take,
+        left: left.slice(0, size),
+        right: right.slice(0, size),
+        attacks: attacks.filter((frame) => frame < size),
+      },
+      phrase,
+    ];
+  }, hide);
   pads();
   edition();
   fade(0);

@@ -262,4 +262,9 @@
   button("play").onclick = () => (deck.playing() ? deck.stop() : void deck.start());
   explain(plan.route);
   refresh();
+
+  offerPhrase(() => deck.phrase(
+    "Who gets the fill?",
+    [plan.route, plan.section, plan.timing, plan.score, plan.visitor, solo ? "Solo" : "Full mix"].join(" · "),
+  ), deck.stop);
 })();

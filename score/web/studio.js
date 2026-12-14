@@ -479,3 +479,15 @@ function paint() {
   if (deck.playing()) deck.draw(paint);
 }
 update();
+
+offerPhrase(() => {
+  if (incomplete()) throw Error("Finish editing the rhythm or restore the pair first.");
+  const start = 2 * pair;
+  const p = drafts[pair];
+  return deck.phrase(
+    `Window Seat · bars ${start + 1}–${start + 2}`,
+    `${p.branch} · guitar ${literal(p.guitar)} · plucks ${literal(p.plucks)} · ${p.level} dB · ${p.attack} ms attack` +
+      (solo ? " · solo plucks" : "") + (dry ? " · dry" : ""),
+    start, 2,
+  );
+}, deck.stop, () => patternGuides(song, drafts[pair], solo));

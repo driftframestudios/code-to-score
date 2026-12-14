@@ -55,4 +55,9 @@
     };
   }
   paint();
+
+  offerPhrase(() => deck.phrase(
+    "Seven",
+    `${song.meter.join("/")} · ${song.bpm} BPM · ${patch === early ? "Earlier" : "Original"}`,
+  ), deck.stop, () => patternGuides(song, patch).reverse());
 })();

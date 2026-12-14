@@ -368,4 +368,16 @@
   if (keys.includes(linkedFilm)) films.value = linkedFilm;
   else if (book.initialFilm) films.value = book.initialFilm;
   changeFilm();
+
+  offerPhrase(() => {
+    if (!master.paused) throw Error("Pause the reference soundtrack to send the edited study.");
+    const bar = deck.position().bar;
+    const passage = destination ? destination.title + " · bar " + (bar + 1) : "Study loop";
+    const voice = get("palette").hidden ? "Snare" : select("voice").selectedOptions[0].text;
+    return deck.phrase(
+      film.title,
+      [mix.title, choice.label, passage, select("listen").selectedOptions[0].text, voice].join(" · "),
+      bar, 1,
+    );
+  }, () => deck.stop());
 })();

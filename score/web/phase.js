@@ -155,4 +155,18 @@
     build();
   };
   build();
+
+  // The dial pages through long cycles eight bars at a time. Keep the exact
+  // sample phase when a fractional tempo spans multiple returns.
+  offerPhrase(() => {
+    const current = deck.position().bar;
+    const start = current % chart.returnBars;
+    const first = start - (start % 8);
+    const count = Math.min(8, chart.returnBars - first);
+    return deck.phrase(
+      count === 1 ? "Crossing point · bar " + (first + 1) : `Crossing point · bars ${first + 1}–${first + count}`,
+      `${pick("meter").value} · ${pick("tempo").value} BPM · ${pick("grid").value} · group of ${partSize} · ${pick("sound").value}`,
+      current - start + first, count,
+    );
+  }, () => deck.stop());
 })();

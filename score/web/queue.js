@@ -119,3 +119,26 @@ document.addEventListener("visibilitychange", () => {
 track.src = "data:audio/wav;base64," + audio;
 show(0);
 window.addEventListener("pagehide", () => track.pause());
+
+registerTake(
+  async () => {
+    const index = Math.floor(position / length);
+    const wave = await takeWav(audio);
+    const rate = wave.sampleRate;
+    const stride = Math.round(step * rate);
+    const start = index * length * stride;
+    const end = start + length * stride;
+    const take = sequence[index];
+    return [
+      {
+        label: "One space left · " + take.label,
+        settings: "Two bars · 120 BPM · " + take.beats.map((beat) => beat.note || "rest").join(" "),
+        rate,
+        left: wave.getChannelData(0).slice(start, end),
+        right: wave.getChannelData(1).slice(start, end),
+        attacks: take.beats.flatMap((beat, i) => (beat.note ? [i * stride] : [])),
+      },
+    ];
+  },
+  () => track.pause(),
+);

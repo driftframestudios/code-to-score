@@ -15,6 +15,8 @@
   const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const input = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ (el(id));
   const song = /** @type {Score & Library} */ (JSON.parse(el("data").textContent || ""));
+  // The transferred performance has its own duration. The answer keeps its written grid.
+  const replyBars = song.bars.slice();
   const voices = ["pad", "bass", "drums", "call", "answer"];
   const fields = /** @type {(keyof Choices)[]} */ (Object.keys(song.choices));
   const select = (/** @type {keyof Choices} */ id) => /** @type {HTMLSelectElement} */ (el(id));
@@ -84,7 +86,7 @@
           const left = role === "call";
           if (enabled)
             hits.push([
-              song.bars[bar].edges[slot],
+              replyBars[bar].edges[slot],
               plan.palette + "-" + note,
               gain * (left ? 1 : 0.65),
               gain * (left ? 0.65 : 1),
@@ -104,10 +106,16 @@
 
   /** @type {Mix} */
   let mix;
+  // A take has its own clock. Only the reply guide uses the eight-step grid.
+  /** @type {StudioPart | undefined} */
+  let original;
+  const inRoom = params.get("room") === "1" && window.parent !== window;
+  const lead = () => (original ? 1 : 0);
+  const passage = (/** @type {number} */ bar) => Math.max(0, bar - lead());
   const deck = transport(
     song,
-    (bar) => ({ bar, patch: mix, dry: false, solo: false }),
-    (bar, delta) => (bar + delta + 8) % 8,
+    (bar) => ({ bar, patch: mix, dry: false, solo: false, original: bar === 0 ? original : undefined }),
+    (bar, delta) => (bar + delta + song.bars.length) % song.bars.length,
     (playing, message) => {
       el("play").textContent = playing ? "Ⅱ Pause" : "▶ Play";
       if (playing && embedded) parent.postMessage({ kind: "studio-audio" }, "*");
@@ -115,7 +123,7 @@
       paint();
     },
     0,
-    (take) => /** @type {Mix} */ (take.patch).parts[take.bar].hits,
+    (take) => (take.original ? [] : /** @type {Mix} */ (take.patch).parts[passage(take.bar)].hits),
   );
 
   /** @param {"call"|"answer"} role @param {Frame} frame */
@@ -208,22 +216,24 @@
     ["Linked mix", "Linked answer"],
   ]);
   function paint() {
-    const { bar, slot, take } = deck.position();
+    const { bar: position, slot, take } = deck.position();
+    const bar = passage(position);
     const active = /** @type {Mix} */ (take.patch);
     const playing = deck.playing();
-    const key = [bar, slot, playing, active === mix].join("/");
+    const key = [position, slot, playing, active === mix].join("/");
     if (previous !== key) {
       previous = key;
       const part = active.parts[bar];
       el("answer-title").textContent = titles.get(active.author) ?? "Your answer";
-      el("beat").textContent = `${bar + 1} · ${part.chord}`;
-      const frame = { bar, slot, playing, ...active.plan };
+      el("beat").textContent = take.original ? "Original" : `${bar + 1} · ${part.chord}`;
+      el("take-panel").classList.toggle("sounding", Boolean(take.original && playing));
+      const frame = { bar, slot, playing: playing && !take.original, ...active.plan };
       drawArt("call", { ...frame, notes: part.call });
       drawArt("answer", { ...frame, notes: part.answer });
       for (const i of slots) {
-        el("chords").children[i].setAttribute("aria-current", String(i === bar));
+        el("chords").children[i].setAttribute("aria-current", String(!take.original && i === bar));
         for (const row of ["taps", "reply-taps"])
-          el(row).children[i].classList.toggle("playing", playing && slot === i);
+          el(row).children[i].classList.toggle("playing", frame.playing && slot === i);
       }
       el("pending").hidden = active === mix;
     }
@@ -455,7 +465,7 @@
     el("reply-taps").append(response);
     const chord = document.createElement("button");
     chord.onclick = () => {
-      deck.seek(i);
+      deck.seek(i + lead());
       paint();
     };
     el("chords").append(chord);
@@ -515,6 +525,7 @@
     if (name && Array.from(pick.options).some((option) => option.value === name)) pick.value = name;
   }
   function linkMix() {
+    if (inRoom) return;
     const query = new URLSearchParams({
       palette,
       call: call.join(""),
@@ -531,6 +542,80 @@
         location.protocol === "file:" ? "*" : location.origin,
       );
     else studioLink.replace(query);
+  }
+  if (inRoom) {
+    document.body.classList.add("in-room");
+    const channel = new MessageChannel();
+    el("take-panel").hidden = false;
+    el("take-name").textContent = "Opening your mix…";
+    buttonDisabled(true);
+    function buttonDisabled(/** @type {boolean} */ disabled) {
+      /** @type {HTMLButtonElement} */ (el("play")).disabled = disabled;
+    }
+    window.addEventListener("message", (event) => {
+      if (event.source !== parent || (location.protocol !== "file:" && event.origin !== location.origin))
+        return;
+      if (event.data?.kind === "leave-mix") {
+        cancel();
+        pause();
+      }
+    });
+    const target = location.protocol === "file:" ? "*" : location.origin;
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") parent.postMessage({ kind: "return-instrument" }, target);
+    });
+    channel.port1.onmessage = (event) => {
+      channel.port1.close();
+      /** @type {StudioPart|null} */
+      const part = event.data;
+      if (part) {
+        if (
+          !(part.left instanceof Float32Array) ||
+          !(part.right instanceof Float32Array) ||
+          !part.left.length ||
+          part.left.length !== part.right.length ||
+          !Number.isInteger(part.rate) ||
+          part.rate < 8000 ||
+          part.rate > 96000 ||
+          part.left.length > 30 * part.rate ||
+          typeof part.label !== "string" ||
+          typeof part.settings !== "string"
+        ) {
+          el("take-name").textContent = "Reopen the record and choose a complete part.";
+          return;
+        }
+        original = part;
+        const frames = Math.round((part.left.length * song.rate) / part.rate);
+        song.bars.unshift({
+          edges: slots.concat(8).map((i) => Math.round((i * frames) / 8)),
+          name: part.label,
+          bed: [],
+          drums: [],
+          guitar: [],
+          plucks: [],
+        });
+        el("take-name").textContent = part.label;
+        el("take-settings").textContent =
+          part.settings + " · " + (part.left.length / part.rate).toFixed(2) + " s";
+        el("take-help").textContent =
+          "Your original plays first. Use the pads to guide the eight-bar reply. Changing the guide keeps the original intact.";
+        el("take-replay").hidden = false;
+        el("take-replay").onclick = () => {
+          deck.seek(0);
+          if (!deck.playing()) void toggle();
+        };
+        el("call-name").textContent = "Reply guide";
+        el("call-hear").textContent = "Double guide";
+        input("call").checked = false;
+        update("Rules", "Press Play to hear your part and the reply.");
+      } else {
+        el("take-name").textContent = "Rhythm only";
+        el("take-help").textContent = "The pads carry your rhythm. Choose a new sound below.";
+        update("Rules", "Press Play to hear your rhythm and the reply.");
+      }
+      buttonDisabled(false);
+    };
+    parent.postMessage({ kind: "mix-ready" }, target, [channel.port2]);
   }
   const selected = shared || fields.some((id) => seed.has(id));
   update(

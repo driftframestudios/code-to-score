@@ -20,6 +20,11 @@
     <p>Tap the steps. Hear a reply in the gaps.</p>
     <a id="setup" href="developer.html#local-ai" target="_top">Set up local AI</a>
   </div>
+  <section id="take-panel" hidden>
+    <h2 id="take-name"></h2><span id="take-settings"></span>
+    <p id="take-help"></p>
+    <button type="button" id="take-replay" hidden>Play from original</button>
+  </section>
   <section class="console" aria-label="Arrange the loop">
     <div class="strip">
       <b id="sound">Lead sound</b>
@@ -43,7 +48,7 @@
   </section>
   <div class="pair">
     <section id="call-panel">
-      <h2>Your call <label><input id="call" type="checkbox" checked> Hear call</label></h2>
+      <h2><span id="call-name">Your call</span> <label><input id="call" type="checkbox" checked> <span id="call-hear">Hear call</span></label></h2>
       <div id="call-art" class="art" aria-hidden="true"></div>
       <div id="taps" class="steps" role="group" aria-label="Your eight steps"></div>
       <div class="view-picker">

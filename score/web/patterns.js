@@ -1,5 +1,5 @@
 (() => {
-  /** @typedef {Patch & {bars: Hit[][], name:string}} Arrangement */
+  /** @typedef {Patch & {bars: Hit[][], name:string, played:Passage}} Arrangement */
   /** @param {string} id */
   function get(id) {
     return /** @type {HTMLElement} */ (document.getElementById(id));
@@ -172,6 +172,7 @@
     }
     return {
       bars,
+      played: row,
       name: (draft.option || "Guitar") + " · r" + revision,
       guitar: [],
       plucks: [],
@@ -535,6 +536,14 @@
   });
   refresh(false);
   saved();
+
+  offerPhrase(() => deck.phrase(
+    "Pattern studio",
+    [draft.motif, draft.op, patch.name, solo ? "Solo" : "Full mix"].filter(Boolean).join(" · "),
+  ), deck.stop, () => [
+    ...barGuides("Guitar", patch.played.call),
+    ...barGuides("Answer", patch.played.answer),
+  ]);
 })();
 
 /** Pass a snapshot to a musician's own interpreter. Only the answer's pitches can return.

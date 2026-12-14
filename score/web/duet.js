@@ -514,8 +514,13 @@
     withdraw();
     accept({ ...piece, snap: snap.checked });
   };
+  const shortcut = document.querySelector(".quick-record > button");
   function refresh() {
     const taking = !!recording;
+    if (shortcut instanceof HTMLButtonElement) {
+      shortcut.disabled = taking;
+      shortcut.title = taking ? "Finish recording before opening Free Play" : "Make music";
+    }
     const source = recording ?? piece.call;
     const busy = replyLock.checked || !!request || !!draft || taking || occupied();
     for (const key of ["ask", "echo"]) button(key).disabled = busy;
@@ -624,4 +629,15 @@
     refresh();
   });
   refresh();
+
+  offerPhrase(() => {
+    if (recording) throw Error("Choose Finish take or Cancel take before sending the duet.");
+    if (request) throw Error("Wait for the answer or choose Cancel request before sending the duet.");
+    if (draft) throw Error("Choose Keep answer or Discard before sending the duet.");
+    return player.phrase(
+      "Trade phrases · bars 1–4",
+      [piece.key, piece.source || "Your take", piece.snap ? "Aligned eighths" : "Played timing",
+        piece.reply.some(Boolean) ? "Call and answer" : "Call and band"].join(" · "),
+    );
+  }, player.stop, () => barGuides("Your call", piece.call));
 })();
