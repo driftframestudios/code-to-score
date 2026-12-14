@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where did the plucks go? · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <div class="brand"><i aria-hidden="true"></i>Code to Score</div>
+    <button id="play" class="primary">▶ Play</button>
+    <output id="clock" aria-live="off">Bar 9</output>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="intro">
+    <h1>Where did the plucks go?</h1>
+    <p>Window Seat · Bars 9–10</p>
+  </div>
+  <div class="takes" role="group" aria-label="Compare takes from bar 9">
+    <button id="original">Original<span>Glass reply</span></button>
+    <button id="fixed">A · Recorded offer<span id="a"></span></button>
+    <button id="edit">B · Your variation<span id="b"></span></button>
+  </div>
+  <div class="desk">
+    <section class="ink">
+      <h2>Python <span id="condition"></span></h2>
+      <pre id="code"></pre>
+      <div class="choose">
+        <label>Source for B<select id="source"></select></label>
+        <label>Condition for B<select id="branch"><option value="if">Second if</option><option value="elif" selected>Use elif</option></select></label>
+      </div>
+      <p>Changing either setting selects B. Compare A and B from the same downbeat. Both use the original chords.</p>
+    </section>
+    <section>
+      <h2 id="take"></h2>
+      <p id="trace"></p>
+      <div class="steps" id="steps" aria-hidden="true"></div>
+      <div id="result" role="status"></div>
+    </section>
+  </div>
+  <div class="actions"><button id="solo" aria-pressed="false">Isolate plucks</button><button id="restore">Restore original</button>
+    <p id="status" role="status">The offer uses a recorded source choice. Python prepared each variation offline.</p>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
