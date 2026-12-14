@@ -4,7 +4,7 @@ Open a complete song, play a section and change a part. A musician can reach the
 
 [Play an engineering decision](learning.md) · [Run the local reply](local-reply.md) · [Inspect the service blueprint](ai-systems-service-blueprint.html) · [Check the engineering evidence](engineering-evidence.md) · [Compare inference and retrieval choices](inference-and-music.md)
 
-[See the instrument studies](studio.md) · [Explore the pattern catalog](patterns.md) · [Follow the studio issues](https://github.com/driftframestudios/code-to-score/issues/17)
+[Compare all 23 film visuals](visual-instruments.md) · [See the instrument studies](studio.md) · [Explore the pattern catalog](patterns.md) · [Follow the studio issues](https://github.com/driftframestudios/code-to-score/issues/17)
 
 ![Window Seat with two selected bars, a Python operation and controls for auditioning the answer](studio.svg)
 
