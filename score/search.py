@@ -85,7 +85,7 @@ ROUTES = {"text": _words, "notes": _notes, "id": _direct}
 
 
 def search(
-    lib: Library, project: str, query: str, mode="text", limit=MAX_HITS
+    lib: Library, project: str, query: str, mode="text", limit=MAX_HITS, *, include=None
 ) -> tuple[Hit, ...]:
     """Scope the corpus before measuring relevance, including BM25 statistics."""
     if type(limit) is not int or not 1 <= limit <= MAX_HITS:
@@ -94,7 +94,10 @@ def search(
         raise ValueError("Choose text, notes or id.")
     if not isinstance(query, str) or len(query) > 120 or not query.strip():
         raise ValueError("Supply a search up to 120 characters long.")
-    matches = ROUTES[mode](lib.eligible(project), query.strip())
+    eligible = lib.eligible(project)
+    if include is not None:
+        eligible = tuple(phrase for phrase in eligible if include(phrase))
+    matches = ROUTES[mode](eligible, query.strip())
     return tuple(
         Hit(phrase.id, phrase.digest, reason, rank, start, stop)
         for rank, (phrase, reason, start, stop) in enumerate(islice(matches, limit), 1)
