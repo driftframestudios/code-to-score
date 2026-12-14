@@ -1,6 +1,6 @@
 # Arrange a figure over a steady beat
 
-**Request** — Keep the kick and chords. Move the fourth pluck up to the next chord tone. Give me both versions.
+**Request** — Keep the kick and chords. Move the fourth pluck up to the same pitch as the fifth. Give me both versions.
 
 ## Find the right clock
 
@@ -41,6 +41,6 @@ uv run --locked python -m score.compose scores/night-train.json --trace
 uv run --locked python -m score.compose scores/night-train.json -o rehearsals/train.wav
 ```
 
-Repeat with the new score and a different output name. Compare the first delayed attack that the gate would cut and a neighboring unedited bar. [Audition the palette](../.agents/skills/audition-a-palette/SKILL.md) after the event comparison.
+Repeat with the new score and a different output name. The new trace adds a glass note at step 28, seven seconds in. Listen for MIDI 73 there and compare the previous bar against the original. [Audition the palette](../.agents/skills/audition-a-palette/SKILL.md) after the event comparison.
 
 [Other rehearsals](README.md)
