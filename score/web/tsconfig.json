@@ -7,5 +7,5 @@
     "target": "ES2023",
     "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "files": ["types.d.ts", "transport.js", "families.js", "routing.js", "patchbay.js", "afterglow.js", "home.js", "studio.js", "seven.js", "rack.js", "note.js", "patterns.js", "selector.js", "soundscapes.js", "sketch.js", "duet.js", "decisions.js"]
+  "files": ["types.d.ts", "transport.js", "tapes.js", "families.js", "routing.js", "patchbay.js", "afterglow.js", "home.js", "studio.js", "seven.js", "rack.js", "note.js", "patterns.js", "selector.js", "soundscapes.js", "sketch.js", "duet.js", "decisions.js"]
 }
