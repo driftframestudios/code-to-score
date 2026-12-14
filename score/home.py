@@ -1,0 +1,90 @@
+"""Build an offline starting page and its players in rehearsals/."""
+
+import json
+import subprocess
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+from . import duet, workers
+from .arrangement import render, samples
+from .band import instruments
+from .export import encode, page, publish, wav
+from .session_store import ORIGINAL
+from .suggestion import Request, matches, propose
+
+ROOMS = {
+    "duet": ("Trade phrases", "Record on five pads and play a harmony."),
+    "decisions": ("Follow a choice", "Hear which notes an elif skips."),
+    "patterns": ("Pattern studio", "Build a loop or reshape it in Python."),
+    "soundscapes": ("Four soundscapes", "Edit a passage of a complete song."),
+    "sketch": ("Write a piece", "Arrange eight bars from a brief."),
+    "window-seat": ("Window Seat", "Rotate a rhythm against the guitar."),
+    "selector": ("Lists and cubes", "Play the oldest or newest note first."),
+    "rack": ("Studio rack", "Turn a delay dial and compare takes."),
+    "seven": ("Seven", "Move the pickup in a 7/8 loop."),
+    "one-space-left": ("One space left", "Try a full queue at the next beat."),
+    "one-note-early": ("One note early", "Edit a list that a player still holds."),
+}
+
+
+def admitted(ready_ms: int):
+    """Reserve 90 ms before bar three of this 120 BPM rehearsal.
+
+    >>> admitted(3909), admitted(3910)
+    (True, False)
+    """
+    return ready_ms < round(workers.JAM_CUTOFF * 1000)
+
+
+def comparisons():
+    """Reconstruct recorded choices and simulate arrival on the same clock."""
+    data, bank = instruments()
+    bank = samples(bank)
+    takes = {}
+    for source, mood in ((49, "push"), (57, "push"), (89, "sparse"), (93, "sparse")):
+        req = Request("listen", 0, 9, mood)
+        take = propose(req, ORIGINAL, matches(req), json.dumps({"source_bar": source}))
+        part = take.score[4]
+        clip = render(
+            {**data, "patterns": [asdict(part)], "bars": data["bars"][8:10]}, bank
+        )
+        takes[str(source)] = {"beats": part.plucks, "audio": encode(wav(clip))}
+    original = ORIGINAL[4]
+    kept = render(
+        {**data, "patterns": [asdict(original)], "bars": data["bars"][8:10]}, bank
+    )
+    takes["original"] = {"beats": original.plucks, "audio": encode(wav(kept))}
+    voices = duet.instruments()
+    reply = workers.answer("echo", "mirror")
+    for name, notes in (("mirror", reply), ("held", [])):
+        takes[name] = {
+            "beats": [step - 16 for step, _ in notes],
+            "audio": encode(wav(workers.clip(voices, notes))),
+        }
+    return {
+        "guides": {
+            k: f"../score/{k}.md"
+            for k in ("ranking", "context", "duet", "workers", "tools")
+        },
+        "rooms": ROOMS,
+        "clips": takes,
+        "arrival": {ms: "mirror" if admitted(ms) else "held" for ms in (3800, 3910, 4060)},
+    }
+
+
+def build():
+    for room in ROOMS:
+        command = {
+            "window-seat": ("score", "window-seat"),
+            "one-note-early": ("score", "one-note-early"),
+            "one-space-left": ("score.queue_study",),
+        }.get(room, ("score." + room,))
+        subprocess.run([sys.executable, "-B", "-m", *command], check=True)
+    path = Path("rehearsals/index.html")
+    publish(path, page("home", comparisons()))
+    print(path.resolve().as_uri())
+
+
+if __name__ == "__main__":
+    build()

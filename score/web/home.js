@@ -1,0 +1,220 @@
+(() => {
+  /** @param {string} id */
+  const get = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+  /** @typedef {{beats:number[],audio:string}} Clip */
+  /** @type {{clips:Record<string,Clip>,rooms:Record<string,[string,string]>,arrival:Record<string,string>,guides:Record<string,string>}} */
+  const data = JSON.parse(get("data").textContent || "");
+  /** @typedef {[name:string, sample:string, result:string]} Option */
+  /** @type {{topic:string,title:string,badge:string,task:string,guide:string,options:Option[]}[]} */
+  const lessons = [
+    {
+      topic: "Retrieval",
+      title: "Where’s the pickup?",
+      badge: "Pickup finder",
+      guide: "ranking",
+      task: "A search found both phrases. Listen for the last eighth before bar two.",
+      options: [
+        ["Top result", "49", "The combined search ranked bar 49 first. Its final pluck lands on step 6."],
+        [
+          "Check the notes",
+          "57",
+          "The reranker checked for steps 1 and 7. Bar 57 brings the pickup back at 1.75 seconds.",
+        ],
+      ],
+    },
+    {
+      topic: "Context window",
+      title: "What fits in the prompt?",
+      badge: "Space maker",
+      guide: "context",
+      task: "Hear two sparse answers. The context builder reserves space for the reply before fitting examples.",
+      options: [
+        [
+          "Both sources",
+          "89",
+          "The recorded choice uses bar 89. Its two plucks leave the end of the bar open.",
+        ],
+        [
+          "800 bytes",
+          "93",
+          "Only bar 93 fits the smaller example budget. Its single pluck lands on step 3. This limit counts UTF-8 bytes, separate from model tokens.",
+        ],
+      ],
+    },
+    {
+      topic: "Latency",
+      title: "Can the reply enter?",
+      badge: "Timekeeper",
+      guide: "duet",
+      task: "Move the simulated ready time. The player reserves 90 ms before bar 3 at 4 seconds.",
+      options: [
+        [
+          "3.80 s",
+          data.arrival[3800],
+          "The glass enters one eighth after the bar line, at 4.25 seconds. The rest belongs to the score.",
+        ],
+        [
+          "3.91 s",
+          data.arrival[3910],
+          "The scheduling window just closed. The band plays on. The duet player holds this answer for a later audition.",
+        ],
+        [
+          "4.06 s",
+          data.arrival[4060],
+          "The first note is still ahead, but the bar has begun. The player keeps the groove and defers the answer.",
+        ],
+      ],
+    },
+    {
+      topic: "Orchestration",
+      title: "Does a second worker help?",
+      badge: "Ensemble ear",
+      guide: "workers",
+      task: "Compare two measured routes for the same call. Both selected Echo and Mirror. Listen to the glass reply after four seconds.",
+      options: [
+        [
+          "One arranger",
+          "mirror",
+          "The single call used 244 input tokens. It selected the rhythm and contour together.",
+        ],
+        [
+          "Two workers",
+          "mirror",
+          "The split requests used 484 input tokens. Their stereo samples matched the single call in both trial orders. Both buttons replay that same answer.",
+        ],
+      ],
+    },
+    {
+      topic: "Permissions",
+      title: "Can the tool use bar 89?",
+      badge: "Part keeper",
+      guide: "tools",
+      task: "A tool proposes bar 89 for the glass part. Change which sources the host permits.",
+      options: [
+        ["Allow bar 89", "89", "The host can offer this rhythm for preview. Listen for two plucks per bar."],
+        [
+          "Allow only 93",
+          "original",
+          "The host rejects the proposal for 89. The original keeps playing. To hear 93, the arranger needs to make a new proposal.",
+        ],
+      ],
+    },
+  ];
+  const audio = new Audio();
+  let current = 0,
+    choice = 0,
+    frame = 0,
+    generation = 0;
+  /** @type {Map<number,number>} */
+  const pins = new Map();
+  /** @param {HTMLElement} root @param {string} text @param {()=>void} fn */
+  function button(root, text, fn) {
+    const item = document.createElement("button");
+    item.textContent = text;
+    item.onclick = fn;
+    root.append(item);
+    return item;
+  }
+  const topics = lessons.map((l, i) => button(get("topics"), l.topic, () => show(i, 0, true)));
+  function stop() {
+    generation++;
+    cancelAnimationFrame(frame);
+    audio.pause();
+    get("play").textContent = "▶ Play";
+    get("roll")
+      .querySelectorAll(".now")
+      .forEach((n) => n.classList.remove("now"));
+  }
+  const twoBars = () => lessons[current].guide !== "duet" && lessons[current].guide !== "workers";
+  function draw() {
+    if (audio.paused) return;
+    const step = Math.floor(audio.currentTime * 4);
+    Array.from(get("roll").children).forEach((n, k) =>
+      n.classList.toggle("now", twoBars() ? k === step % 8 : k === step - 16),
+    );
+    get("timing").textContent = audio.currentTime.toFixed(2) + " s";
+    frame = requestAnimationFrame(draw);
+  }
+  async function start() {
+    const id = ++generation;
+    audio.currentTime = 0;
+    try {
+      await audio.play();
+      if (id === generation) {
+        get("play").textContent = "■ Stop";
+        draw();
+      }
+    } catch {
+      if (id === generation) {
+        stop();
+        get("result").textContent = "Check audio access and press Play again.";
+      }
+    }
+  }
+  function marks() {
+    get("pins").replaceChildren();
+    for (const [index, value] of pins)
+      button(get("pins"), "◆ " + lessons[index].badge + " · " + lessons[index].options[value][0], () =>
+        show(index, value, true),
+      );
+    const marked = pins.get(current) === choice;
+    get("pin").setAttribute("aria-pressed", String(marked));
+    get("pin").textContent = (marked ? "✓ Pinned · " : "◇ Pin · ") + lessons[current].badge;
+  }
+  /** @param {number} index @param {number} next @param {boolean} redraw */
+  function show(index, next, redraw) {
+    const playing = !audio.paused;
+    stop();
+    current = index;
+    choice = next;
+    const lesson = lessons[index],
+      [, sample, info] = lesson.options[next],
+      clip = data.clips[sample];
+    get("question").textContent = lesson.title;
+    get("task").textContent = lesson.task;
+    get("result").textContent = info;
+    get("guide").setAttribute("href", data.guides[lesson.guide]);
+    topics.forEach((n, i) => n.setAttribute("aria-pressed", String(index === i)));
+    const root = get("options");
+    if (redraw) {
+      root.replaceChildren();
+      lesson.options.forEach(([label], i) => button(root, label, () => show(index, i, false)));
+    }
+    Array.from(root.children).forEach((n, i) => n.setAttribute("aria-pressed", String(i === next)));
+    const slots = twoBars() ? 8 : 16;
+    get("roll").replaceChildren();
+    for (let i = 0; i < slots; i++) {
+      const n = document.createElement("i");
+      n.classList.toggle("hit", clip.beats.includes(i));
+      n.textContent = String(i);
+      get("roll").append(n);
+    }
+    get("beat").textContent =
+      (twoBars() ? "Plucks each bar" : "Reply from bar 3") + " · " + (clip.beats.join(", ") || "rest");
+    get("timing").textContent = twoBars() ? "4 s" : "8 s";
+    audio.src = "data:audio/wav;base64," + clip.audio;
+    marks();
+    if (playing) void start();
+  }
+  get("play").onclick = () => (audio.paused ? void start() : stop());
+  get("pin").onclick = () => {
+    if (pins.get(current) === choice) pins.delete(current);
+    else pins.set(current, choice);
+    marks();
+  };
+  audio.onended = stop;
+  window.addEventListener("pagehide", stop);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+  });
+  for (const [path, [name, detail]] of Object.entries(data.rooms)) {
+    const a = document.createElement("a"),
+      p = document.createElement("p");
+    a.href = path + ".html";
+    a.textContent = name + " ↗";
+    p.textContent = detail;
+    a.append(p);
+    get("players").append(a);
+  }
+  show(0, 0, true);
+})();
