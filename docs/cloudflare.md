@@ -28,7 +28,9 @@ These checks use fixed choices and SQLite. Try changing the call mask in the exa
 
 ## Ship the site and arranger together
 
-Build from a clean checkout. Start in a fresh directory for each release. The default Worker configuration looks for `rehearsals/cloud/site`. Choose a unique Worker name for a separate installation. Keep the existing name and migration history to update a running studio.
+For your own installation, follow the [personal Cloudflare runbook](../runbooks/cloudflare.md). It keeps the Worker name, rate limit and daily allowance separate from the original installation.
+
+The commands below update the Worker named in `cloudflare/wrangler.jsonc`. Use them only if you manage that installation. Keep its name and migration history. Start from a clean checkout and a fresh output directory. The default configuration looks for `rehearsals/cloud/site`.
 
 ```sh
 uv run --locked python -m score.delivery --release --cloudflare --output rehearsals/cloud

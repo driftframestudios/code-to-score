@@ -13,6 +13,7 @@ Open `rehearsals/index.html`. Choose **Afterglow** to hear the complete Encore. 
 | A different figure over the same beat | [Arrange and compare](arrange.md) | A reference, a variation and the time of the first changed attack |
 | Two possible answers to a guitar part | [Coordinate the players](coordinate.md) | Two named proposals, the accepted revision and a way to replay each answer |
 | An explanation for a missing pickup | [Trace the event](../score/trace.md) | The selected source, attack position and reason an alternative differs |
+| A studio on their Cloudflare account | [Prepare a personal Worker](cloudflare.md) | A dry run, the proposed target and allowance, then a verified URL after approval |
 | A check on a timing or state change | [Teach a Python decision](../.agents/skills/teach-a-python-decision/SKILL.md) | A prediction, one changed input, the actual result and the restored behavior |
 
 Before an edit, name the track and bars you can change, what should stay fixed and who will choose the take. A browser draft lives in its tab. A [saved arrangement](../score/session.md) has its own revision. Make that distinction clear when handing an edit to another person.

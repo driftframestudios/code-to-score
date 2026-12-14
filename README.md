@@ -4,6 +4,8 @@ Code to Score is a local music studio for learning Python by making music. Chang
 
 Start with a complete song, compare two versions of a melody or ask an optional local model to suggest a part. Python builds the studio from the scores. Your browser plays the music and handles edits.
 
+![Free Play showing a Velvet keyboard rhythm on the left and the local AI’s rising arpeggio on the right](docs/free-play.png)
+
 [Developer guide](docs/development.md) · [Working with a coding agent](AGENTS.md) · [Music runbooks](runbooks/README.md) · [Studio plans](planning/README.md)
 
 ## Run the studio locally
@@ -28,7 +30,7 @@ uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --wi
 
 Open the printed loopback address. **Ask local AI** sends the brief and rhythm to the local runner. You can change its choices or restore the previous arrangement. [See what runs where](score/freeplay.md) · [Check a failed request](score/diagnostics.md)
 
-To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. For a browser with no local model, [host the studio with Cloudflare Workers AI](docs/cloudflare.md). See [offline, Node and static hosting](docs/delivery.md) for the size measurements and link preview settings.
+To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. For a browser with no local model, [host the studio with Cloudflare Workers AI](docs/cloudflare.md). A coding agent can [prepare a separate installation in your own account](runbooks/cloudflare.md). See [offline, Node and static hosting](docs/delivery.md) for the size measurements and link preview settings.
 
 Choose [**Take the studio tour**](score/tour.md) to hear six Python decisions. Follow the moving score, switch takes and open any instrument.
 
@@ -44,7 +46,7 @@ Select **Loop** to hear edits on each return. Clear it to finish the pass. In Wi
 
 To build just the song below, run `uv run --locked python -m score window-seat` and open **rehearsals/window-seat.html**. Choose **Play from start** for the whole song or **Play** for the selected two bars.
 
-![Window Seat with a section list, a guitar and glass pluck timeline, editable rings, Python conditions and sound controls](docs/window-seat.png)
+![Window Seat playing bar 9 with guitar and pluck rings, the active Python condition, audition dials and the floating record](docs/window-seat.png)
 
 The rings show where the guitar and plucks enter. Move an entrance and listen on the next pass. **Keep** saves the edit in this tab. **Undo** brings back the previous take. Reloading opens the version in the file.
 

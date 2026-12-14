@@ -8,6 +8,10 @@ Start with the musician’s request. Identify the piece, bar range, tracks you m
 
 Use the [music runbooks](runbooks/README.md) for a first rehearsal, a full arrangement or a pair of independent proposals.
 
+## Help someone host their own studio
+
+Use the [Cloudflare runbook](runbooks/cloudflare.md) for a personal deployment. Start with a dry run, an ignored configuration and the account owner's chosen Worker name. The owner signs in through Wrangler. Verify the account, public address and daily call allowance before publishing. Keep credentials and raw login output local. Treat a domain change and a live model test as separate choices.
+
 ## Coordinate one change
 
 Use [the branch guide](docs/branches.md). Iterate on `dev` and push a checked fast-forward to `main` when the user authorizes that route. When they request independent review, submit the exact revision and merge after the checks and review pass. Give parallel agents separate files and tell one integrator which score, entry point and commit to combine. Use `stg` for broad rehearsals. Keep `snapshot` fixed for comparison. Publishing code and accepting a musician’s take are separate decisions.
