@@ -4,8 +4,9 @@ import argparse
 import asyncio
 import json
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
 from .briefs import BRIEFS, EXAMPLES
 from .library import Library, examples
@@ -16,6 +17,11 @@ from .session_store import label, read, require_current, session
 from .suggestion import Request, matches
 from .tools import Grants
 from .window_seat import harmony
+
+if TYPE_CHECKING:
+    from .hybrid import Ranked
+
+RETRIEVAL = ("lexical", "hybrid")
 
 # Bytes of compact UTF-8, including space for the answer. No tokenizer assumption.
 RESULT_BYTES = 256
@@ -41,11 +47,21 @@ class Packet:
     version: int
     access: Grants
     limit: int
+    _scope: object = field(repr=False)
+    preference: str | None = None
+    retrieval: str = "lexical"
+    ranking: tuple["Ranked", ...] = ()
 
 
 class Selection:
-    def __init__(self, db, library, project="window-seat", grants=Grants):
-        self.db, self.library, self.project, self.grants = (
+    def __init__(
+        self, db, library, project="window-seat", grants=Grants, *, retrieval="lexical"
+    ):
+        if retrieval not in RETRIEVAL:
+            raise ValueError("Choose lexical or hybrid retrieval.")
+        self.retrieval = retrieval
+        self._scope = object()
+        self._db, self._library, self.project, self.grants = (
             db,
             library,
             label(project),
@@ -55,6 +71,16 @@ class Selection:
         db.execute("""CREATE TABLE IF NOT EXISTS preferences (
             project TEXT PRIMARY KEY, choice TEXT NOT NULL
         )""")
+
+    # Revision numbers only have meaning inside their original stores.
+    # Start another Selection to switch either store during a rehearsal.
+    @property
+    def db(self):
+        return self._db
+
+    @property
+    def library(self):
+        return self._library
 
     def save(self, choice):
         if choice not in PREFERENCES:
@@ -109,8 +135,23 @@ class Selection:
                 phrase.bar in allowed and written_sources().get(phrase.id) == phrase.digest
             )
 
+        ranking = ()
+        if self.retrieval == "hybrid":
+            from .hybrid import rank
+
+            hits = ranking = rank(
+                self.library,
+                self.project,
+                request.mood,
+                part.guitar,
+                payload["preference"],
+                playable,
+            )
+        else:
+            hits = search(self.library, self.project, request.mood, include=playable)
+
         omitted = []
-        for hit in search(self.library, self.project, request.mood, include=playable):
+        for hit in hits:
             p = self.library.read(self.project, hit.id, hit.digest)
             if p is None:
                 continue
@@ -126,33 +167,54 @@ class Selection:
             if not fits():
                 payload["examples"].pop()
                 omitted.append(hit.id)
-        return Packet(
-            request, self.project, compact(payload), tuple(omitted), version, access, limit
+        packet = Packet(
+            request,
+            self.project,
+            compact(payload),
+            tuple(omitted),
+            version,
+            access,
+            limit,
+            _scope=self._scope,
+            preference=payload["preference"],
+            retrieval=self.retrieval,
+            ranking=ranking,
         )
+        self.check(packet)
+        return packet
+
+    def check(self, packet: Packet) -> Grants:
+        """Recheck the live scope on the session thread before using this packet."""
+        require_current(self.db, packet.request.base)
+        access = self.grants()
+        if (
+            packet._scope is not self._scope
+            or packet.project != self.project
+            or packet.retrieval != self.retrieval
+            or access != packet.access
+            or self.library.version != packet.version
+            or self.preference() != packet.preference
+        ):
+            raise ValueError("Review the updated selection before continuing.")
+        return access
 
     async def rehearse(self, packet: Packet, *, adapter=None, async_adapter=None):
         """Pass a checked copy to a worker. Recheck access through publication."""
-        if (
-            packet.project != self.project
-            or self.pack(packet.request, limit=packet.limit) != packet
-        ):
+        self.check(packet)
+        if self.pack(packet.request, limit=packet.limit) != packet:
             raise ValueError("The selection changed. Inspect a fresh request.")
         content = json.loads(packet.content)
         examples = tuple(e["bar"] for e in content["examples"])
-        preference = content["preference"]
 
         def check():
-            access = self.grants()
-            if (
-                access != packet.access
-                or self.library.version != packet.version
-                or self.preference() != preference
-            ):
-                raise ValueError("Review the updated selection before continuing.")
-            return access
+            return self.check(packet)
 
         def reply(_):
-            return (adapter or arrange)(json.loads(packet.content))
+            if adapter is not None:
+                return adapter(json.loads(packet.content))
+            if packet.retrieval == "hybrid":
+                return compact({"source_bar": examples[0]})
+            return arrange(content)
 
         async def respond(_, check_turn):
             return await async_adapter(json.loads(packet.content), check_turn)
@@ -189,6 +251,7 @@ def arrange(content):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mood", choices=BRIEFS)
+    parser.add_argument("--retrieval", choices=RETRIEVAL, default="lexical")
     parser.add_argument("--bar", type=int, default=9)
     parser.add_argument("--base", type=int, required=True)
     parser.add_argument("--limit", type=int, default=1280, help="request and reply bytes")
@@ -201,13 +264,18 @@ def main():
         req = Request(args.preview or "inspect", args.base, args.bar, args.mood)
         with Library() as lib, session(ROOT / "history.sqlite3") as db:
             lib.rebuild(examples())
-            selection = Selection(db, lib)
+            selection = Selection(db, lib, retrieval=args.retrieval)
             require_current(db, req.base)
             if args.forget:
                 selection.forget()
             if args.remember:
                 selection.save(args.remember)
             packet = selection.pack(req, limit=args.limit)
+            for i, hit in enumerate(packet.ranking, 1):
+                print(
+                    f"{i}. {hit.id} {hit.slots} · BM25 {hit.lexical or '–'} · "
+                    f"vector {hit.vector or '–'} · fused {hit.fused} · {hit.reason}"
+                )
             print(json.dumps(json.loads(packet.content), ensure_ascii=False, indent=2))
             print(
                 f"{len(packet.content.encode())} bytes for context · {RESULT_BYTES} reserved for the reply"
