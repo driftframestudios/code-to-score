@@ -173,15 +173,21 @@
 
   /** @param {number} value */
   const turn = (value) => edit(setting(tape.draft, Math.max(0, Math.min(max, value))));
+  // Browsers can accept a near multiple of step. The delay bank needs an exact row.
+  function hasDelay() {
+    const ms = field.valueAsNumber;
+    return field.validity.valid && Number.isInteger(ms) && ms >= 0 && ms <= max
+      && ms % step === 0 && song.echoes[ms / step] !== undefined;
+  }
   field.oninput = () => {
-    if (field.validity.valid) turn(field.valueAsNumber);
+    if (hasDelay()) turn(field.valueAsNumber);
     else {
       write("hint", "Use 0–" + max + " ms in steps of " + step + ".");
       button("keep").disabled = true;
     }
   };
   field.onblur = () => {
-    if (!field.validity.valid) {
+    if (!hasDelay()) {
       update();
       write("hint", "Restored " + tape.draft.ms + " ms. Use steps of " + step + " from 0 to " + max + ".");
     }
