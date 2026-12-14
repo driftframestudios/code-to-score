@@ -1,0 +1,441 @@
+body {
+  background:
+    linear-gradient(#ffffff0c 1px, transparent 1px), linear-gradient(90deg, #ffffff0c 1px, transparent 1px),
+    var(--blue);
+  background-size: 36px 36px;
+  color: var(--paper);
+}
+main,
+.bar {
+  width: min(100%, 1320px);
+}
+main {
+  padding-top: 16px;
+}
+.bar,
+.links,
+figcaption,
+.strip,
+.actions,
+label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.bar {
+  padding-block: 12px;
+}
+a {
+  color: var(--mint);
+  text-underline-offset: 0.22em;
+  font-weight: 750;
+}
+.bar a,
+.links a {
+  padding: 10px 0;
+}
+.strip {
+  margin-bottom: 18px;
+}
+#chapters {
+  display: grid;
+  gap: 9px;
+  flex: 1;
+  grid-template-columns: repeat(6, 1fr);
+}
+.strip button {
+  padding: 9px;
+  color: var(--paper);
+  background: var(--ink);
+}
+#chapters button[aria-current="true"] {
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: 0 4px var(--ink);
+}
+#chapters button[aria-current="true"]::before {
+  content: "▸ ";
+}
+#stage {
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-areas: "title drawing" "rail drawing" "takes drawing" "code drawing";
+  overflow: clip;
+  color: var(--ink);
+  box-shadow: 0 7px var(--ink);
+  border: 3px solid var(--ink);
+  --space: clamp(16px, 2.1vw, 34px);
+}
+.intro {
+  grid-area: title;
+  padding: var(--space) var(--space) 0;
+  align-self: end;
+}
+#number,
+#operation {
+  font: 700 clamp(14px, 1.16vw, 17px)/1.25 var(--mono);
+}
+#number {
+  color: var(--deep);
+}
+h1 {
+  font-size: clamp(2.15rem, 3.48vw, 3.3rem);
+  line-height: 1.04;
+  letter-spacing: -0.052em;
+  margin: 10px 0;
+  text-wrap: balance;
+}
+#cue {
+  line-height: 1.4;
+  font-size: clamp(17px, 1.52vw, 21px);
+  max-width: 42ch;
+}
+figure {
+  grid-area: drawing;
+  margin: 0;
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  background: var(--screen);
+  overflow: hidden;
+  min-width: 0;
+}
+#drawing {
+  width: 100%;
+  display: block;
+  margin: auto;
+  aspect-ratio: 4/3;
+  transform-origin: var(--focus);
+  transition: transform 0.45s cubic-bezier(0.24, 0.78, 0.22, 1);
+}
+figure.zoom #drawing {
+  transform: scale(1.39);
+}
+figcaption {
+  position: relative;
+  background: var(--ink);
+  color: var(--mint);
+  font: 700 clamp(14px, 1.4vw, 18px)/1.25 var(--mono);
+  padding: 8px 14px;
+}
+#camera {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  padding: 7px 10px;
+}
+#camera[aria-pressed="true"] {
+  background: var(--mint);
+}
+.rail {
+  grid-area: rail;
+  align-self: center;
+  padding: 12px var(--space) 0;
+  min-width: 0;
+}
+.actions {
+  gap: 7px 14px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  font-weight: 700;
+}
+.actions label {
+  min-height: 44px;
+  font-size: 16px;
+  gap: 8px;
+}
+#mode {
+  font: inherit;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  color: var(--ink);
+  background-color: var(--paper);
+  height: 44px;
+  padding-left: 9px;
+  min-width: 0;
+}
+.rail {
+  background: var(--paper);
+  position: relative;
+}
+#seek,
+#position,
+#drawing,
+#takes,
+.strip,
+.rail {
+  touch-action: pan-y pinch-zoom;
+}
+#position {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  display: block;
+  accent-color: var(--deep);
+}
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 20px;
+}
+#takes {
+  grid-area: takes;
+  padding: 0 var(--space) 15px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+#takes button {
+  background: #fffaf2;
+  border: 2px solid;
+  color: var(--ink);
+  padding: 9px;
+  font-size: clamp(16px, 1.35vw, 20px);
+}
+#takes button[aria-pressed="true"] {
+  background: var(--mint);
+  box-shadow: 0 3px var(--ink);
+}
+#takes button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.study {
+  grid-area: code;
+  padding: 0 var(--space) 12px;
+  min-width: 0;
+}
+#python {
+  background: var(--ink);
+  border-radius: 14px;
+  padding: 16px 18px;
+  color: var(--mint);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: clamp(15px, 1.38vw, 20px);
+  margin: 7px 0;
+}
+#effect {
+  color: var(--paper);
+  line-height: 1.4;
+  font-size: 17px;
+}
+.links {
+  margin-top: 10px;
+}
+.links a {
+  color: var(--deep);
+}
+#restart {
+  background: transparent;
+  color: var(--ink);
+  padding: 7px;
+  flex-shrink: 0;
+}
+.tip,
+#status {
+  margin-top: 18px;
+  max-width: 80ch;
+}
+#status:empty {
+  display: none;
+}
+@media (any-pointer: coarse) {
+  /* Let a vertical pan begin over the thumb without moving the playhead. */
+  #position {
+    pointer-events: none;
+  }
+}
+@media (min-width: 801px) and (max-width: 950px) {
+  .actions label {
+    font-size: 0;
+    gap: 0;
+  }
+  #mode {
+    font-size: 16px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .primary {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 970px) {
+  #chapters {
+    gap: 5px;
+  }
+  #chapters button {
+    font-size: 15px;
+  }
+  .strip {
+    gap: 6px;
+  }
+}
+@media (max-width: 800px) {
+  header {
+    position: static;
+  }
+  main {
+    max-width: 640px;
+    padding: 10px;
+  }
+  #stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "rail" "title" "drawing" "takes" "code";
+    --space: 14px;
+  }
+  .intro {
+    padding-block: 12px;
+  }
+  h1 {
+    font-size: clamp(26px, 6vw, 33px);
+    margin: 4px 0;
+  }
+  #cue {
+    font-size: 16px;
+    line-height: 1.32;
+  }
+  #chapters button {
+    padding: 4px;
+    min-width: 0;
+  }
+  #chapters button span {
+    display: none;
+  }
+  #chapters button[aria-current="true"]::before {
+    content: "";
+  }
+  .strip {
+    margin-bottom: 10px;
+  }
+  figcaption {
+    padding: 2px 10px;
+  }
+  #camera {
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: underline;
+  }
+  #camera[aria-pressed="true"] {
+    color: var(--ink);
+  }
+  .actions {
+    justify-content: space-between;
+    gap: 2px 6px;
+  }
+  .actions label {
+    font-size: 14px;
+  }
+  .rail {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 7px 12px 0;
+    box-shadow: 0 1px 0 #11182f44;
+  }
+  #stage :is(button, a, input, select) {
+    scroll-margin-top: 100px;
+  }
+  #mode {
+    font-size: 16px;
+  }
+  #takes {
+    padding-top: 10px;
+  }
+  .primary {
+    padding: 7px 12px;
+  }
+  #takes {
+    gap: 7px;
+  }
+  #takes button {
+    padding: 6px;
+  }
+  .study {
+    padding: 0 12px 7px;
+  }
+  #python {
+    padding: 12px;
+  }
+  .links,
+  .tip {
+    font-size: 15px;
+  }
+}
+@media (max-width: 413px) {
+  .bar {
+    font-size: 14px;
+  }
+  #chapters {
+    gap: 3px;
+  }
+  .strip {
+    gap: 4px;
+  }
+  .actions label {
+    font-size: 0;
+    gap: 0;
+  }
+  #readout {
+    font-size: 13px;
+  }
+}
+@media (min-width: 620px) and (max-width: 970px) and (max-height: 520px) {
+  main {
+    max-width: 100%;
+    padding: 6px 10px;
+  }
+  header {
+    position: static;
+  }
+  .strip {
+    margin-bottom: 6px;
+  }
+  #stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas: "rail drawing" "title drawing" "takes drawing" "code drawing";
+    --space: 12px;
+  }
+  .intro {
+    padding-block: 8px;
+  }
+  #cue {
+    font-size: 16px;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  figure {
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+  #drawing {
+    max-height: calc(100svh - 60px);
+  }
+  #takes {
+    padding-top: 5px;
+  }
+  .actions label {
+    font-size: 0;
+    gap: 0;
+  }
+  .rail {
+    padding: 6px 12px 0;
+  }
+  #mode {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #drawing {
+    transition: none;
+  }
+}

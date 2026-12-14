@@ -126,7 +126,7 @@ def comparisons():
 
 
 def build():
-    for room in ROOMS:
+    for room in (*ROOMS, "tour"):
         command = {
             "window-seat": ("score", "window-seat"),
             "one-note-early": ("score", "one-note-early"),
