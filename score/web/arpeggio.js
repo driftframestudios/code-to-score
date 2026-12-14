@@ -101,25 +101,30 @@
     shown = part;
     cursor = -1;
   }
+  /** @type {Part|undefined} */
+  let announced;
   function paint() {
-    const { bar, progress, take } = deck.position();
+    const { bar, progress, take, upcoming } = deck.position();
     const part = /** @type {Part} */ (take.patch);
     if (shown !== part || bar !== shownBar) plot(part, bar);
     const slot = Math.floor(progress * part.steps);
-    if (cursor !== slot) {
+    const boundary = slot === part.steps - 1;
+    const following = boundary ? /** @type {Part} */ (upcoming?.patch ?? draft) : part;
+    if (cursor !== slot || announced !== following) {
+      announced = following;
       const columns = el("roll").children;
       columns[cursor]?.classList.remove("active");
       columns[slot].classList.add("active");
       cursor = slot;
       const pos = bar * part.steps + slot;
       const [, i, pitch] = part.points[pos];
-      const next = part.points[(pos + 1) % part.points.length][1];
+      const next = following.points[boundary ? (1 - bar) * following.steps : pos + 1][1];
       el("clock").textContent = `Bar ${bar + 1} · Step ${slot + 1}/${part.steps}`;
       el("trace").textContent = part.held
         ? "0 + 1 + 2 + 3 · together"
         : (pitch === null ? "Rest" : `[${i}] → ${name(pitch)} · MIDI ${pitch}`) +
           "   →   " +
-          (next === null ? "rest" : "next [" + next + "]");
+          (following.held ? "together" : next === null ? "rest" : "next [" + next + "]");
     }
     if (part !== draft) el("status").textContent = "Change queued for the next available bar.";
     else if (deck.playing())
