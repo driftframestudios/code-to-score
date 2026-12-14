@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turnaround · Code to Score</title>
+<style>/* style */</style>
+<header>
+ <div class="bar">
+  <strong class="brand"><i aria-hidden="true"></i>Turnaround</strong>
+  <button id="play" class="primary">▶ Play</button>
+  <button id="reset">Restore</button>
+  <output id="clock" aria-live="off"></output>
+ </div>
+</header>
+<main>
+ <!-- instruments -->
+ <section class="ink">
+  <h1>One chord, one note at a time</h1>
+  <p>Start with the chord. Switch to a pattern and follow the next note through both bars.</p>
+  <div id="tabs"><button id="first">1 · F♯maj7</button><button id="second">2 · D♯m7</button></div>
+  <div id="roll" aria-hidden="true"></div>
+  <p id="tones"></p><p id="trace" aria-live="off"></p>
+  <p id="status" role="status"></p>
+ </section>
+ <section>
+  <h2>Play the chord</h2>
+  <div class="pair"><button id="hold">Together</button><button id="step">Arpeggio</button></div>
+  <form>
+   <label>Instrument<select id="voice"><option value="pluck">Afterglow pluck</option><option value="plain">Plain sine</option></select></label>
+   <fieldset id="path">
+   <label>Direction<select id="order"><option value="up">Up</option><option value="down">Down</option><option value="bounce">Up then down</option><option value="repeat">Repeat both turns</option></select></label>
+   <label>Octaves<select id="span"><option>1</option><option>2</option></select></label>
+   <label>Grid<select id="steps"><option value="4">¼ · 500 ms</option><option value="8" selected>⅛ · 250 ms</option><option value="16">1/16 · 125 ms</option></select></label>
+   <label>Note length<select id="length"><option value="100">100 ms</option><option value="350">350 ms</option></select></label>
+   <label>Second step<select id="silence"><option value="play">Play</option><option value="hold">Rest · hold index</option><option value="spend">Rest · skip index</option></select></label>
+   <label>Bar two<select id="phase"><option value="carry">Keep position</option><option value="reset">Start over</option></select></label>
+   </fieldset>
+   <label><input id="solo" type="checkbox"> Solo the chord</label>
+  </form>
+ </section>
+ <section class="code"><h2>Follow the iterator</h2>
+  <p id="call"></p><pre id="source"></pre>
+  <p>Try Up then down. Six positions fit into eight steps with two left over. Keep position starts the next bar at index 2. Start over returns to 0. Each two-bar loop begins fresh.</p>
+ </section>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>

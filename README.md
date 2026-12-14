@@ -41,6 +41,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Note Atlas | Trace a note through a collection, find a missing ending and play a tree or a graph. | [Follow a note](score/atlas.md) |
 | Who plays next? | Route four phrases, wait for a duet and retry a snare edit. | [Play the queues](score/relay.md) |
 | Signal rack | Turn queue depth into a filter sweep and change the drum feel. | [Map a signal](score/modulation.md) |
+| Turnaround | Break a chord into notes and decide whether a rest spends a step. | [Iterator and chord](score/arpeggio.md) |
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
 | Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
 | Motif and order | Audition a melody as a queue or a stack. Follow each note out of the deque. | [Lists and cubes](score/selector.md) · [Python and Java](docs/deques.md) |

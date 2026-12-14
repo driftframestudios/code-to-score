@@ -55,6 +55,7 @@ def page(name, data):
         "tapes",
         "atlas",
         "relay",
+        "arpeggio",
         "studio",
         "seven",
         "rack",
