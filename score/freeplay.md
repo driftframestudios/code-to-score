@@ -30,3 +30,10 @@ Keep listening while the request runs. Cancel it, change a step or start a new r
 Use the arrows beside **Your view** to see a different picture with your current rhythm. **Use this rhythm** takes the first audible variation of that film study and maps its onsets onto eight equal steps. Simultaneous attacks share a step. A full grid leaves its final step for the reply. Your harmony and lead sound supply the pitches.
 
 **Follow the reply** switches the answer drawing at the downbeat. Ripple traces an arpeggio. Space brings up the cassette. Offbeats selects a drum, speaker, chord or instrument view from the groove and palette. You can choose either display independently. Each drawing follows the written part, including during a solo. A drum drawing can show a melodic rhythm.
+## Send a mix
+
+Copy the studio address after an edit. **Full view** on Home opens the same mix on its own. A file-based studio can use the link in the player. Send the part starting with `freeplay.html?` to a collaborator with a separate copy. They can open that path on their local server.
+
+For example, `freeplay.html?palette=Halo&call=036&reply=Ripple&camera=duet&display=auto` places the call on pads 1, 4 and 7. The link uses zero-based steps. The player reads the musical choices and mutes, then waits for Play. A link never submits a brief or runs inference.
+
+Home accepts `#free-play`, `#compare` and `#rooms`. For the second retrieval example, open `index.html?lesson=ranking&take=1#compare`. The address updates as you change the comparison or filter the instrument list. Back and Forward move between sections and keep your current musical edits.

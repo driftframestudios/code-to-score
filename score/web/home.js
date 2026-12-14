@@ -272,6 +272,7 @@
     stop();
     current = index;
     choice = next;
+    share();
     const lesson = lessons[index],
       [, sample, info] = lesson.options[next],
       clip = data.clips[sample];
@@ -315,6 +316,20 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pauseBoth();
   });
+  const params = new URLSearchParams(location.search);
+  let setup = studioLink.music(params);
+  let group = "All";
+  let ready = false;
+  function share() {
+    if (!ready) return;
+    const query = new URLSearchParams(setup);
+    if (group !== "All") query.set("group", group);
+    if (current || choice) {
+      query.set("lesson", lessons[current].guide);
+      query.set("take", String(choice));
+    }
+    studioLink.replace(query);
+  }
   const studio = /** @type {HTMLIFrameElement} */ (get("instrument"));
   get("agency").textContent = data.local
     ? "Tap a rhythm. Choose Ask local AI for an answer from Qwen3 on this computer, or use the offline rules."
@@ -337,8 +352,16 @@
     )
       studio.height = String(detail.height);
     if (detail?.kind === "studio-audio") pauseBoth();
+    if (detail?.kind === "studio-mix" && typeof detail.query === "string" && detail.query.length < 380) {
+      setup = studioLink.music(new URLSearchParams(detail.query));
+      get("full-play").setAttribute("href", "freeplay.html?" + setup);
+      share();
+    }
   });
-  studio.src = "freeplay.html?embed=1";
+  const open = new URLSearchParams(setup);
+  open.set("embed", "1");
+  get("full-play").setAttribute("href", "freeplay.html?" + setup);
+  studio.src = "freeplay.html?" + open;
   const groups = {
     All: Object.keys(data.rooms),
     "Songs and sound": [
@@ -379,6 +402,8 @@
   };
   /** @param {string[]} paths @param {string} [label] */
   function showRooms(paths, label = "All") {
+    group = label;
+    share();
     get("players").replaceChildren();
     for (const path of paths) {
       const [name, detail] = data.rooms[path];
@@ -395,7 +420,14 @@
   }
   for (const [label, paths] of Object.entries(groups))
     button(get("filters"), label, () => showRooms(paths, label));
-  showRooms(groups.All);
+  const chosen = Object.entries(groups).find(([label]) => label === params.get("group"));
+  showRooms(chosen?.[1] ?? groups.All, chosen?.[0]);
   get("all").onclick = () => showRooms(groups.All);
-  show(0, 0, true);
+  const initial = lessons.findIndex((l) => l.guide === params.get("lesson"));
+  const first = Math.max(0, initial);
+  const option = lessons[first].options.findIndex((_, i) => String(i) === params.get("take"));
+  show(first, Math.max(0, option), true);
+  ready = true;
+  // History moves between sections. Keep the current performance and brief intact.
+  window.addEventListener("popstate", share);
 })();

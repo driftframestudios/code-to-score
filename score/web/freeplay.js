@@ -149,6 +149,7 @@
     picker.add(new Option("Pitch curve", "curve"));
     picker.value = role === "call" ? "duet" : "auto";
     picker.onchange = () => {
+      linkMix();
       previous = "";
       paint();
     };
@@ -241,9 +242,16 @@
   function update(origin, message) {
     cancel();
     mix = arrange();
+    linkMix();
     el("origin").textContent = origin;
     el("answer-title").textContent =
-      origin === "Local AI" ? "AI answer" : origin === "Rules" ? "Rule-based answer" : "Your edit";
+      origin === "Local AI"
+        ? "AI answer"
+        : origin === "Rules"
+          ? "Rule-based answer"
+          : origin === "Linked mix"
+            ? "Linked answer"
+            : "Your edit";
     status(message);
     const explain =
       origin === "Local AI"
@@ -482,11 +490,56 @@
       if (starting) pause();
     }
   });
+  const voices = ["pad", "bass", "drums", "call", "answer"];
+  const seed = studioLink.music(params);
+  const taps = seed.get("call") || "";
+  const shared = /^[0-7]{1,7}$/.test(taps) && Array.from(taps).every((n, i) => !i || n > taps[i - 1]);
+  if (shared) {
+    call = Array.from(taps, Number);
+    const muted = seed.get("mute") || "";
+    if (/^[01]{5}$/.test(muted))
+      voices.forEach((id, i) => {
+        input(id).checked = muted[i] !== "1";
+      });
+  }
   choose(rules(brief.value));
+  for (const id of fields) {
+    const value = seed.get(id);
+    if (value && song.choices[id].includes(value)) select(id).value = value;
+  }
+  for (const [role, key] of /** @type {const} */ ([
+    ["call", "camera"],
+    ["answer", "display"],
+  ])) {
+    const name = seed.get(key);
+    const pick = view(role);
+    if (name && Array.from(pick.options).some((option) => option.value === name)) pick.value = name;
+  }
+  function linkMix() {
+    const query = new URLSearchParams({
+      palette,
+      call: call.join(""),
+      camera: view("call").value,
+      display: view("answer").value,
+    });
+    for (const id of fields) query.set(id, select(id).value);
+    const mute = voices.map((id) => (input(id).checked ? "0" : "1")).join("");
+    if (mute !== "00000") query.set("mute", mute);
+    el("mix-link").setAttribute("href", "freeplay.html?" + query);
+    if (embedded)
+      parent.postMessage(
+        { kind: "studio-mix", query: query.toString() },
+        location.protocol === "file:" ? "*" : location.origin,
+      );
+    else studioLink.replace(query);
+  }
+  const selected = shared || fields.some((id) => seed.has(id));
   update(
-    "Rules",
-    song.local
-      ? "Use rules or send your brief and beat to local AI."
-      : "Offline. Try space, jazz or drive in your brief.",
+    selected ? "Linked mix" : "Rules",
+    selected
+      ? "Reopened the musical settings. Press Play to hear them."
+      : song.local
+        ? "Use rules or send your brief and beat to local AI."
+        : "Offline. Try space, jazz or drive in your brief.",
   );
 })();

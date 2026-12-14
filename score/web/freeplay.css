@@ -142,3 +142,5 @@ select { width: 100%; }
  .view-picker {grid-template-columns:44px minmax(0,1fr) 44px}
  .view-picker label {grid-column:1/-1;min-height:20px}
 }
+#mix-link {color:var(--mint);min-height:38px;display:flex;align-items:center;font-weight:700}
+.embedded #mix-link {display:none}
