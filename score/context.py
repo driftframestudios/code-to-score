@@ -61,7 +61,7 @@ class Selection:
             raise ValueError("Choose lexical or hybrid retrieval.")
         self.retrieval = retrieval
         self._scope = object()
-        self.db, self.library, self.project, self.grants = (
+        self._db, self._library, self.project, self.grants = (
             db,
             library,
             label(project),
@@ -71,6 +71,16 @@ class Selection:
         db.execute("""CREATE TABLE IF NOT EXISTS preferences (
             project TEXT PRIMARY KEY, choice TEXT NOT NULL
         )""")
+
+    # Revision numbers only have meaning inside their original stores.
+    # Start another Selection to switch either store during a rehearsal.
+    @property
+    def db(self):
+        return self._db
+
+    @property
+    def library(self):
+        return self._library
 
     def save(self, choice):
         if choice not in PREFERENCES:
