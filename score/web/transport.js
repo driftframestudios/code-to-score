@@ -95,6 +95,8 @@ function transport(song, snapshot, adjacent, state, initialBar = 0) {
   let context;
   /** @type {Cue[]} */
   let queue = [];
+  /** @type {Prepared[]} */
+  let held = [];
   let generation = 0,
     timer = 0,
     starting = false,
@@ -117,12 +119,12 @@ function transport(song, snapshot, adjacent, state, initialBar = 0) {
     const audio = ctx.createBuffer(2, left.length, song.rate);
     audio.copyToChannel(left, 0);
     audio.copyToChannel(right, 1);
-    return audio;
+    return { take, audio };
   }
 
-  /** @param {AudioContext} ctx @param {AudioBuffer} audio @param {Take} take
-   * @param {number} at @param {number} [seek] */
-  function schedule(ctx, audio, take, at, seek = 0) {
+  /** @param {AudioContext} ctx @param {Prepared} prepared
+   * @param {number} at @param {number} [seek] @param {boolean} [locked] */
+  function schedule(ctx, { take, audio }, at, seek = 0, locked = false) {
     const source = ctx.createBufferSource();
     source.buffer = audio;
     const gain = ctx.createGain();
@@ -136,15 +138,14 @@ function transport(song, snapshot, adjacent, state, initialBar = 0) {
       gain.gain.linearRampToValueAtTime(1, at + 0.012);
     }
     source.start(at, seek);
-    queue.push({ take, at: at - seek, end: at - seek + audio.duration, source, gain });
+    queue.push({ take, audio, at: at - seek, end: at - seek + audio.duration, seek, locked, source, gain });
   }
 
-  function position() {
-    const now = context?.currentTime ?? 0;
+  function position(now = context?.currentTime ?? 0) {
     const cue = queue.findLast((c) => c.at <= now) ?? queue[0];
-    const take = cue?.take ?? snapshot(bar);
+    const take = cue?.take ?? held[0]?.take ?? snapshot(bar);
     const size = barFrames(song, take.bar);
-    const seconds = cue ? Math.max(0, now - cue.at) : offset;
+    const seconds = cue ? Math.max(cue.seek, now - cue.at) : offset;
     const sample = Math.min(size - 1, Math.floor(seconds * song.rate));
     const slot = song.bars[take.bar].edges.findLastIndex((edge) => edge <= sample);
     return { bar: take.bar, offset: sample / song.rate, progress: sample / size, slot, take };
@@ -162,8 +163,14 @@ function transport(song, snapshot, adjacent, state, initialBar = 0) {
     starting = false;
     clearInterval(timer);
     cancelAnimationFrame(frame);
-    ({ bar, offset } = position());
     const now = context?.currentTime ?? 0;
+    if (queue.length && !disposed) {
+      ({ bar, offset } = position(now));
+      // Preserve the exact release tails and any downbeat already inside the guard.
+      const current = queue[1]?.at <= now ? 1 : 0;
+      const locked = queue[1]?.locked || queue[current].end - now < guard;
+      held = queue.slice(current, current + (locked ? 2 : 1)).map(({ take, audio }) => ({ take, audio }));
+    }
     for (const cue of queue) {
       if (disposed || context?.state !== "running" || cue.at > now) {
         retire(cue);
@@ -185,12 +192,12 @@ function transport(song, snapshot, adjacent, state, initialBar = 0) {
     if (!ctx || !queue.length) return;
     if (queue[1] && queue[1].at <= ctx.currentTime) queue.shift();
     const [current, next] = queue;
-    if (next && current.end - ctx.currentTime < guard) return;
+    if (next && (next.locked || current.end - ctx.currentTime < guard)) return;
     const fresh = snapshot(adjacent(current.take.bar, 1));
     if (next && fresh.patch === next.take.patch && fresh.solo === next.take.solo && fresh.dry === next.take.dry)
       return;
     try {
-      const audio = prepare(ctx, current.take, fresh);
+      const prepared = prepare(ctx, current.take, fresh);
       const lead = current.end - ctx.currentTime;
       if (next) {
         if (lead < guard) return;
@@ -200,7 +207,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0) {
         stop("Playback paused. Resume to continue.");
         return;
       }
-      schedule(ctx, audio, fresh, current.end);
+      schedule(ctx, prepared, current.end);
     } catch {
       stop("Audio preparation paused. Resume to retry.");
     }
@@ -223,12 +230,11 @@ function transport(song, snapshot, adjacent, state, initialBar = 0) {
         stop("Audio paused. Resume to continue.");
         return;
       }
-      const take = snapshot(bar);
-      const audio = prepare(ctx, snapshot(adjacent(bar, -1)), take);
-      const next = snapshot(adjacent(bar, 1));
-      const upcoming = prepare(ctx, take, next);
-      schedule(ctx, audio, take, ctx.currentTime + 0.035, offset);
-      schedule(ctx, upcoming, next, queue[0].end);
+      const current = held[0] ?? prepare(ctx, snapshot(adjacent(bar, -1)), snapshot(bar));
+      const upcoming = held[1] ?? prepare(ctx, current.take, snapshot(adjacent(bar, 1)));
+      schedule(ctx, current, ctx.currentTime + 0.035, offset);
+      schedule(ctx, upcoming, queue[0].end, 0, !!held[1]);
+      held = [];
       starting = false;
       timer = window.setInterval(() => {
         if (ticket === generation && queue[1]?.at <= ctx.currentTime) revise();
@@ -245,6 +251,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0) {
   function seek(target) {
     const resume = playing();
     if (resume) stop();
+    held = [];
     bar = target;
     offset = 0;
     if (resume) void start();
@@ -256,6 +263,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0) {
     if (disposed) return;
     disposed = true;
     stop();
+    held = [];
     document.removeEventListener("visibilitychange", pauseHidden);
     window.removeEventListener("pagehide", leave);
     if (context) {

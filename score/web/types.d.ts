@@ -18,4 +18,12 @@ type Score = {
   rules: Record<Branch, { body: string; outcomes: Voice[][] }>;
 };
 type Take = { bar: number; patch: Patch; solo: boolean; dry: boolean };
-type Cue = { take: Take; at: number; end: number; source: AudioBufferSourceNode; gain: GainNode };
+type Prepared = { take: Take; audio: AudioBuffer };
+type Cue = Prepared & {
+  at: number;
+  end: number;
+  seek: number;
+  locked: boolean;
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+};

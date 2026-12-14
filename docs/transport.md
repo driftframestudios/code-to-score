@@ -17,7 +17,7 @@ The [Python clock](../score/clock.py) uses a rational number of samples per eigh
 ## Check an interruption
 
 - During playback, resize the window. The display follows the audio clock. The current bar and the next downbeat already have audio buffers. A revision replaces the next buffer if at least 90 ms remain after preparation. Inside that guard the existing downbeat stands and the edit waits for a later bar.
-- Leave the tab and return. The player pauses and offers **Resume**. A long delay that exhausts prepared audio also pauses playback. Seeking retires the old sources. A new play request owns its own callbacks. When replacing a player, call `dispose()` to remove its listeners and release the audio context.
+- Queue **One eighth earlier** during the first bar, then leave the tab and return. **Resume** continues the original bar with its echoes. The queued pickup arrives on the next downbeat. An edit inside the 90 ms guard still waits for the following bar. A long delay that exhausts prepared audio also pauses playback. Seeking retires the old sources. A new play request owns its own callbacks. When replacing a player, call `dispose()` to remove its listeners and release the audio context.
 - Compare the scheduled downbeat and the first changed attack with the WAV. Browser buffer times describe scheduled sound. Measure speaker or headphone delay separately on the listening device.
 
 [Developer notes](development.md) · [Seven score](../score/seven.py)
