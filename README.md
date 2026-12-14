@@ -26,7 +26,7 @@ Run the last command at the repository root. It builds the players in **rehearsa
 uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 --with aiohttp==3.14.5 python -m score.live
 ```
 
-Open the printed loopback address. **Ask local AI** sends the brief and rhythm to the local runner. You can change its choices or restore the previous arrangement. [See what runs where](score/freeplay.md).
+Open the printed loopback address. **Ask local AI** sends the brief and rhythm to the local runner. You can change its choices or restore the previous arrangement. [See what runs where](score/freeplay.md) · [Check a failed request](score/diagnostics.md)
 
 To share the studio, run `uv run --locked python -m score.delivery` and extract `rehearsals/delivery/studio-offline.zip`. It includes the players and docs. A browser can open the extracted folder directly. The optional live model runs from a checkout. See [offline, Node and static hosting](docs/delivery.md) for the size measurements and link preview settings.
 

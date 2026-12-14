@@ -26,9 +26,9 @@
         <label>Direction<select id="intent"></select></label>
         <div id="shape"></div>
         <div id="model" hidden>
-          <label><input type="checkbox" id="local" /> Ask the local model</label>
+          <label><input type="checkbox" id="local" /> Ask local AI</label>
           <label hidden id="prompt"
-            >Local instructions<textarea id="words" rows="3" maxlength="180"></textarea>
+            >Instructions for local AI<textarea id="words" rows="3" maxlength="180"></textarea>
           </label>
         </div>
         <label>Write for<select id="scope"></select></label>
@@ -38,6 +38,7 @@
         </div>
         <label>Answer rhythm<select id="reference"></select></label>
         <button id="write">Write preview</button>
+        <div id="ai-wait" hidden></div>
         <p id="notice" class="studio-status" role="status">
           Start with a brief or tap a bar to write by hand. Your edits stay in this tab.
         </p>

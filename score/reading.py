@@ -12,6 +12,7 @@ READINGS = {
         "arpeggio",
         "windows",
         "context",
+        "diagnostics",
         "duet",
         "ensemble",
         "exchange",

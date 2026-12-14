@@ -4,7 +4,7 @@
   /** @typedef {(number|null)[]} Notes */
   /** @typedef {{bar:number,slot:number,playing:boolean,notes:Notes} & Arrangement} Frame */
   /** @typedef {{hits:Hit[],call:Notes,answer:Notes,chord:string}} Part */
-  /** @typedef {Patch & {parts: Part[], plan:Arrangement}} Mix */
+  /** @typedef {Patch & {parts: Part[], plan:Arrangement, author:string}} Mix */
   /** @typedef {{
    * pictures:Record<string,{title:string,steps:number[],take:string}>,
    * local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
@@ -15,6 +15,7 @@
   const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const input = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ (el(id));
   const song = /** @type {Score & Library} */ (JSON.parse(el("data").textContent || ""));
+  const voices = ["pad", "bass", "drums", "call", "answer"];
   const fields = /** @type {(keyof Choices)[]} */ (Object.keys(song.choices));
   const select = (/** @type {keyof Choices} */ id) => /** @type {HTMLSelectElement} */ (el(id));
   const brief = input("brief");
@@ -46,8 +47,8 @@
   }
 
   // Capture a whole mix for each downbeat. An edit leaves the sounding bar and its release intact.
-  /** @returns {Mix} */
-  function arrange() {
+  /** @param {string} author @returns {Mix} */
+  function arrange(author) {
     const plan = {
       palette,
       harmony: select("harmony").value,
@@ -98,7 +99,7 @@
         answer: phrase("answer", answer, path),
       };
     });
-    return { parts, plan, guitar: call, plucks: answer, branch: "if", level: 0, attack: 0 };
+    return { parts, plan, author, guitar: call, plucks: answer, branch: "if", level: 0, attack: 0 };
   }
 
   /** @type {Mix} */
@@ -201,6 +202,11 @@
   }
 
   let previous = "";
+  const titles = new Map([
+    ["Local AI", "AI answer"],
+    ["Rules", "Rule-based answer"],
+    ["Linked mix", "Linked answer"],
+  ]);
   function paint() {
     const { bar, slot, take } = deck.position();
     const active = /** @type {Mix} */ (take.patch);
@@ -209,6 +215,7 @@
     if (previous !== key) {
       previous = key;
       const part = active.parts[bar];
+      el("answer-title").textContent = titles.get(active.author) ?? "Your answer";
       el("beat").textContent = `${bar + 1} · ${part.chord}`;
       const frame = { bar, slot, playing, ...active.plan };
       drawArt("call", { ...frame, notes: part.call });
@@ -226,7 +233,6 @@
   /** @param {string} message */
   function status(message, loading = false) {
     el("status").textContent = message;
-    el("status").classList.toggle("is-loading", loading);
     el("cancel").hidden = !loading;
   }
   /** @type {AbortController|undefined} */
@@ -241,17 +247,9 @@
   /** @param {string} origin @param {string} message */
   function update(origin, message) {
     cancel();
-    mix = arrange();
+    mix = arrange(origin);
     linkMix();
     el("origin").textContent = origin;
-    el("answer-title").textContent =
-      origin === "Local AI"
-        ? "AI answer"
-        : origin === "Rules"
-          ? "Rule-based answer"
-          : origin === "Linked mix"
-            ? "Linked answer"
-            : "Your edit";
     status(message);
     const explain =
       origin === "Local AI"
@@ -283,7 +281,7 @@
   let prior;
   /** @param {Choices} choices @param {string} origin */
   function perform(choices, origin) {
-    prior = { plan: mix.plan, origin: el("origin").textContent || "Your edit" };
+    prior = { plan: mix.plan, origin: mix.author };
     el("restore").hidden = false;
     choose(choices);
     update(origin, "Arrangement ready. Listen or restore the previous one.");
@@ -335,24 +333,22 @@
     cancel();
     const token = new AbortController();
     pending = token;
-    status("Asking local AI. You can keep playing.", true);
+    status("Keep playing or edit a step to cancel the request.", true);
     const timeout = setTimeout(() => token.abort(), 20000);
     try {
-      const response = await fetch("/compose", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brief: brief.value.trim(), palette, call }),
-        signal: token.signal,
-      });
-      const result = response.ok ? await response.json() : null;
+      const result = await proposals.send(
+        "/compose",
+        JSON.stringify({ brief: brief.value.trim(), palette, call }),
+        token.signal,
+      );
       if (pending !== token) return;
       if (token.signal.aborted || !valid(result)) throw Error();
       pending = undefined;
       perform(result, "Local AI");
-    } catch {
+    } catch (error) {
       if (pending === token) {
         pending = undefined;
-        status("Your loop is still ready. Ask local AI again or use rules.");
+        status(proposals.recovery(error) + " Try “Use rules” with the same brief.");
       }
     } finally {
       clearTimeout(timeout);
@@ -435,13 +431,17 @@
     for (const value of song.choices[key]) select(key).add(new Option(value, value));
     select(key).onchange = manual;
   }
-  for (const id of ["pad", "bass", "drums", "call", "answer"]) input(id).onchange = manual;
+  // Monitoring and timbre changes keep the source of the four musical decisions.
+  function remix() {
+    update(mix.author, "The rhythm and arrangement stay the same.");
+  }
+  for (const id of voices) input(id).onchange = remix;
   for (const name of song.palettes) {
     const button = document.createElement("button");
     button.textContent = name;
     button.onclick = () => {
       palette = name;
-      manual();
+      remix();
     };
     el("palettes").append(button);
   }
@@ -490,7 +490,6 @@
       if (starting) pause();
     }
   });
-  const voices = ["pad", "bass", "drums", "call", "answer"];
   const seed = studioLink.music(params);
   const taps = seed.get("call") || "";
   const shared = /^[0-7]{1,7}$/.test(taps) && Array.from(taps).every((n, i) => !i || n > taps[i - 1]);

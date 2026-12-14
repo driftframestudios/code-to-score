@@ -43,8 +43,8 @@ class LiveStudio(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(web.HTTPNotFound):
             await visit("GET", "/preview.wav")
         headers = {"Content-Type": "application/json"}
-        with self.assertRaises(web.HTTPForbidden):
-            await visit("POST", "/compose", **headers)
+        denied = await visit("POST", "/compose", **headers)
+        self.assertEqual(denied.status, 403)
         choose.assert_not_awaited()
 
         headers["Origin"] = f"http://{ADDRESS}"

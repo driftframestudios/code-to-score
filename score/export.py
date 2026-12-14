@@ -35,7 +35,7 @@ def encode(data):
     return base64.b64encode(data).decode("ascii")
 
 
-def link_home(player: bytes) -> bytes:
+def link_home(player: bytes, *, local=False) -> bytes:
     """Give complete studio exports a home link. Single-room files travel alone."""
     linked, found = re.subn(
         rb'<(div|strong) class="brand"><i[^>]*></i>[^<]+</\1>',
@@ -46,6 +46,11 @@ def link_home(player: bytes) -> bytes:
     if not found:
         raise ValueError("Include a studio brand in the room header.")
     record = (WEB / "record.html").read_bytes()
+    if local:
+        record = record.replace(
+            b"<!-- live request -->",
+            b'<a href="freeplay.html#request">Ask local AI for a track</a>',
+        )
     return linked.replace(b"</main>", b"</main>\n" + record, 1)
 
 
@@ -63,6 +68,11 @@ def page(name, data):
         encoding="utf8"
     )
     script = (WEB / f"{name}.js").read_text(encoding="utf8")
+    if name in ("freeplay", "sketch", "duet", "listening", "voicing"):
+        style += "\n" + (WEB / "ai-wait.css").read_text(encoding="utf8")
+        player = (WEB / "proposals.js").read_text(encoding="utf8")
+        waiting = (WEB / "ai-wait.js").read_text(encoding="utf8")
+        script = f"{waiting}\n{player}\n{script}"
     if name in ("home", "freeplay"):
         script = (WEB / "links.js").read_text(encoding="utf8") + "\n" + script
     if name == "home":

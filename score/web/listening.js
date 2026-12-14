@@ -7,7 +7,7 @@
   const button = (id) => /** @type {HTMLButtonElement} */ (get(id));
   /** @param {string} id */
   const checked = (id) => /** @type {HTMLInputElement} */ (get(id)).checked;
-  /** @type {{local:boolean,performances:Record<string,string>,passes:Pass[]}} */
+  /** @type {{local:boolean,sources:Record<number,{clip:string,slots:number[]}>,performances:Record<string,string>,passes:Pass[]}} */
   const data = JSON.parse(get("data").textContent || "");
   const names = ["Original", "Space for a vocal", "Pickup"];
   let pass = data.passes[0],
@@ -26,7 +26,6 @@
   const duration = () => Number(/** @type {HTMLSelectElement} */ (get("span")).value);
   /** @param {string} line */
   function status(line) {
-    get("status").classList.toggle("is-loading", !!pending);
     get("status").textContent = line;
   }
   function paint() {
@@ -64,7 +63,7 @@
       await context.resume();
       if (turn !== ticket) return;
       const key = pass.clips[choice];
-      const bytes = Uint8Array.from(atob(data.performances[key] ?? key), (ch) => ch.charCodeAt(0));
+      const bytes = Uint8Array.from(atob(data.performances[key]), (ch) => ch.charCodeAt(0));
       const buffer = await context.decodeAudioData(bytes.buffer);
       if (turn !== ticket) return;
       const next = context.createBufferSource();
@@ -106,7 +105,7 @@
   const slots = (hits) => hits.join(" · ") || "none";
   function draw() {
     const model = pass.route === "local model";
-    get("origin").textContent = model ? "Local AI · Qwen3 8B" : "Python · rule replay";
+    get("origin").textContent = model ? "AI answers · Qwen3 8B" : "Python · rule replay";
     get("explain").textContent = model
       ? "The model chose a source for each part. Python checked the notes and mixed the takes."
       : "Python chose the highest ranked alternative during export. " +
@@ -193,6 +192,53 @@
     retire();
     status("Cancelled. Your last comparison is ready.");
   };
+  /** @param {Pass} result */
+  function complete(result) {
+    const reference = data.passes[Number(checked("omit"))];
+    /** @param {number[]} a @param {number[]} b */
+    const same = (a, b) => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
+    if (
+      result.route !== "local model" ||
+      !Number.isInteger(result.total) ||
+      result.total < 0 ||
+      !same(result.original, reference.original) ||
+      !Array.isArray(result.clips) ||
+      result.clips.length !== reference.clips.length ||
+      result.clips[0] !== reference.clips[0] ||
+      !Array.isArray(result.takes) ||
+      result.takes.length !== reference.takes.length ||
+      !["closed", "open", "half-open"].includes(result.gateway?.circuit ?? "")
+    )
+      return false;
+    return result.takes.every((row, index) => {
+      const expected = reference.takes[index];
+      if (
+        !row ||
+        row.role !== expected.role ||
+        !expected.sources.includes(row.chosen) ||
+        !same(row.sources, expected.sources) ||
+        !Number.isInteger(row.ms) ||
+        row.ms < 0
+      )
+        return false;
+      const source = data.sources[row.chosen];
+      if (!source || result.clips[index + 1] !== source.clip) return false;
+      const played = source.slots;
+      return (
+        same(row.proposed, played) &&
+        same(row.played, played) &&
+        same(row.target, expected.target) &&
+        same(
+          row.extra,
+          played.filter((n) => !expected.target.includes(n)),
+        ) &&
+        same(
+          row.missing,
+          expected.target.filter((n) => !played.includes(n)),
+        )
+      );
+    });
+  }
   button("ask").onclick = async () => {
     if (!data.local || pending) return;
     const turn = new AbortController();
@@ -201,24 +247,18 @@
     button("cancel").hidden = false;
     status("Waiting for both arrangers. You can keep listening.");
     try {
-      const response = await fetch("/compare", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ omit: checked("omit") }),
-        signal: turn.signal,
-      });
-      if (!response.ok) throw Error();
-      const result = await response.json();
+      const result = await proposals.send("/compare", JSON.stringify({ omit: checked("omit") }), turn.signal);
       if (turn === pending) {
+        if (!complete(result)) throw Error();
         retire();
         pass = result;
         draw();
         status("Both takes are ready.");
       }
-    } catch {
+    } catch (error) {
       if (turn === pending) {
         retire();
-        status("Check the local runner and retry. Your last comparison is ready.");
+        status(proposals.recovery(error) + " Your last comparison is ready.");
       }
     }
   };
