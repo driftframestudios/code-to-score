@@ -36,4 +36,4 @@ Copy the studio address after an edit. **Full view** on Home opens the same mix 
 
 For example, `freeplay.html?palette=Halo&call=036&reply=Ripple&camera=duet&display=auto` places the call on pads 1, 4 and 7. The link uses zero-based steps. The player reads the musical choices and mutes, then waits for Play. A link never submits a brief or runs inference.
 
-Home accepts `#free-play`, `#compare` and `#rooms`. For the second retrieval example, open `index.html?lesson=ranking&take=1#compare`. The address updates as you change the comparison or filter the instrument list.
+Home accepts `#free-play`, `#compare` and `#rooms`. For the second retrieval example, open `index.html?lesson=ranking&take=1#compare`. The address updates as you change the comparison or filter the instrument list. Back and Forward move between sections and keep your current musical edits.

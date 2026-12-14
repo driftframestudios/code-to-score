@@ -103,6 +103,7 @@
   });
   for (const type of ["pointerdown", "touchstart", "wheel", "keydown", "blur", "pagehide"])
     window.addEventListener(type, release, { passive: true });
+  window.addEventListener("popstate", restore);
   window.addEventListener("hashchange", restore);
   restore();
 })();

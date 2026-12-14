@@ -428,4 +428,6 @@
   const option = lessons[first].options.findIndex((_, i) => String(i) === params.get("take"));
   show(first, Math.max(0, option), true);
   ready = true;
+  // History moves between sections. Keep the current performance and brief intact.
+  window.addEventListener("popstate", share);
 })();
