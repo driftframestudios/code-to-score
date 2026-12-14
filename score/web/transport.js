@@ -106,6 +106,20 @@ const PASS_COMPLETE = "Pass complete.";
 function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda) {
   const mix = sampler(song, events);
   const guard = 0.09;
+  const repeat = /** @type {HTMLInputElement|null} */ (document.getElementById("repeat-pass"));
+  // A normal pass ends when the next bar wraps to the start of its section.
+  // Fractional tempos may span several musical returns in one sample cycle.
+  /** @param {number} from */
+  function finish(from) {
+    if (from === coda) return true;
+    if (!repeat || repeat.checked) return false;
+    return song.returnBars ? (from + 1) % song.returnBars === 0 : adjacent(from, 1) <= from;
+  }
+  function repetitionChanged() {
+    if (held[1] && finish(held[0].take.bar)) held.length = 1;
+    revise();
+  }
+  repeat?.addEventListener("change", repetitionChanged);
   /** @type {AudioContext | undefined} */
   let context;
   /** @type {Cue[]} */
@@ -148,10 +162,11 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
       source.disconnect();
       gain.disconnect();
       // A replaced or paused source can also post an ended event.
-      if (take.bar === coda && queue.at(-1)?.source === source) {
+      if (queue.at(-1)?.source === source && finish(take.bar)) {
         queue = [];
         held = [];
-        bar = offset = 0;
+        bar = take.bar === coda || song.returnBars ? 0 : adjacent(take.bar, 1);
+        offset = 0;
         stop(PASS_COMPLETE);
       }
     };
@@ -171,7 +186,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     const sample = Math.min(size - 1, Math.floor(seconds * song.rate));
     const slot = song.bars[take.bar].edges.findLastIndex((edge) => edge <= sample);
     const upcoming = cue ? (cue === queue[0] ? queue[1]?.take : undefined) : held[1]?.take;
-    return { bar: take.bar, offset: sample / song.rate, progress: sample / size, slot, take, upcoming };
+    return { bar: take.bar, offset: sample / song.rate, progress: sample / size, slot, take, upcoming, finalBar: finish(take.bar) };
   }
 
   /** @param {Cue} cue */
@@ -215,7 +230,13 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     if (!ctx || !queue.length) return;
     if (queue[1] && queue[1].at <= ctx.currentTime) queue.shift();
     const [current, next] = queue;
-    if (current.take.bar === coda) return;
+    if (finish(current.take.bar)) {
+      if (next) {
+        retire(next);
+        queue.pop();
+      }
+      return;
+    }
     if (next && (next.locked || current.end - ctx.currentTime < guard)) return;
     const fresh = snapshot(adjacent(current.take.bar, 1));
     if (next && fresh.bar === next.take.bar && fresh.patch === next.take.patch &&
@@ -268,7 +289,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
         return;
       }
       const current = held[0] ?? prepare(ctx, snapshot(adjacent(bar, -1)), snapshot(bar));
-      const upcoming = bar === coda ? undefined :
+      const upcoming = finish(bar) ? undefined :
         held[1] ?? prepare(ctx, current.take, snapshot(adjacent(bar, 1)));
       schedule(ctx, current, ctx.currentTime + 0.035, offset);
       if (upcoming) schedule(ctx, upcoming, queue[0].end, 0, !!held[1]);
@@ -306,6 +327,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
   function dispose() {
     if (disposed) return;
     disposed = true;
+    repeat?.removeEventListener("change", repetitionChanged);
     stop();
     held = [];
     document.removeEventListener("visibilitychange", pauseHidden);

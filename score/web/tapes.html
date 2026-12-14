@@ -8,6 +8,7 @@
   <div class="bar">
     <strong class="brand"><i aria-hidden="true"></i>Film tapes</strong>
     <button id="play" class="primary">▶ Play</button>
+    <label class="pass"><input id="repeat-pass" type="checkbox" checked> Loop</label>
     <output id="clock" aria-live="off"></output>
   </div>
 </header>
@@ -56,6 +57,7 @@
           <button id="layout" aria-pressed="false">Portrait</button>
         </div>
         <img id="frame" alt="">
+        <label class="pass"><input type="checkbox" id="repeat-film"> Loop soundtrack</label>
         <audio controls id="master" preload="metadata" aria-label="Full film soundtrack"></audio>
         <p id="credit"></p>
       </div>

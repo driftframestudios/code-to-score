@@ -233,3 +233,23 @@ body select:not([multiple]):not([size]):dir(rtl) {
     padding-inline-end: 8px;
   }
 }
+
+header .bar:has(.pass) {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+label.pass {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  gap: 8px;
+  cursor: pointer;
+  font: 700 16px system-ui, sans-serif;
+}
+label.pass input[type="checkbox"] {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--mint);
+}

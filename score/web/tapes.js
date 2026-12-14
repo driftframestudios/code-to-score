@@ -187,6 +187,8 @@
     if (deck?.playing()) deck.stop();
     master.pause();
   }
+  const repeatFilm = /** @type {HTMLInputElement} */ (get("repeat-film"));
+  repeatFilm.onchange = () => { master.loop = repeatFilm.checked; };
   master.onerror = () => write("credit", "Keep originals beside this player, then reload the page.");
   master.onplay = () => {
     if (deck.playing()) deck.stop();

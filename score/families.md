@@ -2,6 +2,8 @@
 
 Run `uv run --locked python -m score.families` and open the printed file. Play **A**, then **B**. Both play MIDI 66, 70, 73 and 77 up and back. Each step lasts an eighth note. At 120 quarter notes per minute the answer starts one second in.
 
+Choose **Loop** to repeat A, B or both. At 120 BPM the eight plucks return every two seconds. Change one studio to 80 BPM and its next full pass lasts three seconds. Each studio picks up edits when it schedules its next pass, up to 90 ms ahead. Clear **Loop** to let the current pass finish or press **Stop** for silence now.
+
 ## Keep the chord, change the construction
 
 Choose **Lead only** and **Afterglow**. The open guitar replaces the string and the four returning notes keep the glass voice. Choose **Whole family**. The returning notes now use the Super Reel pluck. The family's attack ramp lasts 32 ms. Build through **125 ms echo** to put a repeat halfway between the original attacks at 120 BPM. The delay stays in milliseconds when you change tempo.

@@ -6,6 +6,7 @@ type Pattern = { guitar: number[]; plucks: number[]; branch: Branch };
 type Patch = Pattern & { attack: number; level: number; echoes?: Hit[] };
 type Bar = { edges: number[]; name: string; guitar: string[]; plucks: string[]; drums: Hit[]; bed: Hit[] };
 type Score = {
+  returnBars?: number;
   proposal?: { source: number; origin: string; slots: number[]; level: number; attack: number };
   rate: number;
   meter: [number, number];

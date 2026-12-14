@@ -20,7 +20,7 @@
     (bar) => ({ bar, patch, solo: false, dry: false }),
     (bar) => 1 - bar,
     (running, message) => {
-      get("play").textContent = running ? "Ⅱ Pause" : message ? "▶ Resume" : "▶ Play";
+      get("play").textContent = running ? "Ⅱ Pause" : message && message !== PASS_COMPLETE ? "▶ Resume" : "▶ Play";
       get("message").textContent = message || (running ? "Listen for the next downbeat." : "Playback paused.");
       deck.draw(paint);
     },
@@ -44,7 +44,7 @@
     slots.forEach((node, index) => node.classList.toggle("now", index === slot));
     if (deck.playing()) deck.draw(paint);
   }
-  get("play").onclick = () => (deck.playing() ? deck.stop() : void deck.start());
+  get("play").onclick = () => (deck.playing() ? deck.stop("Playback paused.") : void deck.start());
   for (const id of ["early", "written"]) {
     get(id).onclick = () => {
       patch = id === "early" ? early : written;

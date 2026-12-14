@@ -12,7 +12,7 @@ uv run --locked python -m score -o rehearsals/take.wav
 python3 -m score --trace
 ```
 
-The HTML file includes the entire score and a stereo PCM mix. Open the printed address in a browser. The slider moves one eighth at a time with the arrow keys. **Restart** returns to the original list. A reader can also open the transcript and find the note by time. Choose a fresh output name to keep another version. Each export stages a sibling file and replaces its destination after the write closes.
+The HTML file includes the entire score and a stereo PCM mix. Open the printed address in a browser. Check **Loop** to repeat all four takes. Clear it to finish the current pass. The slider moves one eighth at a time with the arrow keys. **Restart** returns to the original list. A reader can also open the transcript and find the note by time. Choose a fresh output name to keep another version. Each export stages a sibling file and replaces its destination after the write closes.
 
 ## Compare the film and the player
 

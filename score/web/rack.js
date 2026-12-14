@@ -40,12 +40,12 @@
     (bar) => bar ^ 1,
     (running, message) => {
       document.body.classList.toggle("running", running);
-      write("play", running ? "Ⅱ Pause" : message ? "▶ Resume" : "▶ Play");
+      write("play", running ? "Ⅱ Pause" : message && message !== PASS_COMPLETE ? "▶ Resume" : "▶ Play");
       write("notice", message || (running ? "Edits enter on the next available bar." : "Playback paused."));
       player.draw(paint);
     },
   );
-  button("play").onclick = () => (player.playing() ? player.stop() : void player.start());
+  button("play").onclick = () => (player.playing() ? player.stop("Playback paused.") : void player.start());
 
   /** @param {Patch} patch */
   function literal(patch) {

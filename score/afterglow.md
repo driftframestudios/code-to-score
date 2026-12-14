@@ -14,6 +14,8 @@ Open the printed local address. The file holds all three edits and a bank of syn
 | Social | 0:30 | The same kick lands at 0:20. The last two seconds come from 1:50 in the master. |
 | Encore | 2:40 | The bells enter after the first ending. The dance kit arrives at 2:00. The last chord starts at 2:38. |
 
+**Loop** repeats the selected edition, including its final release. Clear it to finish the current pass. **Pause** holds your place.
+
 **Source** shows the time in the long arrangement. Change editions at the Social drum return and the player keeps that passage at 0:44. If the new cut skips the current passage, playback starts at its opening.
 
 ## Hear a chord one note at a time

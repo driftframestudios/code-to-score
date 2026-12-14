@@ -323,18 +323,38 @@
     live.node.stop(at + 0.035);
     live = undefined;
   }
+  const repeat = /** @type {HTMLInputElement} */ (get("repeat-pass"));
+  repeat.onchange = () => {
+    if (!live || !context) return;
+    if (!repeat.checked) {
+      // Finish the current pass, even when earlier repeats share this source.
+      const elapsed = Math.max(0, context.currentTime - live.start);
+      live.start += Math.floor(elapsed / live.span) * live.span;
+    }
+    live.node.loop = repeat.checked;
+  };
   function replace() {
     if (!context) return;
     const buffer = context.createBuffer(2, audio.left.length, rate);
     buffer.copyToChannel(audio.left, 0);
     buffer.copyToChannel(audio.right, 1);
+    const at = context.currentTime + 0.008;
+    // A pending slider edit can finish rendering after a single pass ends.
+    if (live && !live.node.loop && at >= live.start + live.span) return;
     const node = context.createBufferSource(),
       volume = context.createGain();
     node.buffer = buffer;
-    node.loop = true;
+    node.loop = repeat.checked;
+    node.onended = () => {
+      node.disconnect();
+      volume.disconnect();
+      if (live?.node === node) {
+        live = undefined;
+        stop();
+      }
+    };
     node.connect(volume);
     volume.connect(context.destination);
-    const at = context.currentTime + 0.008;
     const offset = live && live.span === buffer.duration ? (at - live.start) % live.span : 0;
     fade(at);
     volume.gain.setValueAtTime(0, at);
@@ -506,9 +526,10 @@
   };
   get("play").onclick = () => (live || pending ? stop() : void start());
   get("clear").onclick = resetMapping;
+  const sliders = Array.from(document.querySelectorAll("input")).filter((input) => input.type === "range");
   get("reset").onclick = () => {
     for (const key of [palette, feel, transition, seed, gate]) key.selectedIndex = 0;
-    for (const slider of document.querySelectorAll("input")) slider.value = slider.defaultValue;
+    for (const slider of sliders) slider.value = slider.defaultValue;
     press("solo", false);
     press("lead", false);
     press("mono", false);
@@ -523,7 +544,7 @@
       else redraw();
     };
   let queued = 0;
-  document.querySelectorAll("input").forEach(
+  sliders.forEach(
     (slider) =>
       (slider.oninput = () => {
         clearTimeout(queued);

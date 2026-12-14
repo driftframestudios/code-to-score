@@ -146,6 +146,13 @@ byId("next").onclick = () => {
 };
 seek.max = last;
 seek.oninput = () => move(Number(seek.value));
+const loop = byId("loop");
+loop.onchange = () => {
+  player.loop = loop.checked;
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) player.pause();
+});
 player.src = "data:audio/wav;base64," + audio;
 show(0);
 window.addEventListener("pagehide", () => player.pause());
