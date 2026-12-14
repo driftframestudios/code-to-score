@@ -28,6 +28,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | --- | --- | --- |
 | Window Seat | Arrange guitar and glass plucks over a 96-bar song. Compare two independent `if` statements with `elif`. | [Instrument and keyboard controls](score/README.md) |
 | Seven | Move the last pluck in a 7/8 loop. Hear which bar picks up the edit. | [Player and timing](docs/transport.md) |
+| Studio rack | Tap a rhythm, adjust a delay and compare the next bar with the kept take. | [Tape and dial controls](score/rack.md) |
 | Audible Patterns | Find the Python, sound and picture behind a film. See which pieces you can edit here. | [Film catalog](score/catalog.md) |
 | One note early | See how changing a shared list shifts a melody against steady drums. | [Player, timing and transcript](score/reference/README.md) |
 | One space left | Hear what a queue does when it fills. Compare waiting, dropping, cancellation and priority. | [Queue player and plain mix](score/queue.md) |
