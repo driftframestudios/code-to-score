@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patch bay · Code to Score</title>
+<style>/* style */</style>
+<header>
+  <div class="bar">
+    <div class="brand"><i aria-hidden="true"></i>Code to Score</div>
+    <button id="audition" class="primary">▶ Audition</button>
+    <button id="stop" disabled>■ Stop</button>
+    <output id="clock" aria-live="off">0.00 s</output>
+    <button id="close">Close rack</button>
+  </div>
+</header>
+<main>
+  <!-- instruments -->
+  <div class="heading">
+    <h1>Patch bay</h1>
+    <p id="status" role="status">Hear the last two echoes, then swap Delay and Gate.</p>
+  </div>
+  <button hidden id="open" class="primary">Open rack</button>
+  <div id="rack">
+    <section class="ink tape" aria-label="Double Take tape">
+      <div class="cartridge" aria-hidden="true">
+        <div class="label"><b>Double Take</b><span>STEREO</span></div>
+        <div class="spool"><i></i><b></b><i></i></div>
+        <div class="speed">A &nbsp;•&nbsp; 120 BPM &nbsp; / &nbsp; 4⁄4</div>
+      </div>
+      <div class="monitor">
+        <h2>Double Take <small id="duration"></small></h2>
+        <div class="display">
+          <div class="names"><b>Call</b><b>Reply A</b><b>Reply B</b><b>Echoes</b></div>
+          <div id="roll" aria-hidden="true"><i id="needle"></i></div>
+        </div>
+        <p id="form"></p>
+      </div>
+      <div class="tapeTools">
+        <label>Listen to
+          <select id="solo"><option value="mix">Full tape</option><option value="reply">Replies + echoes</option><option value="hat">Hat roll</option></select>
+        </label>
+        <button id="reset">Restore original</button>
+      </div>
+    </section>
+    <div class="strip">
+      <section class="module">
+        <h2>Note input <i aria-hidden="true"></i></h2>
+        <span class="part">Adapter</span>
+        <label>Pickup velocity
+          <select id="velocity"><option>42</option><option selected>84</option><option>127</option></select>
+        </label>
+        <div id="conversion"></div>
+      </section>
+      <section class="module">
+        <h2>Voice <i aria-hidden="true"></i></h2>
+        <span class="part">Bridge · Proxy</span>
+        <label>Instrument
+          <select id="instrument"><option value="keys">Reed keys</option><option value="cloud">Cloud organ</option></select>
+        </label>
+        <label>Articulation
+          <select id="style"><option value="pluck">Plucked</option><option value="hold">Sustained</option></select>
+        </label>
+        <label>Renderer
+          <select id="backend"><option value="live">Live voices</option><option value="offline">Offline mix</option></select>
+        </label>
+        <p id="sample"></p>
+        <div id="load-test" hidden>
+          <label><input type="checkbox" id="hold"> Pause before decoding</label>
+          <button id="release" hidden>Decode samples</button>
+        </div>
+      </section>
+      <section class="module">
+        <h2>Reply pair <i aria-hidden="true"></i></h2>
+        <span class="part">Composite</span>
+        <label>Placement
+          <select id="layout"><option value="sequence">In sequence</option><option value="parallel">In parallel</option></select>
+        </label>
+        <div class="tree">
+          <b>Repeat × 2</b><span>Call</span><div id="group"><span>A</span><span>B +7</span></div>
+        </div>
+        <p id="parent"></p>
+      </section>
+      <section class="module">
+        <h2>Echo chain <i aria-hidden="true"></i></h2>
+        <span class="part">Decorator</span>
+        <div id="chain"></div>
+        <button id="swap">⇄ Swap order</button>
+        <p id="tail"></p>
+      </section>
+    </div>
+    <div class="lower">
+      <section class="ink inspection">
+        <h2>Trace a note</h2>
+        <p>Follow one motif through two passes. A dot marks a delayed copy.</p>
+        <div class="inspect">
+          <label>Read at<select id="stage"><option value="0">Reply input</option><option value="1">First return</option><option value="2">Second return</option><option value="3" selected>Full tape</option></select></label>
+          <label>Occurrence<select id="note"></select></label>
+        </div>
+        <pre id="readout"></pre>
+        <details><summary>Python · follow the wrappers</summary><pre id="code"></pre></details>
+      </section>
+      <section class="hats">
+        <h2>Eight hats <span class="part">Flyweight</span></h2>
+        <div class="storage"><label>Waveform
+          <select id="storage"><option value="shared">Shared</option><option value="copies">Separate</option></select>
+        </label><p id="memory"></p></div>
+        <div id="hits" role="group" aria-label="Select a hat hit"></div>
+        <div id="faders"></div>
+        <div class="scope">
+          <svg viewBox="0 0 320 58" preserveAspectRatio="none" aria-hidden="true">
+            <path id="wave" stroke="var(--mint)" />
+            <path id="envelope" fill="none" stroke="var(--gold)" stroke-width="2" />
+            <path id="head" stroke="white" stroke-width="2" />
+          </svg>
+          <div><span>Source · 160 ms</span><b>Hit envelope</b></div>
+        </div>
+        <p id="cursor"></p>
+      </section>
+    </div>
+    <section class="facade">
+      <h2>Inside Audition <span class="part">Facade</span></h2>
+      <p>Step through the same four actions. Change a setting to start a new patch.</p>
+      <div class="steps">
+        <button id="compile">1 · Compile</button>
+        <button id="validate">2 · Validate</button>
+        <button id="prepare">3 · Prepare</button>
+        <button id="schedule">4 · Schedule</button>
+      </div>
+      <p id="log"></p>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
