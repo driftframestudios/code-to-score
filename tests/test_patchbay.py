@@ -1,11 +1,13 @@
 """Follow a held note, a reused motif and the final echo through Double Take."""
 
 import doctest
+import hashlib
 import json
 import unittest
 from base64 import b64decode
 
 from score import patchbay as bay
+from score.routes import asset_url
 
 
 def load_tests(loader, suite, pattern):
@@ -60,8 +62,8 @@ class PatchBay(unittest.TestCase):
         self.assertEqual(sustained.notes[0].duration, 2)
 
     def test_the_extra_instrument_is_a_separate_request(self):
-        html = bay.desk()
         script = bay.cloud_module()
+        html = bay.desk(asset_url("patchbay-cloud.js", script))
         bank = json.loads(script.split(b"'")[1])
         self.assertEqual(set(map(int, bank)), set(bay.pitches()))
         for pitch, wave in bank.items():
@@ -69,4 +71,5 @@ class PatchBay(unittest.TestCase):
             self.assertEqual(len(b64decode(wave)), 2 * round(1.5 * bay.RATE))
             self.assertNotEqual(wave, bay.encode(bay.pcm(bay.voice(int(pitch)))))
         self.assertLess(html.index(b'id="data"'), html.index(b'type="module"'))
-        self.assertIn(b"patchbay-cloud.js", html)
+        digest = hashlib.sha256(script).hexdigest()[:24]
+        self.assertIn(f"patchbay-cloud.js?v={digest}".encode(), html)

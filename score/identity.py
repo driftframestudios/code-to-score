@@ -7,8 +7,10 @@ from html import escape
 from pathlib import Path
 
 from .export import WEB, publish
+from .routes import asset_url
 
-ASSETS = ("favicon.svg", "favicon-32.png", "apple-touch-icon.png", "social.png")
+ICONS = ("favicon.svg", "favicon-32.png", "apple-touch-icon.png")
+ASSETS = (*ICONS, "social.png")
 PREVIEW_TITLE = "Code to Score · Learn Python through music"
 PREVIEW_DESCRIPTION = (
     "Build a loop, change a Python pattern and hear the result. "
@@ -18,6 +20,17 @@ IMAGE_ALT = (
     "Code to Score. The Window Seat cassette sits above eight steps. "
     "Three mint circles mark the plucks at positions 1, 4 and 7."
 )
+
+
+def icon_links(html: bytes) -> bytes:
+    """Keep the relative path from each room to the shared artwork."""
+    for name in ICONS:
+        href = f"identity/{name}"
+        link = f'{href}"'.encode()
+        if link in html:
+            url = asset_url(href, (WEB / href).read_bytes())
+            html = html.replace(link, f'{url}"'.encode())
+    return html
 
 
 def public_origin(value: str) -> str:

@@ -12,6 +12,7 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 
 from .reference.lesson import RATE
+from .routes import asset_url
 
 ROOT = Path(__file__).parent
 WEB = ROOT / "web"
@@ -176,6 +177,12 @@ def page(name, data):
         .replace("<!-- score -->", payload)
         .encode()
     )
+
+
+def publish_bank(target: Path, content: bytes) -> str:
+    """Link a player to the exact script written beside it."""
+    publish(target, content)
+    return asset_url(target.name, content)
 
 
 def publish(target: Path, content: bytes, *, before_replace=None):

@@ -3,6 +3,7 @@ const { chromium, webkit } = require("../rehearsals/node_modules/playwright");
 const { createServer } = require("node:http");
 const { once } = require("node:events");
 const { readFileSync } = require("node:fs");
+const { createHash } = require("node:crypto");
 const assert = require("node:assert/strict");
 
 async function rehearse(engine) {
@@ -25,9 +26,12 @@ async function rehearse(engine) {
     if (req.url === "/") return res.end(readFileSync("rehearsals/first-home.html"));
     if (req.url === "/local-room") return res.end(readFileSync("rehearsals/local-room.html"));
     if (req.url === "/linked-rack") return res.end(readFileSync("rehearsals/linked-rack.html"));
-    if (req.url === "/freeplay-voices-v2.js" || req.url === "/wind-lead-sounds.js") {
+    const { pathname, search } = new URL(req.url, "http://localhost");
+    if (pathname === "/freeplay-voices-v2.js" || pathname === "/wind-lead-sounds.js") {
+      const bank = readFileSync("rehearsals" + pathname);
+      assert.equal(search, "?v=" + createHash("sha256").update(bank).digest("hex").slice(0, 24));
       res.setHeader("Content-Type", "application/javascript");
-      return res.end(readFileSync("rehearsals" + req.url));
+      return res.end(bank);
     }
     if (req.url.startsWith("/freeplay.html?")) return res.end(readFileSync("rehearsals/freeplay.html"));
     if (req.url !== "/rack" && req.url !== "/patterns" && req.url !== "/selector") return res.end("Another page");
@@ -215,7 +219,7 @@ async function rehearse(engine) {
       };
     });
     // A mismatched kit must release the failed request so Play can retry.
-    await page.route(home + "/freeplay-voices-v2.js", (route) => route.fulfill({
+    await page.route((url) => url.pathname === "/freeplay-voices-v2.js", (route) => route.fulfill({
       contentType: "application/javascript",
       body: readFileSync("rehearsals/freeplay-voices-v2.js", "utf8").replace('"snare"', '"stale"'),
     }), { times: 1 });

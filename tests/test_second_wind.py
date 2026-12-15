@@ -1,5 +1,9 @@
 import doctest
+import hashlib
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from score import deadline_parts, second_wind, second_wind_score
 from tools.bumpers import cues
@@ -13,6 +17,26 @@ def load_tests(loader, tests, pattern):
 
 
 class LeadComparison(unittest.TestCase):
+    def test_an_edit_changes_only_the_edited_tapes_url(self):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        bars = {"low-orbit": 8, "lead-sounds": 2}
+
+        def export():
+            with (
+                patch.object(second_wind, "catalog", return_value=[{"key": k} for k in bars]),
+                patch.object(second_wind, "render", lambda t: ({"bars": bars[t["key"]]}, [])),
+            ):
+                return {t["key"]: t["bankUrl"] for t in second_wind.publish(folder)}
+
+        original = export()
+        bars["lead-sounds"] = 12
+        revised = export()
+        self.assertEqual(original["low-orbit"], revised["low-orbit"])
+        self.assertNotEqual(original["lead-sounds"], revised["lead-sounds"])
+        bank = folder / "wind-lead-sounds.js"
+        digest = hashlib.sha256(bank.read_bytes()).hexdigest()[:24]
+        self.assertEqual(revised["lead-sounds"], f"{bank.name}?v={digest}")
+
     def test_switching_leads_preserves_the_phrase_over_three_separate_parts(self):
         loop = next(t for t in second_wind.catalog() if t["key"] == "lead-sounds")
         bank, peaks = second_wind.render(loop)

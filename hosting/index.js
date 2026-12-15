@@ -28,7 +28,7 @@ for (const [name, digest] of Object.entries(inventory)) {
   }
   // Keep just the two opening documents compressed in memory across cold visits.
   const br = name === "index.html" || name === "freeplay.html" ? brotliCompressSync(data) : null;
-  files.set("/" + name, { path, type, size: data.length, br });
+  files.set("/" + name, { path, type, size: data.length, br, digest });
 }
 if (!files.has("/index.html") || !files.has("/release.json")) {
   throw new Error("The studio entry or release marker is missing.");
@@ -63,6 +63,14 @@ const server = createServer((req, res) => {
   }
   const file = files.get(key);
   if (!file) return res.writeHead(404).end();
+  // A tab opened before an upload may still request an older bank. Keep its
+  // cache key clear for rollback. Older players also use bare filenames.
+  if (req.url.includes("?") && (key.endsWith(".js") || key.endsWith(".wav"))) {
+    const requested = new URLSearchParams(req.url.slice(key.length)).get("v");
+    if (requested !== null && requested !== file.digest.slice(0, 24)) {
+      return res.writeHead(409, { "Cache-Control": "no-store" }).end();
+    }
+  }
   const { path, size, type } = file;
   res.setHeader("Content-Type", type);
   res.setHeader("X-Content-Type-Options", "nosniff");

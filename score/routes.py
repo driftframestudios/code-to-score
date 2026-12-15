@@ -1,8 +1,21 @@
 """Give served pages stable addresses while keeping file exports portable."""
 
+import hashlib
 import re
 from pathlib import Path
 from urllib.parse import urljoin
+
+
+def asset_url(name: str, content: bytes) -> str:
+    """Give each edition its own cache key while keeping the offline filename.
+
+    >>> lead = asset_url("wind-lead-sounds.js", b"verse")
+    >>> lead == asset_url("wind-lead-sounds.js", b"verse")
+    True
+    >>> lead == asset_url("wind-lead-sounds.js", b"verse + bridge")
+    False
+    """
+    return f"{name}?v={hashlib.sha256(content).hexdigest()[:24]}"
 
 
 def addresses(names):
