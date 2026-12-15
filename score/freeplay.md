@@ -43,9 +43,11 @@ In the answer panel, tap a pad under **Drops & flourishes**. The studio queues o
 
 **Hear call** and **Hear answer** let you choose the parts that play into the effect. **Repeat** uses the same variation over the next chord. The loop returns after one bar. Pause or stop to cancel the turn. To keep a transition in a saved song, [set it in Arrangement](#transitions).
 
-With AI connected, **Ask AI for a drop** sends your musical description, rhythm and sound choices to the selected provider. The model chooses a transition. The studio applies that effect to your current mix. During playback the turn joins the next available bar. When the band is stopped, press the named play button to hear it.
+Turn on **Hear answer**. Describe a change such as “Slide down over half-time drums and bring the beat back with brass.” Ask local or Cloudflare AI for a drop. The model writes four relative notes and chooses a rhythm, a lead, a playing style, a transition and an arrival sound. It sees your description, musical settings and the pitches in all eight bars.
 
-If every track is muted, turn on a part before asking for a drop. With drums off, a request for a roll can leave the snare silent. The studio keeps the loop playing and offers Air, Echo or Rewind. The manual pads still let you hear what an effect does to the other parts.
+The studio plays the new phrase on the answer side. Follow the dots to hear a slide, short staccato hits or the extra notes in an arpeggio. The last note points to the next chord. If playback is stopped, use the named Play button. **Repeat** plays the same idea against the new chord. Ask again for a fresh take. Two takes can share notes.
+
+With drums muted, AI can use Air, Echo or Rewind. The other four effects add drum hits. If you change the mix while the model writes, the studio cancels the request. The next bar returns to your loop. **Save song** keeps the sections you arrange. The live flourish lasts one bar.
 
 ### Choose a sound and key
 

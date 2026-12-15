@@ -24,10 +24,11 @@ const songBook = (() => {
     !Array.isArray(obj) &&
     Object.keys(obj).length === names.length &&
     names.every((n) => Object.hasOwn(obj, n));
-  /** @param {unknown} value @param {SongOptions} choices @returns {value is SongDecision} */
+  /** @template {string} K
+   * @param {unknown} value @param {Record<K,string[]>} choices @returns {value is Record<K,string>} */
   function validDecision(value, choices) {
-    const keys = /** @type {(keyof SongDecision)[]} */ (Object.keys(choices));
-    return exact(value, keys) && keys.every((k) => choices[k].includes(/** @type {SongDecision} */ (value)[k]));
+    const keys = /** @type {K[]} */ (Object.keys(choices));
+    return exact(value, keys) && keys.every((k) => choices[k].includes(/** @type {Record<K,string>} */ (value)[k]));
   }
   /** @param {string} name @param {number} section @param {number} bars @param {number[]} call @param {string} [loop] @returns {SongClip} */
   function clip(name, section, bars, call, loop = "") {

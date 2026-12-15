@@ -30,7 +30,7 @@ class Provider(Protocol):
     async def inventory(self, client, profile: str) -> list[Candidate]: ...
 
     async def exchange(
-        self, model, prompt, schema, guard, limits, seconds, transport, timing
+        self, model, prompt, schema, guard, limits, seconds, transport, timing, temperature
     ): ...
 
 
@@ -128,7 +128,7 @@ def candidates(rows, provider, profile):
     return [item for item in found.values() if item is not None]
 
 
-def chat(prompt, schema, model, output):
+def chat(prompt, schema, model, output, temperature=0):
     roles = {"human": "user", "system": "system"}
     messages = [
         {"role": roles[m.type], "content": m.content} for m in convert_to_messages(prompt)
@@ -142,7 +142,7 @@ def chat(prompt, schema, model, output):
         "messages": messages,
         "max_tokens": output,
         "stream": False,
-        "temperature": 0,
+        "temperature": temperature,
     }
     if model.provider == "MLX":
         request["chat_template_kwargs"] = {"enable_thinking": False}
@@ -204,13 +204,13 @@ class Compatible:
         raise Unavailable(Problem.IDENTITY)
 
     async def exchange(
-        self, model, prompt, schema, guard, limits, seconds, transport, timing
+        self, model, prompt, schema, guard, limits, seconds, transport, timing, temperature
     ):
         async with client_for(self.provider, transport, seconds) as client:
             await self.verify(client, model)
             if prompt is None:
                 return model.digest
-            body = chat(prompt, schema, model, limits[1])
+            body = chat(prompt, schema, model, limits[1], temperature)
             # A grant or pending task may have been withdrawn as the catalog arrived.
             await asyncio.sleep(0)
             guard()

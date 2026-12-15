@@ -36,7 +36,7 @@ The floating record takes you to the drums, bass and section controls in your cu
 
 To exchange a song, open **Developer docs → Song files**. Download a [16-bar example](planning/example-song.json), compare mixes and check the [JSON Schema](planning/song.schema.json).
 
-[Explore Free Play](score/freeplay.md) · [Arrange sections](score/freeplay.md#arrangement) · [Hear the Second Wind tapes](score/second_wind.md)
+[Explore Free Play](score/freeplay.md) · [Play a drop](score/freeplay.md#play-a-drop-or-flourish) · [Arrange sections](score/freeplay.md#arrangement) · [Hear the Second Wind tapes](score/second_wind.md)
 
 ### Bring your own local model
 
@@ -48,7 +48,7 @@ In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX o
 
 ### Hear a change
 
-Free Play opens with **Low tide**, a soft half-time groove. Choose **Night drive** for a steadier kick or **Original** for the Glass two-step. **Drops & flourishes** plays a one-bar change and brings your loop back. With an AI connection, you can ask the model to choose a turn. [See what the controls change](score/freeplay.md).
+Free Play opens with **Low tide**, a soft half-time groove. Choose **Night drive** for a steadier kick or **Original** for the Glass two-step. **Drops & flourishes** plays a one-bar change and brings your loop back. Ask AI to write a short melody for the change. The player fits the phrase to your chords. **Repeat** carries it into a new bar. [See what the controls change](score/freeplay.md).
 
 Choose **See tutorial** beside Free Play, Play and write music or All instruments. The guide points to the live controls while you play. [Watch six film scenes](score/tour.md) to hear how a Python edit changes the music.
 
@@ -117,7 +117,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Listening comparisons | Compare takes in both orders. Follow a missing note back to the choice that changed it. | [Compare two takes](score/compare.md) · [Trace a note](score/trace.md) |
 | Blind listening | Compare a written rule, one arranger and two workers on the same phrase. Check whether the extra request changed the music. | [Compare the routes](score/workers.md) |
 | Local model | Audition a rhythm from another part of the song. Try a fixed example first, then use LangChain and a locally installed model. | [Saved take](score/gateway.md) · [Browser preview](planning/local-reply.md) · [Model timings](planning/local-model-trial.md) |
-| Local MCP server | Try another arrangement of your Free Play mix or let a client prepare a Window Seat preview. | [Compare a reply and a groove](runbooks/coordinate.md#try-a-different-reply-in-free-play) · [Connect a client](score/stdio.md) |
+| Local MCP server | Check where a drop lands, compare arrangements or prepare a Window Seat preview. | [Compare a reply and a groove](runbooks/coordinate.md#try-a-different-reply-in-free-play) · [Connect a client](score/stdio.md) |
 | Studio development | Follow a Python event into browser playback, audio export and testing. | [Code map and checks](docs/development.md) |
 | Design and research | Explore plans for more instruments and agent coordination. | [Studio roadmap](planning/README.md) · [Engineering findings](planning/engineering-evidence.md) |
 

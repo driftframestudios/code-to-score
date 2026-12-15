@@ -130,6 +130,7 @@ def page(name, data):
             "song-score",
             "song-harmony",
             "song-colors",
+            "song-drop",
             "performance",
             "song-audio",
             "song",

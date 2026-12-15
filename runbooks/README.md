@@ -35,6 +35,10 @@ Before an edit, name the track and bars you can change, what should stay fixed a
 
 The home **AI Lab** plays recorded comparisons, including a simulated timing decision. Use the local [model soundcheck](local-models.md) for comparisons between installed models. Evals Lab repeats the same brief with one provider.
 
+## Hear a drop
+
+For a question about a particular bar, [inspect its two chords](../score/stdio.md#find-a-landing-for-a-drop). For a listening comparison, [hold the band steady and vary the phrase](../EVALS.md#check-a-composed-drop). Tell the musician which notes changed and when the original loop returns.
+
 ## Review a song request
 
 Ask which section the musician wants to vary. Confirm the call, palette, brief and starting style. Include the section’s bars, tempo, meter, intent and seed. A direction or transition uses a single model response. The browser turns the decision into musical alternatives. A seed can guide variation. Keep the resulting choices for a replay.

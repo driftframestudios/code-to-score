@@ -68,6 +68,7 @@ Decide what counts as done before sending the phrase. Play the first valid previ
 | Evals Lab | One, two or three trials chosen by the musician | Stop at the requested count, cancellation or a failed trial. Count repeated successes as evidence. |
 | Window Seat coordinator | Up to five work steps in 45 seconds. A search, each proposal, the render and the handoff each cost one step. | Allow one repair for a rejected candidate. Stop on a repeat, second rejection, changed access, cancellation or an expired budget. |
 | Local producer | Up to two generations and three tools in 30 seconds, including the listening pause | Stop for a repeat, a changed model, a deadline or the listener’s decision. Only a requested groove can extend the reply. |
+| Check a landing | Use one `read_drop` lookup for the selected bar. Return the two chords and the move in semitones if the musician supplied a pitch. This is a separate read from the producer turn. |
 | Free Play MCP client | For a rhythm, call `read_mix` and `compare_replies` once each. A requested band change can use one `try_arrangement`. | On `audition` return links. On `ask_musician` ask which constraint can change. The client owns this limit. |
 
 A controller outside the studio can start new requests. Give the whole task one shared allowance. Charge a step **before** starting a model, tool, retry or delegated worker. Use the same remaining time and counts after a handoff. Reserve time for cleanup. When parallel work starts, reserve its calls together or serialize admission.

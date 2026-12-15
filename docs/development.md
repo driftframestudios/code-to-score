@@ -1,6 +1,6 @@
 # Develop Code to Score
 
-Run the [local studio](../README.md#run-the-studio-locally) first. Each command builds a file, then exits. After changing Python, CSS or JavaScript, run the command again and reload its output. Keep another filename for a comparison you want to preserve.
+Run the [local studio](../README.md#run-the-studio-locally) first. The live server rebuilds the studio on launch. Individual render commands write files and exit. After changing Python, CSS or JavaScript, run the command again and reload its output. Keep another filename for a comparison you want to preserve.
 
 Open **Developer docs** (**Docs** on a phone) in the built studio for an offline map of the score, playback clock and AI examples. [Build the portable players](delivery.md) to check delivery separately from the source checkout.
 
@@ -10,6 +10,7 @@ Open **Developer docs** (**Docs** on a phone) in the built studio for an offline
 | --- | --- | --- |
 | A list operation or lesson cue | [Original lesson](../score/reference/lesson.py) → [transcript](../score/rehearsal.py) → [player](../score/web/lesson.js) | Compare the last offbeat and the next downbeat in the [cue table](../score/reference/README.md#compare-the-film-and-the-player). |
 | A section or a shared beat | [Song and conditions](../score/window_seat.py) → [band](../score/band.py) → [arrangement](../score/arrangement.py) | Listen to the two voices separately and together. Keep the chord change and drums in time. |
+| A live AI drop | [Chord evidence](../score/drop_context.py) → [model fields](../score/directions.py) → [pitch fitting](../score/web/song-harmony.js) → [scheduled phrase](../score/web/song-drop.js) | Hold the effect and seed fixed. Change just the four notes and [compare the next downbeat](../EVALS.md#check-a-composed-drop). |
 | A control or the playhead | [Studio](../score/web/studio.js) → [transport](../score/web/transport.js) | Move a ring, cross a bar boundary and undo. The next pair should keep its own rhythm. |
 | An output format | [Command](../score/__main__.py) → [file writer](../score/export.py) | Open the new file and repeat after interrupting a replacement. |
 | A producer waiting for space | [Queue decisions](../score/queue_study.py) → [sound](../score/queue_music.py) → [player](../score/web/queue.js) | Compare Cancel and Drop newest. Inspect the reason for the same silence. |

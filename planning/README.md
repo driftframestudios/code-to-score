@@ -15,6 +15,7 @@ Start with [Free Play](../score/freeplay.md). Change the **Voice** and **Play st
 | Goal | What to inspect | What to bring back |
 | --- | --- | --- |
 | Change the sound | [Gallery](../score/gallery.py) and [player](../score/web/freeplay.js) | Which notes moved, which attacks the play style added and which settings survived reopening the link |
+| Write a live drop | [Model choices](../score/directions.py), [chord lookup](../score/drop_context.py) and [player](../score/web/song-drop.js) | Which notes the model supplied, which the player moved and the first ordinary bar after the pickup |
 | Plan a section | [Song design](free-play.md) and [direction choices](../score/directions.py) | The requested style, section length, tempo, meter and seed. Separate the model’s six choices from the variations the browser builds. |
 | Compare replies | [Evals Lab](../score/web/lab.js) and [listening check](../runbooks/README.md#compare-replies-in-free-play) | The first different step, trial count and time for each measured request. Record the musician’s preference separately. |
 

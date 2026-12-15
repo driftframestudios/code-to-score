@@ -4,6 +4,7 @@ import json
 
 from . import freeplay
 from .compose import distinct
+from .drop_context import SHAPES, bars
 from .inference.replies import choice_schema, read_choices
 
 # These effects add hits to the drum stem. Manual pads can still shape other
@@ -67,6 +68,51 @@ INSTRUCTION = (
 )
 
 
+# Only Free Play asks for notes. A saved Arrangement still uses the original
+# six fields. Sample a fresh figure within the same one-call, 96-token budget.
+DROP_TEMPERATURE = 0.75
+DROP_CHOICES = {
+    "transition": CHOICES["transition"],
+    "lead": CHOICES["lead"],
+    "articulation": ("Slide", "Staccato", "Arpeggio"),
+    "rhythm": ("Syncopated", "Rush", "Space", "Triplet"),
+    **dict.fromkeys("abcd", tuple("12345678")),
+    "accent": CHOICES["accent"],
+}
+DROP_ALLOWED = {
+    "intent": ("drop",),
+    "style": tuple(freeplay.GROOVES),
+    "meter": ("4/4",),
+    "tonic": freeplay.TONICS,
+    "mode": tuple(SHAPES),
+    "harmony": tuple(freeplay.MIX_HARMONIES),
+    "direction": freeplay.CHOICES["direction"],
+    "reply": freeplay.CHOICES["reply"],
+    "drums": (True, False),
+}
+DROP_BOUNDS = {"bars": (8, 8), "bpm": (120, 120), "seed": BOUNDS["seed"]}
+DROP_INSTRUCTION = (
+    "Compose a one-bar drop over the loop. Use the brief as music, seed for variety. "
+    "Call and replySteps are eighths from 0. Each bar lists bass then four MIDI notes. "
+    "Write a,b,c,d in order, 1 low to 8 high. Vary intervals around the call. "
+    "Choose rhythm, articulation, lead, transition and arrival accent. Return only JSON."
+)
+
+
+def drop_choices(drums: bool) -> dict:
+    """Offer effects the musician can hear before spending a model call.
+
+    >>> drop_choices(False)["transition"]
+    ('Air', 'Echo', 'Rewind')
+    >>> "Roll" in drop_choices(True)["transition"]
+    True
+    """
+    if drums:
+        return DROP_CHOICES
+    active = tuple(t for t in CHOICES["transition"] if t not in DRUM_TURNS)
+    return {**DROP_CHOICES, "transition": active}
+
+
 def instruction(song: dict) -> str:
     """Admit the section before asking a model for a transition.
 
@@ -78,15 +124,21 @@ def instruction(song: dict) -> str:
     ...
     ValueError: Choose bars from 1 to 16.
     """
-    if type(song) is not dict or song.keys() != ALLOWED.keys() | BOUNDS.keys():
-        raise ValueError("Send the intent, style, bars, bpm, meter and seed together.")
-    for field, offered in ALLOWED.items():
-        if song[field] not in offered:
+    if type(song) is not dict:
+        raise ValueError("Send a song section.")
+    drop = song.get("intent") == "drop"
+    allowed, bounds = (DROP_ALLOWED, DROP_BOUNDS) if drop else (ALLOWED, BOUNDS)
+    if song.keys() != allowed.keys() | bounds.keys():
+        raise ValueError("Send the complete settings for this request.")
+    for field, offered in allowed.items():
+        if type(song[field]) is not type(offered[0]) or song[field] not in offered:
             raise ValueError(f"Choose a listed {field}.")
-    for field, (low, high) in BOUNDS.items():
+    for field, (low, high) in bounds.items():
         number = song[field]
         if type(number) is not int or not low <= number <= high:
             raise ValueError(f"Choose {field} from {low} to {high}.")
+    if drop:
+        return DROP_INSTRUCTION
     return TASKS[song["intent"]] + " " + INSTRUCTION
 
 
@@ -102,11 +154,18 @@ def composer(ordinary):
         song = data.pop("song")
         request = freeplay.read_request(json.dumps(data))
         system = instruction(song)
-        schema = choice_schema(CHOICES)
-        # Sending literal note signs keeps multilingual briefs inside the local wire budget.
-        evidence = json.dumps({**request, "song": song}, ensure_ascii=False)
+        choices, temperature = CHOICES, 0
+        if song["intent"] == "drop":
+            choices, temperature = drop_choices(song["drums"]), DROP_TEMPERATURE
+            request["replySteps"] = freeplay.answer(tuple(request["call"]), song["reply"])
+            request["bars"] = bars(song["tonic"], song["mode"], song["harmony"])
+        schema = choice_schema(choices)
+        # Keep even a multilingual brief inside the local wire budget.
+        evidence = json.dumps(
+            {**request, "song": song}, ensure_ascii=False, separators=(",", ":")
+        )
         prompt = [("system", system), ("human", evidence)]
-        response = await lane.run(prompt, schema, seconds=15)
+        response = await lane.run(prompt, schema, seconds=15, temperature=temperature)
         return read_choices(response.content, schema)
 
     return propose

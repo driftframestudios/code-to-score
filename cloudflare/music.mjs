@@ -23,13 +23,23 @@ function brief(text) {
   return typeof text === "string" && text.trim().length > 0 && [...text].length <= 180;
 }
 
-function direction(data) {
-  const { choices, allowed, bounds, tasks, instruction } = music.compose.song;
+function direction(data, replies) {
   const { song } = data;
+  const section = music.compose.song;
+  const drop = song?.intent === "drop" ? music.compose.drop : null;
+  const { choices, allowed, bounds, instruction } = drop ?? section;
   fields(song, [...Object.keys(allowed), ...Object.keys(bounds)]);
   for (const [key, options] of Object.entries(allowed)) requireInput(options.includes(song[key]));
   for (const [key, [min, max]] of Object.entries(bounds)) requireInput(integer(song[key], min, max));
-  return (choose) => choose(tasks[song.intent] + " " + instruction, data, choices);
+  if (!drop) return (choose) => choose(section.tasks[song.intent] + " " + instruction, data, choices);
+
+  // Use the player's written voicings and the actual free eighths. A musician
+  // who muted drums can still ask for a phrase over the remaining voices.
+  const shift = allowed.tonic.indexOf(song.tonic) - drop.written;
+  const bars = drop.bars[song.mode][song.harmony].map((bar) => bar.map((n) => n + shift));
+  const evidence = { ...data, replySteps: replies[song.reply], bars };
+  const transition = choices.transition.filter((name) => song.drums || !section.drumTurns.includes(name));
+  return (choose) => choose(instruction, evidence, { ...choices, transition }, drop.temperature);
 }
 
 function compose(data) {
@@ -46,8 +56,9 @@ function compose(data) {
     mask |= 1 << slot;
     last = slot;
   }
-  if (section) return direction(data);
-  const evidence = { ...data, replies: music.compose.replies[mask - 1] };
+  const replies = music.compose.replies[mask - 1];
+  if (section) return direction(data, replies);
+  const evidence = { ...data, replies };
   const instruction =
     "Arrange eight bars for this brief and fixed palette. The call uses zero-based eighths. " +
     "Choose a reply using its listed gaps, a harmony (Sunrise bright, Undertow minor, " +

@@ -12,6 +12,8 @@ Start with the rhythm, the part the musician wants to keep and the kind of chang
 
 ## Choose the smallest intervention
 
+For a drop, start with [the two chords around the change](score/stdio.md#find-a-landing-for-a-drop). When the musician shares a mix, one read-only `read_drop` call gives the current and following voicings. Include `approach` for a landing pitch. Return the move in semitones. This lookup completes the request to inspect a chord. For a live performance, the musician asks the selected model once in Free Play. [Check the notes and the return](EVALS.md#check-a-composed-drop).
+
 For a new rhythm against an existing band, call `read_mix` and `compare_replies`. A call of `036` means pads 1, 4 and 7. The offbeat reply plays pads 2, 6 and 8. Space plays pad 8 alone. Both share the original band. If only one gap remains, offer a different contour through `try_arrangement` or ask which pad to free.
 
 Use the musician’s approved mix query. Keep their free text, local paths, credentials and recordings private. Check the client’s provider before sharing any music. The mix server returns links. A saved Window Seat take uses [separate permissions](score/stdio.md). Leave the decision to keep a take with the musician.

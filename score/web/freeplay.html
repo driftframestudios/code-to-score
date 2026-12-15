@@ -81,14 +81,18 @@
       <h2><span id="answer-title">Rule-based answer</span> <label><input id="answer" type="checkbox" checked> Hear answer</label></h2>
       <div class="stage-art">
         <div id="answer-art" class="art" aria-hidden="true"></div>
-        <div id="turn-flare" hidden aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+        <div id="turn-flare" hidden aria-hidden="true"><i></i><i></i><i></i><b></b>
+          <svg id="turn-line" viewBox="0 0 320 76"></svg>
+        </div>
       </div>
       <div id="reply-taps" class="steps" role="group" aria-label="Answer rhythm"></div>
       <div id="live-turn">
         <div class="turn-top"><b id="turn-title">Drops &amp; flourishes</b><button id="turn-again">Repeat</button></div>
         <div id="turn-pads" role="group" aria-labelledby="turn-title"></div>
         <div id="turn-ai" hidden>
-          <button id="turn-ask">Ask AI for a drop</button>
+          <button id="turn-ask" aria-describedby="turn-help">Ask AI for a drop</button>
+          <small id="turn-help">AI writes a one-bar answer to your loop. Ask again for a new phrase or repeat it over the next chord.</small>
+          <p id="turn-phrase" hidden></p>
           <button id="turn-cancel" hidden>Cancel</button>
         </div>
         <p id="turn-status" role="status">Tap a pad to play one bar, then return to the loop.</p>

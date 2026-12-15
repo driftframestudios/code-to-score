@@ -128,14 +128,14 @@ const proposals = (() => {
     "/voicing": "voicing",
   });
   let owner = /** @type {AbortSignal | undefined} */ (undefined);
-  /** @param {keyof typeof rooms} path @param {string} body @param {AbortSignal} signal */
-  async function send(path, body, signal) {
+  /** @param {keyof typeof rooms} path @param {string} body @param {AbortSignal} signal @param {keyof typeof aiChoices} [role] */
+  async function send(path, body, signal, role = rooms[path]) {
     const panel = document.getElementById("ai-wait");
     if (!panel || signal.aborted) throw new Notice("studio");
     if (!hosted) await ready();
     if (signal.aborted) throw new Notice("deadline");
     owner = signal;
-    showAIWait(panel, rooms[path]);
+    showAIWait(panel, role);
     const release = () => {
       if (owner !== signal) return;
       owner = undefined;

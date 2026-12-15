@@ -4,7 +4,7 @@
 /** @typedef {(key:string)=>Float32Array} ColorSample */
 /** @typedef {(AudioBuffer|null)[]} ColorParts */
 
-const { songColors, songExit } = (() => {
+const { songColors, songExit, playVoice } = (() => {
   const rate = 48000;
   /** @typedef {[number[],number[],number[],number[],number[],number,string,number]} Pocket */
   /** @type {Record<string,Pocket>} Kick, backbeat, hats, bass, chords, swing, keys, reply density. */
@@ -64,17 +64,23 @@ const { songColors, songExit } = (() => {
     const l = out.getChannelData(0),
       r = out.getChannelData(1);
     /** @param {number} frame @param {string} name @param {number} gain */
-    return (frame, name, gain, pan = 0, span = Infinity, speed = 1) => {
+    return (frame, name, gain, pan = 0, span = Infinity, speed = 1, slide = 0) => {
       const wave = sample(name);
       const at = Math.round(frame);
       const n = Math.min(out.length - at, Math.floor(span), Math.floor(wave.length / speed));
       const left = gain * (1 - pan),
         right = gain * (1 + pan);
       const fade = Math.min(600, n / 4);
+      // Integrate the glide into one continuous read head. Hold the target
+      // pitch after the attack. Ordinary sample reads keep their exact offset.
+      const bend = Math.min(rate * 0.085, n * 0.55);
+      let phase = 0;
       for (let i = 0; i < n; i++) {
-        const pos = i * speed,
-          j = Math.floor(pos);
-        const point = speed === 1 ? wave[j] : wave[j] + (pos - j) * ((wave[j + 1] || 0) - wave[j]);
+        const pos = slide ? phase : i * speed;
+        const j = Math.floor(pos);
+        if (j >= wave.length) break;
+        if (slide) phase += i < bend ? 2 ** ((slide / 12) * (1 - i / bend) ** 2) : 1;
+        const point = speed === 1 && !slide ? wave[j] : wave[j] + (pos - j) * ((wave[j + 1] || 0) - wave[j]);
         const y = point * Math.min(1, (n - i - 1) / fade);
         l[at + i] += y * left;
         r[at + i] += y * right;
@@ -302,5 +308,5 @@ const { songColors, songExit } = (() => {
         }
     return out;
   }
-  return { songColors, songExit };
+  return { songColors, songExit, playVoice: player };
 })();

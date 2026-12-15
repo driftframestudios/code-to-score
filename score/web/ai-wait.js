@@ -1,5 +1,6 @@
 // The request owns its lifetime. The record is decorative, independent of musical time.
 const aiChoices = {
+  drop: "Writing four notes and fitting a transition to your loop.",
   freeplay: "Choosing a groove and a reply for your music.",
   listening: "Choosing a phrase for each take. Python checks the notes and mixes both.",
   duet: "Choosing how the reply follows your melody.",
