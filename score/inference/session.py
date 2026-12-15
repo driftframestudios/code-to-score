@@ -12,6 +12,9 @@ from ..local_ollama import ManagedLane, discover
 from .models import PROFILES, RUNTIMES, Model, load, save, suggested_profile
 from .protocol import Problem, Unavailable
 
+# Give two sequential runners their usual 15 seconds each. Extra members
+# share that same listening window, even when each has its own model.
+GROUP_SECONDS = 30
 DEMO = {
     "call": [0, 3, 6],
     "brief": "A bright rising answer on the offbeats.",
@@ -173,8 +176,9 @@ class Studio:
             keys = ("direction", "reply") if action == "lead" else ("harmony", "groove")
             return {"part": {key: take["plan"][key] for key in keys}, "take": take}
         rows = {}
-        for model in dict.fromkeys(models):
-            rows[model.key] = await timed(self.runner(model), request)
+        async with asyncio.timeout(GROUP_SECONDS):
+            for model in dict.fromkeys(models):
+                rows[model.key] = await timed(self.runner(model), request)
         result = {"takes": list(rows.values())}
         if action == "compare":
             return result

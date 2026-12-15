@@ -345,7 +345,7 @@ const freePlay=[
  "c Open /diagnostics on the local server for queue depth, last outcome, reason, elapsed time and retry delay.",
  "m Check the runner’s actual network activity and peak memory with the selected checkpoint."
  ]},
- {id:"ensemble",name:"Local ensemble",owner:"Musician and model session",issues:[163,164],
+ {id:"ensemble",name:"Local ensemble",owner:"Musician and model session",issues:[163,164,211],
  handoff:"Give the drums to A and the bass to B. The studio asks each distinct model once, in order, for a full plan. The bass uses B’s groove. A’s groove still drives the drums.",
  check:"Assign both parts to A. Compare the bass onsets with the earlier version. Check the number of distinct model IDs across all five assignments.",
  cells:[
@@ -355,7 +355,7 @@ const freePlay=[
  "c A dictionary groups repeated model selections so each model receives one call in a full ensemble.",
  "c The models share the same brief, palette and rhythm. Each contributes only its assigned choices.",
  "c The local session checks all selected IDs before it asks the first model.",
- "c A soundcheck or ensemble takes exclusive access. The studio keeps the last successful choice if a new test fails.",
+ "c Each model has 15 seconds. Compare and Ensemble have 30 seconds total per request. A timeout releases the session and preserves the last successful choice.",
  "c Each take carries the model label and elapsed milliseconds.",
  "c In score/inference/session.py the assign example changes bass timing and leaves the drum pattern intact."
  ]},
