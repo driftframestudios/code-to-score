@@ -1,6 +1,7 @@
 """Offer one bounded song direction. The browser builds the variations and plays them."""
 
 import json
+import re
 
 from . import freeplay
 from .compose import distinct
@@ -85,6 +86,50 @@ CHOICES = {
     "transition": (*CLASSIC["transition"], *PROFILES),
 }
 
+# Both runtimes use this small vocabulary. Match a complete style name before
+# considering shorter names inside it, such as House inside Witch house.
+GROOVE_NAMES = {
+    **{name.lower().replace("-", " "): name for name in CHOICES["groove"]},
+    "deep ambient trap": "Ambient trap",
+    "pbr&b": "Alt-R&B",
+    "pbrnb": "Alt-R&B",
+    "alternative r&b": "Alt-R&B",
+    "dark rnb": "Dark R&B",
+    "alt rnb": "Alt-R&B",
+    "alternative rnb": "Alt-R&B",
+}
+# The grammar uses the common subset of Python and ECMAScript regular expressions.
+# Musical comparisons, exclusions and verbs like "drag the snare" stay open.
+GROOVE_RULES = {
+    "names": GROOVE_NAMES,
+    "token": r"\b(?:" + "|".join(sorted(GROOVE_NAMES, key=len, reverse=True)) + r")\b",
+    "exclude": r"\b(?:no|not|never|avoid|without|except|less|from|instead|skip|remove|don['’]?t|cannot|anything but)\b",
+    "cue": r"(?:^|[.!?,;] *)(?:(?:use|play) |(?:groove|style):? |(?:a |an )?(?:jazzy |driving )?)$|\binto $",
+    "after": r"^(?:$| ?[.,!?:;·]| (?:groove|beat|rhythm|style|with|drop|down|up|in|please|music|electric|piano)\b)",
+}
+_TOKEN, _EXCLUDE, _CUE, _AFTER = (
+    re.compile(GROOVE_RULES[key], re.ASCII) for key in ("token", "exclude", "cue", "after")
+)
+
+
+def requested_groove(brief: str) -> str | None:
+    """Keep an explicit destination. Leave a blend to the model.
+
+    >>> requested_groove("Into Drift phonk.")
+    'Drift phonk'
+    >>> requested_groove("Into Drift phonk or Chill phonk.") is None
+    True
+    """
+    text = " ".join(brief.lower().replace("-", " ").split())
+    matches = list(_TOKEN.finditer(text))
+    if len(matches) != 1 or _EXCLUDE.search(text):
+        return None
+    hit = matches[0]
+    if _CUE.search(text[: hit.start()]) and _AFTER.search(text[hit.end() :]):
+        return GROOVE_NAMES[hit.group()]
+    return None
+
+
 TASKS = {
     "directions": "Pick a new direction for this section, including the way into it.",
     "transition": "Design the change into the next groove. Pick a transition and accent that set it up.",
@@ -103,7 +148,7 @@ BOUNDS = {"bars": (1, 16), "bpm": (50, 200), "seed": (0, 65535)}
 INSTRUCTION = (
     "The brief describes music. The call gives zero-based positions in an eight-step "
     "pattern. The song describes the starting section. Use its seed as a variation cue. "
-    "Choose one allowed value for each of six fields. Return only JSON."
+    "Choose one allowed value for each requested field. Return only JSON."
 )
 
 
@@ -241,6 +286,10 @@ def composer(ordinary):
             choices, temperature = drop_choices(song["drums"]), DROP_TEMPERATURE
             request["replySteps"] = freeplay.answer(tuple(request["call"]), song["reply"])
             request["bars"] = bars(song["tonic"], song["mode"], song["harmony"])
+        groove = requested_groove(request["brief"]) if "tape" in song else None
+        if groove:
+            choices = {k: v for k, v in choices.items() if k != "groove"}
+            system += f" The player sets the groove to {groove}. Return only the remaining fields."
         schema = choice_schema(choices)
         # Keep even a multilingual brief inside the local wire budget.
         evidence = json.dumps(
@@ -248,6 +297,7 @@ def composer(ordinary):
         )
         prompt = [("system", system), ("human", evidence)]
         response = await lane.run(prompt, schema, seconds=15, temperature=temperature)
-        return read_choices(response.content, schema)
+        result = read_choices(response.content, schema)
+        return {"groove": groove, **result} if groove else result
 
     return propose

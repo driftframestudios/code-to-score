@@ -188,6 +188,22 @@ test("only a player with a recognized tape can request a composed entrance", asy
   assert.equal((await ask({tape:"cirrus"})).status, 429);
 });
 
+test("a named groove stays with the musician while the model voices the other parts", async () => {
+  const { env } = studio(5);
+  const song = { intent: "directions", tape: "night-dye", style: "Original", bars: 4, bpm: 120, meter: "4/4", seed: 4055 };
+  const ask = async (brief) => {
+    const result = await respond(request("/compose", { ...part, brief, song }), env);
+    assert.equal(result.status, 200);
+    return (await result.json()).groove;
+  };
+  // The fixture always chooses the first available groove, Bossa.
+  assert.equal(await ask("Dark R&B groove, Electric lead."), "Dark R&B");
+  assert.equal(await ask("Use Drift phonk. Bell lead."), "Drift phonk");
+  assert.equal(await ask("Into PBR&B · F♯ Aeolian, reply Glass"), "Alt-R&B");
+  assert.equal(await ask("Avoid Witch house."), "Bossa");
+  assert.equal(await ask("Drag the snare."), "Bossa");
+});
+
 test("A song transition spends one place after validating the full section", async () => {
   const { env, counters } = studio(2);
   const song = { intent: "transition", style: "Dub", bars: 16, bpm: 50, meter: "6/8", seed: 65535 };
