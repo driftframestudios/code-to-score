@@ -1,10 +1,14 @@
 # Free Play
 
-Tap a rhythm on the left and hear a second part answer on the right. Keep the loop playing while you change the sound. When you like a phrase, [build a song around it](#arrangement).
+Tap a rhythm on **Your call** and hear a second part answer between your notes. Keep the loop playing while you change the sound. When you like a phrase, [build a song around it](#arrangement).
 
 The floating record opens the mixer, section changes, Evals Lab and **Sound badges**. Tap a badge to play its short tune. The shelf lasts for this session. Turn on discovery sounds if you want to hear them as you play.
 
 [Open the studio](../README.md#run-the-studio-locally) for all 26 instruments. For the offline version, run `uv run --locked python -m score.home` at the repository root and open **rehearsals/index.html**. Keep the files together. **Play** loads the instrument sounds on its first press.
+
+## Choose a starting mix
+
+**Low tide** opens with a falling reply over half-time drums. **Night drive** pairs a steady kick with a syncopated bass. **Original** brings back the glass lead over a two-step beat. Each button replaces the rhythm, instrument settings, views and description together. A shared mix opens with its own settings.
 
 ## Hear the gaps
 
@@ -20,14 +24,26 @@ Use the arrows beside **Your view** and **Answer view** to try the 23 film drawi
 
 | Choose a view | Try a style | Listen for |
 | --- | --- | --- |
-| Arpeggio | Cycle up, then Cycle down | Each pad starts four notes 62.5 ms apart. Their order reverses around the starting note. |
+| Arpeggio | Open rise or Open fall | Two softer notes follow the first, 250 and 500 ms later. |
+| Arpeggio | Skip and settle | The line leaps to another chord tone at 125 ms and steps back at 375 ms. |
+| Arpeggio | Cycle up · fast, then Cycle down · fast | Each pad starts four notes 62.5 ms apart. Their order reverses around the starting note. |
 | Does the order matter? · Drum cut | Snare roll | Three snare hits get louder after each lead note. Try Hollow for the lead. |
 | Whose echo is it? | Tape echo | The repeat arrives 375 ms after the note. The second repeat crosses the bar line when you play pad 8. |
 | Which notes belong together? | Chord stack, then Strum | Four notes strike together, then spread over 80 ms. |
 
+**Open rise**, **Open fall** and **Skip and settle** use the gaps before the next note on the same part. Each extra note must start before the next pad or bar line. Leave pads 2 and 3 open after a note on 1, then add a note on 3 to hear the difference.
+
 **Single notes** gives you the original attacks. **Use this rhythm** copies the film’s first audible variation onto your call pads. A chord takes one pad. When a film fills all eight pads, the studio reserves the last one for the answer. **Follow the reply** lets the reply rule, groove and lead select the drawing.
 
 The numbered pads show where each phrase starts. A snare roll or echo can continue through another pad. To hear just one part, turn off the other part and clear **Chords**, **Bass** and **Drums** in the mixer.
+
+### Play a drop or flourish
+
+In the answer panel, tap a pad under **Drops & flourishes**. The studio queues one bar on the next available downbeat. The countdown follows the playback clock. **Roll** builds a snare fill, **Air** fades the rhythm section and **Rewind** turns the sound backwards. Leave the drums on to hear the full roll.
+
+**Hear call** and **Hear answer** let you choose the parts that play into the effect. **Repeat** uses the same variation over the next chord. The loop returns after one bar. Pause or stop to cancel the turn. To keep a transition in a saved song, [set it in Arrangement](#transitions).
+
+With AI connected, **Ask AI for a drop** sends your musical description, rhythm and sound choices to the selected provider. The model chooses a transition. The studio applies that effect to your current mix. During playback the turn joins the next available bar. When the band is stopped, press the named play button to hear it.
 
 ### Choose a sound and key
 
@@ -37,7 +53,7 @@ Tap a circle to change key, slide sideways across the arc or choose any of the t
 
 ## Bring a part from an instrument
 
-Open **Loop mixer → Open an instrument** or choose **All instruments** on Home. Edit a part, open the floating record and check the selected passage. For long pieces, choose a passage of up to 30 seconds.
+Choose **All instruments** on Home. Edit a part, open the floating record and check the selected passage. For long pieces, choose a passage of up to 30 seconds.
 
 - **Original, then reply** plays the original stereo audio at its own speed before the eight-bar reply. The pads guide the answer. Turn on **Double guide** to hear the guide as well.
 - **Rhythm only** uses the eight pads to play a fresh call at 120 BPM. Pick a guide source when available or choose **Tap by ear** to write your own.

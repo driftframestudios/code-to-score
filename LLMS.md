@@ -12,8 +12,16 @@ Start with the rhythm, the part the musician wants to keep and the kind of chang
 
 ## Choose the smallest intervention
 
-For a new rhythm against an existing band, call `read_mix` and `compare_replies`. A call of `036` means pads 1, 4 and 7. The default offbeat reply plays pads 2, 6 and 8. Space plays pad 8 alone. Both share the original band. If only one gap remains, offer a different contour through `try_arrangement` or ask which pad to free.
+For a new rhythm against an existing band, call `read_mix` and `compare_replies`. A call of `036` means pads 1, 4 and 7. The offbeat reply plays pads 2, 6 and 8. Space plays pad 8 alone. Both share the original band. If only one gap remains, offer a different contour through `try_arrangement` or ask which pad to free.
 
 Use the musician’s approved mix query. Keep their free text, local paths, credentials and recordings private. Check the client’s provider before sharing any music. The mix server returns links. A saved Window Seat take uses [separate permissions](score/stdio.md). Leave the decision to keep a take with the musician.
 
 Name the source of each suggestion. Quick mix reads keywords. A connected provider can choose a plan. The browser schedules the notes and builds the two companion takes in Arrangement. Describe fixture checks, live inference, rendered audio and listening separately.
+
+## Check a musical choice
+
+Use the [five recorded briefs](planning/five-takes.json) with `uv run --locked python -m tools.five_takes`. The command works offline after setup. Compare the first differing attack, pitch and drum position before adding model calls. The [evaluation guide](EVALS.md) explains what the recordings establish.
+
+`read_mix` and the comparison tools expose `written.notes` for two bars before effects. A step is zero-based. Kick and snare times repeat per bar and can fall between steps. Confirm rendered effects in the player. A lead, mute, fill or delay can change what reaches the listener. Keep shared settings ahead of opening presets. Low tide applies to a fresh studio. Original restores the earlier two-step.
+
+The active hosted route uses Workers AI. Clef ranking, Vectorize retrieval and resumable LangGraph edits are [proposed experiments](planning/listen-before-routing.md). Run the local comparison first. Ask the owner before provisioning resources, sending new music or changing a public model.

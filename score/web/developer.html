@@ -23,7 +23,7 @@ code,pre{overflow-wrap:anywhere;font-size:.94em}footer{padding:2rem 0}.beat{disp
 <a href="index.html">← Code to Score</a>
 <h1>Developer docs</h1>
 <p>Follow one note from a Python tuple to the speakers. See how the studio checks an AI suggestion before you hear it.</p>
-<nav aria-label="Developer topics"><a href="#start">Get started</a><a href="#song-files">Song files</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#words">Music words</a><a href="#local-ai">Local AI</a><a href="#ai">AI engineering</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#tests">Tests</a><a href="#share">Share</a></nav>
+<nav aria-label="Developer topics"><a href="#start">Get started</a><a href="#song-files">Song files</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#words">Music words</a><a href="#turns">Drops and replies</a><a href="#local-ai">Local AI</a><a href="#ai">AI engineering</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#tests">Tests</a><a href="#share">Share</a></nav>
 </header>
 <main>
 <section id="start"><h2>Open the studio</h2>
@@ -77,6 +77,15 @@ print([step * 250 for step in plucks])</pre>
 <article><h3>Ask AI</h3><p>Describe what to leave open and how the reply should move. Try “Leave space after my first note, then climb over a dance beat.” The connected model chooses chords, direction, drums and reply rhythm from the same menus. You choose the sound and key.</p>
 <h3>Change key</h3><p>The gold circle shows the current key. Tap a neighbor or slide across the arc and release. Each step is one semitone. The Key list includes all twelve notes. Changing modes can change the spelling of a note, such as D♯ and E♭.</p>
 <h3>Write a longer part</h3><p>Pick a bass rhythm to keep it steady as you switch drums. Choose Follow drums to pair them again. In Arrangement, Lead sounds repeats a backing band at 140 BPM. Choose Drums under Change to compare beats, or Band + reply to preview a drop. Choose Reply and Match edited band to follow a backing harmony you added. Explore lets a different chord color come through. Keep change adds the take you like.</p></article></div></section>
+<section id="turns"><h2>Change the feel while the loop plays</h2>
+<div class="columns"><article><h3>Start with a band</h3>
+<p><strong>Low tide</strong> leaves space for a late pluck. <strong>Night drive</strong> puts a syncopated bass under a steady kick. <strong>Original</strong> brings back the bright Glass two-step. A shared link opens its own settings.</p>
+<p>Choose <strong>Arpeggio</strong> and change <strong>Play style</strong>. Open rise spreads notes across half a second. Skip and settle jumps over a chord tone and comes back. Both leave your next pad clear. Cycle up plays four quick notes.</p>
+<p>Rim accents group eight steps in 4/4. For a different meter, start a song in Arrangement. Velvet Hours has two big beats per bar, each split into three. Undo brings your previous song back.</p></article>
+<article><h3>Play a one-bar change</h3>
+<p>Under the answer, <strong>Drops &amp; flourishes</strong> lets you try a roll before the next phrase, cut the sound with Fake-out or pull it backwards with Rewind. Mute the call or the answer to hear the other part. Repeat plays the same variation.</p>
+<p>With AI connected, you can ask for a drop. The model chooses from the same seven moves. Your browser plays the chosen effect over your parts, then returns to the loop. If the music has stopped, press the named button to hear the choice.</p>
+<p>Try <a href="freeplay.html#evals">Evals Lab</a> to compare two answers. A sparse reply can leave space for a singer. A busier one can carry a chorus.</p></article></div></section>
 <section id="local-ai"><h2>Ask a local model to write an answer</h2>
 <p>Run the studio from your checkout. It builds the players and starts the web server. If the browser stays closed, open the address in the terminal. The studio can start Ollama if it’s installed. Start other model servers yourself. Choose <strong>Local AI studio</strong> in Free Play.</p>
 <pre>uv run --locked --extra local python -m score.live</pre>

@@ -111,9 +111,13 @@ GESTURES = {
     "slap": ("Slapback", (90, 0, 0.56, "")),
     "bounce": ("Ping pong", (150, 0, 0.56, ""), (300, 0, 0.4, "Glass")),
     "hat": ("Two hats", (0, 0, 0.35, "hat"), (125, 0, 0.5, "hat")),
-    "up": ("Cycle up", (62.5, 1, 0.65, ""), (125, 2, 0.48, ""), (187.5, 3, 0.38, "")),
+    # The player releases these figures at the next anchor or bar line.
+    "open": ("Open rise · eighths", (250, 1, 0.55, ""), (500, 2, 0.36, "")),
+    "fall": ("Open fall · eighths", (250, -1, 0.55, ""), (500, -2, 0.36, "")),
+    "skip": ("Skip and settle", (125, 2, 0.50, ""), (375, 1, 0.32, "")),
+    "up": ("Cycle up · fast", (62.5, 1, 0.65, ""), (125, 2, 0.48, ""), (187.5, 3, 0.38, "")),
     "down": (
-        "Cycle down",
+        "Cycle down · fast",
         (62.5, -1, 0.65, ""),
         (125, -2, 0.48, ""),
         (187.5, -3, 0.38, ""),
@@ -158,6 +162,6 @@ GALLERY = {
     "chorus": ("families", "Silk", "hold", "stack"),
     "verses": ("tapes", "Hollow", "ghost", "answer"),
     "pairing": ("decisions", "Ember", "pair", "split"),
-    "arpeggio": ("arpeggio", "Afterglow", "up", "down", "mirror"),
+    "arpeggio": ("arpeggio", "Afterglow", "open", "fall", "skip", "mirror", "up", "down"),
     "curve": ("soundscapes", "Ember", "flare", "down"),
 }

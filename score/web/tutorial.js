@@ -8,7 +8,8 @@
   const song = [
     ["start", "Start the band", "Press Play to hear both parts. Leave Loop on while you try different rhythms."],
     ["call", "Leave a gap", "Tap a numbered pad to add or remove a note. Leave at least one step open for the reply."],
-    ["reply", "Follow the answer", "These marks show where the reply falls. Try a different view below to see the same notes another way."],
+    ["reply", "Follow the answer", "Diamonds mark the reply. In Answer view, choose Arpeggio and compare Open rise with Skip and settle."],
+    ["live-turn", "Drop into the next bar", "Tap Roll for a rising snare or Rewind to hear the band turn back. Repeat plays that effect again."],
     ["brief", "Give the band a direction", "Try “soft jazz rising” with Quick mix. It reads keywords on this device. With AI connected, ask for a new backing track."],
     ["key", "Move the band together", "Tap a nearby key on the arc. Listen for the melody and bass shifting together."],
     ["fill", "Lead into the next phrase", "Choose a drum fill. The marks show the last beat of bars 4 and 8. Listen for the space before the band returns."],

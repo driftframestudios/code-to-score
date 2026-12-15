@@ -6,6 +6,7 @@
 
   /** @typedef {Patch & {parts: LoopPart[], plan:Arrangement, author:string}} Mix */
   /** @typedef {{
+   * openings:Record<string,{mix:string,brief:string}>, directions:SongOptions,
    * pictures:Record<string,{title:string,steps:number[],take:string}>,
    * sampleBytes:Record<string,number>, local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
    * chords:Record<string,number[]>,progressions:Record<string,string[]>,
@@ -112,6 +113,7 @@
         const lead = (left ? state.callLead : state.answerLead) || palette;
         const fx = left ? state.callFx : state.answerFx;
         const [, ...extras] = song.gestures[fx] || [];
+        const spaced = fx === "open" || fx === "fall" || fx === "skip";
         /** @type {Notes} */
         const notes = Array(8).fill(null);
         steps.forEach((slot, i) => {
@@ -121,11 +123,17 @@
           notes[slot] = note;
           if (mute[lane] === "1") return;
           const at = replyBars[bar].edges[slot];
-          const gain = (i === 0 ? 0.69 : 0.57) / Math.sqrt(1 + 0.26 * extras.length);
+          // Each spacious figure borrows only empty time on its own lane.
+          // A neighboring anchor keeps its attack and its original gain.
+          const limit = replyBars[bar].edges[steps[i + 1] ?? 8] - at;
+          const ornaments = spaced
+            ? extras.filter(([ms]) => Math.round((song.rate * ms) / 1000) < limit)
+            : extras;
+          const gain = (i === 0 ? 0.69 : 0.57) / Math.sqrt(1 + 0.26 * ornaments.length);
           const l = gain * (left ? 1 : 0.65),
             r = gain * (left ? 0.65 : 1);
           stems[lane].push([at, lead + "-" + note, l, r]);
-          for (const [n, [ms, delta, amount, voice]] of extras.entries()) {
+          for (const [n, [ms, delta, amount, voice]] of ornaments.entries()) {
             const drum = voice && !song.palettes.includes(voice);
             const key = drum ? voice : (voice || lead) + "-" + tones[(index + delta + 4) % 4];
             const swap = fx !== "bounce" || n % 2 === 0;
@@ -260,6 +268,8 @@
     el(role + "-art").innerHTML = pilotArt(id, frame.notes, frame.slot, frame.playing, frame.bar);
   }
 
+  const turns = liveTurn(song, (take) => /** @type {Mix} */ (take.patch).parts[passage(take.bar)]);
+  const performancePads = mountPerformance(deck, song, turns, play, modelRequest);
   const discoveries = soundBadges(deck.audio);
   let lastTone = 0;
   let previous = "";
@@ -276,6 +286,7 @@
     const key = [position, slot, playing, active === mix].join("/");
     if (previous !== key) {
       previous = key;
+      performancePads.paint(slot);
       const tone = playing ? song.palettes.indexOf(active.plan.palette) + 1 : 0;
       if (tone !== lastTone) {
         lastTone = tone;
@@ -337,6 +348,9 @@
     syncKeys();
     for (const sync of syncPads) sync();
     mix = arrange(origin);
+    const current = encode();
+    for (const button of el("openings").querySelectorAll("button"))
+      button.setAttribute("aria-pressed", String(button.dataset.mix === current));
     linkMix();
     explainRequest();
     el("origin").textContent = origin;
@@ -509,40 +523,47 @@
       });
     return loading;
   }
-  /** @type {symbol|undefined} */
+  /** @type {Promise<void>|undefined} */
   let starting;
   function pause() {
+    performancePads.cancel();
     starting = undefined;
     el("play").textContent = "▶ Play";
     el("audio").classList.remove("is-loading");
     deck.stop();
   }
-  async function toggle() {
-    if (starting || deck.playing()) {
-      pause();
-      return;
-    }
+  // Play and every performance pad join the same first gesture. Stop
+  // releases the owner immediately, even while the shared bank is loading.
+  function play() {
+    if (starting) return starting;
+    if (deck.playing()) return Promise.resolve();
     document.dispatchEvent(new CustomEvent("score-play", { detail: "freeplay" }));
-    const gesture = Symbol();
-    starting = gesture;
     el("play").textContent = "Cancel";
     el("audio").textContent = "Loading instruments…";
     el("audio").classList.add("is-loading");
-    try {
-      await Promise.all([deck.audio().resume(), bank()]);
+    const gesture = openAudio().then(() => {
       if (starting !== gesture || document.hidden) return;
-      starting = undefined;
       el("audio").classList.remove("is-loading");
-      await deck.start();
-    } catch {
-      if (starting === gesture) {
-        pause();
-        el("audio").textContent =
-          location.protocol === "file:"
-            ? "Allow audio and keep freeplay-voices-v2.js next to the player. Then press Play again."
-            : "Allow audio on this site, check your connection and press Play again.";
-      }
-    }
+      return deck.start();
+    }).catch(() => {
+      if (starting !== gesture) return;
+      pause();
+      el("audio").textContent =
+        location.protocol === "file:"
+          ? "Allow audio and keep freeplay-voices-v2.js next to the player. Then press Play again."
+          : "Allow audio on this site, check your connection and press Play again.";
+    }).finally(() => {
+      if (starting === gesture) starting = undefined;
+    });
+    starting = gesture;
+    return gesture;
+  }
+  async function openAudio() {
+    await Promise.all([deck.audio().resume(), bank()]);
+  }
+  function toggle() {
+    if (starting || deck.playing()) pause();
+    else void play();
   }
   document.addEventListener("score-play", (event) => {
     if (/** @type {CustomEvent} */ (event).detail !== "freeplay" && (starting || deck.playing())) pause();
@@ -811,7 +832,7 @@
         el("take-replay").hidden = false;
         el("take-replay").onclick = () => {
           deck.seek(0);
-          if (!deck.playing()) void toggle();
+          void play();
         };
         el("call-name").textContent = "Reply guide";
         el("call-hear").textContent = "Double guide";
@@ -897,9 +918,7 @@
       setCall,
       validate: (encoded) => !!decode(encoded),
       read: () => ({ ...settings(), brief: brief.value.trim(), author: mix.author, parts: mix.parts }),
-      play: () => {
-        if (!deck.playing() && !starting) void toggle();
-      },
+      play,
       apply: (plan, origin, bass) => perform(plan, origin, bass),
       preview: (plan, bass = "") =>
         arrange("Preview", {
@@ -921,8 +940,39 @@
     };
   }
 
+  const openings = Object.entries(song.openings);
+  /** @param {string} name @param {{mix:string,brief:string}} preset */
+  function loadOpening(name, preset) {
+    const state = decode(preset.mix);
+    if (!state) return status("Choose another starting mix.");
+    retireComparison();
+    prior = undefined;
+    el("restore").hidden = true;
+    brief.value = preset.brief;
+    call = state.call;
+    palette = state.palette;
+    bassline = state.bassline;
+    choose(state);
+    for (const id of /** @type {const} */ (["tonic", "mode", "pulse", "fill"])) field(id).value = state[id];
+    voices.forEach((voice, i) => { input(voice).checked = state.mute[i] === "0"; });
+    view("call").value = state.camera;
+    view("answer").value = state.display;
+    callPanel.show(state.camera, state.callFx, state.callLead);
+    answerPanel.show(state.display, state.answerFx, state.answerLead);
+    update(name, "Press Play to hear " + name + ". Change the pads to make your own rhythm.");
+  }
+  for (const [name, preset] of openings) {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.dataset.mix = preset.mix;
+    button.onclick = () => loadOpening(name, preset);
+    el("openings").append(button);
+  }
+  el("start-strip").hidden = inRoom;
+  const fresh = !seed.size && !params.has("brief") && !params.has("room");
   const selected = shared || [...fields, ...Object.keys(ornaments)].some((id) => seed.has(id));
-  update(
+  if (fresh && openings.length) loadOpening(...openings[0]);
+  else update(
     selected ? "Linked mix" : "Rules",
     selected
       ? "Reopened the musical settings. Press Play to hear them."

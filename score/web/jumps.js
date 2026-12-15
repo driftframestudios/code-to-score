@@ -132,7 +132,7 @@
       if (event.key === "Escape") parent.postMessage({ kind: "tutorial-close" }, origin);
     });
     const shots = new Map([
-      ["start", "#play"], ["call", "#taps"], ["reply", "#reply-taps"],
+      ["start", "#play"], ["call", "#taps"], ["reply", "#reply-taps"], ["live-turn", "#turn-pads"],
       ["brief", "#request"], ["key", ".key-arc"], ["fill", "fieldset:has([name=pad-fill])"],
       ["map", "#song-map"], ["turn", "#transitions .song-row"], ["options", "#directions .song-row"],
       ["rings", ".lab-record .lab-row:has(#lab-a)"], ["trials", "#lab-options"],

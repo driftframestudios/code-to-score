@@ -230,6 +230,15 @@ async function rehearse(engine) {
     await page.locator("#ask").click();
     assert.equal((await next).headers()["x-score-session"], "selected");
     await page.locator("#origin").filter({ hasText: active.label }).waitFor();
+    // A one-bar turn leaves the written mix and its share link alone.
+    const shared = await page.locator("#mix-link").getAttribute("href");
+    const turn = page.locator("#turn-pads button").first();
+    await turn.click();
+    await page.locator("#turn-pads .sounding").waitFor();
+    await page.locator("#turn-pads .sounding").waitFor({ state: "hidden" });
+    assert.equal(await page.locator("#mix-link").getAttribute("href"), shared);
+    assert.match(await page.locator("#play").innerText(), /Pause/);
+    await page.locator("#stop").click();
     // A linked refrain shares the edit until the musician detaches its return.
     await page.locator("#song-tapes").getByText("Lead sounds").click();
     const bars = page.locator("#song-bars");

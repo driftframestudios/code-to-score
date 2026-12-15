@@ -129,6 +129,7 @@ def page(name, data):
             "tapes-bank",
             "song-score",
             "song-colors",
+            "performance",
             "song-audio",
             "song",
             "lab",

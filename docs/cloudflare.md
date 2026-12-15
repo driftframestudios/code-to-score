@@ -16,6 +16,10 @@ Cloudflare uses the settings for the action you choose. If you describe the musi
 
 The Worker adds the relevant choices from a catalog built by Python. A short selection travels back. The browser plays the instruments, checks which request still owns the preview and keeps the original. When you bring in a part with the floating record, the request describes the rhythm as numbered steps. Your device plays the original sound.
 
+**Drops & flourishes** uses the Arrangement request with a transition intent. The player takes the chosen effect, plays it for one bar and returns to the loop. A musician can also play each effect directly.
+
+The current Worker uses Llama for the hosted choices. The [Clef and Vectorize trials](../planning/listen-before-routing.md) are proposals. The [five recorded comparisons](../EVALS.md#replay-the-five-films) run locally with the existing dependencies.
+
 ## Run the checks
 
 Use the [setup instructions](setup.md) for Python and uv. Use Node 22.18 or later for the Worker tests. Run these commands at the repository root.

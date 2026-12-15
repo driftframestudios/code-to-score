@@ -39,3 +39,19 @@ Of 254 playable calls, 209 yield three rhythms, 37 yield two and eight yield one
 | Can the player recover? | Start the original loop | Cancel a request or edit the call. Check that a late answer leaves the new take intact. |
 
 Use the approved provider and request budget. Separate cold and warm timings. Report sample size, refusals, timeouts and repeats. A single model decision and two browser variations count as one inference. Use local fixtures for routine checks. Keep listening notes separate from automated tests.
+
+## Replay the five films
+
+Run `uv run --locked python -m tools.five_takes`. This reads [twenty recorded choices](planning/five-takes.json) and uses the same music rules as the mix tools. It spends zero inference calls. Each time reports the original request. Reply pairs give the eighth-note step and MIDI pitch across two bars, starting at step zero. Kick and snare steps repeat each bar. Each film plays the hosted take at 0:08 and the local MLX take at 0:12. The two Ollama choices appear in the score comparison at 0:24.
+
+| Brief | Hosted → MLX | Check by ear |
+| --- | --- | --- |
+| [Slow glass](https://vik.guru/v1-cdn/video/code-to-score-slow-glass/v1.0.0/movie.mp4) | 2 → 2 notes | The two passages match sample for sample before encoding. |
+| [Night dye](https://vik.guru/v1-cdn/video/code-to-score-night-dye/v1.0.0/movie.mp4) | 8 → 8 | A steady kick replaces half-time. |
+| [Cirrus](https://vik.guru/v1-cdn/video/code-to-score-cirrus/v1.0.0/movie.mp4) | 4 → 10 | Listen half a second into each excerpt. |
+| [Slipstream](https://vik.guru/v1-cdn/video/code-to-score-slipstream/v1.0.0/movie.mp4) | 8 → 8 | The backbeat moves while the descending plucks stay put. |
+| [Violet hour](https://vik.guru/v1-cdn/video/code-to-score-violet-hour/v1.0.0/movie.mp4) | 8 → 2 | Both replies climb. Which one leaves more room to sing? |
+
+The hosted Worker, MLX Qwen3-8B, Ollama Qwen3-8B and Ollama Gemma 3 4B returned five valid plans each. Their median request times were 1,774, 1,587, 1,063 and 1,144 ms respectively. The longest Gemma call took 8,258 ms. These single trials mix network, model loading and inference costs. The MLX harness loaded weights before timing, included the schema in the prompt and parsed the response in Python. The other paths requested structured JSON. The two local Qwen builds differ in format and runtime. Treat timing as a scheduling observation for this session.
+
+The musician and mix tools can choose seven progressions. The model still chooses among three. A one-bar request plays just the transition field of an Arrangement decision, so seven effects reach the player. A seed can change the sound inside one effect. Count distinct attacks, pitches and drum placements, then check the recording. Read [the design and listening notes](planning/listen-before-routing.md).

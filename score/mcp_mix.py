@@ -8,6 +8,7 @@ from .freeplay import CHOICES as MODEL_CHOICES
 from .freeplay import FILLS, MIX_HARMONIES, PULSES, answer
 from .gallery import GALLERY, LEADS, SCALES, TONICS
 from .inference.replies import choice_schema
+from .mix_trace import trace
 
 VIEWS = tuple(GALLERY)
 CHOICES = {**MODEL_CHOICES, "harmony": tuple(MIX_HARMONIES)}
@@ -109,6 +110,7 @@ def describe(mix):
         "mix": mix,
         "link": "freeplay.html?" + urlencode(mix),
         "answer_slots": list(answer(taps, mix["reply"])),
+        "written": trace(mix),
     }
 
 
@@ -175,7 +177,7 @@ def mix_server(query):
     tools = [
         types.Tool(
             name="read_mix",
-            description="Read the shared mix, choices and zero-based answer slots.",
+            description="Read the mix and choices. Written notes give (eighth, MIDI) for two bars before effects. Kick and snare slots repeat each bar.",
             annotations=annotations,
             inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
         ),

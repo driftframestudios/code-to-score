@@ -24,6 +24,10 @@ With `try_arrangement(harmony="Turnaround", direction="bounce", groove="Two-step
 
 Each comparison starts from the mix you shared. The client receives the eight-step guide and settings. The original recording, browser edits and playback stay with you. Start another connection with a different query to work from a new take.
 
+### Read a reply before playing it
+
+The mix tools return `written.notes` as pairs of zero-based eighth and MIDI pitch for the first two bars. `written.kick` and `written.snare` list attacks within one repeating bar. Muted parts return empty lists. These values describe the basic pattern before fills, echoes and one-bar turns. With a sparse rising answer to `036` over Turnaround, the first two notes are 66 and 68 on steps 7 and 15. Switch to a falling line and the same steps play 75 and 71. Open the links to hear the difference.
+
 ## Hear a proposed Window Seat change
 
 Run `uv run --locked python -m score.session status` in the repository root. A fresh session starts at revision 0. Start a separate server with the revision from status, an odd start bar from 1 to 95 and a mood of `sparse`, `together` or `push`.
