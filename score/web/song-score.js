@@ -179,8 +179,9 @@ const songBook = (() => {
     });
   }
   // The pickup begins one conducting beat before the entrance.
+  const guard = 0.09;
   /** @param {number} bpm @param {number} seconds */
-  const fits = (bpm, seconds) => seconds >= 60 / bpm + 0.09;
+  const fits = (bpm, seconds) => seconds >= 60 / bpm + guard;
   return {
     lanes,
     layer,
@@ -197,6 +198,7 @@ const songBook = (() => {
     range,
     variations,
     validDecision,
+    guard,
     fits,
   };
 })();

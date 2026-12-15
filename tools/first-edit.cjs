@@ -177,7 +177,7 @@ async function rehearse(engine) {
       const start = AudioBufferSourceNode.prototype.start;
       window.entrances = [];
       AudioBufferSourceNode.prototype.start = function (at, offset, length) {
-        window.entrances.push([at, length]);
+        window.entrances.push([at, length, offset]);
         return start.call(this, at, offset, length);
       };
     });
@@ -186,6 +186,27 @@ async function rehearse(engine) {
     const [exit, , , , brass] = await page.evaluate(() => window.entrances);
     assert.ok(Math.abs(exit[0] + exit[1] - brass[0] - 60 / 140) < 1 / 48000);
     await page.locator("#song-return").click();
+    // A rename should cost no audio. A tempo edit should keep the sounding
+    // refrain, even after a change in the order.
+    const song = (id) => page.locator("#song-" + id);
+    await song("range").selectOption("Selection");
+    await song("here").click();
+    await page.waitForFunction(() => document.querySelector("#song-tapes").classList.contains("running"));
+    const starts = () => page.evaluate(() => window.entrances.length);
+    await page.waitForFunction(() => document.querySelector("#song-clock").textContent.includes("2 of"));
+    const first = await starts();
+    await song("name").fill("Refrain");
+    await song("name").blur();
+    assert.equal(await starts(), first);
+    assert.equal(await song("play").textContent(), "Pause");
+    await song("bpm").fill("136");
+    await song("bpm").blur();
+    await page.waitForFunction((n) => window.entrances.length > n, first);
+    assert.ok(await page.evaluate((n) => window.entrances[n][2] > 0, first), "Resume inside the section");
+    assert.equal(await song("position").textContent(), "Refrain");
+    await song("stop").click();
+    await song("undo").click();
+    assert.equal(await song("play").textContent(), "▶ Play song");
     assert.deepEqual(errors, []);
   } finally {
     server.close();
