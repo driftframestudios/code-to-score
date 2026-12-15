@@ -28,12 +28,13 @@
 <div id="free-play">
   <div class="session-heading">
     <h1>Free Play</h1>
+    <button data-tutorial="song" aria-label="See tutorial for Free Play and Arrangement" hidden>See tutorial</button>
     <p id="agency"><!-- agency --></p>
     <a id="full-play" href="freeplay.html">Full view</a>
   </div>
   <div id="studio-window"><!-- workbench --><iframe id="instrument" title="Free Play · your rhythm and the reply" height="930"></iframe></div>
 </div>
-<div class="welcome"><h2>Play and write music</h2><a href="tour.html">▶ Take the studio tour</a></div>
+<div class="welcome"><h2>Play and write music</h2><button data-tutorial="lab" aria-label="See tutorial for AI Lab and Python" hidden>See tutorial</button><a id="film-scenes" href="tour.html" target="_blank" rel="noopener">Watch six film scenes ↗</a></div>
 <p class="intro">Compare two recordings, explore the Python code or try an instrument.</p>
 <noscript>
   <style>
@@ -83,11 +84,25 @@
 </section>
 </div>
 <p class="note">Choose Compare A/B to hear both takes. Loop repeats the pair. <a id="eval-link" href="freeplay.html#evals">Compare your own rhythm in Evals Lab →</a></p>
-<h2 id="rooms">All instruments</h2>
+<div class="welcome"><h2 id="rooms">All instruments</h2><button data-tutorial="rooms" aria-label="See tutorial for all instruments" hidden>See tutorial</button></div>
 <div id="filters" role="group" aria-label="Filter instruments"></div>
 <nav id="players" aria-label="Studio players"></nav>
 <!-- recordings -->
 </main>
+<div id="tutorial-frame" aria-hidden="true" hidden></div>
+<aside id="tutorial" aria-label="Studio tutorial" hidden>
+  <div class="cue-copy" aria-live="polite" aria-atomic="true">
+    <b id="cue-count"></b>
+    <strong id="cue-name"></strong>
+    <p id="cue-text"></p>
+  </div>
+  <div class="cue-controls">
+    <button id="cue-prev" aria-label="Previous step">←</button>
+    <button id="cue-show">Show me</button>
+    <button id="cue-next">Next →</button>
+    <button id="cue-close" aria-label="Close tutorial">×</button>
+  </div>
+</aside>
 <footer class="credits">
   <span>Created by Vikrant Varun Kudesia</span>
   <span>Developed with Codex</span>

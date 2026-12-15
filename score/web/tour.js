@@ -1,6 +1,6 @@
 (() => {
   /** @typedef {{audio:string, duration:number, line:string, notes:{at:number,label:string}[]}} TakeClip */
-  /** @typedef {{name:string, title:string, cue:string, operation:string, labels:string[], effects:string[], link:string, instrument:string, color:string, focus:string}} Scene */
+  /** @typedef {{name:string, title:string, cue:string, operation:string, labels:string[], effects:string[], link:string, instrument:string, color:string}} Scene */
   /** @type {Record<string,Scene>} */
   const script = {
     duet: {
@@ -16,7 +16,6 @@
       link: "window-seat.html",
       instrument: "Window Seat",
       color: "#233aca",
-      focus: "36% 50%",
     },
     ending: {
       name: "Tape",
@@ -31,7 +30,6 @@
       link: "windows.html",
       instrument: "Tape windows",
       color: "#ffc743",
-      focus: "50% 92%",
     },
     order: {
       name: "Drums",
@@ -46,7 +44,6 @@
       link: "tapes.html#breakbeat",
       instrument: "Drum cut",
       color: "#412397",
-      focus: "48% 88%",
     },
     pairing: {
       name: "Pairs",
@@ -61,7 +58,6 @@
       link: "tapes.html#pairing",
       instrument: "Pairing board",
       color: "#853256",
-      focus: "80% 16%",
     },
     stream: {
       name: "Stream",
@@ -76,7 +72,6 @@
       link: "stream.html",
       instrument: "First note in",
       color: "#4fe5cc",
-      focus: "90% 50%",
     },
     encore: {
       name: "Encore",
@@ -91,7 +86,6 @@
       link: "afterglow.html",
       instrument: "Afterglow",
       color: "#412397",
-      focus: "77% 30%",
     },
   };
   /** @param {string} id */
@@ -100,8 +94,7 @@
   const { scenes, rate } = JSON.parse(get("data").textContent || "");
   const mode = /** @type {HTMLSelectElement} */ (get("mode"));
   const position = /** @type {HTMLInputElement} */ (get("position"));
-  const drawing = get("drawing"),
-    camera = get("camera");
+  const drawing = get("drawing");
   const reduce = matchMedia("(prefers-reduced-motion:reduce)");
   const advanced = () => mode.value === "tour";
   let cue = -1,
@@ -296,7 +289,6 @@
       get(key).setAttribute("aria-pressed", String(side === i));
     }
     get("stage").style.setProperty("--screen", info.color);
-    get("stage").style.setProperty("--focus", info.focus);
     position.max = String(clip.duration);
     painted = -2;
   }
@@ -341,11 +333,6 @@
   get("restart").onclick = () => enter(0, 0, false);
   get("prev").onclick = () => enter((cues[cue].scene + scenes.length - 1) % scenes.length);
   get("next").onclick = () => enter((cues[cue].scene + 1) % scenes.length);
-  camera.onclick = () => {
-    const zoom = drawing.parentElement?.classList.toggle("zoom") ?? false;
-    camera.setAttribute("aria-pressed", String(zoom));
-    camera.textContent = zoom ? "Full view" : "Close-up";
-  };
   position.oninput = () => seek(cue, Number(position.value), !!source);
   // A touch can become page scroll. Commit only a tap or a released horizontal scrub.
   const rail = get("seek");

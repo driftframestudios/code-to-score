@@ -108,6 +108,7 @@ def page(name, data):
         script = (WEB / "links.js").read_text(encoding="utf8") + "\n" + script
         script += "\n" + (WEB / "jumps.js").read_text(encoding="utf8")
     if name == "home":
+        script += "\n" + (WEB / "tutorial.js").read_text(encoding="utf8")
         for module in ("room-art", "pilot-art"):
             script = (WEB / f"{module}.js").read_text(encoding="utf8") + "\n" + script
     if name == "tour":

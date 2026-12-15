@@ -126,6 +126,35 @@
     mounted = true;
   });
   if (embedded) {
+    // File previews have opaque origins. Send only the geometry of known
+    // tutorial controls, never a selector, field value or visitor input.
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") parent.postMessage({ kind: "tutorial-close" }, origin);
+    });
+    const shots = new Map([
+      ["start", "#play"], ["call", "#taps"], ["reply", "#reply-taps"],
+      ["brief", "#request"], ["key", ".key-arc"], ["fill", "fieldset:has([name=pad-fill])"],
+      ["map", "#song-map"], ["turn", "#transitions .song-row"], ["options", "#directions .song-row"],
+      ["rings", ".lab-record .lab-row:has(#lab-a)"], ["trials", "#lab-options"],
+    ]);
+    window.addEventListener("message", (event) => {
+      if (event.source !== parent || (origin !== "*" && event.origin !== origin)) return;
+      if (event.data?.kind !== "tutorial-locate") return;
+      const { shot, request } = event.data;
+      const selector = shots.get(shot);
+      if (!selector || !Number.isSafeInteger(request)) return;
+      const node = document.querySelector(selector);
+      if (!(node instanceof HTMLElement)) return;
+      const panel = node.closest("details");
+      if (panel && !panel.open && event.data.reveal === true) {
+        panel.open = true;
+        // Size the parent first. Otherwise scroll anchoring can shift the
+        // new target by the height of the expanded lab on a short screen.
+        parent.postMessage({ kind: "studio-height", height: document.body.offsetHeight }, origin);
+      }
+      const { left, top, width, height } = node.getBoundingClientRect();
+      parent.postMessage({ kind: "tutorial-frame", request, left, top, width, height }, origin);
+    });
     window.addEventListener("message", (event) => {
       if (event.source !== parent || (origin !== "*" && event.origin !== origin)) return;
       if (event.data?.kind !== "studio-open" || !shortcuts.includes(event.data.id)) return;
