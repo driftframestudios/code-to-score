@@ -2,6 +2,8 @@
 
 The player uses [the original Python lesson and stereo mix](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/84e2493842a883d54a33909728300f8b938a4bbc/audible-patterns) from Audible Patterns by Driftframe Studios. Choose **Give take a new list**, then **Remove the last note**. Listen to the last offbeat of each first bar. With sound off, follow the dot above the drums.
 
+To reuse a rhythm in a song, open the [Free Play gallery](../freeplay.md#play-the-drawings) and choose [Arrangement](../freeplay.md#arrangement). The reference here preserves the original listening comparison.
+
 ## Repeat the comparison
 
 From the repository root, use [uv](https://docs.astral.sh/uv/) with CPython 3.12. The first run prepares NumPy 2.5.5. Later runs can use the prepared environment offline. For the score alone, use Python 3.12 directly.

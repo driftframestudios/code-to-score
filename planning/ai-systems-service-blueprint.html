@@ -44,7 +44,7 @@ td button[aria-current=true] small::before,.steps button[aria-pressed=true]::bef
 .paths button[aria-pressed=true]{background:var(--ink);color:var(--mint)}
 .paths button[aria-pressed=true]::before{content:"✓ "}
 #detail>div{min-width:0;overflow-wrap:anywhere}
-.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:1rem 0;gap:.45rem}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:1rem 0;gap:.45rem}
 .steps button{font-size:14px;padding:.5rem;line-height:1.25;overflow-wrap:anywhere;height:100%}
 @media(max-width:1200px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:620px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -106,7 +106,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <header>
 <nav><span>Code to Score &nbsp; / &nbsp; Studio architecture</span><a href="engineering-evidence.md">Evidence and sources ↗</a></nav>
 <div><div><h1>AI systems service blueprint</h1>
-<p>Trace a rhythm from Free Play to a local model or Cloudflare. Switch to Window Seat to see how a model selects one bar and how the musician keeps the edit.</p></div>
+<p>Follow a rhythm through Free Play. Compare replies, plan a change of style and see what reaches the model. Switch to Window Seat to see how a model selects one bar and how the musician keeps the edit.</p></div>
 <div class="duet" role="img" aria-label="A call and reply on an eight-step grid."><strong>Free Play · Offbeats</strong><div class="groove"></div><div class="groove"></div></div></div>
 </header>
 <main>
@@ -119,10 +119,11 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <p>Choose a stage, then select a cell to see who handles that decision and how to check it. <a href="../score/diagnostics.md">Read the failure codes</a>.</p>
 <noscript><p>Enable JavaScript to compare stages and save the map. The notes below include the local and hosted routes.</p></noscript>
 <details><summary>Play the examples and follow a request</summary>
-<p>Build the <a href="learning.md">listening room</a> to compare five engineering decisions. The buttons play fixed audio. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
+<p>Choose <b>AI Lab</b> on the home page to compare five <a href="learning.md">engineering decisions</a>. Compare A/B plays both recordings. The latency example uses simulated arrival times. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
+<p>In Free Play, open <b>Inside this take</b>. Choose <b>Leave one gap</b> under <b>Why do different rules sound alike?</b> The three rules place the written answer on step 8. Now choose <b>Leave five gaps</b> and compare Space with Ripple. Evals Lab checks these rhythms offline. Live trials repeat one request with the provider you select.</p>
 <p>Try the <a href="../docs/cloudflare.md">hosted arranger</a>. Compare two takes when one place remains in the daily allowance. The studio keeps that place available for a single reply.</p>
 <p>Open <a href="../docs/local-models.md">Local AI studio</a>. A test uses a three-note example. The studio saves a selection after a valid answer. After switching models, reopen other tabs to use the new selection. A comparison sends the same phrase to two models. The ensemble asks each distinct model once and takes only its assigned parts. The musician can audition either result and restore the earlier arrangement.</p>
-<p>Start <a href="../score/freeplay.md">Free Play</a> with the local server. The musician chooses the rhythm and palette. A model can return four musical decisions. Python limits each field to known choices. The same gateway serves the duet, voicing, sketch and listening rooms. Opening a room leaves inference idle.</p>
+<p>Start <a href="../score/freeplay.md">Free Play</a> with the local server. The musician chooses the rhythm and palette. The model chooses four settings for a reply. A song request asks for six choices to plan a section or transition. The player turns that one decision into music. The same gateway serves the duet, voicing, sketch and listening rooms. Opening a room leaves inference idle.</p>
 <p>Read <a href="../score/diagnostics.md">how to open the local request report</a> to check capacity, recent failures and when to try again. In Free Play, the musician decides when to send the rhythm and brief to the local model.</p>
 <p>Run <a href="../score/ensemble.md">two arrangers</a> against one score. Each gets its own ranked phrases. A shared gateway pauses repeated calls after two transient failures, then lets a single request test recovery. The reviewer stages one take from a complete comparison.</p>
 <p>Compare <a href="../score/workers.md">one arranger with two workers</a> and follow the <a href="../score/duet.md">duet deadline</a>. The <a href="../score/stdio.md">local MCP server</a> lets a client compare a Free Play mix by link. In a separate Window Seat session, the client can read a pair of bars and find approved phrases. Give the server a take name at launch to let the <a href="../score/orchestrator.md">coordinator</a> prepare one preview. The editor decides what to keep in the <a href="../score/session.md">local session</a>.</p>
@@ -298,9 +299,23 @@ const freePlay=[
  "c The browser keeps the stereo performance in the tab. A separate eight-step guide sets the reply rhythm.",
  "c One to seven distinct slots leave room for both parts. The player orders the slots before sending them.",
  "c Play loads the sound bank. The browser schedules audio on its own clock.",
- "c A transferred excerpt can last up to 30 seconds. The new eight bars last 16 seconds.",
+ "c A transferred excerpt can last up to 30 seconds. The Loop mixer plays eight bars in 16 seconds at 120 BPM.",
  "c Inspect the highlighted call steps and listen to the answer by itself.",
  "c The example in score/freeplay.py checks Offbeats against the call, including a call that fills every offbeat."
+ ]},
+ {id:"gallery",name:"Gallery",owner:"Musician and browser mixer",issues:[179,182],
+ handoff:"Choose a voice and play style for each side. In the arpeggio view, Cycle up adds three tones after each written note. The browser schedules them even when the musician uses rules alone.",
+ check:"Hold the call fixed. Compare Single notes with Cycle up on the answer. Listen for three attacks at 62.5, 125 and 187.5 ms after the written note.",
+ cells:[
+ "c Give the call and answer different voices.",
+ "c Each view offers play styles. The key and mode controls retune the backing.",
+ "c Use this rhythm copies the selected pattern to the call. A voice change keeps the taps.",
+ "c The browser builds timed events for chords, bass, drums, call and answer.",
+ "c Each extra event carries a delay, a step along the chord, a level and an optional instrument.",
+ "c The browser reuses samples and synthesizes pitches as needed. The sound bank loads on demand.",
+ "c The local voice and the provider’s palette family can differ. The studio plays the selected voice.",
+ "c Inspect the extra context next to the brief. Key, mode and playing hints enter the request when they fit.",
+ "c Check the gesture definitions in score/gallery.py against the note offsets in freeplay.js."
  ]},
  {id:"rules",name:"Use rules",owner:"Free Play in the browser",issues:[146,153],
  handoff:"Type “space” and choose Use rules. A keyword selects Undertow, Half-time and Space. The last open eighth carries the reply. The same controls work in the offline copy.",
@@ -344,22 +359,36 @@ const freePlay=[
  "c Each take carries the model label and elapsed milliseconds.",
  "c In score/inference/session.py the assign example changes bass timing and leaves the drum pattern intact."
  ]},
+ {id:"song",name:"Song direction",owner:"Musician, arranger and browser",issues:[178,180,181],
+ handoff:"For a section or transition, the browser adds a song object to the usual compose request. One model answer specifies groove, lead, contour, transition, accent and color. The browser builds the alternatives.",
+ check:"Try a 16-bar section in a fixture, then change it to 17. Both servers reject the longer request before inference. In a second fixture, return an unknown transition and check that the current take survives.",
+ cells:[
+ "c Try a different groove or decide how to enter the next section.",
+ "c The song request describes the starting style and asks for a direction or a transition.",
+ "c The musician chooses which version to use. A seed gives the model a variation cue.",
+ "c The local route is /compose. The hosted route is /api/compose. Both accept the same optional song context.",
+ "c Send the brief, palette and call plus intent, style, bars, tempo, meter and seed. The model can choose from eleven grooves.",
+ "c Python supplies the Worker catalog and validates the local plan. Both paths check the six returned choices.",
+ "c Allow 1 to 16 bars, 50 to 200 BPM, 4/4 or 6/8 and an integer seed from 0 to 65535.",
+ "m Compare what survives the musician’s settings. Count distinct audible results separately from the number of choices offered.",
+ "c Run the example in score/directions.py and compare the same bounds with the Worker test."
+ ]},
  {id:"hosted",name:"Cloudflare AI",owner:"Browser, Node host and Worker",issues:[154,167,174],
  handoff:"Ask Cloudflare AI sends the brief, palette and call to /api/compose on the studio site. Cloudflare can handle that path directly. When Node receives it, the signed relay forwards it once over HTTPS. Both paths use the same Worker budget.",
  check:"On a signed deployment, match the studio reply to the API hostname and status in Workers Logs. A 405 from a GET can come from either server. An unsigned JSON POST to the protected host should return 403.",
  cells:[
  "c Ask for an arrangement from a phone or computer with a browser.",
  "c Ask Cloudflare AI identifies the service. The waiting record appears during a request.",
- "c The musician decides when to send a brief. Stereo audio and instrument settings stay in the tab apart from the chosen palette and rhythm.",
+ "c The musician approves the brief, rhythm and palette family. A song request adds section settings. Stereo audio stays in the tab.",
  "c Free Play, Duet, Write a piece, Voicing and Listening use compose, duet, arrange, voicing and compare under /api/.",
- "c The Worker looks up the gaps from a catalog generated from the Python score.",
+ "c The Worker uses a catalog from the Python score for the available gaps and the choices for song directions.",
  "c The relay signs the exact request with HMAC-SHA256. The two servers hold the key. The Worker checks the origin, target, body, time and nonce.",
  "c A signed request must arrive within 30 seconds of its timestamp. The Worker accepts up to 2,048 body bytes. Free Play accepts a brief of up to 180 characters.",
- "c Workers Logs records request metadata. The deployment enables observability and redacts query strings. Application logs omit briefs and replies.",
+ "c The Worker config enables observability and query redaction. Check the active deployment in Workers Logs. Keep briefs and replies out of logs.",
  "m Verify the deployed revision and a signed reply before retiring a previous public address. Test the replacement from the actual hosting service."
  ]},
  {id:"budget",name:"Daily allowance",owner:"Worker and DailyBudget",issues:[154,174],
- handoff:"Free Play needs one model call. Listening needs two. With one place left, the comparison stops before either call and Free Play can still use that place.",
+ handoff:"A Free Play reply or song direction needs one call. Evals Lab sends up to three separate requests. Listening reserves two calls together. With one place left, a single reply can still run.",
  check:"In a local fixture, reserve a comparison twice with the same signed request. The daily count should rise by two in total. A fresh request needs its own allowance.",
  cells:[
  "c Keep playing while a service limit is in effect.",
@@ -373,7 +402,7 @@ const freePlay=[
  "c A comparison reserves two places together. A repeated signature spends at most one reservation."
  ]},
  {id:"validate",name:"Check the reply",owner:"Model adapter and browser",issues:[146,154,161],
- handoff:"The model chooses harmony, direction, groove and reply. The host checks the fields and sends back the original palette with the plan. The browser checks it again before the next downbeat.",
+ handoff:"For a loop reply the model chooses harmony, direction, groove and reply. The host checks all four fields and returns the requested palette family. The browser checks the plan before playback.",
  check:"Try a repeated key in a local fixture. Count reply.duplicate. Then try an unavailable groove. Count reply.choice. A valid arrangement should clear the earlier reason.",
  cells:[
  "c Keep the chosen lead sound while trying a different arrangement.",
@@ -385,6 +414,34 @@ const freePlay=[
  "c The local model content limit is 256 UTF-8 bytes. Hosted generation allows up to 96 output tokens. Free Play gives the browser 20 seconds to wait.",
  "c Local diagnostics mark a success as answered. A rejected reply can have a last_reason such as choice or duplicate.",
  "c Edit the boolean in the read_choices example. Python treats True and 1 as equal in comparisons. The validator checks their types too."
+ ]},
+ {id:"inside",name:"Inside this take",owner:"Musician and preview mixer",issues:[183],
+ handoff:"Open Inside this take. The outer ring shows the current written answer and the inner ring shows B. A line joins equal pitches at the same step. The first differing step tells you where to listen.",
+ check:"Call on 1, 4 and 7. Compare Offbeats with Ripple in the first bar. Step 3 is the first added note. Try a different voice and listen again.",
+ cells:[
+ "c Hear the first difference between two answers.",
+ "c The summary names the source and first written step. The notes show the pitch and step for each answer.",
+ "c Use B in Free Play applies a choice. Restore arrangement brings back the earlier one.",
+ "c The preview plays one bar through the studio’s sample bank and audio clock.",
+ "c Rings show written notes. Play styles can add attacks between those notes. Muting the answer leaves the written notes visible.",
+ "c Starting a preview stops the main loop. Starting the loop ends the preview.",
+ "c Home AI Lab comparisons replay recordings. The latency control uses simulated times. Both use zero model calls.",
+ "m Listen for whether the new phrase leaves enough room for the next call.",
+ "c Compare the notes on the rings with the first bar in the player. Use the same key, mode and instrument settings."
+ ]},
+ {id:"evals",name:"Evals Lab",owner:"Musician and trial runner",issues:[184],
+ handoff:"Choose a check and one to three requests with the same provider. The browser checks the written notes in bar one. Add the goal to the brief if the model should see it. Each live trial uses a separate request.",
+ check:"Leave one gap at step 8 and ask for a rest on step 8. The studio identifies an impossible check before you spend a call. Choose Just one note and try a fixture response.",
+ cells:[
+ "c Check whether a reply plays one note, hits step 8 or leaves step 8 open.",
+ "c The studio shows the provider, submitted musical input and request count before a trial.",
+ "c Select an answer as B and listen first. The musician decides whether to keep it.",
+ "c The browser sends one request at a time. A failure stops the run. Changing the setup clears old results.",
+ "c Across 254 calls, 209 allow three distinct reply rhythms, 37 allow two and 8 allow one. These counts compare onset lists alone.",
+ "c Each successful response goes through the same Free Play validator and arranger.",
+ "c An impossible check blocks the run. Cancel stops further requests. A hosted request already sent can consume allowance.",
+ "c Each timing covers a browser request through validation. Count playable replies, matches and different settings separately.",
+ "m Repeat with a named model and the same synthetic brief. Record listener preference separately from the rule check."
  ]},
  {id:"restore",name:"Play and restore",owner:"Browser and musician",issues:[19,146,153,169,170,172],
  handoff:"The player schedules the new mix at the next available downbeat. Restore arrangement brings back the preceding settings until the next manual edit. The URL carries musical settings for the new mix.",
@@ -510,7 +567,7 @@ function draw(){
   const stagesShown=map.map((_,i)=>i).filter(i=>!focused||i===stage);
   for(const i of stagesShown){
     const th=make(header,"th");th.scope="col";
-    make(th,"em","0"+(i+1));make(th,"span",map[i].name);
+    make(th,"em",String(i+1).padStart(2,"0"));make(th,"span",map[i].name);
   }
   const scope=byId("focus").value;
   if(scope!=="all"&&layers[layer][2]!==scope)layer=layers.findIndex(row=>row[2]===scope);

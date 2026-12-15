@@ -2,7 +2,7 @@
 
 Code to Score is a local music studio for learning Python by making music. Change a rhythm, a data structure or a condition and hear which notes play. The instrument shows the Python behind the sound, so you can follow the same change with the volume down.
 
-Start with a complete song, compare two versions of a melody or ask an optional local model to suggest a part. Python builds the studio from the scores. Your browser plays the music and handles edits.
+Build a song around a rhythm you tap, start with a written arrangement or ask a model for a new direction. Python builds the studio from the scores. Your browser plays the music and handles edits.
 
 ![Free Play showing a Velvet keyboard rhythm on the left and the local AI’s rising arpeggio on the right](docs/free-play.png)
 
@@ -20,11 +20,19 @@ cd code-to-score
 uv run --locked --extra local python -m score.live
 ```
 
-Keep the terminal open while you play. The command builds the studio and starts a local server. When **Free Play** opens, tap a rhythm and choose **Use rules** to hear an answer. Press Ctrl+C in the terminal to stop.
+Keep the terminal open while you play. The command builds the studio and starts a local server. When **Free Play** opens, tap a rhythm, choose **Use rules** and press **Play** to hear an answer. Press Ctrl+C in the terminal to stop.
 
 **If the browser stays closed**, open [the local studio](http://127.0.0.1:8765/) or copy the address printed in the terminal. Add `--no-browser` to choose the tab yourself, or `--port 8766` if another app uses port 8765.
 
 For a folder you can play offline, run `uv run --locked python -m score.home` and open **rehearsals/index.html**.
+
+### Build a song in Free Play
+
+1. Choose **Arpeggio** under **Your view**. Switch the play style from **Cycle up** to **Cycle down**. The same pads now play the chord in a different order.
+2. Give the answer a voice of its own. Try **Hollow** over a **Silk** lead. Use **Loop mixer** to change the key or hear the two parts alone.
+3. Open **Arrangement** and choose **Add current loop**. Repeat a section, try a transition and choose **Save song** to continue later.
+
+[Explore Free Play](score/freeplay.md) · [Arrange sections](score/freeplay.md#arrangement) · [Hear the Second Wind tapes](score/second_wind.md)
 
 ### Bring your own local model
 
@@ -38,13 +46,13 @@ In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX o
 
 Choose [**Take the studio tour**](score/tour.md) to hear six Python decisions. Follow the moving score, switch takes and open any instrument.
 
-Listen to **Window Seat** or **Glass reply** and open its editor. Compare two answers to an AI engineering question or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. Open **Developer docs** for the playback clock, editable Python examples, local inference and release instructions. The service blueprint and reading notes travel with the players.
+Listen to **Window Seat** or **Glass reply** and open its editor. Open **AI Lab** to compare two ways to arrange the same phrase or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. Open **Developer docs** for the playback clock, editable Python examples, local inference and release instructions. The service blueprint and reading notes travel with the players.
 
-Share a mix with **Full view** or copy the browser address. The link carries your [musical settings](score/freeplay.md#send-a-mix). Your written brief stays out of the link. A local link opens on a computer running the studio at that address.
+Share a mix with **Full view** or copy the browser address. The link carries your [musical settings](score/freeplay.md#send-a-mix). The link leaves out your written brief. A local link opens on a computer running the studio at that address.
 
 Select **Loop** to hear edits on each return. Clear it to finish the pass. In Window Seat, switch between a pair of bars and the song. Soundscapes can loop a passage or play through to the closing chord.
 
-**Bring your music into Free Play.** Open the floating record in any of the 26 instruments. Choose **Original, then reply** to keep your sound and timing. Change the eight-step guide to try a different reply. [Return to the instrument or pick up your mix](score/freeplay.md#bring-a-part-from-an-instrument).
+**Bring your music into Free Play.** Open the floating record in any of the 26 instruments. Choose **Original, then reply** to keep your sound and timing or **Rhythm into Transitions** to try a drop with your rhythm. [Return to the instrument or pick up your mix](score/freeplay.md#bring-a-part-from-an-instrument).
 
 [Add the original film soundtracks and pictures](score/tapes.md#add-the-original-recordings-and-artwork) from this same checkout. The studio opens with editable studies even when you skip the recordings.
 
@@ -59,8 +67,11 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Area | What you can do | Where to start |
 | --- | --- | --- |
 | Studio tour | Watch two versions of a phrase and follow the line of Python that changes the sound. | [Six scenes](score/tour.md) |
-| Play the decision | Compare retrieval, prompt budgets, deadlines, worker costs and tool permissions. Pin a take to return to it in this tab. | [Listening guide](planning/learning.md) · [AI systems service blueprint](planning/ai-systems-service-blueprint.html) |
-| Afterglow | Play the full 2:40 Super Reel Encore, follow the arpeggio or blend in wobble, shoegaze and glitch. | [Score and sound palette](score/afterglow.md) |
+| Free Play | Tap a rhythm, choose voices and turn a loop into a song. | [Play the drawings](score/freeplay.md#play-the-drawings) · [Arrangement](score/freeplay.md#arrangement) |
+| Second Wind | Follow a five-note phrase through four songs and compare lead sounds over the same beat. | [Songs and lead sounds](score/second_wind.md) |
+| Inside this take | Compare your first bar with a second version. Test how often a model reaches the same step. | [Evals Lab](score/freeplay.md#inside-this-take) |
+| AI Lab | Compare how retrieval, prompt budgets, deadlines, worker costs and tool permissions change the music. | [Listening guide](planning/learning.md) · [AI systems service blueprint](planning/ai-systems-service-blueprint.html) |
+| Afterglow | Follow the arpeggio into the second drop or blend in wobble, shoegaze and glitch. | [Score and sound palette](score/afterglow.md) |
 | Double Take | Reorder a gate and delay, patch an instrument and hear how long its echoes last. | [Structural patterns](score/patchbay.md) |
 | Who gets the fill? | Route one trigger to a bass, pad or rest and restore the previous arrangement. | [Behavioral patterns](score/routing.md) |
 | Build an instrument | Replace a lead or a whole family, then hear which settings two copies share. | [Creational patterns](score/families.md) |

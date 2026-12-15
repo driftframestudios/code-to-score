@@ -17,6 +17,7 @@ READINGS = {
         "ensemble",
         "exchange",
         "freeplay",
+        "second_wind",
         "gateway",
         "interlock",
         "listening",
@@ -60,7 +61,7 @@ def guides(site: Path):
     """Keep the reading room usable offline, including the blueprint links."""
     for folder, names in READINGS.items():
         for name in names:
-            title = escape(name.replace("-", " ").capitalize())
+            title = escape(name.replace("-", " ").replace("_", " ").capitalize())
             text = escape(approved(f"{folder}/{name}.md").decode())
             publish(
                 site / folder / (name + ".md.html"),
