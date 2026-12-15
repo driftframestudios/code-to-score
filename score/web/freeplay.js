@@ -330,6 +330,8 @@
       if (option.text !== label) option.text = label;
     }
     field("bass-pattern").value = bassline;
+    syncKeys();
+    for (const sync of syncPads) sync();
     mix = arrange(origin);
     linkMix();
     explainRequest();
@@ -550,11 +552,12 @@
   el("request").onsubmit = (event) => {
     event.preventDefault();
     perform(rules(brief.value), "Rules", bassline);
+    ideas.hidden = true;
   };
   // WebKit can blur the input before delivering a click to a button.
   const ideas = el("ideas");
   brief.onfocus = brief.onclick = () => { ideas.hidden = false; };
-  document.addEventListener("pointerdown", (event) => {
+  document.addEventListener("click", (event) => {
     if (event.target instanceof Node && !el("request").contains(event.target)) ideas.hidden = true;
   });
   el("request").addEventListener("keydown", (event) => {
@@ -598,6 +601,8 @@
     if (bassline && bassline !== select("groove").value) discoveries("cross");
     manual();
   };
+  const syncPads = ["groove", "reply", "direction"].map((id) => choicePads(field(id)));
+  const syncKeys = keyArc(field("tonic"));
   field("tonic").onchange = reshape;
   field("mode").onchange = () => {
     reshape();

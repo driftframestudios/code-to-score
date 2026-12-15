@@ -66,12 +66,14 @@
   </div>
   <div id="directions" class="song-direct">
     <h2>Three directions</h2>
-    <p>Keep your hook. Choose Shuffle parts for three instant variations. With AI connected, choose Band + reply to ask for a drop. A preview plays the lead-in and the selected section.</p>
+    <p>Choose the parts and sections to change. Preview the lead-in and the result before you keep it.</p>
     <p id="song-guide"></p>
     <div class="song-row">
       <label>Change <select id="song-scope"><option value="All">Band + reply</option><option>Backing</option><option>Drums</option><option>Reply</option></select></label>
       <label>Apply to <select id="song-span"><option>Selected section</option><option>Whole song</option></select></label>
       <label id="song-fit-wrap">Reply harmony<select id="song-fit"><option value="free">Explore</option><option value="band">Match edited band</option></select></label>
+    </div>
+    <div class="song-row">
       <button id="song-vary">Shuffle parts</button>
       <button id="song-ask">Ask AI for directions</button><button id="song-drop">Ask AI for a drop</button>
       <button id="song-cancel" hidden>Cancel request</button>

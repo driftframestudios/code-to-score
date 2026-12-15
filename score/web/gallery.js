@@ -62,6 +62,7 @@ function galleryControls(song) {
         gesture.replaceChildren(new Option(styles.length ? "Single notes" : "Follow reply", ""));
         for (const fx of styles) gesture.add(new Option(song.gestures[fx][0], fx));
         gesture.disabled = !styles.length;
+        showChoice(gesture);
         gesture.value = styles.includes(effect) ? effect : "";
         room.hidden = !id;
         if (id) {

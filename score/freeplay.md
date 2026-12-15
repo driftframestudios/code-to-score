@@ -33,7 +33,7 @@ The numbered pads show where each phrase starts. A snare roll or echo can contin
 
 **Lead sound** sets both voices together. Then choose a separate voice on either side. Silk softens the high harmonics as the note fades. Hollow uses odd harmonics. Ember has a stronger attack. Older Acid links reopen with the same sound under **Sweep**. [Second Wind](second_wind.md) puts the sounds over the same backing for comparison.
 
-**Key** moves the two parts, chords and bass together. **Mode** changes which notes form each chord. Try C with **Sunrise** and switch from Ionian to Dorian. The first chord changes from Cmaj7 to Cm7. C and G stay put while E and B move down a semitone. **Original** restores the written chord shapes, including the borrowed chord in Undertow.
+Tap a circle to change key, slide sideways across the arc or choose any of the twelve notes from the list. The center circle shows your selection. **Key** moves the two parts, chords and bass together. **Mode** changes which notes form each chord. Try C with **Sunrise** and switch from Ionian to Dorian. The first chord changes from Cmaj7 to Cm7. C and G stay put while E and B move down a semitone. **Original** restores the written chord shapes, including the borrowed chord in Undertow.
 
 ## Bring a part from an instrument
 

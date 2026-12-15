@@ -124,6 +124,7 @@ def page(name, data):
             "pilot-art",
             "gallery",
             "discoveries",
+            "music-controls",
             "tapes-bank",
             "song-score",
             "song-colors",

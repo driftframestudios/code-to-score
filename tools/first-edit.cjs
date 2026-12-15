@@ -108,6 +108,10 @@ async function rehearse(engine) {
     await room.locator("#ideas button").first().tap();
     await room.locator("#rule").tap();
     assert.equal(await room.locator("#direction").inputValue(), "up");
+    const arc = room.locator(".key-arc");
+    const nextKey = await arc.locator("button").nth(3).innerText();
+    await arc.locator("button").nth(3).tap();
+    assert.equal(await arc.locator("button").nth(2).innerText(), nextKey);
     await phone.close();
 
     for (const name of ["rack", "patterns"]) {
@@ -267,7 +271,7 @@ async function rehearse(engine) {
     // A rename should cost no audio. A tempo edit should keep the sounding
     // refrain, even after a change in the order.
     const song = (id) => page.locator("#song-" + id);
-    await song("range").selectOption("Selection");
+    await page.getByRole("radio", {name: "Selection", exact: true}).check();
     await song("here").click();
     await page.waitForFunction(() => document.querySelector("#song-tapes").classList.contains("running"));
     const starts = () => page.evaluate(() => window.entrances.length);

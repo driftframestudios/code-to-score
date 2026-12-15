@@ -551,6 +551,7 @@ function mountSong(source) {
       ruler.append(b);
     });
     menu("select").selectedIndex = selected;
+    showChoice(menu("select"));
     const item = /** @type {HTMLElement} */ (ruler.children[selected]);
     if (
       item.offsetLeft < ruler.scrollLeft ||
@@ -620,6 +621,7 @@ function mountSong(source) {
     button("redo").disabled = !future.length;
     const last = c.changes.at(-1);
     if (last) fill(last);
+    fitControl();
     marker.max = String(total() - 0.001);
     get("clock").textContent = "";
     drawMap();
@@ -707,9 +709,14 @@ function mountSong(source) {
       project = work;
     }, "Kept the change. Use Undo to compare with the original.");
   };
+  const syncScope = choicePads(menu("scope"));
+  choicePads(menu("span"));
+  choicePads(menu("range"));
   function fitControl() {
+    syncScope();
     const reply = menu("scope").value === "Reply";
     get("fit-wrap").hidden = !reply;
+    get("drop").hidden = !source.song.local || menu("scope").value !== "All";
     get("fit-note").hidden = !reply || menu("fit").value !== "band";
   }
   fitControl();
@@ -842,7 +849,7 @@ function mountSong(source) {
   get("ask").onclick = () => void request(true, false);
   get("drop").onclick = () => void request(true, true);
   get("cancel").onclick = stopRequest;
-  get("drop").hidden = get("ask").hidden = !source.song.local;
+  get("ask").hidden = !source.song.local;
   get("info").textContent = source.song.local
     ? (proposals.hosted ? "Cloudflare AI" : "Your local model") +
       " uses your description, rhythm, sound and section settings to suggest a change. " +

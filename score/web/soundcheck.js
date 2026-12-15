@@ -134,6 +134,7 @@
       list.onchange = clearTakes;
       field.append(list);
       holder.append(field);
+      showChoice(list);
     }
     el("model-build").textContent = mode.value === "compare" ? "Ask for takes" : "Arrange parts";
   }
@@ -149,6 +150,8 @@
           new Option(name + " · " + size + " GiB" + (name === state.suggested ? " · suggested" : ""), name),
       ),
     );
+    showChoice(runtime);
+    showChoice(profile);
     runtime.value = state.active.provider;
     profile.value = saved.length ? state.active.profile : state.suggested;
     hints();
@@ -218,10 +221,11 @@
               ),
           ),
         );
+        showChoice(options);
         el("model-pick").hidden = !matches.length;
         report(
           matches.length
-            ? "Choose a model. The test sends only the example phrase."
+            ? (matches.length === 1 ? "One model ready. " : "Choose a model. ") + "The test sends only the example phrase."
             : "Start a local chat model in the selected runner, then choose Find models.",
         );
       },

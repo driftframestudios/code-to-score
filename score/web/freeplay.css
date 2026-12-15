@@ -193,3 +193,62 @@ select { width: 100%; }
 #badge-list { display:flex; gap:10px; flex-wrap:wrap; }
 #badge-list button { background:var(--gold); color:var(--ink); border-radius:40px; border:3px double var(--ink); }
 #badge-list button:nth-child(even) { background:var(--mint); }
+
+/* One hand can slide the arc horizontally. Vertical swipes still scroll the page. */
+#loop-mixer .selects { grid-template-columns: minmax(355px, 1.8fr) repeat(3,minmax(0,1fr)); align-items:end; gap:14px; }
+.tonality { display:flex; align-items:flex-end; gap:12px; }
+.tonality label { width:5.4em; flex-shrink:0; }
+.key-arc {
+  display:flex; justify-content:space-between; align-items:flex-start; gap:4px;
+  min-height:76px; min-width:240px; max-width:312px; flex:1;
+  touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none;
+  background:radial-gradient(ellipse 68% 148% at 50% 153%, transparent 78%, #ffca48 79% 80%, transparent 81%);
+}
+.key-arc button {
+  width:44px; height:44px; border-radius:50%; padding:0; background:var(--mint); color:var(--ink);
+  font:800 17px var(--mono); border:2px solid var(--paper); box-shadow:0 4px var(--deep);
+  touch-action:pan-y pinch-zoom; transform:translate(var(--travel,0px),var(--lift));
+}
+.key-arc button:nth-child(3) { background:var(--gold); }
+.key-arc button:active { box-shadow:0 1px var(--deep); }
+.choice-pads { padding:0; border:0; margin:0; min-width:0; max-width:100%; }
+.choice-pads legend { font-weight:700; margin-bottom:6px; }
+.choice-pads > div { display:flex; gap:4px; flex-wrap:wrap; }
+#arrangement .choice-pads label, #loop-mixer .choice-pads label {
+  position:relative; display:flex; justify-content:center; align-items:center; padding:6px 10px;
+  min-height:44px; flex:1 1 auto; border:2px solid var(--ink); border-radius:10px;
+  font-weight:750; font-size:clamp(14px,1vw,16px); line-height:1.15;
+  background:var(--paper); color:var(--ink); cursor:pointer; touch-action:manipulation;
+}
+.choice-pads input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+#arrangement .choice-pads label:has(:checked), #loop-mixer .choice-pads label:has(:checked) {
+  background:var(--gold); box-shadow:inset 0 -4px var(--coral); text-decoration:underline; text-underline-offset:3px;
+}
+.choice-pads label:focus-within { outline:3px solid var(--blue); outline-offset:2px; }
+.ink .choice-pads label:focus-within { outline-color:var(--mint); }
+#loop-mixer .choice-pads:nth-of-type(2) { grid-column:span 2; }
+@media (max-width:1050px) {
+  #loop-mixer .selects { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .tonality { grid-column:1/-1; }
+  #loop-mixer .choice-pads:nth-of-type(2) { grid-column:auto; }
+}
+@media (max-width:680px) {
+  #loop-mixer .selects { gap:8px; }
+  .tonality { display:contents; }
+  .tonality label { width:auto; }
+  .key-arc { grid-column:1/-1; grid-row:1; width:100%; justify-self:center; min-height:66px; }
+  #loop-mixer .choice-pads { grid-column:1/-1; }
+  #loop-mixer .choice-pads:nth-of-type(2) { grid-column:1/-1; }
+  #loop-mixer .choice-pads label, #arrangement .choice-pads label { padding-inline:6px; }
+  #loop-mixer label:has(#bass-pattern) { grid-row:3; grid-column:2; }
+  #loop-mixer .selects label:has(select) { gap:4px; }
+  #arrangement .choice-pads { width:100%; }
+}
+@media (max-width:360px) {
+  #loop-mixer .selects label:has(#harmony,#bass-pattern) { grid-column:1/-1; grid-row:auto; }
+  #loop-mixer .selects label:has(#harmony,#bass-pattern) { grid-template-columns:6.6em minmax(0,1fr); align-items:center; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .key-arc button { transition:transform 100ms ease-out, background-color 130ms; }
+  .choice-pads label:active { transform:translateY(2px); }
+}
