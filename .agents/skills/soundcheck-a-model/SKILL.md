@@ -63,3 +63,9 @@ uv run --locked --extra mcp python -B -m unittest discover -s tests -p test_mcp_
 ```
 
 For a fresh comparison, record the supplied call and palette, provider and model, schema path, timer boundaries and the first changed note or drum. Report a cold model load separately when measured. A repeated answer can be a good fit. Ask a listener to compare both orders before ranking the choices. Keep the audio clock independent of model time and leave publication to the musician.
+
+## Check a producer at the decision point
+
+Start with [one Free Play turn](../../../runbooks/coordinate.md#try-a-different-reply-in-free-play). Predict the reply slots and the two tool calls. Press Enter at review. Compare the returned link to the original mix. On a fresh turn, request a groove and check the third tool call. A single fitting rhythm takes zero generations. Keep any listening pause inside the original deadline.
+
+For an editable check, change the last groove in the `Turn` example in `score/producer.py` to a different groove in a scratch copy. Predict whether the previous rhythm counts as a repeat. Run `uv run --locked --extra local --extra mcp python -B -m unittest discover -s tests -p test_producer.py -v`, then restore and repeat. Keep cancellation and model changes in the integration tests. [Separate listener preference from request matching](../../../EVALS.md#hear-a-transition-on-your-own-mix) before suggesting a provider switch.

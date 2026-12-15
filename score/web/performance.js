@@ -1,6 +1,6 @@
 // A one-bar performance uses the same effect renderer as Arrangement. The
 // clock plays the altered buffer once and keeps the written loop intact.
-/** @param {GalleryScore & {directions:SongOptions}} song
+/** @param {GalleryScore & {directions:SongOptions,drumTurns:string[]}} song
  * @param {(take:Take)=>LoopPart} part */
 function liveTurn(song, part) {
   const sample = samplesFor(song);
@@ -8,17 +8,18 @@ function liveTurn(song, part) {
   const lanes = [3, 0, 1, 2, 4];
   /** @param {string} name @param {number} seed */
   function make(name, seed) {
-    /** @param {AudioBuffer} dry @param {Take} previous @param {Take} take */
-    function render(dry, previous, take) {
+    // A lab audition starts clean. A live turn carries its previous bar's tails.
+    /** @param {AudioBuffer} dry @param {LoopPart} current @param {LoopPart} [prior] */
+    function apply(dry, current, prior) {
       const { length, sampleRate } = dry;
       const parts = lanes.map((lane) => {
-        if (lane === 2 && !part(take).stems[lane].length) return null;
+        if (lane === 2 && !current.stems[lane].length) return null;
         const buffer = new AudioBuffer({ length, sampleRate, numberOfChannels: 2 });
         const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
-        for (const source of [previous, take]) {
-          if (source.original) continue;
-          const offset = source === take ? 0 : -length;
-          for (const [at, key, l, r] of part(source).stems[lane]) {
+        for (const [index, source] of [prior, current].entries()) {
+          if (!source) continue;
+          const offset = index ? 0 : -length;
+          for (const [at, key, l, r] of source.stems[lane]) {
             const wave = sample(key);
             const start = at + offset, end = Math.min(wave.length, length - start);
             for (let i = Math.max(0, -start); i < end; i++) {
@@ -45,17 +46,26 @@ function liveTurn(song, part) {
       }
       return result;
     }
-    return {name, render};
+    /** @param {AudioBuffer} dry @param {Take} previous @param {Take} take */
+    function render(dry, previous, take) {
+      return apply(dry, part(take), previous.original ? undefined : part(previous));
+    }
+    return {name, render, apply};
   }
-  return {make};
+  /** @param {string} name @param {string} mute */
+  function needsDrums(name, mute) {
+    return mute[2] === "1" && song.drumTurns.includes(name);
+  }
+  return {make, needsDrums};
 }
 
 /** @param {ReturnType<typeof transport>} deck
  * @param {GalleryScore & {directions:SongOptions}} song
  * @param {ReturnType<typeof liveTurn>} turns
  * @param {()=>Promise<void>} play
- * @param {()=>{brief:string,palette:string,call:number[]}} modelRequest */
-function mountPerformance(deck, song, turns, play, modelRequest) {
+ * @param {()=>{brief:string,palette:string,call:number[]}} modelRequest
+ * @param {()=>LoopSettings} settings */
+function mountPerformance(deck, song, turns, play, modelRequest, settings) {
   const get = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById("turn-" + id));
   const message = (/** @type {string} */ text) => { get("status").textContent = text; };
   const again = /** @type {HTMLButtonElement} */ (get("again"));
@@ -117,6 +127,7 @@ function mountPerformance(deck, song, turns, play, modelRequest) {
   get("ask").textContent = proposals.hosted ? "Ask Cloudflare AI for a drop" : "Ask local AI for a drop";
   get("cancel").onclick = cancel;
   get("ask").onclick = async () => {
+    if (settings().mute === "11111") return message("Turn on a track in the loop mixer before asking for a drop.");
     const input = modelRequest();
     if (!input.brief) return message("Describe the music above, then ask for a drop.");
     document.dispatchEvent(new Event("score-request"));
@@ -133,6 +144,9 @@ function mountPerformance(deck, song, turns, play, modelRequest) {
       const decision = await proposals.send("/compose", JSON.stringify({...input, song:section}), token.signal);
       if (token !== pending) return;
       if (token.signal.aborted || !songBook.validDecision(decision, song.directions)) throw Error();
+      if (turns.needsDrums(decision.transition, settings().mute)) {
+        return message(decision.transition + " uses drums. Turn on Drums or try Air, Echo or Rewind.");
+      }
       const effect = turns.make(decision.transition, variation);
       if (deck.playing()) void trigger(effect, proposals.provider);
       else {

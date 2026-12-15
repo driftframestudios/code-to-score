@@ -98,6 +98,8 @@ If the answer surprises you, [trace that eighth](score/trace.md) with `uv run --
 
 For a live model on the saved score, check [local readiness](score/gateway.md) first. Use the same approved selection for readiness and the request. Choose a fresh name on the current base. Return the source bar, the preview file and the specific beat to compare. If a provider stalls, keep the accepted revision and offer the recorded route explicitly. A valid response can differ from the requested rhythm. [Compare the cold and warm results](planning/local-model-trial.md) before scheduling an entry.
 
+For a Free Play mix, use [the local producer](runbooks/coordinate.md#try-a-different-reply-in-free-play) to compare a reply and, if requested, its backing. Use one turn for the whole request. Return the link at the decision point. The [evaluation guide](EVALS.md#repeat-a-study) separates offline checks from optional calls that use the owner’s account.
+
 ## Choose a check
 
 Start a Python review with [one editable docstring](.agents/skills/teach-a-python-decision/SKILL.md) when the result fits a short example. Give the next reviewer the input and command first. Compare predictions, replay the failure in a scratch copy and confirm the original still passes. Move to the caller or full suite when the risk crosses that boundary.

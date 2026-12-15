@@ -1,9 +1,12 @@
+/** @typedef {{brief:string,first:string,second:string}} TurnTrial */
 /**
  * The lab reads the same onset tables, arranger and bank as the player. Only
  * explicit edits to the call or Use B can write back to the arrangement.
  * @param {FreePlaySource} desk
+ * @param {ReturnType<typeof liveTurn>} turns
+ * @param {TurnTrial[]} [trials]
  */
-function mountEvals(desk) {
+function mountEvals(desk, turns, trials = []) {
   const { song } = desk;
   const get = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById("lab-" + id));
   const root = /** @type {HTMLDetailsElement} */ (document.getElementById("evals"));
@@ -143,6 +146,50 @@ function mountEvals(desk) {
     for (const button of root.querySelectorAll("#lab-options button, #lab-log button"))
       button.setAttribute("aria-pressed", String(button === choice.button));
   }
+  // Choices are recorded. Both performances use the same bar, mix and variation.
+  const pairs = trials.map((trial, i) => ({
+    ...trial,
+    heard: new Set(),
+    pick: "",
+    button: add(get("prompts"), String(i + 1), () => {
+      stop();
+      pair = pairs[i];
+      showPair();
+    }),
+  }));
+  let pair = pairs[0];
+  const turnStatus = get("progress-turn");
+  get("turns").hidden = !pair;
+  const picks = ["Llama", "Clef Flash", "Either"].map((name) =>
+    add(get("picks"), name, () => {
+      if (pair.heard.size !== 2) return;
+      pair.pick = name;
+      showPreference();
+    }),
+  );
+  function showPair() {
+    if (!pair) return;
+    for (const item of pairs) item.button.setAttribute("aria-pressed", String(item === pair));
+    get("prompt").textContent = pair.brief;
+    for (const side of /** @type {const} */ (["first", "second"])) {
+      const model = side === "first" ? "Llama" : "Clef Flash";
+      get(side).textContent = (pair.heard.has(side) ? "✓ " : "▶ ") + model + " · " + pair[side];
+      get(side).classList.remove("playing");
+    }
+    turnStatus.textContent = pair.heard.size === 2 ? "Both played." : "Play both full bars to choose.";
+    showPreference();
+  }
+  function showPreference() {
+    get("preference").hidden = pair.heard.size !== 2;
+    for (const pick of picks) pick.setAttribute("aria-pressed", String(pair.pick === pick.textContent));
+    const count = pairs.filter((item) => item.pick).length;
+    const label = pair.pick ? "Your pick · " + pair.pick : "Which fits better?";
+    get("selected").textContent = label + " · " + count + " of " + pairs.length + " picked.";
+  }
+  get("first").onclick = () => void listen("first");
+  get("second").onclick = () => void listen("second");
+  get("cut").onclick = stop;
+
   // One source on the transport's audio clock, with one clean bar for either side.
   const mix = sampler(song, (take) => /** @type {Patch & {hits:Hit[]}} */ (take.patch).hits);
   /** @type {AudioBufferSourceNode | undefined} */
@@ -151,6 +198,7 @@ function mountEvals(desk) {
     frame = 0;
   function stop() {
     playback++;
+    showPair();
     cancelAnimationFrame(frame);
     source?.stop();
     source?.disconnect();
@@ -158,24 +206,30 @@ function mountEvals(desk) {
     get("rings").querySelector(".lit")?.classList.remove("lit");
     get("listen").textContent = "Bar 1 · Free Play track settings";
   }
-  /** @param {"A"|"B"} side */
+  /** @param {"A"|"B"|"first"|"second"} side */
   async function listen(side) {
     if (!choice) return;
+    const turn = side === "first" || side === "second";
+    const status = turn ? turnStatus : get("listen");
+    if (turn && [pair.first, pair.second].some((name) => turns.needsDrums(name, desk.read().mute))) {
+      status.textContent = "Turn on Drums in the loop mixer to hear both transitions.";
+      return;
+    }
     desk.pause();
     document.dispatchEvent(new CustomEvent("score-play", { detail: "evals" }));
     if (parent !== window) parent.postMessage({ kind: "studio-audio" }, "*");
     const id = ++playback;
-    get("listen").textContent = "Loading instruments…";
+    status.textContent = "Loading instruments…";
     try {
       const ctx = desk.audio();
       await Promise.all([ctx.resume(), desk.bank()]);
       if (id !== playback || document.hidden || !root.open) return;
       const part =
-        side === "A"
+        side !== "B"
           ? desk.read().parts[0]
           : desk.preview(choice.plan, desk.read().bassline);
       if (!part.hits.length) {
-        get("listen").textContent = "Turn on a track above to hear this mix.";
+        status.textContent = "Turn on a track above to hear this mix.";
         return;
       }
       // A handoff can prepend a recording with its own duration. Use the written grid.
@@ -191,7 +245,7 @@ function mountEvals(desk) {
       buffer.getChannelData(0).set(result.left);
       buffer.getChannelData(1).set(result.right);
       const node = ctx.createBufferSource();
-      node.buffer = buffer;
+      node.buffer = turn ? turns.make(pair[side], 11).apply(buffer, part) : buffer;
       const gain = ctx.createGain();
       node.connect(gain).connect(ctx.destination);
       const at = ctx.currentTime + 0.03;
@@ -199,10 +253,17 @@ function mountEvals(desk) {
       gain.gain.linearRampToValueAtTime(0, at + buffer.duration);
       node.onended = () => {
         gain.disconnect();
-        if (source === node) stop();
+        if (source !== node || id !== playback) return;
+        if (turn && !document.hidden && root.open) pair.heard.add(side);
+        stop();
       };
       source = node;
       node.start(at);
+      if (turn) {
+        get(side).classList.add("playing");
+        status.textContent = "Playing " + pair[side] + " · bar 1";
+        return;
+      }
       const steps = get("rings").querySelectorAll("[data-step]");
       function paint() {
         const slot = Math.floor(((ctx.currentTime - at) * 8) / buffer.duration);
@@ -212,7 +273,7 @@ function mountEvals(desk) {
       paint();
       get("listen").textContent = "Playing " + side + " · bar 1";
     } catch {
-      if (id === playback) get("listen").textContent = "Allow audio, then press A or B again.";
+      if (id === playback) status.textContent = "Allow audio, then try playing the bar again.";
     }
   }
   get("a").onclick = () => void listen("A");
@@ -420,7 +481,13 @@ function mountEvals(desk) {
     show();
     scope();
   }
-  document.addEventListener("score-edit", clear);
+  document.addEventListener("score-edit", () => {
+    for (const item of pairs) {
+      item.heard.clear();
+      item.pick = "";
+    }
+    clear();
+  });
   function leave() {
     stop();
     cancel();

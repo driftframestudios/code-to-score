@@ -2,6 +2,8 @@
 
 Share a Free Play mix for a second arrangement, or choose two bars of **Window Seat** for a glass part. Your client starts the local Model Context Protocol (MCP) server over standard input and output. You decide what to play and keep.
 
+For a quick comparison in your terminal, [start the local producer](../runbooks/coordinate.md#try-a-different-reply-in-free-play). It runs the mix server in memory and lets you choose a new answer before changing the drums. For an external coding client, use the setup below.
+
 ## Set up the host
 
 Use a trusted checkout. In your MCP client, add a local stdio server. Set its working directory to the repository root and its command to `uv`. Give it each argument after `uv` below as a separate entry. With a form or JSON configuration, pass the music query as one argument without shell quotes. The optional `mcp` extra installs [the Python SDK](https://py.sdk.modelcontextprotocol.io/) 2.3.0. The studio can play independently.

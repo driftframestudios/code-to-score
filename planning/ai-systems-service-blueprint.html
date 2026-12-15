@@ -120,6 +120,8 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <noscript><p>Enable JavaScript to compare stages and save the map. The notes below include the local and hosted routes.</p></noscript>
 <details><summary>Play the examples and follow a request</summary>
 <p>Choose <b>AI Lab</b> on the home page to compare five <a href="learning.md">engineering decisions</a>. Compare A/B plays both recordings. The latency example uses simulated arrival times. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
+<p><b>Compare a reply locally.</b> The producer reads one Free Play mix through MCP, then compares the gaps in the answer. You can keep the original, take the reply or ask for a new groove. Only the groove adds a third tool call. Listening and up to two model generations share 30 seconds. A repeat, a changed model or a timeout ends the turn with your original mix intact.</p>
+<p><b>Hear the difference.</b> In Evals Lab, open <b>Which transition fits?</b> Your browser plays two recorded decisions on the same bar. Both work offline. <a href="listen-before-routing.md">See why search stays local and how the choices compared</a>.</p>
 <p>In Free Play, open <b>Inside this take</b>. Choose <b>Leave one gap</b> under <b>Why do different rules sound alike?</b> The three rules place the written answer on step 8. Now choose <b>Leave five gaps</b> and compare Space with Ripple. Evals Lab checks these rhythms offline. Live trials repeat one request with the provider you select.</p>
 <p>Try the <a href="../docs/cloudflare.md">hosted arranger</a>. Compare two takes when one place remains in the daily allowance. The studio keeps that place available for a single reply.</p>
 <p>Open <a href="../docs/local-models.md">Local AI studio</a>. A test uses a three-note example. The studio saves a selection after a valid answer. After switching models, reopen other tabs to use the new selection. A comparison sends the same phrase to two models. The ensemble asks each distinct model once and takes only its assigned parts. The musician can audition either result and restore the earlier arrangement.</p>
@@ -217,7 +219,7 @@ const windowSeat=[
  "c Interlock simulates queue waits and missed notes for each line under two scheduling policies.",
  "c The coordinator drops late results and cleans up staged files. The player can keep sounding while a worker finishes."
  ]},
- {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34,103,133],
+ {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34,103,133,210],
  handoff:"Before inference, the retriever ranks permitted phrases. The sparse query returned bars 89 and 93. The model chose bar 89. The harmony player checks source versions and scope before replaying a cached choice.",
  check:"Revoke a source and repeat a warm query. Check the selected bar, candidate list, cache and prompt.",
  cells:[
@@ -229,11 +231,11 @@ const windowSeat=[
  "c The in-memory index contains only approved Window Seat examples.",
  "c The HTML audition looks up at most two matching bars for a fixed topic. The session filters by grants and source version.",
  "o Checking pickup positions raised bar 57 above 49 in the combined search for this ending.",
- "m Proposed Vectorize experiment. Compare public motif descriptions with local text and exact rhythm search. Check recall at five, source access and stale IDs before playback."
+ "o Across ten target queries, exact search followed by local text search recovered 90% at five. Vectorize recovered 35% after local checks. Both missed the lone pluck."
  ]},
- {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146,161,206,208,209,210,211],
+ {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146,161,206,208,209,210,211,217],
  handoff:"For the HTML audition, answer.py accepts a source bar, gain and attack. The saved-session gateway accepts just the source bar. Python reads the approved rhythm in both cases. The original MCP experiment checks a read-only lookup. Free Play starts from a local preset. The musician can request one of seven transitions. The browser checks the decision and schedules one bar, keeping the loop intact. The mix tools report two bars of reply pitches and the repeating drum pattern before effects. For Free Play, compare_replies returns up to two different rhythms for the same backing. It skips duplicates and muted answers. The client can also use seven chord paths to propose four settings in a music link with try_arrangement. The musician opens a link to audition it. For a saved pair, the editor can launch score.mcp with a fixed take name. The client chooses an approved source bar for that preview.",
- check:"In five recorded briefs, Gemma chose the sparse reply every time. Check that each answer leaves the call intact. Compare a proposed Clef ranking with the existing Worker using the same candidates and listener ratings. Give the receiver a valid bar outside the returned matches. It must reject the request before compiling any sound.",
+ check:"In five recorded briefs, Gemma chose the sparse reply every time. Check that each answer leaves the call intact. Compare the recorded transition picks on your own mix. The Worker matched five of seven specific requests and Clef Flash matched seven. Count listening preferences separately. Give the receiver a valid bar outside the returned matches. It must reject the request before compiling any sound.",
  cells:[
  "o Soften the answer and leave the backing untouched.",
  "o The player shows the chosen pattern and its attack and level controls.",
@@ -429,8 +431,8 @@ const freePlay=[
  "m Listen for whether the new phrase leaves enough room for the next call.",
  "c Compare the notes on the rings with the first bar in the player. Use the same key, mode and instrument settings."
  ]},
- {id:"evals",name:"Evals Lab",owner:"Musician and trial runner",issues:[184],
- handoff:"Choose a check and one to three requests with the same provider. The browser checks the written notes in bar one. Add the goal to the brief if the model should see it. Each live trial uses a separate request.",
+ {id:"evals",name:"Evals Lab",owner:"Musician and trial runner",issues:[184,209],
+ handoff:"Compare two recorded transitions offline or choose a check and one to three requests with the same provider. The browser checks the written notes in bar one. Add the goal to the brief if the model should see it. Each live trial uses a separate request.",
  check:"Leave one gap at step 8 and ask for a rest on step 8. The studio identifies an impossible check before you spend a call. Choose Just one note and try a fixture response.",
  cells:[
  "c Check whether a reply plays one note, hits step 8 or leaves step 8 open.",
@@ -441,7 +443,7 @@ const freePlay=[
  "c Each successful response goes through the same Free Play validator and arranger.",
  "c An impossible check blocks the run. Cancel stops further requests. A hosted request already sent can consume allowance.",
  "c Each timing covers a browser request through validation. Count playable replies, matches and different settings separately.",
- "m Repeat with a named model and the same synthetic brief. Record listener preference separately from the rule check."
+ "c Play both full bars to register a pick for that prompt. Edits clear the picks. They stay in this page’s memory."
  ]},
  {id:"restore",name:"Play and restore",owner:"Browser and musician",issues:[19,146,153,169,170,172],
  handoff:"The player schedules the new mix at the next available downbeat. Restore arrangement brings back the preceding settings until the next manual edit. The URL carries musical settings for the new mix.",

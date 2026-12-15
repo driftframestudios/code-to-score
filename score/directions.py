@@ -6,6 +6,30 @@ from . import freeplay
 from .compose import distinct
 from .inference.replies import choice_schema, read_choices
 
+# These effects add hits to the drum stem. Manual pads can still shape other
+# stems with drums off, but a generated snare roll should include the snare.
+DRUM_TURNS = ("Roll", "Swell", "Half-time", "Fake-out")
+
+# Frozen choices from the synthetic transition study. The player renders both
+# from the same bar, including the listener's current instruments and mutes.
+TURN_TRIALS = (
+    {
+        "brief": "Let the drums fade first and leave the chords hanging. Into Chillhop.",
+        "first": "Fake-out",
+        "second": "Air",
+    },
+    {
+        "brief": "Slow the backbeat without changing tempo. Into Trap.",
+        "first": "Swell",
+        "second": "Half-time",
+    },
+    {
+        "brief": "Surprise me at the change. Into Neo-soul.",
+        "first": "Swell",
+        "second": "Half-time",
+    },
+)
+
 CHOICES = {
     "groove": (
         "Bossa",

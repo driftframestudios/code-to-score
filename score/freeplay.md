@@ -45,6 +45,8 @@ In the answer panel, tap a pad under **Drops & flourishes**. The studio queues o
 
 With AI connected, **Ask AI for a drop** sends your musical description, rhythm and sound choices to the selected provider. The model chooses a transition. The studio applies that effect to your current mix. During playback the turn joins the next available bar. When the band is stopped, press the named play button to hear it.
 
+If every track is muted, turn on a part before asking for a drop. With drums off, a request for a roll can leave the snare silent. The studio keeps the loop playing and offers Air, Echo or Rewind. The manual pads still let you hear what an effect does to the other parts.
+
 ### Choose a sound and key
 
 **Lead sound** sets both voices together. Then choose a separate voice on either side. Silk softens the high harmonics as the note fades. Hollow uses odd harmonics. Ember has a stronger attack. Older Acid links reopen with the same sound under **Sweep**. [Second Wind](second_wind.md) puts the sounds over the same backing for comparison.
@@ -98,6 +100,8 @@ When you ask for three directions for a song, one request supplies the model’s
 Open **Inside this take** to compare the first bar in **Evals Lab**. A is your current arrangement. Choose a rule for B, listen to both, then choose **Use B in Free Play** if you prefer it. Try leaving just one gap. All three reply rules now reach the same pad.
 
 With a model connected, choose a target and run one to three requests. Each request uses the selected provider. The check scores the written answer. Include the target in the brief if you want the model to see it. Listen separately for how the answer works with the band.
+
+In **Which transition fits?**, compare the effects Llama and Clef Flash picked for the same description. Both play over your first bar with the same variation. The choices came from a recorded trial, so this works offline. Your preference stays with that prompt until you edit the mix or reload. [See which choices matched the descriptions](../EVALS.md#hear-a-transition-on-your-own-mix).
 
 ## Send a mix
 

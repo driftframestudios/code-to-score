@@ -6,7 +6,7 @@
 
   /** @typedef {Patch & {parts: LoopPart[], plan:Arrangement, author:string}} Mix */
   /** @typedef {{
-   * openings:Record<string,{mix:string,brief:string}>, directions:SongOptions,
+   * openings:Record<string,{mix:string,brief:string}>, directions:SongOptions, turnTrials:TurnTrial[], drumTurns:string[],
    * pictures:Record<string,{title:string,steps:number[],take:string}>,
    * sampleBytes:Record<string,number>, local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
    * chords:Record<string,number[]>,progressions:Record<string,string[]>,
@@ -269,7 +269,7 @@
   }
 
   const turns = liveTurn(song, (take) => /** @type {Mix} */ (take.patch).parts[passage(take.bar)]);
-  const performancePads = mountPerformance(deck, song, turns, play, modelRequest);
+  const performancePads = mountPerformance(deck, song, turns, play, modelRequest, settings);
   const discoveries = soundBadges(deck.audio);
   let lastTone = 0;
   let previous = "";
@@ -974,7 +974,7 @@
       : "Choose “Quick mix” for an instant reply. Try “space” for fewer notes or “drive” for a busier beat.",
   );
   mountSong(freePlaySource());
-  mountEvals(freePlaySource());
+  mountEvals(freePlaySource(), turns, song.turnTrials);
   if (embedded)
     parent.postMessage({ kind: "workbench-ready" }, location.protocol === "file:" ? "*" : location.origin);
 })();

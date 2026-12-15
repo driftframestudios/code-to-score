@@ -14,20 +14,66 @@ The key arc keeps its list immediately below. A vertical pair of edge dials woul
 
 ## Six ways to help the musician
 
-These are design options. The current Worker uses a structured Llama reply. The local player can run from its sample bank and saved settings.
+The hosted Worker uses a structured Llama reply. The comparisons below informed the offline player and the local producer. Longer sessions and a change in the hosted model remain open questions.
 
-1. **Choose a transition with Clef.** Start with a shadow comparison on synthetic sections. Supply the brief, current and destination grooves, meter, available bars and protected parts. Offer a single choice between complete, playable options. Compare Clef Flash with the current Worker for this short task. Run Clef 2 on disagreement cases if its extra cost buys a clearer choice. Keep the Worker’s cap, identity checks and response limits. [Decision models](https://developers.cloudflare.com/workers-ai/concepts/decision-models/) expose per-option scores. Validate returned IDs and finite probabilities. A close result can become two previews. Measure calibration on held-out listener choices before setting a cutoff.
-2. **Offer a contrasting second take.** Generate compatible alternatives locally. Remove duplicates by note, onset, groove and mute state. Ask the ranker about the remaining whole arrangements. Record the top choice and offer one contrasting choice the listener can keep. A single available gap needs no second rhythm request. Test against the recorded answers with the band held still.
-3. **Find a sound with Vectorize.** Index only short public descriptions of owned motifs and transitions. Keep the notes in the versioned catalog. Use a namespace per catalog generation, index meter and family before ingestion, and embed queries with the same model and dimensions. Fetch candidate IDs, recheck rights, version, meter and playable ranges, then join exact pitch and rhythm matches. [Metadata indexes](https://developers.cloudflare.com/vectorize/reference/metadata-filtering/) need backfill for earlier records. Compare recall at five on literal names and paraphrases against local text plus exact filtering. Switch generations only after sentinel queries return the expected IDs. Keep the previous generation for rollback.
-4. **Reuse a LangChain request path.** The CLI uses a retriever, prompt and runnable. The local studio uses ChatOllama or a bounded compatible endpoint. Keep capability selection and the strict parser inside those boundaries. An async runnable could compose prompt, one awaited call and validation for several routes. Test malformed choices, queue cancellation and model changes first. [Structured output](https://docs.langchain.com/oss/python/langchain/structured-output) varies by provider. A fallback tool call can spend another request, so keep retry policy explicit. Keep trace export off for personal music.
-5. **Resume a longer session with LangGraph.** A multi-step producer could retrieve three phrases, preview the band, pause for the musician, then resume a chosen revision. Persist only approved local IDs, selections and score revision. On resume recheck ownership, model identity and source grants. Publish with an idempotency key after explicit Keep. [Interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts) can replay the beginning of a node. Keep audio scheduling and writes outside replayable decisions. Single turns still use the existing coordinator.
-6. **Compare sound with Clef Omni.** Start offline with the five public instrumental excerpts. Ask a narrow question like which excerpt has the sparser answer, then compare against the written notes and listener judgments. [Clef Omni](https://developers.cloudflare.com/workers-ai/models/clef-omni/) accepts audio. Keep visitor recordings local. Track agreement, errors on quiet notes, cost and time separately. Use the sample count and waveform when they settle the question directly.
+1. **Choose a transition.** The hosted Worker asks Llama for six musical settings. For a one-bar change the player uses one of them. Clef Flash chose the effect directly from a short list. [Decision models](https://developers.cloudflare.com/workers-ai/concepts/decision-models/) return scores for each option. The study checks the choices, total probability and winning score. A new set of listener picks would help test how often a close score warrants a second preview.
+2. **Offer a contrast.** Evals Lab plays three disagreements on a shared backing. You can choose either performance or say both fit. The player keeps one pick per prompt in page memory. A mix edit clears it. Compare rhythms by their actual attacks before offering alternatives. With one open gap, every answer can land on the same note.
+3. **Look up a sound.** Each phrase ID ties a passage to its source digest. The Vectorize trial uses a namespace per catalog generation. Create [metadata indexes](https://developers.cloudflare.com/vectorize/reference/metadata-filtering/) for meter and family before ingestion. Check the first ID through a filtered lookup before timing the queries. Join the returned IDs to the local catalog and verify permission, revision and musical constraints again.
+4. **Give a local model a small decision.** The producer uses the same LangChain prompt, async generation and strict parser for a new rhythm and a requested groove. A single fitting option goes straight to the listener. [Structured output](https://docs.langchain.com/oss/python/langchain/structured-output) varies by provider. The adapter takes one attempt per role and keeps tracing off.
+5. **Resume a longer session.** A future producer could save approved local IDs, selections and a score revision across visits. On resume check permissions and model identity again. [LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts) can replay the beginning of a node. Keep scheduling and publication outside that node. The present review needs only one in-memory turn.
+6. **Check what came through.** [Clef Omni](https://developers.cloudflare.com/workers-ai/models/clef-omni/) compared the five published excerpts. Use the written notes for attack counts. A musician can judge whether a line leaves enough space to sing.
+
+## What the trials changed
+
+### A drop on the next bar
+
+On December 15, 2026, the [transition study](../tools/turn-study.mjs) used ten synthetic briefs. Seven specified an effect in everyday language. One was open-ended, one muted the drums and one muted the whole band. The silent case stopped locally. The other nine ran through the Worker handler with a fresh one-call stand-in for the visitor budget and through Clef Flash. Both used live inference. Llama received its usual arrangement request. Flash had the transition descriptions and the eligible choices. This compares two request designs as well as two models.
+
+| Brief | Llama | Clef Flash |
+| --- | --- | --- |
+| Speed up the snare | Roll | Roll |
+| Leave the chords hanging | Fake-out | Air |
+| Repeat more quietly | Echo | Echo |
+| Cut out twice | Fake-out | Fake-out |
+| Build a wash of brushes | Swell | Swell |
+| Slow the backbeat | Swell | Half-time |
+| Pull the tape backwards | Rewind | Rewind |
+| Surprise me | Swell | Half-time |
+| Leave space with drums muted | Withheld a drum effect | Echo |
+
+Flash matched 7 of 7 explicit requests and Llama matched 5. Clef 2 ran only on the four disagreements. It chose Air and Half-time for the two named effects, Fake-out for the surprise and Air for the quieter mix. Counting distinct legal effects gave seven for Flash and five for Llama. These seven named requests each test one effect once. Keep the hosted route in place while listeners compare the three playable disagreements. The study collected zero listener votes.
+
+At 120 BPM in 4/4, a two-second bar leaves 1,910 ms before the player commits the next source. Median request times were 1,301 ms for the Worker and 246 ms for Flash. Each of the 22 calls by itself finished inside that window. The slowest took 1,873 ms. That leaves only 37 ms for other work. These estimates start on beat one and exclude browser and hosting overhead. A sequential second opinion can miss the downbeat.
+
+In Chromium and WebKit, a cue at 1.821 seconds reached the two-second seam. A cue at 1.944 seconds left that bar intact and played at four seconds. The seven effects produced seven distinct stereo results on Low tide with seed 11. With every part muted they all produced silence. The player waits for the next available bar.
+
+### Search for the right passage
+
+[Fourteen queries](../score/retrieval_trial.py) covered sixteen approved passages. Recall averages the fraction of expected IDs recovered in the first five results on ten positive cases. The other four need an empty answer. Compare the same queries three times locally and twice through the remote index. The timer excludes index setup. Remote times include embedding the query, the network, retrieval and local checks.
+
+| Search | Recall at five | Correct empty answers per round | Median | 95th percentile |
+| --- | ---: | ---: | ---: | ---: |
+| Exact pattern | 60% | 4/4 | 0.003 ms | 0.048 ms |
+| Text with BM25 | 50% | 4/4 | 0.073 ms | 0.151 ms |
+| Exact, then text on a miss | 90% | 4/4 | 0.031 ms | 0.147 ms |
+| Vectorize with BGE Small | 35% | 3/4 | 349.7 ms | 429.1 ms |
+| Exact, then combined rankings | 90% | 3/4 | 349.6 ms | 429.1 ms |
+
+A listener previewing only the first result would hear a match on nine of ten requests with local search and seven with combined rankings. For “sparse single answer,” local search put the right phrase first. The combined route put it second. The report calls this measure `first_hit_rate`. Four requests need pitch order. Exact search sees that sequence. The two description indexes include the instrument, operation and timing, leaving pitch validation to the local check. This comparison measures those design choices together.
+
+Vectorize changed one ranking across repeats. The other methods repeated their rankings. The combined trial charged remote time even on exact hits. Both remote methods offered results for a missing bowed cello. Every method missed the lone pluck. Improve that phrase description and repeat on unseen paraphrases before considering another index. The player keeps local search.
+
+The completed [index trial](../tools/vector-study.mjs) embedded 44 texts. Sixteen records at 384 dimensions used 6,144 stored dimensions. Insertion plus 29 lookups including the readiness check counted 17,280 queried dimensions. At [Vectorize paid rates](https://developers.cloudflare.com/vectorize/platform/pricing/) beyond the included allowance, those units would cost about $0.000173 for queries and $0.0000031 for a full month of storage. These estimates exclude embedding, generation and the first setup attempt, which timed out waiting for readiness. Both temporary indexes were removed.
+
+### Can a model count the answer by ear?
+
+The [audio study](../tools/listen-study.mjs) compared four seconds starting at 8 and 12 seconds in each published film. Clef Omni called all five pairs equal. The scores agree in three films. Cirrus goes from four attacks to ten, and Violet hour from eight to two. A score check catches both. [Repeat the studies](../EVALS.md#repeat-a-study) with the fixed inputs before trying other music.
 
 ## Stop before another model call
 
 The current request paths use fixed roles. [The coordination guide](../runbooks/coordinate.md#stop-at-a-decision) lists their limits. A server can refuse extra calls in its own request. A separate MCP client controls how many new requests it starts.
 
-For a future producer that chooses its own tools, start a pilot with two model calls, three tool calls and one 30-second window per musician request. Allow one correction inside those five steps. A draft for review ends the turn immediately. Track visited decisions by score revision, requested operation and canonical musical parameters. Stop on a repeat, including a return to an earlier state. Exclude timestamps and request IDs from the state key. Use approved listener edits to begin a new revision. Give independent comparison roles distinct keys.
+The [local producer](../score/producer.py) reserves each dispatch before work starts. A single Free Play link fixes the revision. It compares the heard eighths and groove, so two reply names that play the same pattern count as one state. The musician may ask for a groove after hearing the reply. The whole turn allows two generations and three tools in 30 seconds, including that pause. An edit starts a new request with a new link.
 
 [LangChain middleware](https://docs.langchain.com/oss/python/langchain/middleware/built-in) offers model and tool call limits. Set both and preserve the shared counters across workers and resumes. A [LangGraph recursion limit](https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT) bounds graph steps. A single parallel step can still start several tools, so count dispatches too. End on a typed reason and return the last accepted take. A timeout stops waiting. A runner that already received the prompt may still finish it.
 
@@ -35,4 +81,4 @@ For a future producer that chooses its own tools, start a pilot with two model c
 
 Keep the existing [coordinator](../score/orchestrator.py) and [gateway](../score/gateway.py) separate. Window Seat owns authorization and publication. The local studio owns model selection, the transport owns the clock, and MCP exposes bounded comparisons. The new [score trace](../score/mix_trace.py) is pure Python so the [offline comparison](../tools/five_takes.py) and the mix server read the same two bars.
 
-Start with the player and trace. Evaluate Clef on the seven effects before adding retrieval. Add Vectorize only when it recovers useful material missed by local search. A remote miss, expired request or stale selection must leave the current music playing. Track request-to-ready time, missed bar boundaries, distinct rendered choices, listener preference, and cost per kept change. Preserve a manual route for each instrument.
+A late or stale result leaves the current music playing. Keep manual controls available. For a routing change, compare request time, downbeats reached, distinct performances, listener picks and cost per kept change on fresh material.

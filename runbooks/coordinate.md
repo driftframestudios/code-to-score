@@ -32,6 +32,30 @@ uv run --locked python -m score.session status
 
 Compare bars 9 and 10. At 17.75 seconds check whether the glass enters. Trace the [choice of source](../score/trace.md) if you expected another answer. Check both names against the same accepted revision. Give the editor the two previews and the original. Only the editor can choose to [keep a named take](../score/session.md#keep-a-reviewed-take).
 
+## Try a different reply in Free Play
+
+The [local producer](../score/producer.py) compares a rhythm with the gaps in your call. Choose `space` for fewer attacks or `motion` for more. The first pass keeps the rest of your band playing the same parts.
+
+```sh
+uv run --locked --extra mcp python -m score.producer --mix 'call=036&reply=Ripple&palette=Velvet&bassline=Two-step' --goal space --review
+```
+
+The original plays eighths 1, 2, 4, 5 and 7, counting from zero. The local rule offers the last eighth alone. Open either link beside your [built player](../score/stdio.md#try-another-free-play-arrangement). Choose `r` for the reply, `g` for a new groove with that reply, or Enter for the original. In this example the new drums play half-time and the bass keeps Two-step. With a linked bass the prompt names both parts. A muted drum track leaves the choice between the original and the new reply.
+
+The review stays open for the rest of the 30-second turn. Both links stay usable afterward. Omit `--review` to return one preview as JSON. Start a new request with a fresh mix link after editing the score.
+
+### Ask a local model to choose
+
+After a [soundcheck](local-models.md), run the same comparison with `--extra local` alongside `--extra mcp` and add `--model` after `--review`. The selected runner gets the goal, the current attack pattern and a list of possible patterns. It can choose a rhythm only when several match. A single fit costs zero model calls. A muted reply or a single free step can return `ask_musician` with the original mix.
+
+The producer reads the fixed mix and compares the replies through a local MCP server in the same process. Only your groove request adds a third tool call. The same turn allows at most two generations, one for the reply and one for the requested backing. The LangChain prompt and strict choice check handle both decisions. The producer checks the saved model selection again when you resume and stops on a changed model, invalid choice, repeated rhythm and groove, cancellation or deadline. A preview returns a link. You choose which version to open and save.
+
+To test the stopping point, change the final `"House"` in the `Turn` docstring to `"Half-time"` in a scratch copy. The first rhythm returns with new drums. Predict the last result, run the check and restore the example.
+
+```sh
+uv run --locked --extra local --extra mcp python -B -m unittest discover -s tests -p test_producer.py -v
+```
+
 ## Stop at a decision
 
 Decide what counts as done before sending the phrase. Play the first valid preview. For a requested comparison, give the musician the original and the promised alternatives. Keep the outcome separate from the musical loop, which can keep playing on its own.
@@ -43,6 +67,7 @@ Decide what counts as done before sending the phrase. Play the first valid previ
 | Local model desk | Compare uses two distinct models. Assign each part calls each distinct model once, up to five. Each model gets 15 seconds and the group shares 30. | Keep the previous take if the group runs out of time. Quick reply and backing are separate requests, one per role. |
 | Evals Lab | One, two or three trials chosen by the musician | Stop at the requested count, cancellation or a failed trial. Count repeated successes as evidence. |
 | Window Seat coordinator | Up to five work steps in 45 seconds. A search, each proposal, the render and the handoff each cost one step. | Allow one repair for a rejected candidate. Stop on a repeat, second rejection, changed access, cancellation or an expired budget. |
+| Local producer | Up to two generations and three tools in 30 seconds, including the listening pause | Stop for a repeat, a changed model, a deadline or the listener’s decision. Only a requested groove can extend the reply. |
 | Free Play MCP client | For a rhythm, call `read_mix` and `compare_replies` once each. A requested band change can use one `try_arrangement`. | On `audition` return links. On `ask_musician` ask which constraint can change. The client owns this limit. |
 
 A controller outside the studio can start new requests. Give the whole task one shared allowance. Charge a step **before** starting a model, tool, retry or delegated worker. Use the same remaining time and counts after a handoff. Reserve time for cleanup. When parallel work starts, reserve its calls together or serialize admission.

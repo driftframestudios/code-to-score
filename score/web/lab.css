@@ -57,3 +57,24 @@
   #lab-options button { flex: 1; padding-inline: 6px; }
 }
 #lab-rings .lit circle { stroke: white; stroke-width: 2; }
+
+#lab-turns {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr));
+  align-items: center;
+  gap: 12px 20px;
+  border-radius: 16px;
+  padding: clamp(12px,2vw,20px);
+  background: var(--lilac);
+}
+#lab-turns h3 { margin: 0; font-size: 1.5rem; }
+#lab-turns p { margin: 6px 0; }
+#lab-turns button { min-width: 44px; padding: 6px 10px; }
+#lab-turns [aria-pressed=true] { background: var(--ink); color: var(--mint); }
+#lab-turns [aria-pressed=true]::before { content: "✓ "; }
+#lab-prompt { display: block; margin-top: 10px; }
+#lab-turns :is(#lab-first,#lab-second) { text-align: left; background: var(--mint); color: var(--ink); flex: 1 1 8rem; }
+#lab-turns #lab-second { background: var(--gold); }
+#lab-turns button.playing { box-shadow: inset 0 -5px var(--deep); }
+#lab-progress-turn { font-weight: 700; }

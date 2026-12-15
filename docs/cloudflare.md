@@ -16,9 +16,9 @@ Cloudflare uses the settings for the action you choose. If you describe the musi
 
 The Worker adds the relevant choices from a catalog built by Python. A short selection travels back. The browser plays the instruments, checks which request still owns the preview and keeps the original. When you bring in a part with the floating record, the request describes the rhythm as numbered steps. Your device plays the original sound.
 
-**Drops & flourishes** uses the Arrangement request with a transition intent. The player takes the chosen effect, plays it for one bar and returns to the loop. A musician can also play each effect directly.
+**Drops & flourishes** uses the Arrangement request with a transition intent. The player takes the chosen effect, plays it for one bar and returns to the loop. If drums are muted and the model picks a drum effect, the player offers Air, Echo or Rewind. Muting all five parts skips the request. A musician can also play each effect directly.
 
-The current Worker uses Llama for the hosted choices. The [Clef and Vectorize trials](../planning/listen-before-routing.md) are proposals. The [five recorded comparisons](../EVALS.md#replay-the-five-films) run locally with the existing dependencies.
+The current Worker uses Llama for the hosted choices. The [Clef and Vectorize trials](../planning/listen-before-routing.md#what-the-trials-changed) informed the offline transition comparisons and the choice to keep phrase search local. The [five recorded comparisons](../EVALS.md#replay-the-five-films) run locally with the existing dependencies.
 
 ## Run the checks
 
@@ -91,7 +91,7 @@ Node forwards the brief and musical settings once. Browser cookies and credentia
 
 ## Control the allowance
 
-The default budget admits 100 model calls per UTC day across the studio. One [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) stores the day and count. One transaction reserves both calls for a two-arranger comparison. Asking for song directions or a drop uses one call. The browser derives two variations from that choice. Evals Lab asks for one to three trials and reserves each call separately. If one place remains, a musician can still ask for a single reply. Failed or cancelled requests after reservation count toward the limit. A provider may finish an already dispatched call. Set `DAILY_CALLS` to `"0"` and redeploy to pause new inference while keeping the players available.
+The default budget admits 100 model calls per UTC day across the studio. One [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) stores the day and count. One transaction reserves both calls for a two-arranger comparison. Asking for song directions or a drop uses one call. The browser derives two variations from that choice. Evals Lab reserves each live trial separately, up to three per run. Replaying the recorded transitions costs zero calls. If one place remains, a musician can still ask for a single reply. Failed or cancelled requests after reservation count toward the limit. A provider may finish an already dispatched call. Set `DAILY_CALLS` to `"0"` and redeploy to pause new inference while keeping the players available.
 
 An additional [rate limit](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) allows roughly six requests per minute per IP at each Cloudflare location. People on shared connections share that allowance. The origin check limits browser use to this site. Anyone can use the public studio and could use up its allowance. For a private class, restrict the entire host with access controls.
 
