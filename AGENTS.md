@@ -71,6 +71,8 @@ For a Window Seat request that should survive a restart, run `uv run --locked py
 
 Give the editor the original, the proposal and the first beat to compare. Wait for approval of that named take and base before running `keep`. If the acknowledgment is lost, repeat the exact `keep` command with the same proposal name, base revision and editor. When the base changes, reopen it and ask for review of a fresh preview.
 
+For an [MCP client](score/stdio.md), start with read access. Check the client's provider settings with the musician. For Free Play, use only the selected music query. Return a relative link for comparison. For Window Seat, let the musician choose the revision, bars, mood and optional take name at launch. Return the draft for review. The editor keeps an approved take through `score.session`.
+
 ## Rehearse an answer on the saved score
 
 Use the [recorded arranger](score/orchestrator.md) for a repeatable rhythm edit. The following example assumes the musician chose bars 9–10 and session status shows revision 0. Check that `pickup` is an unused name. Keep saved preferences under the musician’s control.

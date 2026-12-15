@@ -1,0 +1,170 @@
+"""Share one Free Play pattern. Each comparison starts from the musician's link."""
+
+import json
+import re
+from urllib.parse import parse_qsl, urlencode, urlsplit
+
+from .catalog import TAPES
+from .freeplay import CHOICES, PALETTES, answer
+from .inference.replies import choice_schema
+
+VIEWS = (*TAPES, "arpeggio", "curve")
+OPTIONS = {
+    **CHOICES,
+    "palette": PALETTES,
+    "camera": VIEWS,
+    "display": (*VIEWS, "auto"),
+    "bassline": CHOICES["groove"],
+}
+BAD_LINK = "Copy the musical settings from the Free Play link, including the call."
+
+
+def _query(text):
+    if not isinstance(text, str) or not 0 < len(text) <= 2048 or not text.isprintable():
+        raise ValueError(BAD_LINK)
+    if "?" in text:
+        url = urlsplit(text)
+        if url.scheme and url.scheme not in ("https", "http", "file"):
+            raise ValueError(BAD_LINK)
+        if url.scheme in ("http", "https") and (not url.hostname or url.port == 0):
+            raise ValueError(BAD_LINK)
+        if url.username is not None or url.fragment not in ("", "free-play"):
+            raise ValueError(BAD_LINK)
+        if url.path.rsplit("/", 1)[-1] not in (
+            "freeplay",
+            "freeplay.html",
+            "index.html",
+            "",
+        ):
+            raise ValueError(BAD_LINK)
+        text = url.query
+    pairs = parse_qsl(text, strict_parsing=True, max_num_fields=10, keep_blank_values=True)
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ValueError(BAD_LINK)
+    return values
+
+
+def parse_mix(text):
+    """Fill the player defaults for a link shared with a fixed call.
+
+    >>> parse_mix("call=036")["reply"], parse_mix("call=01236")["reply"]
+    ('Offbeats', 'Ripple')
+    """
+    try:
+        values = _query(text)
+    except ValueError:
+        raise ValueError(BAD_LINK) from None
+    call = values.pop("call", "")
+    mute = values.pop("mute", "00000")
+    if (
+        not re.fullmatch("[0-7]{1,7}", call)
+        or sorted(set(call)) != list(call)
+        or not re.fullmatch("[01]{5}", mute)
+        or any(value not in OPTIONS.get(key, ()) for key, value in values.items())
+    ):
+        raise ValueError(BAD_LINK)
+    return {
+        "call": call,
+        "palette": "Glass",
+        "camera": "duet",
+        "display": "auto",
+        "mute": mute,
+        "harmony": "Turnaround",
+        "direction": "bounce",
+        "groove": "Two-step",
+        "reply": "Ripple" if len(call) > 4 else "Offbeats",
+        **values,
+    }
+
+
+def describe(mix):
+    taps = tuple(map(int, mix["call"]))
+    return {
+        "mix": mix,
+        "link": "freeplay.html?" + urlencode(mix),
+        "answer_slots": list(answer(taps, mix["reply"])),
+    }
+
+
+def change(original, plan):
+    """Report the first changed field in score order. Preserve every muted part."""
+    if plan.keys() != CHOICES.keys() or any(
+        plan[key] not in values for key, values in CHOICES.items()
+    ):
+        raise ValueError("Choose one listed value for each of the four controls.")
+    mix = original["mix"]
+    proposed = describe(mix | plan)
+    pad, bass, drums, call, reply = (flag == "0" for flag in mix["mute"])
+    audible = {
+        "harmony": pad or bass or call or reply,
+        "direction": reply,
+        "groove": drums or (bass and "bassline" not in mix),
+        "reply": reply and original["answer_slots"] != proposed["answer_slots"],
+    }
+    changed = [key for key in CHOICES if mix[key] != plan[key]]
+    if not changed or any(not audible[key] for key in changed):
+        raise ValueError("Change an audible part. Check the mutes and available gaps.")
+    field = changed[0]
+    proposed["first_change"] = {
+        "field": field,
+        "before": mix[field],
+        "after": plan[field],
+    }
+    return proposed
+
+
+def mix_server(query):
+    """Create a read-only server with a fixed mix and local comparison links."""
+    from mcp import types
+    from mcp.server import Server
+
+    original = describe(parse_mix(query))
+    annotations = types.ToolAnnotations(
+        readOnlyHint=True, openWorldHint=False, destructiveHint=False
+    )
+    tools = [
+        types.Tool(
+            name="read_mix",
+            description="Read the shared mix, choices and zero-based answer slots.",
+            annotations=annotations,
+            inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
+        ),
+        types.Tool(
+            name="try_arrangement",
+            description="Return a Free Play link for comparison with the shared mix.",
+            annotations=annotations,
+            inputSchema=choice_schema(CHOICES),
+        ),
+    ]
+
+    async def list_tools(ctx, params):
+        return types.ListToolsResult(tools=tools)
+
+    async def call_tool(ctx, params):
+        args = params.arguments or {}
+        failed = False
+        try:
+            if params.name == "read_mix" and not args:
+                result = {**original, "choices": CHOICES}
+            elif params.name == "try_arrangement":
+                result = change(original, args)
+            else:
+                raise ValueError(
+                    "Choose read_mix or try_arrangement with its listed inputs."
+                )
+        except ValueError as error:
+            failed = True
+            result = {"code": "scope", "message": str(error)}
+        return types.CallToolResult(
+            isError=failed,
+            structuredContent=result,
+            content=[types.TextContent(text=json.dumps(result))],
+        )
+
+    return Server(
+        "code-to-score-mix",
+        version="1.0.0",
+        on_list_tools=list_tools,
+        on_call_tool=call_tool,
+    )

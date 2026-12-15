@@ -77,6 +77,7 @@ class Coordinator:
         async_reply=None,
         render=suggestion.render,
         publish=None,
+        create_only=False,
         grants=Grants,
         record=lambda event: None,
         clock=monotonic,
@@ -85,6 +86,7 @@ class Coordinator:
         self.lookup, self.propose_raw, self.render = lookup, propose_raw, render
         self.async_reply = async_reply
         self.publish = None if publish is suggestion.publish_preview else publish
+        self.create_only = create_only
         self.grants, self.record, self.clock = grants, record, clock
         self.generation = 0
         self._active = None
@@ -324,7 +326,12 @@ class _Turn:
                 check()
                 try:
                     return suggestion.publish_preview(
-                        owner.db, draft, rendered, check, prepared=temp
+                        owner.db,
+                        draft,
+                        rendered,
+                        check,
+                        prepared=temp,
+                        create_only=owner.create_only,
                     )
                 except sqlite3.OperationalError as exc:
                     if getattr(exc, "sqlite_errorcode", None) != sqlite3.SQLITE_BUSY:

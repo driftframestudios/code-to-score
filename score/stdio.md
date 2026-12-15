@@ -1,6 +1,59 @@
-# Compare a local phrase server with direct lookup
+# Make music with a local MCP client
 
-Use [direct lookup](search.md) to find a phrase for an arrangement. Run this optional Model Context Protocol (MCP) experiment to hear what a second local client can retrieve from the same selection.
+Share a Free Play mix for a second arrangement, or choose two bars of **Window Seat** for a glass part. Your client starts the local Model Context Protocol (MCP) server over standard input and output. You decide what to play and keep.
+
+## Set up the host
+
+Use a trusted checkout. In your MCP client, add a local stdio server. Set its working directory to the repository root and its command to `uv`. Give it each argument after `uv` below as a separate entry. With a form or JSON configuration, pass the music query as one argument without shell quotes. The optional `mcp` extra installs [the Python SDK](https://py.sdk.modelcontextprotocol.io/) 2.3.0. The studio can play independently.
+
+The server runs on your machine with your account’s file access. It uses local functions for these tools. Your client may send tool results to its own model provider. Review its sharing settings. Keep credentials, personal paths and private briefs out of the configuration. Share only the music you want the client to see.
+
+## Try another Free Play arrangement
+
+Open a mix in Free Play. Copy the musical settings after the question mark in its full-view link. For a first comparison, use this example.
+
+```sh
+uv run --locked --extra mcp python -B -m score.mcp --mix 'call=036&palette=Velvet&camera=duet&display=auto&harmony=Turnaround&direction=bounce&groove=Two-step&reply=Offbeats'
+```
+
+Ask the client to call `read_mix()` and use the returned choices. Then try this request.
+
+> Give the last answer room to ring. Keep the keys, chords and drums. Show me the new mix link and the steps that changed.
+
+With `try_arrangement(harmony="Turnaround", direction="bounce", groove="Two-step", reply="Space")` the reply moves from eighths 1, 5 and 7 to just 7. The player numbers those pads 2, 6 and 8. The proposed link starts with `freeplay.html?`. Open it relative to your local studio folder, beside `freeplay-bank.js`. Build that folder with `uv run --locked python -m score.home` if needed. In a running studio, put the new query after the question mark on the Free Play page.
+
+Each comparison starts from the mix you shared. The client receives the eight-step guide and settings. The original recording, browser edits and playback stay with you. Start another connection with a different query to work from a new take.
+
+## Hear a proposed Window Seat change
+
+Run `uv run --locked python -m score.session status` in the repository root. A fresh session starts at revision 0. Start a separate server with the revision from status, an odd start bar from 1 to 95 and a mood of `sparse`, `together` or `push`.
+
+```sh
+uv run --locked --extra mcp python -B -m score.mcp --base 0 --bar 9 --mood sparse
+```
+
+1. Read `score://window-seat/selection` or call `read_selection()`. On revision 0, bars 9–10 have glass plucks on eighths 1, 4 and 7, counting from zero.
+2. Call `find_phrase()`. For `sparse`, bar 89 offers eighths 1 and 4. Bar 93 offers just eighth 3. This launch gives the client read access only.
+3. To allow a preview, add `--take` with an unused name and restart the server. The client can preview only that named take during this launch.
+
+   ```sh
+   uv run --locked --extra mcp python -B -m score.mcp --base 0 --bar 9 --mood sparse --take glass-room
+   ```
+
+4. Check the selection and available phrases again. Call `preview_phrase(source_bar=89)`. The [coordinator](orchestrator.md) saves the draft and writes `rehearsals/window-seat-v1/preview-glass-room.wav`. Listen from 16 seconds. The guitar stays in place. The last glass pluck drops out at 17.75 and 19.75 seconds.
+5. To keep the original, leave the draft pending. To [accept this preview](session.md#keep-a-reviewed-take), the editor runs `uv run --locked python -m score.session keep glass-room --base 0 --editor player --confirm` in the checkout. The MCP server offers no keep tool.
+
+If two clients use the same name, the first successful save reserves it. An existing WAV also keeps its name. The preview uses a hard link in the rehearsal folder. Use a local volume that supports hard links. After an interruption, check session status before trying again.
+
+For another proposal, read status and restart with the current revision and a new name. If the score changed, listen again against the new base.
+
+## Rehearse the connection
+
+Run `uv run --locked --extra mcp python -B -m unittest discover -s tests -p 'test_mcp*.py' -v`. In a scratch copy, change only `rhythm(89)` to `rhythm(93)` in [sounding](mcp.py). Predict which of the two rhythms stays the same. Restore the example after you compare.
+
+## Compare a local phrase server with direct lookup
+
+The original [read-only experiment](https://github.com/driftframestudios/code-to-score/issues/35) compares a separate process with [direct lookup](search.md). Run `score.stdio` to hear two source phrases from the written score. This experiment has its own client, resource and protocol checks.
 
 ```sh
 uv run --locked python -m score.stdio 89 --wav
@@ -9,13 +62,13 @@ uv run --locked python -m score.stdio 93 --wav
 
 Open the printed files in `rehearsals/`. The louder notes in **listener-window-89.wav** start at 2.00 and 2.75 seconds. In **listener-window-93.wav** listen for one at 2.50 seconds. The quieter attacks on either side come from neighboring bars. The files play the source phrases. The selected glass part in bars 9–10 of Window Seat keeps its original eighths 1, 4 and 7. Omit `--wav` to compare in memory. Repeating an export replaces its file.
 
-## What the client receives
+### What the client receives
 
 The [host](stdio.py) opens the written score at revision zero and uses the [tool registry](tools.py) to read the selected plucks and look up sparse phrases. The [library](library.py) applies project permissions and checks the written source digest. The host gives the child a copy of this small view. The client can read one resource, `score://window-seat/9-10/plucks`, and call `find_phrase` with the integer bar 89 or 93.
 
 The client checks the grants, project, library edition and score revision before sending and after receiving. A change ends the comparison. Start a new one with the current grants. The host verifies the returned ID, digest, notes and timing against its view, reopens the source by digest and renders both readings locally. Playback stays with the host.
 
-## What the extra process costs
+### What the extra process costs
 
 Both source WAVs matched the direct exports byte for byte. Reproduce the direct files with `uv run --locked python -m score.search window-89 --mode id --play 1` and the same command for `window-93`.
 
@@ -23,7 +76,7 @@ On one Apple silicon Mac with Python 3.12.13, the median read took about **0.2 m
 
 Keep direct calls in the studio. The separate client can read a host-approved phrase without opening the score database, at the cost of a second process and a protocol contract. This pilot uses public excerpts. The child runs with the operator’s OS privileges. Serving private projects would need a separate isolation and identity design.
 
-## Review the protocol boundary
+### Review the protocol boundary
 
 - The [worker](stdio_server.py) runs under the current Python interpreter in isolated mode with the standard library. The host checks the worker’s SHA-256 digest, stages those bytes in a temporary directory and passes the selection plus the Windows system root where needed. The worker has no model or network dependency.
 - The client uses [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) exclusively. Every request declares its version, client identity and capabilities. [Discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) precedes the [resource](https://modelcontextprotocol.io/specification/2026-07-28/server/resources) and [tool](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) listings. The client treats an omitted `resultType` as `complete` and requires that value whenever the field appears. It compares the complete discovery and listing results with a reviewed digest before using either operation. A handshake-based peer needs a separate adapter.

@@ -12,6 +12,9 @@ local = [
     "langchain-ollama==1.2.0",
     "pydantic==2.14.4",
 ]
+mcp = [
+    "mcp==2.3.0",
+]
 
 [tool.ruff]
 line-length = 92

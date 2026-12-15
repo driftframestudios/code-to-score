@@ -95,7 +95,8 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Recorded arranger | Inspect the selection, choose a mood and hear a suggestion against your saved take. | [First reply](score/suggestion.md) · [Preferences](score/context.md) · [Request controls](score/orchestrator.md) |
 | Listening comparisons | Compare takes in both orders. Follow a missing note back to the choice that changed it. | [Compare two takes](score/compare.md) · [Trace a note](score/trace.md) |
 | Blind listening | Compare a written rule, one arranger and two workers on the same phrase. Check whether the extra request changed the music. | [Compare the routes](score/workers.md) |
-| Local model | Audition a rhythm from another part of the song. Try a fixed example first, then use LangChain and a locally installed model. | [Saved take](score/gateway.md) · [Browser preview](planning/local-reply.md) · [Model timings](planning/local-model-trial.md) · [Read-only MCP comparison](score/stdio.md) |
+| Local model | Audition a rhythm from another part of the song. Try a fixed example first, then use LangChain and a locally installed model. | [Saved take](score/gateway.md) · [Browser preview](planning/local-reply.md) · [Model timings](planning/local-model-trial.md) |
+| Local MCP server | Try another arrangement of your Free Play mix or let a client prepare a Window Seat preview. | [Connect a client](score/stdio.md) |
 | Studio development | Follow a Python event into browser playback, audio export and testing. | [Code map and checks](docs/development.md) |
 | Design and research | Explore plans for more instruments and agent coordination. | [Studio roadmap](planning/README.md) · [Engineering findings](planning/engineering-evidence.md) |
 
