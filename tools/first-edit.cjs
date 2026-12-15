@@ -281,6 +281,37 @@ async function rehearse(engine) {
     await song("stop").click();
     await song("undo").click();
     assert.equal(await song("play").textContent(), "▶ Play song");
+    // A malformed file keeps the mix and Undo history. The next file may
+    // replace it, but only until the musician makes a newer edit.
+    const download = page.waitForEvent("download");
+    await song("save").click();
+    const bytes = readFileSync(await (await download).path());
+    const load = (buffer) => song("file").setInputFiles({ name: "song.json", mimeType: "application/json", buffer });
+    await load(Buffer.from('{"version":1}'));
+    await song("status").filter({ hasText: "unchanged" }).waitFor();
+    assert.equal(await song("name").inputValue(), "Refrain");
+    await song("new").click();
+    await load(bytes);
+    const reopened = JSON.parse(bytes);
+    await page.waitForFunction(
+      (name) => document.getElementById("song-name").value === name,
+      reopened.clips[reopened.order[0]].name,
+    );
+    await song("undo").click();
+    assert.equal(await song("name").inputValue(), "Return");
+    await page.evaluate(() => {
+      const read = File.prototype.arrayBuffer;
+      File.prototype.arrayBuffer = function () {
+        return new Promise((resolve) => {
+          window.finishRead = async () => resolve(await read.call(this));
+        });
+      };
+    });
+    await load(bytes);
+    await page.waitForFunction(() => !!window.finishRead);
+    await song("name").fill("Draft");
+    await page.evaluate(() => window.finishRead());
+    assert.equal(await song("name").inputValue(), "Draft");
     assert.deepEqual(errors, []);
   } finally {
     server.close();

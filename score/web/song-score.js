@@ -98,14 +98,41 @@ const songBook = (() => {
     project.order.slice(0, end).reduce((sum, id) => sum + project.clips[id].bars, 0);
   /** @param {SongTape} tape */
   const range = (tape) => [Math.max(50, Math.ceil(tape.bpm / 2)), Math.min(200, tape.bpm * 2)];
+  const maxBytes = 256 * 1024;
+  class SongFileError extends Error {}
+
+  // JSON.parse checks the grammar, but keeps only the last duplicate key
+  // and can round a fractional number to an integer. Inspect the original
+  // tokens before trusting the resulting object. Skip quoted values intact.
+  /** @param {string} text */
+  function checkTokens(text) {
+    /** @type {Set<string>[]} */
+    const objects = [];
+    const tokens = /"(?:[^"\\]|\\.)*"(\s*:)?|[{}]|-?[0-9][0-9.eE+-]*/g;
+    for (const [token, colon] of text.matchAll(tokens)) {
+      if (token === "{") {
+        // The deepest object path is song → clips → clip → change.
+        if (objects.length === 4) throw new SongFileError("Check the layout in the song guide.");
+        objects.push(new Set());
+      } else if (token === "}") objects.pop();
+      else if (colon) {
+        const key = JSON.parse(token.slice(0, -colon.length));
+        const fields = objects[objects.length - 1];
+        if (fields.has(key)) throw new SongFileError("Use each field name once per object.");
+        fields.add(key);
+      } else if (!token.startsWith('"') && /[.eE]/.test(token)) {
+        throw new SongFileError("Write whole numbers using digits, such as 120 for the tempo.");
+      }
+    }
+  }
   /** @param {string} text @param {SongTape[]} tapes @param {SongOptions} choices @param {FreePlaySource} source */
   function parse(text, tapes, choices, source) {
     function invalid() {
-      return Error("Choose a complete Code to Score song file.");
+      return new SongFileError("Check the sections, mixer and tape settings against the song guide.");
     }
     const song = /** @type {SongProject} */ (JSON.parse(text));
-    if (!exact(song, ["version", "tape", "bpm", "order", "clips", "levels"]) || song.version !== 1)
-      throw invalid();
+    if (!exact(song, ["version", "tape", "bpm", "order", "clips", "levels"])) throw invalid();
+    if (song.version !== 1) throw new SongFileError("Choose a version 1 song from Save song.");
     const tape = tapes.find((t) => t.key === song.tape);
     if (
       !tape ||
@@ -164,7 +191,41 @@ const songBook = (() => {
           throw invalid();
       }
     }
+    // Check the original spelling only after the song fits the musical limits.
+    checkTokens(text);
     return song;
+  }
+  // Only a fully validated score can reach the editor. A new choice, an
+  // edit or leaving the page retires both success and failure from old reads.
+  /**
+   * @param {SongTape[]} tapes @param {SongOptions} choices @param {FreePlaySource} source
+   * @param {(song: SongProject) => void} open @param {(message: string) => void} notice
+   */
+  function importer(tapes, choices, source, open, notice) {
+    let revision = 0;
+    function cancel() {
+      revision++;
+    }
+    /** @param {Blob} file */
+    async function load(file) {
+      const ticket = ++revision;
+      let song;
+      try {
+        if (file.size > maxBytes) throw new SongFileError("Choose a song file up to 256 KiB.");
+        const bytes = await file.arrayBuffer();
+        if (ticket !== revision) return;
+        const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        song = parse(text, tapes, choices, source);
+      } catch (error) {
+        if (ticket !== revision) return;
+        const detail =
+          error instanceof SongFileError ? error.message : "Choose a readable UTF-8 JSON song file.";
+        notice("Your song is unchanged. " + detail);
+        return;
+      }
+      open(song);
+    }
+    return { cancel, load };
   }
   /** @param {SongDecision} decision @param {SongOptions} choices @param {number} seed */
   function variations(decision, choices, seed) {
@@ -194,7 +255,7 @@ const songBook = (() => {
     insert,
     at,
     edge,
-    parse,
+    importer,
     range,
     variations,
     validDecision,
