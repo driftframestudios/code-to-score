@@ -23,8 +23,18 @@ function brief(text) {
   return typeof text === "string" && text.trim().length > 0 && [...text].length <= 180;
 }
 
+function direction(data) {
+  const { choices, allowed, bounds, tasks, instruction } = music.compose.song;
+  const { song } = data;
+  fields(song, [...Object.keys(allowed), ...Object.keys(bounds)]);
+  for (const [key, options] of Object.entries(allowed)) requireInput(options.includes(song[key]));
+  for (const [key, [min, max]] of Object.entries(bounds)) requireInput(integer(song[key], min, max));
+  return (choose) => choose(tasks[song.intent] + " " + instruction, data, choices);
+}
+
 function compose(data) {
-  fields(data, ["brief", "palette", "call"]);
+  const section = record(data) && Object.hasOwn(data, "song");
+  fields(data, section ? ["brief", "palette", "call", "song"] : ["brief", "palette", "call"]);
   const { call, palette } = data;
   requireInput(music.compose.palettes.includes(palette));
   requireInput(brief(data.brief) && !/[\p{C}\p{Z}]/u.test(data.brief.replaceAll(" ", "")));
@@ -36,6 +46,7 @@ function compose(data) {
     mask |= 1 << slot;
     last = slot;
   }
+  if (section) return direction(data);
   const evidence = { ...data, replies: music.compose.replies[mask - 1] };
   const instruction =
     "Arrange eight bars for this brief and fixed palette. The call uses zero-based eighths. " +

@@ -18,9 +18,9 @@ async function rehearse(engine) {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     if (req.url === "/local-room") return res.end(readFileSync("rehearsals/local-room.html"));
     if (req.url === "/linked-rack") return res.end(readFileSync("rehearsals/linked-rack.html"));
-    if (req.url === "/freeplay-bank.js") {
+    if (req.url === "/freeplay-bank.js" || req.url === "/wind-lead-sounds.js") {
       res.setHeader("Content-Type", "application/javascript");
-      return res.end(readFileSync("rehearsals/freeplay-bank.js"));
+      return res.end(readFileSync("rehearsals" + req.url));
     }
     if (req.url.startsWith("/freeplay.html?")) return res.end(readFileSync("rehearsals/freeplay.html"));
     if (req.url !== "/rack" && req.url !== "/patterns" && req.url !== "/selector") return res.end("Another page");
@@ -146,6 +146,38 @@ async function rehearse(engine) {
     await page.locator("#ask").click();
     assert.equal((await next).headers()["x-score-session"], "selected");
     await page.locator("#origin").filter({ hasText: active.label }).waitFor();
+    // A linked refrain shares the edit until the musician detaches its return.
+    await page.locator("#song-tapes").getByText("Lead sounds").click();
+    await page.locator("#song-repeat").click();
+    await page.locator("#song-voice").selectOption("hollow");
+    await page.locator("#song-detach").click();
+    await page.locator("#song-voice").selectOption("ember");
+    await page.locator("#song-select").selectOption("1");
+    assert.equal(await page.locator("#song-voice").inputValue(), "hollow");
+    await page.locator("#song-select").selectOption("2");
+    assert.equal(await page.locator("#song-voice").inputValue(), "ember");
+    // One mixer undo should leave the previous track muted.
+    await page.locator(".song-edit summary").click();
+    await page.getByLabel("Hook Mute", { exact: true }).check();
+    await page.getByLabel("Bass Mute", { exact: true }).check();
+    await page.locator("#song-undo").click();
+    assert.equal(await page.getByLabel("Hook Mute", { exact: true }).isChecked(), true);
+    assert.equal(await page.getByLabel("Bass Mute", { exact: true }).isChecked(), false);
+    await page.locator("#song-undo").click();
+    await page.locator("#song-signal").selectOption("harbor");
+    await page.evaluate(() => {
+      const start = AudioBufferSourceNode.prototype.start;
+      window.entrances = [];
+      AudioBufferSourceNode.prototype.start = function (at, offset, length) {
+        window.entrances.push([at, length]);
+        return start.call(this, at, offset, length);
+      };
+    });
+    await page.locator("#song-try").click();
+    await page.waitForFunction(() => window.entrances.length >= 5);
+    const [exit, , , , brass] = await page.evaluate(() => window.entrances);
+    assert.ok(Math.abs(exit[0] + exit[1] - brass[0] - 60 / 140) < 1 / 48000);
+    await page.locator("#song-return").click();
     assert.deepEqual(errors, []);
   } finally {
     server.close();

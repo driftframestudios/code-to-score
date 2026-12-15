@@ -1,0 +1,60 @@
+#evals {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 4px clamp(12px, 2vw, 22px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 8rem;
+}
+#evals > summary { font-size: 1.2rem; }
+#lab-cue { display: inline-block; font-size: 1rem; margin-left: 8px; font-weight: 600; }
+#evals .lab-board {
+  display: grid;
+  grid-template-columns: minmax(278px, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 18px;
+}
+#evals .lab-record {
+  border-radius: 16px;
+  padding: clamp(12px, 2vw, 20px);
+}
+#evals .lab-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#evals .lab-record .lab-row { justify-content: space-between; }
+#evals .lab-record b { color: var(--mint); font: 700 .88rem var(--mono); }
+#evals .lab-record b + b { color: var(--gold); }
+#evals .lab-record button { background: var(--paper); color: var(--ink); flex: 1; padding-inline: 4px; }
+#evals #lab-a { background: var(--mint); }
+#evals #lab-b { background: var(--gold); }
+#lab-rings { width: 100%; max-width: 360px; display: block; margin: auto; }
+#evals p { font-size: 1rem; }
+#lab-listen { min-height: 1.6em; margin-top: 8px; }
+#evals .lab-work, #lab-trials, #lab-log { display: grid; gap: 10px; min-width: 0; }
+#evals .lab-work summary { border-top: 2px solid; }
+#lab-pads { margin-block: 10px 14px; }
+#evals :is(#lab-log,#lab-options) [aria-pressed="true"] { background: var(--deep); color: white; }
+#evals :is(#lab-log,#lab-options) [aria-pressed="true"]::before { content: "✓ "; }
+#lab-count { margin-top: 8px; font-weight: 700; }
+#lab-histogram { display: flex; height: 16px; overflow: hidden; border: 2px solid; border-radius: 20px; margin: 6px 0; }
+#lab-histogram span { background: var(--blue); }
+#lab-histogram span:nth-child(2) { background: var(--lilac); }
+#lab-histogram span:last-child { background: var(--coral); }
+#evals > :last-child, #lab-trials { margin-block: 16px; border-top: 2px solid; padding-top: 14px; }
+#lab-trials h3 { margin: 0; font-size: 1.5rem; }
+#lab-possible:empty { display: none; }
+#lab-goal { width: auto; margin-left: 6px; max-width: 100%; }
+#lab-repeat { width: 5rem; margin-left: 6px; }
+#lab-run { background: var(--deep); }
+#lab-log button { text-align: start; }
+#lab-log meter { height: 16px; width: 100%; display: block; }
+#lab-log > div { min-width: 0; }
+#lab-log button { width: 100%; }
+#lab-scope { color: var(--deep); font-weight: 700; }
+@media (max-width: 735px) {
+  #evals .lab-board { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  #lab-rings { max-width: 255px; }
+  #lab-cue { display: block; margin: 4px 0 0; }
+  #evals .lab-record b { font-size: .78rem; }
+  #lab-options button { flex: 1; padding-inline: 6px; }
+}
+#lab-rings .lit circle { stroke: white; stroke-width: 2; }

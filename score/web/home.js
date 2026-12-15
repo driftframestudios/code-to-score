@@ -5,12 +5,13 @@
   /** @type {{clips:Record<string,Clip>,rooms:Record<string,[string,string]>,arrival:Record<string,string>,guides:Record<string,string>}} */
   const data = JSON.parse(get("data").textContent || "");
   /** @typedef {[name:string, sample:string, result:string]} Option */
-  /** @type {{topic:string,title:string,badge:string,task:string,guide:string,options:Option[]}[]} */
+  /** @type {{topic:string,title:string,room:string,action:string,task:string,guide:string,options:Option[]}[]} */
   const lessons = [
     {
       topic: "Retrieval",
       title: "Where’s the pickup?",
-      badge: "Pickup finder",
+      room: "windows",
+      action: "Search for a riff",
       guide: "ranking",
       task: "A search found both phrases. Listen for the last eighth before bar two.",
       options: [
@@ -25,7 +26,8 @@
     {
       topic: "Context window",
       title: "What fits in the prompt?",
-      badge: "Space maker",
+      room: "listening",
+      action: "Compare recorded takes",
       guide: "context",
       task: "Hear two sparse answers. The context builder reserves space for the reply before fitting examples.",
       options: [
@@ -44,7 +46,8 @@
     {
       topic: "Latency",
       title: "Can the reply enter?",
-      badge: "Timekeeper",
+      room: "duet",
+      action: "Record a call",
       guide: "duet",
       task: "Move the simulated ready time. The player reserves 90 ms before bar 3 at 4 seconds.",
       options: [
@@ -68,7 +71,8 @@
     {
       topic: "Orchestration",
       title: "Does a second worker help?",
-      badge: "Ensemble ear",
+      room: "freeplay",
+      action: "Arrange your own reply",
       guide: "workers",
       task: "Compare two measured routes for the same call. Both selected Echo and Mirror. Listen to the glass reply after four seconds.",
       options: [
@@ -87,7 +91,8 @@
     {
       topic: "Permissions",
       title: "Can the tool use bar 89?",
-      badge: "Part keeper",
+      room: "listening",
+      action: "Inspect a source",
       guide: "tools",
       task: "A tool proposes bar 89 for the glass part. Change which sources the host permits.",
       options: [
@@ -195,7 +200,7 @@
   ])) {
     const input = /** @type {HTMLInputElement} */ (get(id));
     input.onchange = () => {
-      player.loop = input.checked;
+      player.loop = input.checked && (player !== audio || !comparing);
     };
   }
   choose(false);
@@ -203,8 +208,10 @@
     choice = 0,
     frame = 0,
     generation = 0;
-  /** @type {Map<number,number>} */
-  const pins = new Map();
+  // Each comparison starts at the first bar and plays both full recordings.
+  const cycle = /** @type {HTMLInputElement} */ (get("cycle"));
+  let other = 1;
+  let comparing = false;
   /** @param {HTMLElement} root @param {string} text @param {()=>void} fn */
   function button(root, text, fn) {
     const item = document.createElement("button");
@@ -219,6 +226,8 @@
     cancelAnimationFrame(frame);
     halt(audio, "result", lessons[current].options[choice][2]);
     get("play").textContent = "▶ Play";
+    comparing = false;
+    get("alternate").setAttribute("aria-pressed", "false");
     get("roll")
       .querySelectorAll(".now")
       .forEach((n) => n.classList.remove("now"));
@@ -237,14 +246,14 @@
     silence();
     pauseStudio();
     const id = ++generation;
-    audio.loop = /** @type {HTMLInputElement} */ (get("cycle")).checked;
+    audio.loop = !comparing && cycle.checked;
     const [label, key, info] = lessons[current].options[choice];
     get("play").textContent = "■ Stop";
     report("result", "Loading " + label + "…", true);
     try {
       await replay(audio, data.clips[key]);
       if (id === generation) {
-        report("result", info);
+        report("result", comparing ? (choice ? "B · " : "A · ") + label + " — " + info : info);
         draw();
       }
     } catch {
@@ -254,22 +263,12 @@
       }
     }
   }
-  function marks() {
-    get("pins").replaceChildren();
-    for (const [index, value] of pins)
-      button(get("pins"), "◆ " + lessons[index].badge + " · " + lessons[index].options[value][0], () => {
-        show(index, value, true);
-        get("play").focus({ preventScroll: true });
-        get("play").scrollIntoView({ block: "center" });
-      });
-    const marked = pins.get(current) === choice;
-    get("pin").setAttribute("aria-pressed", String(marked));
-    get("pin").textContent = (marked ? "✓ Pinned · " : "◇ Pin · ") + lessons[current].badge;
-  }
   /** @param {number} index @param {number} next @param {boolean} redraw */
   function show(index, next, redraw) {
     const playing = !audio.paused;
     stop();
+    if (redraw) other = 1;
+    if (next) other = next;
     current = index;
     choice = next;
     share();
@@ -278,6 +277,9 @@
       clip = data.clips[sample];
     get("question").textContent = lesson.title;
     get("task").textContent = lesson.task;
+    get("method").textContent = lesson.guide === "duet" ? "Simulated timing" : "Recorded";
+    get("practice").textContent = lesson.action + " →";
+    get("practice").setAttribute("href", studioPage(lesson.room + ".html"));
     get("result").textContent = info;
     get("guide").setAttribute("href", studioPage(data.guides[lesson.guide]));
     topics.forEach((n, i) => n.setAttribute("aria-pressed", String(index === i)));
@@ -298,16 +300,24 @@
     get("beat").textContent =
       (twoBars() ? "Plucks each bar" : "Reply from bar 3") + " · " + (clip.beats.join(", ") || "rest");
     get("timing").textContent = twoBars() ? "4 s" : "8 s";
-    marks();
+    get("alternate").textContent = lesson.options.length > 2
+      ? "Compare A/B · " + lesson.options[0][0] + " / " + lesson.options[other][0]
+      : "Compare A/B";
     if (playing) void start();
   }
   get("play").onclick = () => (audio.paused ? void start() : stop());
-  get("pin").onclick = () => {
-    if (pins.get(current) === choice) pins.delete(current);
-    else pins.set(current, choice);
-    marks();
+  function compare(/** @type {number} */ next) {
+    stop();
+    show(current, next, false);
+    comparing = true;
+    get("alternate").setAttribute("aria-pressed", "true");
+    void start();
+  }
+  get("alternate").onclick = () => comparing ? stop() : compare(0);
+  audio.onended = () => {
+    if (comparing && (!choice || cycle.checked)) compare(choice ? 0 : other);
+    else stop();
   };
-  audio.onended = stop;
   function pauseBoth() {
     silence();
     stop();
@@ -346,19 +356,24 @@
       detail?.kind === "studio-height" &&
       Number.isInteger(detail.height) &&
       detail.height > 200 &&
-      detail.height < 5500
+      detail.height < 20000
     )
       studio.height = String(detail.height);
     if (detail?.kind === "studio-audio") pauseBoth();
     if (detail?.kind === "studio-mix" && typeof detail.query === "string" && detail.query.length < 380) {
       setup = studioLink.music(new URLSearchParams(detail.query));
-      get("full-play").setAttribute("href", studioPage("freeplay.html") + "?" + setup);
+      roomLinks();
       share();
     }
   });
   const open = new URLSearchParams(setup);
   open.set("embed", "1");
-  get("full-play").setAttribute("href", studioPage("freeplay.html") + "?" + setup);
+  function roomLinks() {
+    const link = studioPage("freeplay.html") + (setup.size ? "?" + setup : "");
+    get("full-play").setAttribute("href", link);
+    get("eval-link").setAttribute("href", link + "#evals");
+  }
+  roomLinks();
   studio.src = studioPage("freeplay.html") + "?" + open;
   const groups = {
     All: Object.keys(data.rooms),

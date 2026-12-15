@@ -108,7 +108,24 @@ def page(name, data):
         for module in ("tour-art.js", "tour-score.js"):
             script = (WEB / module).read_text(encoding="utf8") + "\n" + script
     if name == "freeplay":
-        script = (WEB / "pilot-art.js").read_text(encoding="utf8") + "\n" + script
+        for panel, marker in (("song", "song"), ("lab", "evals")):
+            template = template.replace(
+                f"<!-- {marker} -->", (WEB / f"{panel}.html").read_text(encoding="utf8")
+            )
+            style += "\n" + (WEB / f"{panel}.css").read_text(encoding="utf8")
+        modules = (
+            "pilot-art",
+            "gallery",
+            "tapes-bank",
+            "song-score",
+            "song-colors",
+            "song-audio",
+            "song",
+            "lab",
+        )
+        script = "\n".join(
+            [*((WEB / f"{m}.js").read_text(encoding="utf8") for m in modules), script]
+        )
     if name == "patterns":
         script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
     if name in (

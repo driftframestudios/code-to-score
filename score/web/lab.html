@@ -1,0 +1,60 @@
+<details id="evals">
+  <summary>Inside this take <span id="lab-cue"></span></summary>
+  <div class="lab-board">
+    <div class="lab-record ink">
+      <div class="lab-row"><b>A · This take</b><b>B · Challenger</b></div>
+      <svg id="lab-rings" viewBox="0 0 324 308" aria-hidden="true"></svg>
+      <div class="lab-row">
+        <button id="lab-a">▶ A</button>
+        <button id="lab-b">▶ B</button>
+        <button id="lab-stop">Stop</button>
+      </div>
+      <p id="lab-listen" role="status"></p>
+    </div>
+    <div class="lab-work">
+      <h2>Evals Lab</h2>
+      <p>Compare the first bar. The outer ring shows your written answer. The inner ring shows the challenger. Each colored dot marks a note. A line joins matching pitches on the same step.</p>
+      <div id="lab-options" class="lab-row" role="group" aria-label="Choose a rule for B"></div>
+      <p id="lab-a-notes"></p>
+      <p id="lab-b-notes"></p>
+      <b id="lab-difference"></b>
+      <div class="lab-row"><button class="primary" id="lab-keep">Use B in Free Play</button></div>
+      <details>
+        <summary>Why do different rules sound alike?</summary>
+        <p>Tap to change your call in Free Play. Leave a step open for the answer.</p>
+        <div id="lab-pads" class="steps" role="group" aria-label="Edit your call"></div>
+        <div class="lab-row">
+          <button id="lab-one">Leave one gap</button>
+          <button id="lab-three">Leave five gaps</button>
+        </div>
+        <p id="lab-count"></p>
+        <div id="lab-histogram" aria-hidden="true"></div>
+        <p id="lab-totals"></p>
+        <p>Space takes the last gap. Offbeats takes open offbeats or the first gap if they’re full. Ripple takes every gap. The studio calculates these rhythms offline.</p>
+      </details>
+    </div>
+  </div>
+  <div id="lab-trials" hidden>
+    <h3>Try a model</h3>
+    <p>Run the same request again to check consistency. Each run asks for harmony, groove, direction and a reply rule. The studio turns those choices into notes.</p>
+    <p id="lab-data"></p>
+    <div class="lab-row">
+      <label>Check the answer
+        <select id="lab-goal">
+          <option value="single">Just one note</option>
+          <option value="pickup">Hit step 8</option>
+          <option value="rest">Rest on step 8</option>
+        </select>
+      </label>
+      <label>Requests <select id="lab-repeat"><option>1</option><option>2</option><option>3</option></select></label>
+      <button id="lab-run" aria-describedby="lab-data lab-scope">Run</button>
+      <button id="lab-cancel" hidden>Cancel trials</button>
+    </div>
+    <p>The check scores the written notes in bar one. Add it to your brief above if you want the model to see it.</p>
+    <strong id="lab-possible" role="status"></strong>
+    <p id="lab-scope"></p>
+    <p id="lab-progress" role="status"></p>
+    <div id="lab-log"></div>
+  </div>
+  <p id="lab-offline">For model comparisons, <a href="developer.html#local-ai" target="_top">start the studio with local AI</a>.</p>
+</details>

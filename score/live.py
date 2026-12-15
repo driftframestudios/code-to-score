@@ -13,6 +13,7 @@ from .inference.models import RUNTIMES
 from .launcher import local_runner
 from .reading import READINGS
 from .routes import addresses, local_pages
+from .second_wind_score import SONGS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,6 +23,7 @@ EXPORTS = {
     "score/reference/LICENSE",
     "patchbay-cloud.js",
     "freeplay-bank.js",
+    *(f"wind-{key}.js" for key in SONGS),
     "planning/ai-systems-service-blueprint.html",
     *(f"{room}.html" for room in (*ROOMS, "tour", "index", "developer")),
     *(f"identity/{name}" for name in ASSETS),
@@ -45,7 +47,7 @@ def assets(site):
 def application(site, lane, studio=None):
     from aiohttp import web
 
-    from . import duet, freeplay, listening, sketch, voicing
+    from . import directions, duet, freeplay, listening, sketch, voicing
     from .studio_server import HEADERS, check_host, routes
 
     files = assets(site)
@@ -72,7 +74,7 @@ def application(site, lane, studio=None):
             "/duet": duet.reply,
             "/voicing": voicing.reply,
             "/arrange": sketch.arrange,
-            "/compose": freeplay.propose,
+            "/compose": directions.composer(freeplay.propose),
             "/compare": listening.propose,
         },
         studio,

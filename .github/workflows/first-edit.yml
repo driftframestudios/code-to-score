@@ -5,6 +5,13 @@ on:
       # The first edit exercises Rack, Pattern studio and Lists and cubes.
       - "score/web/handoff.*"
       - "score/web/freeplay.*"
+      - "score/web/song*"
+      - "score/web/tapes-bank.js"
+      - "score/web/gallery.js"
+      - "score/web/lab.*"
+      - "score/second_wind*.py"
+      - "score/directions.py"
+      - "score/gallery.py"
       - "score/web/soundcheck.*"
       - "score/web/proposals.js"
       - "score/web/ai-wait.*"
