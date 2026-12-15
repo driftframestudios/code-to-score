@@ -20,7 +20,7 @@ cd code-to-score
 uv run --locked --extra local python -m score.live
 ```
 
-Keep the terminal open while you play. The command builds the studio and starts a local server. When **Free Play** opens, tap a rhythm, choose **Quick mix** and press **Play** to hear an answer. Press Ctrl+C in the terminal to stop.
+Keep the terminal open while you play. The command builds the studio and starts a local server. When **Free Play** opens, tap a rhythm and press **Play** to hear an answer. Press Ctrl+C in the terminal to stop.
 
 **If the browser stays closed**, open [the local studio](http://127.0.0.1:8765/) or copy the address printed in the terminal. Add `--no-browser` to choose the tab yourself, or `--port 8766` if another app uses port 8765.
 
@@ -30,9 +30,11 @@ For a folder you can play offline, run `uv run --locked python -m score.home` an
 
 ![Loop mixer with five keys on an arc, an A center key and direct drum and reply choices](docs/key-arc.png)
 
-Write a call on the pads and hear a second part in the gaps. **Quick mix** uses keywords on this device. A connected model can suggest a different backing and answer. Open **Developer docs → Music words** for examples.
+Write a call on the pads and hear a second part in the gaps. Open **Quick mix** to change the beat, chords or melody with six pads. Choose one of six drop styles for a fill, drop or breakdown. A connected model can write a phrase for it or suggest a new backing and answer. Open **Developer docs → Music words** for examples.
 
-The floating record takes you to the drums, bass and section controls in your current mix. **Arrangement** lets you build a song around a loop, compare entrances and keep the take you like. The pink **Lead sounds** tape puts four voices over a repeating band.
+The floating record takes you to the drums, bass and section controls in your current mix. **Arrangement** lets you build a song around a loop, compare entrances and keep the take you like. Pick from eleven tapes, starting with **Low Orbit**. Play **Cirrus** and mute Reply to hear the call on its own. **Lead sounds** compares four voices before a half-time bridge.
+
+To score a video, render the [six film scores](tools/scores/README.md) or the [nine short interludes](tools/bumpers/README.md). The source includes the notes, instruments and timing for the film cuts. You can change a part and render a new take offline.
 
 To exchange a song, open **Developer docs → Song files**. Download a [16-bar example](planning/example-song.json), compare mixes and check the [JSON Schema](planning/song.schema.json).
 
@@ -48,7 +50,7 @@ In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX o
 
 ### Hear a change
 
-Free Play opens with **Low tide**, a soft half-time groove. Choose **Night drive** for a steadier kick or **Original** for the Glass two-step. **Drops & flourishes** plays a one-bar change and brings your loop back. Ask AI to write a short melody for the change. The player fits the phrase to your chords. **Repeat** carries it into a new bar. [See what the controls change](score/freeplay.md).
+Free Play opens with **Low tide**, a soft half-time groove. Choose **Night drive** for a steadier kick or **Glass steps** for a bright two-step. Play a drop yourself or ask AI to write a melody. The player fits the phrase to your chords. **Repeat** brings it back over the next chord. [See what the controls change](score/freeplay.md).
 
 Choose **See tutorial** beside Free Play, Play and write music or All instruments. The guide points to the live controls while you play. [Watch six film scenes](score/tour.md) to hear how a Python edit changes the music.
 

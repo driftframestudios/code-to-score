@@ -8,7 +8,6 @@ import numpy as np
 from . import afterglow_voices as ag
 from . import soundscapes
 from .reference.instruments import bass, glass, string
-from .second_wind_score import SONGS, H
 
 R = ag.RATE
 
@@ -98,13 +97,11 @@ def ease(x):
 SIGNALS = ("harbor", "glass", "wood")
 
 
-def signal(kind, key):
-    """Anchor each attack to a beat. A reverse swell ends on its anchor."""
-    song = SONGS[key]
-    beat = song.bar / (2 if song.meter == "6/8" else 4)
-    chord = song.parts[1 if key == "lead-sounds" else 4][2].split()[0]
-    tonic = H[chord][0] + 24
-    third = 3 if chord in ("D", "Cm") else 4
+def signal(kind, bpm, root, notes):
+    """Anchor the signal to the chord where the full band comes back."""
+    beat = 60 / bpm
+    tonic = root + 24
+    third = 3 if any((p - root) % 12 == 3 for p in notes) else 4
     events = []
     count = sample(beat * 3 + 1.42)
 

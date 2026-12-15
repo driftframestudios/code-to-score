@@ -78,9 +78,9 @@ The builder checks the actual ZIP against 100,000,000 bytes and the compressed h
 
 ## Where the audio comes from
 
-Python generates the studio sounds from scores and instrument definitions. The home page loads seven short WAV examples on demand. Free Play waits for the first Play gesture to load its shared kit and leads. The five [Second Wind tapes](../score/second_wind.md) each carry an event list, synthesis settings and a smaller set of reusable sounds. The player fetches the tape it needs and builds the stereo mix in the browser. Track settings and section edits change how the player mixes those parts.
+Python generates the studio sounds from scores and instrument definitions. The home page loads seven short WAV examples on demand. Free Play waits for the first Play gesture to load its shared kit and leads. The eleven [Arrangement tapes](../score/second_wind.md) each carry an event list, synthesis settings and a smaller set of reusable sounds. The player fetches the tape it needs and builds the stereo mix in the browser. Track settings and section edits change how the player mixes those parts.
 
-A ZIP contains the ingredients for every room so it can play offline. To compare builds, use the compressed sizes of matching entries in each ZIP. Count the `sounds/` folder, `freeplay-voices-v2.js`, `wind-*.js` and `home-audio/` separately. The browser requests a subset on each visit.
+The original film and interlude renders stay in the local rehearsal folder. A ZIP contains the ingredients for every room so it can play offline. To compare builds, use the compressed sizes of matching entries in each ZIP. Count the `sounds/` folder, `freeplay-voices-v2.js`, `wind-*.js` and `home-audio/` separately. The browser requests a subset on each visit.
 
 The arpeggio player computes and reuses each requested pluck. Other rooms share identical PCM samples. The builder hashes each sample with its channel count, groups sounds by exactly which rooms use them, then takes three successive differences within each channel. It stores low and high bytes separately before compression. The reader reconstructs the original samples before enabling controls. This trades work and memory at room entry for a smaller download. Work grows with sample bytes and references. The builder holds the full input in memory. A browser opens only the banks for the chosen room.
 

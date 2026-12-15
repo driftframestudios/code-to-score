@@ -54,7 +54,11 @@ async function rehearse(engine) {
     });
     await phone.goto(home);
     const room = phone.frameLocator("#instrument");
-    await room.locator("#brief").fill("quiet keys");
+    await room.locator("#rule").tap();
+    assert.equal(await room.locator("#brief").isVisible(), false);
+    await room.locator("#music-words").getByText("Drive", { exact: true }).tap();
+    assert.equal(await room.locator("#groove").inputValue(), "House");
+    assert.equal(await room.locator("#reply").inputValue(), "Ripple");
     assert.equal(await room.locator("#gallery-rooms").count(), 0);
     const phonePlay = room.locator("#play");
     assert.equal(await phonePlay.evaluate(() => navigator.audioSession.type), "auto");
@@ -114,10 +118,16 @@ async function rehearse(engine) {
       );
       await arrived(room.locator("#arrangement"));
     }
-    assert.equal(await room.locator("#brief").inputValue(), "quiet keys");
-    await room.locator("#brief").tap();
-    await room.locator("#ideas button").first().tap();
-    await room.locator("#rule").tap();
+    // Browse a tape on the phone without replacing a song until the musician taps it.
+    const shelf = room.locator("#song-tapes");
+    await room.locator("#song-find-tape").selectOption("cirrus");
+    assert.equal(await shelf.locator('[aria-pressed=true] b').innerText(), "Low Orbit");
+    await shelf.getByText("Cirrus", { exact: true }).tap();
+    assert.equal(await room.locator("#song-name").inputValue(), "Call");
+    await room.locator("#song-undo").tap();
+    assert.equal(await shelf.locator('[aria-pressed=true] b').innerText(), "Low Orbit");
+    await room.locator("#music-words").getByText("Rise", { exact: true }).tap();
+    assert.equal(await room.locator("#groove").inputValue(), "House");
     assert.equal(await room.locator("#direction").inputValue(), "up");
     const arc = room.locator(".key-arc");
     const nextKey = await arc.locator("button").nth(3).innerText();
@@ -231,15 +241,30 @@ async function rehearse(engine) {
       };
       return route.fulfill({ json: results[action] });
     });
-    await page.route(home + "/compose", (route) => route.fulfill({ json: { ...plan, palette: route.request().postDataJSON().palette } }));
+    // Hold the model at the boundary so the progress check never depends on its speed.
+    let answerDrop;
+    const waiting = new Promise(resolve => { answerDrop = resolve; });
+    await page.route(home + "/compose", async (route) => {
+      const body = route.request().postDataJSON();
+      if (body.song?.intent !== "drop") return route.fulfill({ json: { ...plan, palette: body.palette } });
+      await waiting;
+      return route.fulfill({ json: {
+        transition: "Echo", lead: "Velvet", articulation: "Arpeggio", rhythm: "Syncopated",
+        a: "3", b: "6", c: "5", d: "8", accent: "glass",
+      } });
+    });
     await page.goto(home + "/local-room");
     await page.locator("#soundcheck summary").click();
     await page.locator("#model-scan").click();
+    assert.equal(await page.locator("#brief").isVisible(), false);
     await page.locator("#model-check").click();
     await page.locator("#model-demo").waitFor();
+    await page.locator("#brief").click();
+    await page.locator("#ideas button").first().click();
     const next = page.waitForRequest(home + "/compose");
     await page.locator("#ask").click();
     assert.equal((await next).headers()["x-score-session"], "selected");
+    assert.match((await next).postDataJSON().brief, /^Soft jazz rising/);
     await page.locator("#origin").filter({ hasText: active.label }).waitFor();
     // A one-bar turn leaves the written mix and its share link alone.
     const shared = await page.locator("#mix-link").getAttribute("href");
@@ -247,10 +272,20 @@ async function rehearse(engine) {
     await turn.click();
     await page.locator("#turn-pads .sounding").waitFor();
     await page.locator("#turn-pads .sounding").waitFor({ state: "hidden" });
+    // The musical choices stay readable after the second bar hands back to the loop.
+    await page.locator("#turn-ask").click();
+    await page.locator("#turn-wait").waitFor();
+    assert.ok(await page.locator("#ai-wait").isHidden());
+    answerDrop();
+    await page.locator("#turn-status").filter({ hasText: "Bar 2 of 2" }).waitFor();
+    await page.locator("#turn-line").waitFor({ state: "hidden" });
+    assert.equal(await page.locator("#turn-phrase").innerText(),
+      "Echo · Velvet · Arpeggio · Syncopated · Reverse glass");
     assert.equal(await page.locator("#mix-link").getAttribute("href"), shared);
     assert.match(await page.locator("#play").innerText(), /Pause/);
     await page.locator("#stop").click();
     // A linked refrain shares the edit until the musician detaches its return.
+    assert.equal(await page.locator('#song-tapes button:first-child[aria-pressed="true"] b').innerText(), "Low Orbit");
     await page.locator("#song-tapes").getByText("Lead sounds").click();
     const bars = page.locator("#song-bars");
     const saved = await bars.inputValue();

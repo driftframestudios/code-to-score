@@ -34,7 +34,7 @@ The client controls its own repetition. For one rhythm request, read the mix onc
 
 ### Read a reply before playing it
 
-The mix tools return `written.notes` as pairs of zero-based eighth and MIDI pitch for the first two bars. `written.kick` and `written.snare` list attacks within one repeating bar. Muted parts return empty lists. These values describe the basic pattern before fills, echoes and one-bar turns. With a sparse rising answer to `036` over Turnaround, the first two notes are 66 and 68 on steps 7 and 15. Switch to a falling line and the same steps play 75 and 71. Open the links to hear the difference.
+The mix tools return `written.notes` as pairs of zero-based eighth and MIDI pitch for the first two bars. `written.kick` and `written.snare` list attacks within one repeating bar. Muted parts return empty lists. These values describe the basic pattern before fills, echoes and live drops. With a sparse rising answer to `036` over Turnaround, the first two notes are 66 and 68 on steps 7 and 15. Switch to a falling line and the same steps play 75 and 71. Open the links to hear the difference.
 
 ### Find a landing for a drop
 

@@ -321,6 +321,13 @@ const tapesBank = (() => {
     return { section, signal: signals(score) };
   }
 
+  // The cue begins one beat before the chord change. The caller supplies
+  // the space after it in the same units (frames for the loop, seconds for a tape).
+  /** @param {number} edge @param {number} beat @param {number} release */
+  function arrivalWindow(edge, beat, release) {
+    return { start: edge - beat, length: beat + release };
+  }
+
   /** @typedef {Pick<WindScore,"rate"|"beat"|"signals">} PickupBank */
   /** @param {PickupBank} score */
   function signals(score) {
@@ -393,5 +400,5 @@ const tapesBank = (() => {
     signal?.throwIfAborted();
     return prepare(score, voices);
   }
-  return { load, signals };
+  return { load, signals, arrivalWindow };
 })();

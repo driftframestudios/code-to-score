@@ -292,44 +292,81 @@ function mountSong(source) {
         position = 0;
         solo = -1;
       },
-      "Ready · " + next.bpm + " BPM. Undo brings back the previous song.",
+      "Ready · " + next.bpm + " BPM.",
     );
+    if (loaded !== undefined && loaded >= 0 && loaded !== picker.selectedIndex) browse(loaded);
   }
-  const shelf = get("tapes");
-  const meters = get("meters");
-  for (const t of tapes) {
+  // The shelf owns a browsing position. Only a cassette activates a new song.
+  const shelf = get("tapes"), picker = menu("find-tape");
+  const priorTape = button("prev-tape"), nextTape = button("next-tape");
+  let shelfWidth = 0;
+  const cases = tapes.map((t, i) => {
+    picker.add(new Option(t.title, t.key));
     const b = document.createElement("button");
     b.className = "cassette";
     b.style.setProperty("--label", t.key === "lead-sounds" ? "#fc9fd3" : t.accent);
-    b.innerHTML = "<b></b><i aria-hidden='true'></i><span></span>";
+    b.innerHTML = "<b></b><i aria-hidden='true'></i><span><em></em></span>";
     b.children[0].textContent = t.title;
-    b.children[2].textContent = t.bpm + " BPM · " + t.meter;
-    const startTape = () => openSong(book.start(t, source.read().call), Math.min(t.sections.length - 1, 4));
-    b.onclick = startTape;
+    b.children[2].children[0].textContent = t.style;
+    b.children[2].append(t.bpm + " BPM · " + t.meter);
+    const first = t.focus ?? (t.key === "lead-sounds" ? 1 : 4);
+    b.onclick = () => openSong(book.start(t, source.read().call), first);
+    b.onfocus = () => {
+      if (b.matches(":focus-visible")) browse(i);
+    };
     shelf.append(b);
-
-    // Each shortcut starts a score written in this meter. Tempo edits and
-    // imported loops retain the clock of the chosen tape.
-    if (t.key !== "velvet-hours" && t.key !== "switchback") continue;
-    const start = document.createElement("button");
-    start.type = "button";
-    const beats = t.meter === "6/8" ? 2 : 4;
-    const group = t.meter === "6/8" ? 3 : 2;
-    start.setAttribute("aria-label", `Start ${t.title} in ${t.meter}, ${beats} groups of ${group} eighth notes`);
-    start.setAttribute("aria-describedby", "song-replace");
-    const name = document.createElement("strong");
-    name.textContent = t.meter;
-    const dots = document.createElement("span");
-    dots.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < beats; i++) {
-      const pulse = document.createElement("span");
-      for (let j = 0; j < group; j++) pulse.append(document.createElement("i"));
-      dots.append(pulse);
-    }
-    start.append(name, dots, t.title);
-    start.onclick = startTape;
-    meters.append(start);
+    return b;
+  });
+  /** @param {number} i */
+  function preview(i) {
+    picker.selectedIndex = i;
+    get("tape-count").textContent = (i + 1) + " / " + tapes.length;
+    priorTape.setAttribute("aria-disabled", String(i === 0));
+    nextTape.setAttribute("aria-disabled", String(i === cases.length - 1));
   }
+  /** @param {number} i */
+  function browse(i) {
+    if (!cases[i]) return;
+    preview(i);
+    if (picker.offsetWidth) {
+      const target = cases[i];
+      shelf.scrollLeft = target.offsetLeft - (shelf.clientWidth - target.offsetWidth) / 2;
+    }
+  }
+  priorTape.onclick = () => browse(picker.selectedIndex - 1);
+  nextTape.onclick = () => browse(picker.selectedIndex + 1);
+  picker.onchange = () => browse(picker.selectedIndex);
+  // Native swipes and trackpads can move just this strip. Page scrolling and
+  // zoom stay with the browser. The button centers stay fixed during a tilt.
+  shelf.onscroll = () => {
+    // WebKit fires a scroll while changing orientation, before its media
+    // query update. Wait for the new layout before reading the center tape.
+    if (!picker.offsetWidth || shelfWidth !== shelf.clientWidth) return;
+    const center = shelf.scrollLeft + shelf.clientWidth / 2;
+    const nearest = cases.findIndex(b => b.offsetLeft + b.offsetWidth >= center);
+    if (nearest >= 0 && nearest !== picker.selectedIndex) preview(nearest);
+  };
+  shelf.onkeydown = (event) => {
+    const i = cases.indexOf(/** @type {HTMLButtonElement} */ (event.target));
+    if (i < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+    let to;
+    switch (event.key) {
+      case "ArrowLeft": to = i - 1; break;
+      case "ArrowRight": to = i + 1; break;
+      case "Home": to = 0; break;
+      case "End": to = cases.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    browse(to);
+    cases[to]?.focus({preventScroll: true});
+  };
+  new ResizeObserver(() => {
+    shelfWidth = shelf.clientWidth;
+    if (picker.offsetWidth) browse(picker.selectedIndex);
+  }).observe(shelf);
+  /** @type {number|undefined} */
+  let loaded;
   function myLoop() {
     const t = tapes.find((t) => t.key === "switchback") || tapes[0];
     return book.start(t, source.read().call, source.encode());
@@ -367,7 +404,7 @@ function mountSong(source) {
       const [id] = project.order.splice(selected, 1);
       if (!project.order.includes(id)) delete project.clips[id];
       selected = Math.min(selected, count() - 1);
-    }, "Section removed. Undo restores it.");
+    }, "Section removed.");
   get("name").onchange = () => {
     const name = input("name").value.trim();
     if (!name || name.length > 36 || /[\p{C}]/u.test(name)) {
@@ -401,7 +438,7 @@ function mountSong(source) {
           else clip().bars = n;
         },
         key === "bpm"
-          ? "Tempo set for the whole song."
+          ? "Song tempo updated."
           : "Section length set. Longer sections repeat the phrase.",
       );
     };
@@ -610,12 +647,12 @@ function mountSong(source) {
     const t = tape(),
       c = clip();
     const links = project.order.filter((id) => id === project.order[selected]).length;
-    [...shelf.children].forEach((b, i) =>
-      b.setAttribute(
-        "aria-pressed",
-        String(t === tapes[i] && Object.values(project.clips).some((p) => !p.loop)),
-      ),
-    );
+    const active = Object.values(project.clips).some((p) => !p.loop) ? tapes.indexOf(t) : -1;
+    if (active !== loaded) {
+      loaded = active;
+      cases.forEach((b, i) => b.setAttribute("aria-pressed", String(i === loaded)));
+      browse(Math.max(0, loaded));
+    }
     input("name").value = c.name;
     input("bars").value = String(c.bars);
     const [lo, hi] = book.range(t);
@@ -627,14 +664,15 @@ function mountSong(source) {
     menu("exit").value = c.transition;
     menu("signal").value = c.accent;
     get("entry").textContent = c.name;
-    get("guide").textContent = c.loop
-      ? "This loop answers the saved pads · " + c.call.map((i) => i + 1).join(" ")
-      : "The pads in Free Play guide each new reply.";
     get("apply").textContent = menu("span").selectedIndex ? "Apply to whole song" : "Apply to selection";
     get("links").textContent = links > 1 ? links + " linked appearances" : "Independent";
-    get("tip").textContent =
-      (c.loop ? "Free Play · " + new URLSearchParams(c.loop).get("palette") : t.sections[c.section].tip) +
-      c.changes.map((p) => " · " + p.scope + " · " + (p.scope === "Reply" ? p.lead : p.groove)).join("");
+    const tip = c.loop
+      ? `Free Play · ${new URLSearchParams(c.loop).get("palette")} · Pads ${c.call.map((i) => i + 1).join(", ")}`
+      : t.sections[c.section].tip;
+    get("tip").textContent = [
+      tip,
+      ...c.changes.map((p) => p.scope + " · " + (p.scope === "Reply" ? p.lead : p.groove)),
+    ].join(" · ");
     button("detach").disabled = links < 2;
     button("left").disabled = selected === 0;
     button("right").disabled = selected === count() - 1;
@@ -707,13 +745,11 @@ function mountSong(source) {
       return;
     }
     const scope = menu("scope").value;
-    const mode = menu("fit").selectedOptions[0].text;
     plans.forEach((p, i) => {
       const b = document.createElement("button");
       const sound = [
         ...(scope !== "Reply" ? [p.groove] : []),
-        ...(scope === "Backing" ? [p.color] : []),
-        ...(["All", "Reply"].includes(scope) ? [p.color + " idea · " + mode] : []),
+        ...(scope === "Drums" ? [] : [p.color]),
         ...(["All", "Reply"].includes(scope) ? [p.lead + " · " + p.contour + " · " + p.echo + "% echo"] : []),
         ...(scope === "All" ? [p.transition + " → " + cues[p.accent]] : []),
       ];
@@ -738,7 +774,7 @@ function mountSong(source) {
     const work = candidate();
     edit(() => {
       project = work;
-    }, "Kept the change. Use Undo to compare with the original.");
+    }, "Change kept.");
   };
   const syncScope = choicePads(menu("scope"));
   const syncFit = choicePads(menu("fit"));
@@ -751,17 +787,15 @@ function mountSong(source) {
     const reply = book.lanes(scope).includes(4);
     const note = get("fit-note");
     get("fit-wrap").hidden = note.hidden = !reply;
-    get("drop").hidden = !source.song.local || scope !== "All";
-    const chords = scope === "All" ? "the song’s written chords" : "each section’s backing chords";
+    get("drop").hidden = get("ask").hidden || scope !== "All";
+    const chords = scope === "All" ? "the written chords" : "the backing chords";
     const style = menu("fit").value;
-    const rule = style === "close"
-      ? "The reply plays only chord tones."
-      : "Up to one offbeat note per bar can step back to a chord tone.";
     note.textContent = style === "free"
-      ? "Explore plays the original harmony. Switch styles to compare the same take."
-      : "Follow " + chords + ". " + rule + " Choose Explore to hear the original harmony.";
+      ? "The reply keeps its own harmony."
+      : style === "close"
+        ? "Every note fits " + chords + "."
+        : "The reply follows " + chords + " with up to one passing note per bar.";
   }
-  fitControl();
   for (const key of ["scope", "span", "fit"])
     menu(key).onchange = () => {
       if (key === "scope") {
@@ -807,7 +841,7 @@ function mountSong(source) {
   get("clear").onclick = () =>
     edit(() => {
       for (const c of menu("span").selectedIndex ? Object.values(project.clips) : [clip()]) c.changes = [];
-    }, "Restored the written parts. Exit and arrival stay in place.");
+    }, "Band and reply restored.");
   /** @param {boolean} ai @param {boolean} transition */
   async function request(ai, transition) {
     document.dispatchEvent(new Event("score-request"));
@@ -861,7 +895,7 @@ function mountSong(source) {
         if (!book.validDecision(value, directions)) throw Error();
         result = value;
       } catch (error) {
-        if (pending === run) trace(proposals.recovery(error) + " Choose Shuffle parts to try this section offline.");
+        if (pending === run) trace(proposals.recovery(error) + " Try Shuffle parts offline.");
         return;
       } finally {
         clearTimeout(timeout);
@@ -887,24 +921,28 @@ function mountSong(source) {
     plans = book.variations(result, directions, n);
     if (!heard()) return;
     present();
-    trace(
-      (ai ? "1 · " + proposals.provider + " suggestion. 2 and 3 · local variations." : "Three local variations.") +
-        " Choose a take to compare it with the current song. " +
-        (menu("span").selectedIndex
-          ? "Choose “Keep change” to update the whole song."
-          : "Choose “Keep change” to update this section and its linked repeats."),
-    );
+    const origin = ai ? "1 · " + proposals.provider + ". 2 and 3 · local variations." : "Three local variations.";
+    const linked = !menu("span").selectedIndex && !button("detach").disabled;
+    trace(linked ? origin + " Linked repeats change together." : origin);
   }
   get("vary").onclick = () => void request(false, false);
   get("ask").onclick = () => void request(true, false);
   get("drop").onclick = () => void request(true, true);
   get("cancel").onclick = stopRequest;
-  get("ask").hidden = !source.song.local;
-  get("info").textContent = source.song.local
-    ? (proposals.hosted ? "Cloudflare AI" : "Your local model") +
-      " uses your description, rhythm, sound and section settings to suggest a change. " +
-      "The studio adds two variations. Listen to all three before you choose."
-    : "Choose Shuffle parts for three offline variations. Open a studio with AI connected to ask for a direction or drop.";
+  get("info").textContent = (proposals.hosted ? "Cloudflare AI" : "Your local model") +
+    " uses your description and music settings to suggest a take. The studio adds two variations.";
+  document.addEventListener("score-offline", (event) => {
+    if (!pending) return;
+    stopRequest();
+    trace(/** @type {CustomEvent<string>} */ (event).detail + " Try Shuffle parts offline.");
+  });
+  document.addEventListener("score-ai", (event) => {
+    const available = /** @type {CustomEvent<boolean>} */ (event).detail === true;
+    if (!available) stopRequest();
+    get("info").hidden = !available;
+    get("ask").hidden = !available;
+    fitControl();
+  });
   document.addEventListener("score-request", stopRequest);
   document.addEventListener("score-edit", invalidate);
   window.addEventListener("pagehide", stopRequest);

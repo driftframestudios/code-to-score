@@ -183,7 +183,7 @@ footer{border-top:2px solid var(--ink);font-size:.94rem}
 <p>A JSON schema lists the fields a song needs and the values each field accepts. For example, <code>"bars": 4</code> gives the player a number. Adding quotes around the 4 turns it into text. The player also checks how the pieces fit, including whether every number in <code>order</code> points to a clip.</p>
 <h3>What happens to a drop when I save?</h3>
 <p>In Arrangement, each clip can carry a transition and an arrival sound. The transition changes the bar leading into that clip. The arrival can follow the first chord of the incoming band. The <code>fit</code> field records how the player tunes a kept phrase.</p>
-<p>In Free Play, an AI drop takes over the answer for one bar. <strong>Repeat</strong> plays it again during this visit. The song file stores your Arrangement. For a drop you can reopen, choose a transition and an arrival in <a href="../freeplay.html#transitions">Arrangement</a> and save the song.</p>
+<p>In Free Play, a drop takes over the answer for one, two or four bars. <strong>Repeat</strong> plays it again during this visit. The song file stores your Arrangement. For a drop you can reopen, choose a transition and an arrival in <a href="../freeplay.html#transitions">Arrangement</a> and save the song.</p>
 <div class="row"><a href="song.schema.json">Read the JSON schema</a><a href="example-song.json">Read the example file</a></div>
 <p>Braces <code>{ }</code> group named fields. Brackets <code>[ ]</code> hold a list in order. Count from zero when you look inside a list. For example, <code>levels[3].gain</code> means the gain of the fourth track, Drums.</p>
 <div id="filters" class="row actions" role="group" aria-label="Show fields for" hidden>

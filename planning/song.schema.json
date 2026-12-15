@@ -21,7 +21,13 @@
         "static-bloom",
         "low-orbit",
         "switchback",
-        "lead-sounds"
+        "lead-sounds",
+        "slow-glass",
+        "night-dye",
+        "cirrus",
+        "slipstream",
+        "violet-hour",
+        "deadline"
       ]
     },
     "bpm": {
@@ -387,10 +393,54 @@
                 "section": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 1
+                  "maximum": 3
                 }
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tape": {
+            "enum": [
+              "slow-glass",
+              "night-dye",
+              "slipstream",
+              "deadline"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bpm": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 200
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tape": {
+            "enum": [
+              "cirrus",
+              "violet-hour"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bpm": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 120
           }
         }
       }

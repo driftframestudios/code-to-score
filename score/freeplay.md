@@ -8,7 +8,7 @@ The floating record opens the mixer, section changes, Evals Lab and **Sound badg
 
 ## Choose a starting mix
 
-**Low tide** opens with a falling reply over half-time drums. **Night drive** pairs a steady kick with a syncopated bass. **Original** brings back the glass lead over a two-step beat. Each button replaces the rhythm, instrument settings, views and description together. A shared mix opens with its own settings.
+**Low tide** opens with a falling reply over half-time drums. **Night drive** pairs a steady kick with a syncopated bass. **Glass steps** brings back the glass lead over a two-step beat. Each button replaces the rhythm, instrument settings, views and description together. A shared mix opens with its own settings.
 
 ## Hear the gaps
 
@@ -39,15 +39,24 @@ The numbered pads show where each phrase starts. A snare roll or echo can contin
 
 ### Play a drop or flourish
 
-In the answer panel, tap a pad under **Drops & flourishes**. The studio queues one bar on the next available downbeat. The countdown follows the playback clock. **Roll** builds a snare fill, **Air** fades the rhythm section and **Rewind** turns the sound backwards. Leave the drums on to hear the full roll.
+Choose a **Drop style**, then play a one-bar fill, a two-bar drop or a four-bar breakdown. **Play drop** uses the studio’s own phrase. Each bar follows the chord beneath it. The last note rings into your loop.
 
-**Hear call** and **Hear answer** let you choose the parts that play into the effect. **Repeat** uses the same variation over the next chord. The loop returns after one bar. Pause or stop to cancel the turn. To keep a transition in a saved song, [set it in Arrangement](#transitions).
+| Style | What to listen for |
+| --- | --- |
+| Velvet trails | A plucked phrase with soft echoes moving from side to side. |
+| Double tide | Low and high voices trade places over quick hats and brush rolls. |
+| Undertow | The bass slides under a low second voice. |
+| Glass cascade | High notes answer the lead in quick succession. |
+| Pressure wave | A snare roll gathers speed under clipped notes. |
+| Afterimage | A reversed chord swells into the last beat. |
 
-Turn on **Hear answer**. Describe a change such as “Slide down over half-time drums and bring the beat back with brass.” Ask local or Cloudflare AI for a drop. The model writes four relative notes and chooses a rhythm, a lead, a playing style, a transition and an arrival sound. It sees your description, musical settings and the pitches in all eight bars.
+For a clean break, turn on **One beat of silence**. The band rests on beat three of the last bar and comes back on beat four.
 
-The studio plays the new phrase on the answer side. Follow the dots to hear a slide, short staccato hits or the extra notes in an arpeggio. The last note points to the next chord. If playback is stopped, use the named Play button. **Repeat** plays the same idea against the new chord. Ask again for a fresh take. Two takes can share notes.
+With **Hear answer** on, ask local or Cloudflare AI for a drop. Try “Slide down over half-time drums and bring the beat back with brass.” The model gets your description, musical settings and the pitches in all eight bars. It writes four relative notes and chooses the lead, playing style, rhythm, effect and arrival sound. The studio shows those choices beside the request. Editing the mix while you wait cancels the request.
 
-With drums muted, AI can use Air, Echo or Rewind. The other four effects add drum hits. If you change the mix while the model writes, the studio cancels the request. The next bar returns to your loop. **Save song** keeps the sections you arrange. The live flourish lasts one bar.
+When the band is playing, the phrase starts on the next available downbeat. When the band is stopped, use the named Play button. **Repeat** fits the same take to the next chord on your device. Ask again for a new take. With drums muted, the model chooses Air, Echo or Rewind.
+
+**One-bar effects** act directly on the mix. Tap **Roll** for a snare fill or **Rewind** to play part of the bar backwards. Pause or stop to cancel a live turn. To keep a transition in a saved song, [set it in Arrangement](#transitions).
 
 ### Choose a sound and key
 
@@ -71,7 +80,9 @@ Choose **Build a beat from this rhythm** on the floating record to open the mixe
 
 ## Arrangement
 
-**Backing bands** takes you to five tapes. **Lead sounds** puts four leads over the same 140 BPM band. Choose **Reply** under **Change** to keep the band. Choose **Band + reply** to fit both parts around your hook. Harbor brass, Reverse glass and Wooden keys follow the first chord of a fitted band. A reply or drum edit keeps that entrance in place.
+**Backing bands** takes you to [eleven tapes](second_wind.md). On a phone, swipe or use the arrows to browse. Tap a cassette to load it. Undo brings your previous song back.
+
+**Lead sounds** compares four voices over the same 140 BPM band, then shifts to half-time. **Cirrus** has two saved responses on the Reply track. Mute that track to hear the call alone. Choose **Reply** under **Change** to keep the band. Choose **Band + reply** to fit both parts around your hook. Harbor brass, Reverse glass and Wooden keys follow the first chord of a fitted band. A reply or drum edit keeps that entrance in place.
 
 Under **Reply notes**, **Resolve by step** can keep one offbeat note per bar that steps back into the chord. **Stay close** uses only chord tones. **Explore** plays the suggestion as proposed. Switch while previewing to hear the same rhythm and voice with different pitches. The browser handles each comparison locally. **Keep change** saves the choice. **Undo** restores the previous take. Open fitted songs in a player with Reply notes. [See how the notes are chosen](../planning/fitting-a-reply.md).
 
@@ -91,11 +102,13 @@ For a sharper cut, try **Fake-out**. The band drops away and a single kick and r
 
 ## Choose the arranger
 
-Type a few words under **Describe the music**. **Quick mix** reads them on this device. Try “space” for one reply over a half-time beat or “drive” for a busier answer over a house beat.
+Open **Quick mix** to change one part at a time. **Drive** fills every gap over a house beat. **Space** leaves a single reply over a half-time beat. **Jazz** and **Minor** change the chords. **Rise** and **Fall** change the direction of the answer. Pick one from each pair to combine them.
+
+When a model is available, use **Describe the music** to ask for a new backing and reply.
 
 **Ask local AI** uses the [model you selected](../docs/local-models.md). **Ask Cloudflare AI** uses your description and musical settings to suggest a backing track and a reply. Press **Play** to hear them together. **Restore arrangement** brings back the previous choices.
 
-The request includes your brief, sound family and eight-step call. The studio shows extra context about your key and playing styles when it fits alongside your brief. Silk, Hollow, Ember and Sweep share the Acid family in the request. Your selected voices play in the browser. Cancel the request or edit a step to keep working on your current loop.
+The request includes your brief, sound family and eight-step call. The player includes your key and playing styles when they fit alongside your brief. Silk, Hollow, Ember and Sweep share the Acid family in the request. Your selected voices play in the browser. Cancel the request or edit a step to keep working on your current loop.
 
 When you ask for three directions for a song, one request supplies the model’s choices. The studio builds two more variations locally. Compare them before you change the song.
 

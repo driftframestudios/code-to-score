@@ -17,7 +17,7 @@ Cloudflare uses the settings for the action you choose. If you describe the musi
 
 The Worker adds the relevant choices from a catalog built by Python. A short selection travels back. The browser plays the instruments, checks which request still owns the preview and keeps the original. When you bring in a part with the floating record, the request describes the rhythm as numbered steps. Your device plays the original sound.
 
-**Drops & flourishes** uses the same signed compose route. The new player sends `song.intent` set to `drop`. The Worker adds the eight voiced chords and reply steps from the Python catalog. It narrows the transition choices when drums are silent. Both servers check all nine fields. The browser tunes the phrase to the next available bar. Earlier players keep their six-field transition requests. Update the catalog and Worker before the player.
+**Ask Cloudflare AI for a drop** uses the same signed compose route. The player sends `song.intent` set to `drop`. The Worker adds the eight voiced chords and reply steps from the Python catalog. It narrows the transition choices when drums are silent. Both servers check all nine fields. The browser develops one reply over one, two or four bars. The six styles, optional rest and Repeat run locally. Earlier players keep their six-field transition requests. Update the catalog and Worker before the player.
 
 The current Worker uses Llama for the hosted choices. The [Clef and Vectorize trials](../planning/listen-before-routing.md#what-the-trials-changed) informed the offline transition comparisons and the choice to keep phrase search local. The [five recorded comparisons](../EVALS.md#replay-the-five-films) run locally with the existing dependencies.
 

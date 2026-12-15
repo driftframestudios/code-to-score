@@ -14,6 +14,8 @@ For the [Qwen3 8B reference](../score/gateway.md#check-your-machine), you can do
 
 ## Hear a model before sending a brief
 
+Free Play checks the selected runner’s model list when it opens. If the installed model matches the saved choice or the reference, **Describe the music** appears. The check uses the model list alone. You decide when to ask for music. **Quick mix** works on its own.
+
 1. In **Free Play**, expand **Local AI studio**. Choose the runner and **Find models**. This reads the local catalog. The studio leaves downloads and server access settings to you.
 2. Choose an installed chat model you trust. **Test and use** asks for a rising Glass answer to steps 1, 4 and 7. Python checks four decisions against the score. A valid answer saves the selection and the displayed time includes checking the model.
 3. Press **Play test bar**. Gold marks your example call and mint marks the reply. The test plays one bar alongside the loop. **Stop** ends both. Your arrangement stays intact.
@@ -60,4 +62,4 @@ Test two models to compare their answers. Both receive the same brief, rhythm an
 
 The last successful soundcheck supplies Free Play, Duet, Write a piece, Voicing, Listening and the local command-line routes. Reopen other tabs and restart separate studio processes after switching. A failed test keeps the previous choice. The studio retains the twelve most recent selections in `~/.code-to-score/models.json` under your home directory. To return to the Qwen3 8B reference, stop the server, move that file aside and start again. Clear browser site data to remove palette setups.
 
-If the server is unavailable, choose **Use offline rules**. A local failure leaves the current arrangement in place. The Cloudflare studio uses its own provider. [Check a failed request](../score/diagnostics.md) or [follow the command-line gateway](../score/gateway.md).
+If the server is unavailable, choose **Use Quick mix**. A local failure leaves the current arrangement in place. The Cloudflare studio uses its own provider. [Check a failed request](../score/diagnostics.md) or [follow the command-line gateway](../score/gateway.md).

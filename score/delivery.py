@@ -18,7 +18,7 @@ from .home import ROOMS
 from .identity import install_identity, public_origin
 from .reading import approved, guides
 from .routes import addresses, served_page
-from .second_wind_score import SONGS
+from .second_wind_score import TAPE_KEYS
 
 LIMIT = 100_000_000
 ENTRY_BUDGET = 100_000
@@ -48,7 +48,7 @@ def build(site: Path, origin=None, *, hosted=False):
         for asset in (
             "patchbay-cloud.js",
             "freeplay-voices-v2.js",
-            *(f"wind-{key}.js" for key in SONGS),
+            *(f"wind-{key}.js" for key in TAPE_KEYS),
         ):
             shutil.copyfile(source / asset, site / asset)
         shutil.copytree(source / "home-audio", site / "home-audio")

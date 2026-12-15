@@ -21,3 +21,13 @@ On a wide screen the arc sits beside the full key list, mode and harmony. On a p
 ## Evidence and limits
 
 [Apple’s segmented control guidance](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) favors small groups of related choices. [WAI’s radio group guidance](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) describes keyboard behavior. [Nielsen Norman Group on progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) gives a rationale for keeping frequent choices visible and secondary controls nearby. These sources guide the design. The number of keys in the arc and the drag distance are studio experiments.
+
+## Separate choices from actions in Free Play
+
+A musician can change the length without starting the band. The three lengths share a joined row. The six sounds each have a profile and a name in a separate grid. Both groups use native radios so a keyboard player can tab into a group and move with the arrows. A check mark shows the selection even in grayscale. The rest has an independent checkbox.
+
+A one-bar effect plays as soon as the clock can take it. Separate pads show which effect is queued and which one is playing. The model request has its own progress indicator, Cancel button and result. On phones, the style and length travel together to the request. On wide screens they sit below the call controls opposite the effects.
+
+[Apple’s guidance](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) distinguishes choosing a value from invoking a command. [Material’s segmented buttons](https://developer.android.com/develop/ui/compose/components/segmented-button) group short side-by-side choices. [W3C’s target size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) informs our 44 CSS pixel target for these controls. [Use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) informed the check marks.
+
+Check the same selection after rotating a phone, tabbing away and returning. On a small screen, verify that changing length moves neither the play button nor the request and that a waiting model can be canceled in place.

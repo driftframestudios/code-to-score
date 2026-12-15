@@ -1,8 +1,8 @@
 # Follow a change from Python to the band
 
-Choose **See tutorial** beside a heading on the [home page](../README.md). The gold frame points to controls you can use while the music plays. Scroll to explore and choose **Show me** to find the current step again. Close the guide when you want to keep playing on your own.
+Choose **See tutorial** beside a heading on the [home page](../README.md). The gold frame points to controls you can use while the music plays. Use **Next** and **Back** to move the frame. You can scroll and edit at any step. Close the guide when you want to keep playing on your own.
 
-- **Free Play** follows your rhythm from the first tap through a reply, a drum fill and a change between sections.
+- **Free Play** follows your rhythm from the first tap through a reply, a drop, a drum fill and an editable song.
 - **Play and write music** follows a recorded AI decision back to the Python behind it. Evals Lab compares two answers to your own rhythm.
 - **All instruments** follows the current filter. Choose a group to shorten the route or choose All to see the full set.
 

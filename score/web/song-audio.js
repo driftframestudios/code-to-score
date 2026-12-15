@@ -69,7 +69,8 @@ function songRenderer(source, tape, project, bank) {
       }
       return out;
     });
-    return [...result, null];
+    // Film arrangements carry their original reply on the fifth fader.
+    return result.length === 4 ? [...result, null] : result;
   }
   /** @param {SongWindow} segment */
   function render(segment) {
@@ -309,14 +310,11 @@ function songPlayer(source, display) {
           parts.forEach((buffer, i) => {
             if (buffer) queue(buffer, channels[i].volume, start, offset * bar, duration);
           });
-          if (cue && songBook.fits(project.bpm, edge - now))
-            queue(
-              cue,
-              pickup,
-              edge - beat,
-              0,
-              Math.min(cue.duration, beat + bar * Math.min(2, songBook.at(project, segment.next).bars)),
-            );
+          if (cue && songBook.fits(project.bpm, edge - now)) {
+            const release = bar * Math.min(2, songBook.at(project, segment.next).bars);
+            const arrival = tapesBank.arrivalWindow(edge, beat, release);
+            queue(cue, pickup, arrival.start, 0, Math.min(cue.duration, arrival.length));
+          }
           clock.push({ start, end: edge, bar, section: { ...segment, from: offset } });
           if (next >= 0)
             timer = window.setTimeout(

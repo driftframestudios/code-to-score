@@ -94,6 +94,7 @@ const proposals = (() => {
           ? "Cloudflare AI is unavailable. Try again later."
           : "Check the local studio diagnostics before trying again.");
       super(advice + (pause ? ` Retry in ${pause} s.` : ""));
+      this.code = code;
     }
   }
 
@@ -127,23 +128,28 @@ const proposals = (() => {
     "/duet": "duet",
     "/voicing": "voicing",
   });
-  let owner = /** @type {AbortSignal | undefined} */ (undefined);
+  /** @type {WeakMap<HTMLElement, AbortSignal>} */
+  const owners = new WeakMap();
   /** @param {keyof typeof rooms} path @param {string} body @param {AbortSignal} signal @param {keyof typeof aiChoices} [role] */
   async function send(path, body, signal, role = rooms[path]) {
-    const panel = document.getElementById("ai-wait");
+    const panel = document.getElementById(role === "drop" ? "turn-wait" : "ai-wait");
     if (!panel || signal.aborted) throw new Notice("studio");
-    if (!hosted) await ready();
-    if (signal.aborted) throw new Notice("deadline");
-    owner = signal;
+    owners.set(panel, signal);
     showAIWait(panel, role);
     const release = () => {
-      if (owner !== signal) return;
-      owner = undefined;
+      if (owners.get(panel) !== signal) return;
+      owners.delete(panel);
       hideAIWait(panel);
     };
     signal.addEventListener("abort", release, { once: true });
     try {
+      if (!hosted) await ready();
+      if (signal.aborted) throw new Notice("deadline");
       return await request(path, body, signal);
+    } catch (error) {
+      if (!hosted && !signal.aborted && error instanceof Notice && ["offline", "identity"].includes(error.code))
+        document.dispatchEvent(new CustomEvent("score-offline", { detail: error.message }));
+      throw error;
     } finally {
       signal.removeEventListener("abort", release);
       release();

@@ -62,7 +62,7 @@ Decide what counts as done before sending the phrase. Play the first valid previ
 
 | Path | Work allowed | Return control |
 | --- | --- | --- |
-| Free Play, Arrangement, drop, Duet, Voicing or soundcheck | One local generation per request. The hosted studio also budgets one per ordinary request. | Present the answer or the manual controls. A drop plays for one bar. |
+| Free Play, Arrangement, drop, Duet, Voicing or soundcheck | One local generation per request. The hosted studio also budgets one per ordinary request. | Present the answer or the manual controls. Each drop uses one phrase for one, two or four bars. Repeat plays locally. |
 | Listening | Two roles on one request | Return the two takes together. One failed role ends the comparison. |
 | Local model desk | Compare uses two distinct models. Assign each part calls each distinct model once, up to five. Each model gets 15 seconds and the group shares 30. | Keep the previous take if the group runs out of time. Quick reply and backing are separate requests, one per role. |
 | Evals Lab | One, two or three trials chosen by the musician | Stop at the requested count, cancellation or a failed trial. Count repeated successes as evidence. |

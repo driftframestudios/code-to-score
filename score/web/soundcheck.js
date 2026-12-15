@@ -138,8 +138,23 @@
     }
     el("model-build").textContent = mode.value === "compare" ? "Ask for takes" : "Arrange parts";
   }
+  const probe = new AbortController();
+  function activate(available) {
+    el("model-session").hidden = !available || saved.length < 2;
+    setAI(available);
+  }
+  let active;
+  function checkCatalog(provider, items = []) {
+    // Looking at another runner must leave the current musician’s model alone.
+    if (provider !== active?.provider) return;
+    const found = Boolean(proposals.pin) && items.some(
+      (item) => item.id === active.id && item.identity === proposals.pin,
+    );
+    activate(found);
+    return found;
+  }
   function setup(state) {
-    document.dispatchEvent(new Event("score-edit"));
+    active = state.active;
     saved = state.saved;
     el("model-name").textContent = state.active.label + (saved.length ? "" : " · reference");
     ports = state.providers;
@@ -155,9 +170,10 @@
     runtime.value = state.active.provider;
     profile.value = saved.length ? state.active.profile : state.suggested;
     hints();
-    el("model-session").hidden = saved.length < 2;
     if (saved.length >= 2) owners();
     if (state.demo) {
+      document.dispatchEvent(new Event("score-edit"));
+      activate(true);
       demo = state.demo.plan;
       mark(demo);
       el("model-demo").hidden = false;
@@ -174,10 +190,6 @@
             ? "Try arranging first. This test took longer than the duet’s eight-second limit."
             : "Try a duet or arrange a loop."),
       );
-    } else {
-      report(
-        (saved.length ? "Saved choice. " : "Reference model. ") + "Test two models to compare their takes.",
-      );
     }
   }
   async function run(data, note, done) {
@@ -192,7 +204,10 @@
         typeof data === "function" ? await data(token.signal) : await proposals.models(data, token.signal);
       if (job === token) done(result);
     } catch (error) {
-      if (job === token) report(proposals.recovery(error));
+      if (job === token) {
+        if (data.action === "scan") checkCatalog(data.provider);
+        report(proposals.recovery(error));
+      }
     } finally {
       if (job === token) {
         job = undefined;
@@ -204,11 +219,13 @@
   mode.onchange = owners;
   el("model-scan").onclick = () => {
     hints();
+    const provider = runtime.value;
     void run(
-      { action: "scan", provider: runtime.value, profile: profile.value },
+      { action: "scan", provider, profile: profile.value },
       "Looking for local models…",
       (result) => {
         matches = result.items;
+        const found = checkCatalog(provider, matches);
         options.replaceChildren(
           ...matches.map(
             (item, i) =>
@@ -223,11 +240,9 @@
         );
         showChoice(options);
         el("model-pick").hidden = !matches.length;
-        report(
-          matches.length
-            ? (matches.length === 1 ? "One model ready. " : "Choose a model. ") + "The test sends only the example phrase."
-            : "Start a local chat model in the selected runner, then choose Find models.",
-        );
+        if (!matches.length) report("Start a local chat model in the selected runner, then choose Find models.");
+        else if (found === false) report("The selected model changed or is unavailable. Choose a model and run Test and use.");
+        else report((matches.length === 1 ? "One model ready. " : "Choose a model. ") + "The test sends only the example phrase.");
       },
     );
   };
@@ -252,11 +267,21 @@
   el("model-cancel").onclick = stopJob;
   el("model-offline").onclick = () => {
     stopTest();
-    stopJob();
-    el("rule").click();
+    probe.abort();
+    document.dispatchEvent(new Event("score-request"));
+    activate(false);
+    report("Use Find models to reconnect.");
+    quick.open = true;
     panel.open = false;
     el("rule").focus();
   };
+  document.addEventListener("score-offline", (event) => {
+    // Let the active room report its own failure before hiding unavailable actions.
+    queueMicrotask(() => activate(false));
+    quick.open = true;
+    status(event.detail);
+    report(event.detail);
+  });
   document.addEventListener("score-play", stopTest);
   window.addEventListener("message", event=>{
     if(event.source===parent && (location.protocol==="file:" || event.origin===location.origin) &&
@@ -378,11 +403,29 @@
       stopJob();
     }
   });
-  busy(true);
-  el("model-cancel").hidden = true;
-  proposals
-    .ready()
-    .then(setup)
-    .catch((error) => report(proposals.recovery(error)))
-    .finally(() => busy(false));
+  // Status can name the reference model even when its runner is stopped.
+  // Check its catalogue once, independently of edits to the current mix.
+  async function connect() {
+    busy(true);
+    el("model-cancel").hidden = true;
+    report("Checking the selected model…");
+    try {
+      const state = await proposals.ready();
+      setup(state);
+      if (probe.signal.aborted) return;
+      const { provider, profile } = state.active;
+      const { items } = await proposals.models(
+        { action: "scan", provider, profile },
+        AbortSignal.any([probe.signal, AbortSignal.timeout(5000)]),
+      );
+      if (probe.signal.aborted) return;
+      const found = checkCatalog(provider, items);
+      report(found ? "Ready for your description." : "Use Find models to choose an available model.");
+    } catch (error) {
+      if (!probe.signal.aborted) report(proposals.recovery(error));
+    } finally {
+      busy(false);
+    }
+  }
+  void connect();
 }

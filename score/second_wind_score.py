@@ -2,6 +2,11 @@
 
 from dataclasses import dataclass
 
+from tools.bumpers.cues import CHORDS, CUES
+from tools.scores import SCORES
+
+from . import film_arrangement
+
 # Written from the low note up. Names mark the chord roots.
 H = {
     "F": (42, (54, 61, 65, 70, 73)),
@@ -44,7 +49,7 @@ SONGS = {
         "Velvet Hours",
         "6/8",
         72,
-        "Neo-soul",
+        "R&B / trap soul",
         (
             (
                 "Pickup",
@@ -80,7 +85,7 @@ SONGS = {
                 "Bridge",
                 8,
                 "B A G C D A G Cs",
-                "The bass rests for two bars. Follow the keys into the lower register.",
+                "Two bars of low piano give way to a deep sub and late rim.",
             ),
             (
                 "Return",
@@ -88,7 +93,12 @@ SONGS = {
                 "F Fx B C D G Cs C F D G C",
                 "A high guitar answers the same five notes. The rim opens into a backbeat.",
             ),
-            ("Tag", 4, "B Cs F F", "The last chord rings under a three-note answer."),
+            (
+                "Tag",
+                4,
+                "B Cs F F",
+                "The bass and keys catch the last rim hit and lead into the pickup.",
+            ),
         ),
         ("Electric piano", "Fingerpicked guitar", "Round bass", "Rim & brushes"),
         "#b59aff",
@@ -97,7 +107,7 @@ SONGS = {
         "Static Bloom",
         "4/4",
         112,
-        "Shoegaze / breaks",
+        "Witch house",
         (
             (
                 "Chimes",
@@ -109,7 +119,7 @@ SONGS = {
                 "Verse",
                 8,
                 "B F D C B Fx G Cs",
-                "The lead climbs while the kick skips across the beat.",
+                "The drums shift from half time into a breakbeat.",
             ),
             (
                 "Refrain",
@@ -133,7 +143,7 @@ SONGS = {
                 "Bridge",
                 4,
                 "Es B F Cs",
-                "The floor drops away. A single line comes back through tape echoes.",
+                "The guitar swells backward as the sub comes back in.",
             ),
             (
                 "Return",
@@ -141,7 +151,12 @@ SONGS = {
                 "F B D C F B G Cs",
                 "A higher answering line climbs over the original rhythm and a wider guitar chord.",
             ),
-            ("Overhang", 4, "B D F F", "A final guitar chord outlasts the drums."),
+            (
+                "Aftershock",
+                4,
+                "B D F F",
+                "The guitar and chime trade four short notes over a half-time kick.",
+            ),
         ),
         ("Open guitar", "Detuned wash", "Picked bass", "Broken beat"),
         "#ff714b",
@@ -208,7 +223,7 @@ SONGS = {
         "Switchback",
         "4/4",
         128,
-        "Acid breaks / house",
+        "House / phonk",
         (
             ("Pulse", 4, "F F D D", "A pluck ticks against a low, short saw note."),
             (
@@ -245,13 +260,13 @@ SONGS = {
                 "Return",
                 12,
                 "F F D D B C G C F D B Cs",
-                "The original pluck comes back an octave higher against a widening pad.",
+                "The bell gives way to a high pluck as the house beat returns.",
             ),
             (
-                "Last chord",
+                "Drift",
                 4,
                 "F D B F",
-                "The sequence loses notes until a wide chord holds.",
+                "A bell doubles the pluck over a syncopated bass line.",
             ),
         ),
         ("Sequenced pluck", "Pulse pad", "Saw bass", "Dance kit"),
@@ -261,18 +276,75 @@ SONGS = {
 
 
 LEADS = ("silk", "acid", "hollow", "ember")
+# Transpose Follow the Beat up one semitone into the relative major of C minor.
+BRIDGE = CUES["follow-the-beat"]
+for symbol in BRIDGE.chords:
+    root, keys = CHORDS[symbol]
+    H["bridge-" + symbol] = root + 1, tuple(note + 1 for note in keys)
+
 SONGS["lead-sounds"] = Song(
     "Lead sounds",
     "4/4",
     140,
-    "Lead comparison",
+    "Trap / alt-R&B",
     (
         ("Riff", 4, "Cm", "Follow the same notes through the two drum patterns."),
         ("Repeat", 4, "Cm", "Switch lead sounds while the backing band repeats."),
+        (
+            "Bridge",
+            4,
+            " ".join("bridge-" + symbol for symbol in BRIDGE.chords),
+            "Half-time drums and triplet hats carry Follow the Beat. The kit drops out for two beats.",
+        ),
+        (
+            "Return",
+            4,
+            "Cm",
+            "Electric keys answer the riff. The last pickup leads back to the first note.",
+        ),
     ),
     ("Lead", "Wash", "Sub", "Dance kit"),
     "#2440ca",
 )
+
+
+TAPE_KEYS = (*SONGS, *SCORES)
+
+FILM_COLORS = {
+    "slow-glass": "#60e5db",
+    "night-dye": "#ad98ff",
+    "cirrus": "#91d6ff",
+    "slipstream": "#ff8466",
+    "violet-hour": "#ef9ce2",
+    "deadline": "#f9d45e",
+}
+
+
+def film_tape(key, score):
+    """Keep section boundaries and harmony on the same clock as the film musicians."""
+    sections, chords = [], []
+    for role, group, tip in film_arrangement.sections(key):
+        sections.append({"name": role, "bar": len(chords), "n": len(group), "tip": tip})
+        chords.extend({"root": c.root, "notes": c.chord} for c in group)
+    parts = (
+        ("Guitar & pluck", "Cloud pad", "Saw bass", "Kit")
+        if key == "deadline"
+        else (score.voice.title() + " & keys", "Air", "Bass", "Kit", "Reply")
+    )
+    return {
+        "key": key,
+        "title": score.name,
+        "meter": score.edit_meter,
+        "bpm": score.bpm,
+        "style": score.style,
+        "bar": 2,
+        "focus": 0 if key == "deadline" else 2,
+        "bars": len(chords),
+        "sections": sections,
+        "chords": chords,
+        "instruments": parts,
+        "accent": FILM_COLORS[key],
+    }
 
 
 def progression(text, bars):
@@ -310,4 +382,5 @@ def catalog():
                 "accent": song.color,
             }
         )
+    result.extend(film_tape(key, score) for key, score in SCORES.items())
     return result

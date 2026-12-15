@@ -1,68 +1,123 @@
-// A one-bar performance uses the same effect renderer as Arrangement. The
-// clock plays the altered buffer once and keeps the written loop intact.
+// The written mix stays intact. A scheduled bar owns its sounding reply and
+// a bounded release. Only its immediate successor can read that release.
 /** @param {GalleryScore & {directions:SongOptions,drumTurns:string[],pickups:PickupBank}} song
  * @param {(take:Take,offset?:number)=>LoopPart} part */
 function liveTurn(song, part) {
   const sample = samplesFor(song);
   const perform = songDrop.instrument(song.pickups, sample);
-  /** @type {WeakMap<Take,{events:ReturnType<typeof songDrop.phrase>,target:string,notes:(number|null)[]}>} */
+  /** @type {WeakMap<Take,{events:ReturnType<typeof songDrop.phrase>,target:string,notes:(number|null)[],release:AudioBuffer,ai:boolean}>} */
   const lines = new WeakMap();
-  // Arrangement orders its tracks as hook, chords, bass, drums and reply.
-  const lanes = [3, 0, 1, 2, 4];
-  /** @param {string} name @param {number} seed @param {DropPlan} [plan] */
-  function make(name, seed, plan) {
-    // A lab audition starts clean. A live turn carries its previous bar's tails.
-    /** @param {AudioBuffer} dry @param {LoopPart} current @param {LoopPart} [prior] @param {Take} [take] */
-    function apply(dry, current, prior, take) {
-      const { length, sampleRate } = dry;
-      const parts = lanes.map((lane) => {
-        if ((plan && lane === 4) || (lane === 2 && !current.stems[lane].length)) return null;
-        const buffer = new AudioBuffer({ length, sampleRate, numberOfChannels: 2 });
-        const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
-        for (const [index, source] of [prior, current].entries()) {
-          if (!source) continue;
-          const offset = index ? 0 : -length;
-          for (const [at, key, l, r] of source.stems[lane]) {
-            const wave = sample(key);
-            const start = at + offset, end = Math.min(wave.length, length - start);
-            for (let i = Math.max(0, -start); i < end; i++) {
-              left[start + i] += l * wave[i];
-              right[start + i] += r * wave[i];
-            }
+
+  // Use the same lane order as Arrangement. Skip a displaced answer at
+  // the source, including any later echoes that it would have produced.
+  /** @param {AudioBuffer} dry @param {LoopPart} current @param {LoopPart|undefined} prior
+   * @param {boolean} replace @param {AudioBuffer|undefined} release */
+  function stems(dry, current, prior, replace, release) {
+    const {length, sampleRate} = dry;
+    return [3, 0, 1, 2, 4].map(lane => {
+      if (lane === 2 && !current.stems[lane].length) return null;
+      const buffer = new AudioBuffer({ length, sampleRate, numberOfChannels: 2 });
+      const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+      if (lane === 4 && release) {
+        // A mute fades the sounding note for 10 ms, before any new pickup.
+        const frames = current.stems[4].length ? length : Math.round(sampleRate * 0.01);
+        for (const [channel, output] of [left, right].entries()) {
+          output.set(release.getChannelData(channel).subarray(length, length + frames));
+          if (frames < length)
+            for (let i = 0; i < frames; i++) output[i] *= 1 - i / frames;
+        }
+      }
+      for (const [index, source] of [prior, current].entries()) {
+        if (!source || (lane === 4 && (index ? replace : release))) continue;
+        const offset = index ? 0 : -length;
+        for (const [at, key, l, r] of source.stems[lane]) {
+          const wave = sample(key);
+          const start = at + offset, end = Math.min(wave.length, length - start);
+          for (let i = Math.max(0, -start); i < end; i++) {
+            left[start + i] += l * wave[i];
+            right[start + i] += r * wave[i];
           }
         }
-        return buffer;
-      });
-      const wet = songExit(parts, {bar: dry.duration, bars: 1, chords: [], call: []}, name, seed, sample);
-      // Manual pads and lab comparisons keep their recorded effect. A new
-      // phrase takes the Answer lane for this bar, leaving the mix untouched.
-      if (plan && take) {
-        const answer = new AudioBuffer({ length, sampleRate, numberOfChannels: 2 });
-        const next = part(take, 1);
-        const events = perform(answer, plan, seed, current, next);
-        const notes = Array(8).fill(null);
-        for (const {at, pitch} of events) notes[Math.floor(at / 2)] ??= pitch;
-        lines.set(take, { events, target: next.chord, notes });
-        wet[4] = answer;
       }
-      // Smooth both seams against the ordinary buffer, including release tails.
-      const result = new AudioBuffer({ length, sampleRate, numberOfChannels: 2 });
-      for (let channel = 0; channel < 2; channel++) {
-        const original = dry.getChannelData(channel);
-        const out = result.getChannelData(channel);
-        const tracks = wet.flatMap(x => x ? [x.getChannelData(channel)] : []);
-        for (let i = 0; i < length; i++) {
-          let sum = 0;
-          for (const track of tracks) sum += track[i];
-          const fade = Math.min(1, i / 480, (length - i - 1) / 480);
-          out[i] = original[i] + (Math.tanh(sum * song.drive) - original[i]) * fade;
+      return buffer;
+    });
+  }
+
+  /** @param {AudioBuffer} dry @param {ColorParts} source
+   * @param {ColorParts} wet @param {AudioBuffer} [answer] @param {number} [blend]
+   * @param {boolean} [stop] */
+  function mix(dry, source, wet, answer, blend = 1, stop = false) {
+    const {length, sampleRate} = dry;
+    const result = new AudioBuffer({ length, sampleRate, numberOfChannels: 2 });
+    const rest = length / 2, resume = length * 3 / 4;
+    for (let c = 0; c < 2; c++) {
+      const original = dry.getChannelData(c);
+      const out = result.getChannelData(c);
+      const plain = source.flatMap(x => x ? [x.getChannelData(c)] : []);
+      const tracks = wet.flatMap(x => x ? [x.getChannelData(c)] : []);
+      const lead = answer?.getChannelData(c);
+      for (let i = 0; i < length; i++) {
+        let bed = 0, change = 0;
+        for (let j = 0; j < tracks.length; j++) {
+          bed += plain[j][i];
+          change += tracks[j][i];
         }
+        // Only the backing crosses back to its written sound. The answer
+        // releases across the edge, even on a turn that follows another.
+        const fade = blend * Math.min(1, i / 480, (length - i - 1) / 480);
+        if (!lead) {
+          // Manual pads crossfade the printed mix, including any incoming tail.
+          out[i] = source === wet ? Math.tanh(bed * song.drive)
+            : original[i] + (Math.tanh(change * song.drive) - original[i]) * fade;
+          continue;
+        }
+        const gate = stop ? Math.min(1, Math.max(0, (rest-i)/480, (i-resume)/480)) : 1;
+        out[i] = Math.tanh((bed + (change - bed) * fade + lead[i]) * song.drive) * gate;
       }
-      return result;
     }
-    /** @param {AudioBuffer} dry @param {Take} previous @param {Take} take */
-    function render(dry, previous, take) {
-      return apply(dry, part(take), previous.original ? undefined : part(previous), take);
+    return result;
+  }
+
+  /** @param {AudioBuffer} dry @param {Take} previous @param {Take} take */
+  function release(dry, previous, take) {
+    const tail = lines.get(previous)?.release;
+    if (!tail) return dry;
+    const parts = stems(dry, part(take), part(previous), false, tail);
+    return mix(dry, parts, parts);
+  }
+
+  /** @param {string} name @param {number} seed @param {DropPlan} [plan]
+   * @param {Omit<DropStage,"index">} [options] @param {boolean} [ai] */
+  function make(name, seed, plan, options = {style:"Double tide", bars:2, hardStop:false}, ai = false) {
+    const bars = plan ? options.bars : 1;
+    // The lab compares one-bar manual pads on the same clean input.
+    /** @param {AudioBuffer} dry @param {LoopPart} current @param {LoopPart} [prior]
+     * @param {Take} [take] @param {number} [index] @param {AudioBuffer} [tail] */
+    function apply(dry, current, prior, take, index = 0, tail) {
+      const parts = stems(dry, current, prior, !!plan, tail);
+      const shape = {bar: dry.duration, bars: 1, chords: [], call: []};
+      if (!plan || !take) {
+        return mix(dry, parts, songExit(parts, shape, name, seed, sample));
+      }
+      const final = index === bars - 1;
+      const stop = final && options.hardStop;
+      const next = part(take, 1);
+      const answer = new AudioBuffer({length: dry.length * 2, sampleRate: dry.sampleRate, numberOfChannels: 2});
+      const events = perform(answer, plan, seed, current, next, {...options, index});
+      const notes = Array(8).fill(null);
+      for (const {at, pitch} of events) notes[Math.floor(at / 2)] ??= pitch;
+      lines.set(take, { events, target: next.chord, notes, release: answer, ai });
+      // Develop the motif over the original rhythm, then bring in the
+      // requested exit. A soft fake-out leaves a pulse under the break.
+      const wet = songExit(parts, shape, name, seed, sample);
+      wet[4] = parts[4];
+      const depth = name === "Fake-out" ? 0.62 : 0.84;
+      const blend = final ? depth : 0.22 + 0.35 * index / (bars - 1);
+      return mix(dry, parts, wet, answer, blend, stop);
+    }
+    /** @param {AudioBuffer} dry @param {Take} previous @param {Take} take @param {number} index */
+    function render(dry, previous, take, index) {
+      return apply(dry, part(take), previous.original ? undefined : part(previous), take, index, lines.get(previous)?.release);
     }
     /** @param {Take} take */
     function accepts(take) {
@@ -70,13 +125,64 @@ function liveTurn(song, part) {
       return !plan || (!!stems[4].length && (!!stems[2].length || !song.drumTurns.includes(name)));
     }
     const label = plan ? [name, plan.lead, plan.articulation, plan.rhythm].join(" · ") : name;
-    return {name, render, apply, accepts, plan, label};
+    return { name, bars, render, apply, accepts, plan, label, release: plan ? release : undefined,
+      discard: (/** @type {Take} */ take) => lines.delete(take) };
   }
   /** @param {string} name @param {string} mute */
   function needsDrums(name, mute) {
     return mute[2] === "1" && song.drumTurns.includes(name);
   }
   return {make, needsDrums, lines};
+}
+
+/** @param {(id:string)=>HTMLElement} get @param {()=>void} changed */
+function dropRack(get, changed) {
+  const wide = matchMedia("(min-width:851px)");
+  const rack = get("rack");
+  const actions = /** @type {HTMLElement} */ (document.getElementById("live-turn"));
+  const reply = /** @type {HTMLElement} */ (document.getElementById("reply-taps"));
+  const follow = /** @type {HTMLElement} */ (document.getElementById("follow"));
+  function place() {
+    const focus = document.activeElement;
+    if (wide.matches) {
+      get("controls").append(rack);
+      follow.after(actions);
+    } else {
+      get("ai").before(rack);
+      reply.after(actions);
+    }
+    if (focus instanceof HTMLElement && (actions.contains(focus) || rack.contains(focus)))
+      focus.focus({preventScroll:true});
+  }
+  wide.addEventListener("change", place);
+  place();
+  const names = get("styles"), lengths = get("length");
+  const silence = /** @type {HTMLInputElement} */ (get("break"));
+  for (const name of songDrop.styles) {
+    const {profile, tone} = songDrop.colors[name];
+    const pad = document.createElement("label");
+    const drawing = profile.map((n,k) =>
+      `<rect x="${k*8}" y="${12-n}" width="5" height="${n*2}" rx="2.5"/>`).join("");
+    pad.innerHTML = `<svg aria-hidden="true" viewBox="0 0 94 24">${drawing}</svg>`;
+    pad.style.setProperty("--tone", "var(--" + tone + ")");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "turn-style";
+    radio.value = name;
+    radio.checked = name === "Double tide";
+    pad.append(radio, name);
+    names.append(pad);
+  }
+  /** @param {HTMLElement} group */
+  const choice = group => /** @type {HTMLInputElement} */ (group.querySelector(":checked")).value;
+  names.onchange = changed;
+  lengths.onchange = () => {
+    const bars = choice(lengths);
+    get("play").textContent = bars === "4" ? "Play breakdown" : bars === "1" ? "Play fill" : "Play drop";
+    changed();
+  };
+  silence.onchange = changed;
+  return () => ({ style: choice(names), bars: Number(choice(lengths)), hardStop: silence.checked });
 }
 
 /** @param {ReturnType<typeof transport>} deck
@@ -95,8 +201,11 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
   /** @param {AbortController | undefined} token */
   function requestState(token) {
     pending = token;
+    const moveFocus = document.activeElement === get(token ? "ask" : "cancel");
+    get("progress").hidden = !token;
     get("cancel").hidden = !token;
     get("ask").hidden = !!token;
+    if (moveFocus) get(token ? "cancel" : "ask").focus({preventScroll:true});
   }
   /** @type {ReturnType<typeof turns.make>|undefined} */
   let last;
@@ -108,24 +217,25 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
     serial++;
     if (waiting) {
       waiting = false;
-      message("Turn canceled. Choose a pad to play again.");
+      message("Turn canceled.");
     }
     if (pending) {
       pending.abort();
       requestState(undefined);
-      message("Request canceled. Choose a pad to play a turn.");
+      message("Request canceled.");
     }
   }
-  /** @param {ReturnType<typeof turns.make>} effect @param {string} [owner] */
-  async function trigger(effect, owner = "") {
+  const options = dropRack(get, cancel);
+  /** @param {ReturnType<typeof turns.make>} effect */
+  async function trigger(effect) {
     cancel();
-    if (effect.plan && settings().mute[4] === "1") return message("Turn on Hear answer to play the AI phrase.");
+    if (effect.plan && settings().mute[4] === "1") return message("Turn on Hear answer to play this phrase.");
     if (effect.plan && turns.needsDrums(effect.name, settings().mute))
       return message("Turn on Drums to repeat this drop, or ask for a new one.");
     const ticket = serial;
     if (!effect.plan) get("phrase").hidden = true;
     last = effect;
-    again.disabled = false;
+    again.hidden = false;
     again.textContent = "Repeat " + effect.name;
     if (!deck.playing()) {
       message("Starting the band…");
@@ -137,9 +247,8 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
     if (!deck.playing()) return message("Press Play to start the band, then repeat the turn.");
     if (!deck.cueOnce(effect)) return message("Start another pass to hear the turn.");
     paint(deck.position().slot);
-    message((owner ? owner + " wrote " : "") + effect.label + " · queued for the next available bar.");
+    message(effect.name + " queued.");
   }
-  again.disabled = true;
   again.onclick = () => { if (last) void trigger(last); };
   for (const name of song.directions.transition) {
     const pad = document.createElement("button");
@@ -151,14 +260,51 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
 
   // A fresh request writes a relative phrase. Repeat keeps its seed and
   // performs it against the next playable chord, including after an edit.
-  get("ai").hidden = !song.local;
+  get("ai").hidden = true;
+  document.addEventListener("score-offline", (event) => {
+    if (!pending) return;
+    cancel();
+    message(/** @type {CustomEvent<string>} */ (event).detail);
+  });
+  document.addEventListener("score-ai", event => {
+    get("ai").hidden = !/** @type {CustomEvent} */ (event).detail;
+    if (get("ai").hidden && pending) cancel();
+  });
+  /** @param {DropPlan} plan @param {number} variation @param {boolean} ai */
+  function compose(plan, variation, ai) {
+    const stage = options();
+    const effect = turns.make(plan.transition, variation, plan, stage, ai);
+    const accent = plan.accent === "harbor" ? "Harbor brass" : plan.accent === "glass" ? "Reverse glass" : "Wood";
+    get("phrase").textContent = effect.label + (plan.accent === "none" ? "" : " · " + accent);
+    get("phrase").hidden = false;
+    if (ai) requestState(undefined);
+    if (!ai || deck.playing()) void trigger(effect);
+    else {
+      // The original gesture may have expired during inference.
+      last = effect;
+      again.hidden = false;
+      again.textContent = "Play " + effect.name;
+      message("AI drop ready.");
+    }
+  }
+  get("play").onclick = () => {
+    if (settings().mute[4] === "1") return message("Turn on Hear answer to play a drop.");
+    const {degrees, lead, articulation, rhythm, transition: exit, accent} = songDrop.colors[options().style];
+    const [a,b,c,d] = degrees;
+    const transition = turns.needsDrums(exit, settings().mute) ? "Echo" : exit;
+    compose({ a,b,c,d,lead,articulation,rhythm,transition,accent }, seed(), false);
+  };
+  get("ask").setAttribute("aria-describedby", "turn-phrase");
   get("ask").textContent = proposals.hosted ? "Ask Cloudflare AI for a drop" : "Ask local AI for a drop";
   get("cancel").onclick = cancel;
   get("ask").onclick = async () => {
     const { groove, tonic, mode, harmony, direction, reply, mute } = settings();
     if (mute[4] === "1") return message("Turn on Hear answer to hear an AI drop.");
     const input = modelRequest();
-    if (!input.brief) return message("Describe the music above, then ask for a drop.");
+    if (!input.brief) {
+      document.getElementById("brief")?.focus();
+      return message("Describe the music above, then ask for a drop.");
+    }
     document.dispatchEvent(new Event("score-request"));
     const token = new AbortController();
     requestState(token);
@@ -167,7 +313,11 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
       intent: "drop", style: groove, bars: 8, bpm: 120, meter: "4/4", seed: variation,
       tonic, mode, harmony, direction, reply, drums: mute[2] === "0",
     };
-    message("Writing a phrase over your chords…");
+    message("");
+    const {style} = options();
+    const hint = songDrop.colors[style].hint;
+    const description = input.brief + " / " + hint;
+    if (description.length <= 180) input.brief = description;
     const deadline = setTimeout(() => token.abort(), 20000);
     try {
       const decision = await proposals.send("/compose", JSON.stringify({...input, song:section}), token.signal, "drop");
@@ -176,19 +326,7 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
       if (turns.needsDrums(decision.transition, settings().mute)) {
         return message(decision.transition + " uses drums. Turn on Drums or try Air, Echo or Rewind.");
       }
-      const effect = turns.make(decision.transition, variation, decision);
-      requestState(undefined);
-      const accent = decision.accent === "harbor" ? "Harbor brass" : decision.accent === "glass" ? "Reverse glass" : "Wood";
-      get("phrase").textContent = effect.label + (decision.accent === "none" ? "" : " · " + accent);
-      get("phrase").hidden = false;
-      if (deck.playing()) void trigger(effect, proposals.provider);
-      else {
-        // A model reply can arrive after the browser's gesture window.
-        last = effect;
-        again.disabled = false;
-        again.textContent = "Play " + effect.name;
-        message(proposals.provider + " wrote " + effect.label + ". Press Play " + effect.name + " to hear it.");
-      }
+      compose(decision, variation, true);
     } catch (error) {
       if (pending === token) message(proposals.recovery(error) + " Choose a pad to play a turn.");
     } finally {
@@ -203,11 +341,11 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
 
   /** @param {number} slot */
   function paint(slot) {
-    const {sounding, next, armed} = deck.effects();
+    const {sounding, next, armed, index} = deck.effects();
     const cue = sounding || next || armed;
     const flare = get("flare");
     const active = sounding?.name || "";
-    const queued = (armed || next)?.name || "";
+    const queued = (armed || (next !== sounding && next) || undefined)?.name || "";
     const { take, progress } = deck.position();
     const line = sounding && turns.lines.get(take);
     const score = get("line");
@@ -220,12 +358,13 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
           `<circle cx="${x(at)}" cy="${y(pitch)}" r="5" fill="${at <= progress * 16 ? "#ffcf55" : "#57e3c8"}"/>`).join("");
     }
     score.style.display = line ? "block" : "none";
-    const current = active + "/" + queued + "/" + (line?.target ?? "");
+    const current = [active, queued, index, line?.target].join("/");
     if (before !== current) {
       if (before && !pending) {
-        if (queued) message(queued + " · queued for the next available bar.");
-        else if (active) message(line ? active + " · landing on " + line.target + "." : active + " · playing one bar.");
-        else message(deck.playing() ? "Back to the loop." : "The turn has stopped. Tap a pad to play again.");
+        if (queued) message(queued + " queued.");
+        else if (sounding && line) message("Bar " + (index + 1) + " of " + sounding.bars + " · landing on " + line.target + ".");
+        else if (active) message(active + " · 1 bar");
+        else message(deck.playing() ? "Back to the loop." : "");
       }
       before = current;
     }

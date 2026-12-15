@@ -64,13 +64,13 @@ const { songColors, songExit, playVoice } = (() => {
     const l = out.getChannelData(0),
       r = out.getChannelData(1);
     /** @param {number} frame @param {string} name @param {number} gain */
-    return (frame, name, gain, pan = 0, span = Infinity, speed = 1, slide = 0) => {
+    return (frame, name, gain, pan = 0, span = Infinity, speed = 1, slide = 0, release = 600) => {
       const wave = sample(name);
       const at = Math.round(frame);
       const n = Math.min(out.length - at, Math.floor(span), Math.floor(wave.length / speed));
       const left = gain * (1 - pan),
         right = gain * (1 + pan);
-      const fade = Math.min(600, n / 4);
+      const fade = Math.min(release, n / 4);
       // Integrate the glide into one continuous read head. Hold the target
       // pitch after the attack. Ordinary sample reads keep their exact offset.
       const bend = Math.min(rate * 0.085, n * 0.55);

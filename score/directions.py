@@ -92,7 +92,7 @@ DROP_ALLOWED = {
 }
 DROP_BOUNDS = {"bars": (8, 8), "bpm": (120, 120), "seed": BOUNDS["seed"]}
 DROP_INSTRUCTION = (
-    "Compose a one-bar drop over the loop. Use the brief as music, seed for variety. "
+    "Write a four-note motif for a drop over the loop. Use the brief as music, seed for variety. "
     "Call and replySteps are eighths from 0. Each bar lists bass then four MIDI notes. "
     "Write a,b,c,d in order, 1 low to 8 high. Vary intervals around the call. "
     "Choose rhythm, articulation, lead, transition and arrival accent. Return only JSON."

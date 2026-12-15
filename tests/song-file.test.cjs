@@ -264,7 +264,7 @@ const idea = {
 
 test("a passing F resolves directly to G, even with a staccato repeat available", () => {
   const notes = drops.phrase(idea, 33561, bar, following);
-  assert.deepEqual(Array.from(notes, e => [e.at, e.pitch]), [[1.25, 60], [2, 65], [4, 67], [8.25, 60], [14, 60]]);
+  assert.deepEqual(Array.from(notes, e => [e.at, e.pitch]), [[1, 60], [2, 65], [4, 67], [8, 60], [14, 60]]);
   const changed = drops.phrase(idea, 33561, bar, { voicing: { root: 37, notes: [61, 64, 68, 71] } });
   assert.deepEqual(changed.slice(0, -1), notes.slice(0, -1));
   assert.equal(changed.at(-1).pitch, 59); // Equal distance from B and C♯. Take B.
@@ -279,5 +279,43 @@ test("the model writes notes within the same effect and the seed reproduces the 
   assert.notDeepEqual(slide.map(e => e.pitch), render({...plan, a:"7", b:"2", c:"4", d:"1"}).map(e => e.pitch));
   const arp = render({ ...plan, articulation: "Arpeggio" });
   assert.ok(arp.length > slide.length);
-  assert.ok(arp.every(e => e.at + e.span <= 16 && e.bend === 0));
+  assert.ok(arp.every(e => e.at < 16 && e.bend === 0));
+  assert.ok(arp.at(-1).at + arp.at(-1).span > 16);
+});
+
+test("a four-bar breakdown keeps triplets even and saves the requested break for the end", () => {
+  const plan = { ...idea, transition: "Fake-out", rhythm: "Triplet", articulation: "Slide" };
+  const anchors = (index, hardStop) => drops.phrase(plan, 3, bar, following,
+    { style: "Double tide", index, bars: 4, hardStop }).filter(e => e.anchor);
+  const first = anchors(0, true);
+  assert.deepEqual(first, anchors(0, false));
+  assert.equal(first[2].at - first[1].at, first[1].at - first[0].at);
+  assert.notDeepEqual(anchors(1, true).map(e => e.pitch), first.map(e => e.pitch));
+  assert.ok(anchors(3, false).some(e => e.at >= 8 && e.at < 12));
+  assert.ok(anchors(3, true).every(e => e.at + e.span <= 8 || e.at >= 12));
+});
+
+test("the last wood strike reaches the release bar only on the final pass", () => {
+  class Stereo {
+    constructor({length, sampleRate}) {
+      this.length = length;
+      this.sampleRate = sampleRate;
+      this.data = [new Float32Array(length), new Float32Array(length)];
+    }
+    getChannelData(side) { return this.data[side]; }
+  }
+  const source = ["tapes-bank", "song-colors", "song-drop"]
+    .map(name => readFileSync(require.resolve("../score/web/" + name + ".js"), "utf8")).join("\n");
+  const renderer = runInNewContext(source + "\nsongDrop", { AudioBuffer: Stereo, songHarmony: harmony });
+  // Isolate the Wood strike one beat after the chord change, with the lead silent.
+  const wood = [{ at: 1, freq: 440, anchor: 0, pan: 0, frames: 24000, offset: 0,
+    attack: 0.004, life: 0.109, level: 1, partials: [1], bend: 0.055 }];
+  const render = renderer.instrument({ rate: 48000, beat: 0.5, signals: { wood } }, () => new Float32Array(0));
+  const out = new Stereo({ length: 192000, sampleRate: 48000 });
+  const stage = {style: "Velvet trails", bars: 2, index: 0, hardStop: false};
+  render(out, { ...idea, accent: "wood" }, 101, bar, following, stage);
+  assert.ok(!out.data[0].some(Boolean));
+  render(out, { ...idea, accent: "wood" }, 101, bar, following, { ...stage, index: 1 });
+  assert.equal(out.data[0].findIndex(Boolean), 120001);
+  assert.ok(out.data[1].some(Boolean));
 });
