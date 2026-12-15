@@ -91,13 +91,15 @@
     <h2 id="track">Loop mixer <span>8 bars · 120 BPM · 4/4</span></h2>
     <div id="chords" role="group" aria-label="Start at a chord"></div>
     <div class="selects">
-      <label>Key<select id="tonic"></select></label>
+      <div class="tonality"><label>Key<select id="tonic"></select></label></div>
       <label>Mode<select id="mode"></select></label>
       <label>Harmony<select id="harmony"></select></label>
-      <label>Answer path<select id="direction"></select></label>
-      <label>Drums<select id="groove"></select></label>
       <label>Bass rhythm<select id="bass-pattern"><option value="">Follow drums</option></select></label>
+      <label>Drums<select id="groove"></select></label>
+      <label>Answer path<select id="direction"></select></label>
       <label>Reply rhythm<select id="reply"></select></label>
+      <label>Rim accents · eighths in 4/4<select id="pulse"></select></label>
+      <label>Drum fill · end of bars 4 and 8<select id="fill"></select></label>
     </div>
     <div class="tracks">
       <label><input id="pad" type="checkbox" checked> Chords</label>

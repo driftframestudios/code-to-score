@@ -17,6 +17,12 @@ def load_tests(loader, tests, pattern):
 
 
 class FreePlay(unittest.IsolatedAsyncioTestCase):
+    def test_a_triplet_divides_the_last_beat_evenly_and_leaves_the_next_bar_clear(self):
+        step = freeplay.STEP_SAMPLES
+        frames = [hit[0] for hit in freeplay.FILLS["Triplet"]]
+        self.assertEqual(frames[0], 6 * step)
+        self.assertEqual(set(b - a for a, b in zip(frames, frames[1:] + [8 * step])), {2 * step // 3})
+
     async def test_reply_can_fill_the_gaps_but_cannot_replace_the_palette(self):
         call = {"brief": "A rising answer", "palette": "Halo", "call": [0, 2, 4, 6, 7]}
         choices = {

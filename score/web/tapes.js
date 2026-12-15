@@ -360,6 +360,7 @@
     write("sound", film.sound);
     mixes.replaceChildren(...film.mixes.map((m) => new Option(m.title)));
     mixes.selectedIndex = arrangements.get(film) ?? 0;
+    showChoice(mixes);
     changeMix();
   }
   mixes.onchange = changeMix;

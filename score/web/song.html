@@ -6,7 +6,13 @@
     <button id="song-add">Add current loop</button>
     <a href="#transitions">Try a drop ↓</a>
   </div>
-  <p>Choose a backing band or start with your loop. The pink Lead sounds tape plays the same band behind Silk, Hollow and Ember. To insert eight bars after a section, select it and choose “Add current loop”.</p>
+  <div class="meter-start">
+    <div><h3>Start a song by meter</h3>
+      <p id="song-replace">A meter or tape replaces the song. Undo brings it back.</p>
+    </div>
+    <div id="song-meters" role="group" aria-label="Start a song by meter"></div>
+  </div>
+  <p>To keep your song, select a section and choose “Add current loop” to insert eight bars after it. The pink tape compares Silk, Hollow and Ember over the same band.</p>
   <div id="song-tapes" role="group" aria-label="Second Wind tapes"></div>
   <div class="song-console ink">
     <div class="song-row">
@@ -66,12 +72,14 @@
   </div>
   <div id="directions" class="song-direct">
     <h2>Three directions</h2>
-    <p>Keep your hook. Choose Shuffle parts for three instant variations. With AI connected, choose Band + reply to ask for a drop. A preview plays the lead-in and the selected section.</p>
+    <p>Choose the parts and sections to change. Preview the lead-in and the result before you keep it.</p>
     <p id="song-guide"></p>
     <div class="song-row">
       <label>Change <select id="song-scope"><option value="All">Band + reply</option><option>Backing</option><option>Drums</option><option>Reply</option></select></label>
       <label>Apply to <select id="song-span"><option>Selected section</option><option>Whole song</option></select></label>
       <label id="song-fit-wrap">Reply harmony<select id="song-fit"><option value="free">Explore</option><option value="band">Match edited band</option></select></label>
+    </div>
+    <div class="song-row">
       <button id="song-vary">Shuffle parts</button>
       <button id="song-ask">Ask AI for directions</button><button id="song-drop">Ask AI for a drop</button>
       <button id="song-cancel" hidden>Cancel request</button>

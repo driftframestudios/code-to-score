@@ -4,12 +4,16 @@ import json
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from .freeplay import CHOICES, answer
+from .freeplay import CHOICES as MODEL_CHOICES
+from .freeplay import FILLS, MIX_HARMONIES, PULSES, answer
 from .gallery import GALLERY, LEADS, SCALES, TONICS
 from .inference.replies import choice_schema
 
 VIEWS = tuple(GALLERY)
+CHOICES = {**MODEL_CHOICES, "harmony": tuple(MIX_HARMONIES)}
 OPTIONS = {
+    "pulse": PULSES,
+    "fill": tuple(FILLS),
     **CHOICES,
     "palette": LEADS,
     "callLead": LEADS,

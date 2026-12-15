@@ -28,6 +28,8 @@ For a folder you can play offline, run `uv run --locked python -m score.home` an
 
 ### Build a song in Free Play
 
+![Loop mixer with five keys on an arc, an A center key and direct drum and reply choices](docs/key-arc.png)
+
 Write a call on the pads and hear a second part in the gaps. **Quick mix** uses keywords on this device. A connected model can suggest a different backing and answer. Open **Developer docs → Music words** for examples.
 
 The floating record takes you to the drums, bass and section controls in your current mix. **Arrangement** lets you build a song around a loop, compare entrances and keep the take you like. The pink **Lead sounds** tape puts four voices over a repeating band.

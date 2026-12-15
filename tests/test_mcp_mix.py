@@ -22,6 +22,8 @@ class MixLinks(unittest.TestCase):
             "call=036&mute=10",
             "call=036&brief=private",
             "call=036&direction=sideways",
+            "call=036&pulse=3-3-3",
+            "call=036&fill=Surprise",
             "call=036&camera=auto",
             "https:///freeplay?call=036",
             "https://studio.example:bad/freeplay?call=036",
@@ -38,7 +40,7 @@ class MixServer(unittest.IsolatedAsyncioTestCase):
 
         source = (
             "https://private.example/freeplay?call=036&palette=Halo&camera=echo"
-            "&display=curve&mute=10000&bassline=House"
+            "&display=curve&mute=10000&bassline=House&harmony=Drift&pulse=3-3-2&fill=Rush"
         )
         async with Client(mcp_mix.mix_server(source)) as client:
             current = (await client.call_tool("read_mix")).structured_content

@@ -374,3 +374,4 @@ html:has(meta[name="hosted-ai"][content="cloudflare"]) :is(#setup, #record-menu 
   }
   @keyframes record-halo { to { opacity: .15; transform: scale(1.1); } }
 }
+.fixed-choice { display:block; font-weight:700; line-height:1.4; overflow-wrap:anywhere; }

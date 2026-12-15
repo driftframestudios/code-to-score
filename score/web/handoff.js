@@ -166,6 +166,7 @@ function registerTake(read, pause) {
         err instanceof Error ? err.message : "Choose a part and open Make music again.";
     }
     source.replaceChildren(...parts.map((p) => new Option(p.label)), new Option("Tap by ear"));
+    showChoice(source);
     const first = source.value;
     if (first === focus && [...source.options].some((o) => o.value === chosen)) source.value = chosen;
     focus = first;

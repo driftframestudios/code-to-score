@@ -10,7 +10,7 @@
    * sampleBytes:Record<string,number>, local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
    * chords:Record<string,number[]>,progressions:Record<string,string[]>,
    * paths:Record<string,number[]>, replies:Record<string,number[][]>,
-   * rhythms:Record<string,{bass:Hit[],drums:Hit[]}>,fill:Hit[]
+   * rhythms:Record<string,{bass:Hit[],drums:Hit[]}>,accents:Record<string,Hit[]>,fills:Record<string,Hit[]>
    * }} Library */
   const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const input = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ (el(id));
@@ -20,6 +20,8 @@
   const voices = ["pad", "bass", "drums", "call", "answer"];
   const fields = /** @type {(keyof Choices)[]} */ (Object.keys(song.choices));
   const select = (/** @type {keyof Choices} */ id) => /** @type {HTMLSelectElement} */ (el(id));
+  const options = { ...song.choices, harmony: Object.keys(song.progressions) };
+  const ornaments = { pulse: song.accents, fill: song.fills };
   const brief = input("brief");
   const params = new URLSearchParams(location.search);
   const presets = {
@@ -60,6 +62,8 @@
       palette,
       call: [...call],
       bassline,
+      pulse: field("pulse").value,
+      fill: field("fill").value,
       harmony: select("harmony").value,
       direction: select("direction").value,
       groove: select("groove").value,
@@ -99,8 +103,8 @@
           stems[1].push([at, "bass-" + (written ? symbol : root), left, right]);
       }
       if (mute[2] === "0") {
-        stems[2].push(...rhythm.drums);
-        if (bar % 4 === 3) stems[2].push(...song.fill);
+        stems[2].push(...rhythm.drums, ...song.accents[state.pulse]);
+        if (bar % 4 === 3) stems[2].push(...song.fills[state.fill]);
       }
       /** @param {3|4} lane @param {number[]} steps @param {number[]} order */
       function phrase(lane, steps, order) {
@@ -330,6 +334,8 @@
       if (option.text !== label) option.text = label;
     }
     field("bass-pattern").value = bassline;
+    syncKeys();
+    for (const sync of syncPads) sync();
     mix = arrange(origin);
     linkMix();
     explainRequest();
@@ -550,11 +556,12 @@
   el("request").onsubmit = (event) => {
     event.preventDefault();
     perform(rules(brief.value), "Rules", bassline);
+    ideas.hidden = true;
   };
   // WebKit can blur the input before delivering a click to a button.
   const ideas = el("ideas");
   brief.onfocus = brief.onclick = () => { ideas.hidden = false; };
-  document.addEventListener("pointerdown", (event) => {
+  document.addEventListener("click", (event) => {
     if (event.target instanceof Node && !el("request").contains(event.target)) ideas.hidden = true;
   });
   el("request").addEventListener("keydown", (event) => {
@@ -586,7 +593,7 @@
   el("setup").hidden = song.local;
   el("cancel").onclick = cancel;
   for (const key of fields) {
-    for (const value of song.choices[key]) select(key).add(new Option(value, value));
+    for (const value of options[key]) select(key).add(new Option(value, value));
     select(key).onchange = () => {
       manual();
     };
@@ -598,6 +605,24 @@
     if (bassline && bassline !== select("groove").value) discoveries("cross");
     manual();
   };
+  const syncPads = ["groove", "reply", "direction"].map((id) => choicePads(field(id)));
+  for (const [name, beats] of Object.entries(ornaments)) {
+    const picker = field(name);
+    for (const value of Object.keys(beats)) {
+      const label = name === "pulse" && value !== "Plain" ? value.replaceAll("-", "+") : value;
+      picker.add(new Option(label, value));
+    }
+    const initial = seed.get(name);
+    if (initial && Object.hasOwn(beats, initial)) picker.value = initial;
+    picker.onchange = () => {
+      const tip = name === "pulse"
+        ? "Each number counts eighth notes from one rim hit to the next. Plain keeps the original drums."
+        : "Start at the fourth or eighth chord to hear how the bar ends.";
+      update(mix.author, input("drums").checked ? tip : "Turn on Drums to hear the accents and fills.");
+    };
+    syncPads.push(choicePads(picker, beats, name === "pulse" ? [0, song.rate * 2] : [song.rate * 1.5, song.rate * 2]));
+  }
+  const syncKeys = keyArc(field("tonic"));
   field("tonic").onchange = reshape;
   field("mode").onchange = () => {
     reshape();
@@ -679,7 +704,7 @@
   if (song.choices.groove.includes(seed.get("bassline") || "")) bassline = seed.get("bassline") || "";
   for (const id of fields) {
     const value = seed.get(id);
-    if (value && song.choices[id].includes(value)) select(id).value = value;
+    if (value && options[id].includes(value)) select(id).value = value;
   }
   for (const [role, key] of /** @type {const} */ ([
     ["call", "camera"],
@@ -710,6 +735,8 @@
     if (state.mute !== "00000") query.set("mute", state.mute);
     if (state.tonic !== "Fs") query.set("tonic", state.tonic);
     if (state.mode !== "Original") query.set("mode", state.mode);
+    if (state.pulse !== "Plain") query.set("pulse", state.pulse);
+    if (state.fill !== "Brush") query.set("fill", state.fill);
     return query.toString();
   }
   function linkMix() {
@@ -821,6 +848,8 @@
       groove: get("groove"),
       harmony: get("harmony"),
       bassline: get("bassline"),
+      pulse: get("pulse") || "Plain",
+      fill: get("fill") || "Brush",
       tonic: get("tonic") || "Fs",
       mode: get("mode") || "Original",
     };
@@ -835,7 +864,9 @@
       !song.palettes.includes(state.palette) ||
       !song.tonics.includes(state.tonic) ||
       !Object.hasOwn(song.modes, state.mode) ||
-      !fields.every((k) => song.choices[k].includes(state[k])) ||
+      !Object.hasOwn(song.accents, state.pulse) ||
+      !Object.hasOwn(song.fills, state.fill) ||
+      !fields.every((k) => options[k].includes(state[k])) ||
       [state.callLead, state.answerLead].some((name) => name && !song.palettes.includes(name)) ||
       (state.bassline && !song.choices.groove.includes(state.bassline)) ||
       !matches(state.camera, state.callFx) ||
@@ -890,7 +921,7 @@
     };
   }
 
-  const selected = shared || fields.some((id) => seed.has(id));
+  const selected = shared || [...fields, ...Object.keys(ornaments)].some((id) => seed.has(id));
   update(
     selected ? "Linked mix" : "Rules",
     selected
