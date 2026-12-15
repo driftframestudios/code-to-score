@@ -8,7 +8,7 @@
  * @typedef {{gallery:Record<string,string[]>, gestures:Record<string,[string,...[number,number,number,string][]]>,
  *   modes:Record<string,Record<string,{root:number,notes:number[],quality:string}>>,
  *   tonics:string[], spelling:Record<string,string[][]>, rooms:Record<string,string>, families:Record<string,string>,
- *   palettes:string[], local:boolean, replies:Record<string,number[][]>,
+ *   harmonics:number[], pickups:PickupBank, palettes:string[], local:boolean, replies:Record<string,number[][]>,
  *   choices:Record<keyof LoopChoices,string[]>,synthesize?:(key:string)=>Float32Array} & Score} GalleryScore
  * @typedef {{read:()=>LoopSettings & {parts:LoopPart[],author:string,brief:string},
  *   song:GalleryScore,bank:()=>Promise<void>,pause:()=>void,play:()=>void,audio:()=>AudioContext,

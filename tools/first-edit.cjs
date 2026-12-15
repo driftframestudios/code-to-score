@@ -120,6 +120,8 @@ async function rehearse(engine) {
     }
     // Browse a tape on the phone without replacing a song until the musician taps it.
     const shelf = room.locator("#song-tapes");
+    assert.deepEqual((await shelf.locator("button b").allTextContents()).slice(0, 7),
+      ["Low Orbit", "Slow Glass", "Night Dye", "Cirrus", "Slipstream", "Violet Hour", "Deadline"]);
     await room.locator("#song-find-tape").selectOption("cirrus");
     assert.equal(await shelf.locator('[aria-pressed=true] b').innerText(), "Low Orbit");
     await shelf.getByText("Cirrus", { exact: true }).tap();

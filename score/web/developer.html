@@ -43,7 +43,10 @@ uv run --locked python -m score window-seat</pre>
 <article><h3>Try a linked repeat</h3>
 <p>Download the <a href="planning/example-song.json" download>example song</a>. In <a href="freeplay.html#arrangement">Free Play → Arrangement</a>, choose <strong>Open song</strong> and select the file. Change the first section from four bars to two. The last section changes too. Both use clip 0.</p>
 <pre>{ "order": [0, 1, 0] }</pre>
-<p>This excerpt shows the playing order. The complete file holds the clips, tempo, five track levels and any reply tuning you kept. Live drops play once in Free Play. Choose <strong>Save song</strong> to keep a copy.</p></article>
+<p>This excerpt shows the playing order. The complete file holds the clips, tempo, five track levels and any reply tuning you kept. An Arrangement drop also saves its four notes, length and voice. Free Play’s live drops last for the session. Choose <strong>Save song</strong> to keep a copy.</p></article>
+<article><h3>Bring a drop back with the song</h3>
+<p>Choose <strong>Band + reply</strong> in Arrangement. Describe a cloud rap beat with guitar triplets. Ask AI for a drop. Listen to the music on both sides of the join and keep the take you like.</p>
+<p>A saved <code>figure</code> with <code>degrees</code> set to <code>"1358"</code> climbs from the root to its octave. Move the section and the player fits the phrase to the new chords. You can also choose any of the six drop styles under <strong>Exit</strong> while you’re offline.</p></article>
 <article><h3>Write a file with an editor or AI</h3>
 <p>The <a href="planning/song.schema.json">JSON Schema</a> lists the fields, types and allowed values. Start with a saved song. Keep the version, use whole numbers and save as UTF-8 JSON up to 256 KiB.</p>
 <p>Open song reads the file on your device. The player checks the clip references and the settings for each loop before changing the music. If a check fails, your current song stays open. After a successful import, Undo brings it back.</p></article>

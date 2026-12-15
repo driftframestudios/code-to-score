@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ranked } from "../tools/cloud-study.mjs";
-import { trial, compare } from "../tools/turn-study.mjs";
+import { trial, dropTrials, compare } from "../tools/turn-study.mjs";
 import { measureIndex } from "../tools/vector-study.mjs";
 
 test("silence skips inference and a muted drum effect stays out of the comparison", async () => {
@@ -44,6 +44,41 @@ test("silence skips inference and a muted drum effect stays out of the compariso
       ]),
     /probabilities/,
   );
+});
+
+test("the Worker and Clef receive the same thirteen choices for all six drop requests", async () => {
+  const samples = dropTrials();
+  const baseline = trial(["open", "Surprise me.", "Dub"]);
+  assert.equal(baseline.options.length, 7);
+  assert.equal(samples.length, 6);
+  const expected = new Set([...baseline.options, ...samples.map((s) => s.expected)]);
+  assert.equal(expected.size, 13);
+  let calls = 0;
+  for (const sample of samples) {
+    assert.deepEqual(new Set(sample.options), expected);
+    const api = async (path, input) => {
+      calls++;
+      if (input.response_format) {
+        const fields = input.response_format.json_schema.properties;
+        assert.deepEqual(fields.transition.enum, sample.options);
+        const { song } = JSON.parse(input.messages[1].content);
+        assert.equal(song.tape, "low-orbit");
+        assert.equal(song.intent, "directions");
+        const response = Object.fromEntries(Object.entries(fields).map(([key, item]) => [key, item.enum[0]]));
+        return { response: { ...response, transition: sample.expected } };
+      }
+      assert.equal(input.state.brief, sample.input.brief);
+      const criteria = input.questions.turn.criteria;
+      assert.deepEqual(Object.keys(criteria), sample.options);
+      assert.ok(Object.values(criteria).every((text) => text?.trim()));
+      const choice = sample.expected;
+      const probabilities = Object.fromEntries(sample.options.map((name) => [name, Number(name === choice)]));
+      return { answers: { turn: { type: "choice", choice, confidence: 1, probabilities } } };
+    };
+    const { results } = await compare(api, sample);
+    assert.deepEqual(results.map((r) => r.choice), [sample.expected, sample.expected]);
+  }
+  assert.equal(calls, 12);
 });
 
 test("ingest waits for both filters and a failed lookup removes only the temporary index", async () => {

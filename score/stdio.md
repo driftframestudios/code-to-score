@@ -36,6 +36,14 @@ The client controls its own repetition. For one rhythm request, read the mix onc
 
 The mix tools return `written.notes` as pairs of zero-based eighth and MIDI pitch for the first two bars. `written.kick` and `written.snare` list attacks within one repeating bar. Muted parts return empty lists. These values describe the basic pattern before fills, echoes and live drops. With a sparse rising answer to `036` over Turnaround, the first two notes are 66 and 68 on steps 7 and 15. Switch to a falling line and the same steps play 75 and 71. Open the links to hear the difference.
 
+### Choose a sound for an Arrangement section
+
+Ask for `read_arrangement(tape="slipstream", intent="directions")` to see which grooves and voices you can use. Slipstream starts in drift phonk. You can keep its hook and try a cloud rap backing.
+
+For a section built from Free Play, try `read_arrangement(tape="loop", intent="transition")`. The client can suggest one, two or four bars and a four-note figure. Each of the four fields `a` through `d` runs from `"1"` (low) to `"8"` (an octave up). The `profiles` describe the six transitions. Glass cascade plays triplets. Afterimage swells in reverse.
+
+The tool reads the local catalog. You choose what to play in Arrangement.
+
 ### Find a landing for a drop
 
 Ask the client for `read_drop(bar=8, approach=69)` on the Turnaround mix above. The last bar plays F♯maj7. When the loop returns to G♯m7 at bar one, the closest chord tone to MIDI note 69 is 68. Moving down one semitone gives the pickup a place to land.

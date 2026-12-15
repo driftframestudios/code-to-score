@@ -250,7 +250,7 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
     message(effect.name + " queued.");
   }
   again.onclick = () => { if (last) void trigger(last); };
-  for (const name of song.directions.transition) {
+  for (const name of song.dropChoices.transition) {
     const pad = document.createElement("button");
     pad.textContent = name;
     pad.onclick = () => void trigger(turns.make(name, seed()));
@@ -289,10 +289,9 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
   }
   get("play").onclick = () => {
     if (settings().mute[4] === "1") return message("Turn on Hear answer to play a drop.");
-    const {degrees, lead, articulation, rhythm, transition: exit, accent} = songDrop.colors[options().style];
-    const [a,b,c,d] = degrees;
-    const transition = turns.needsDrums(exit, settings().mute) ? "Echo" : exit;
-    compose({ a,b,c,d,lead,articulation,rhythm,transition,accent }, seed(), false);
+    const plan = songDrop.preset(options().style);
+    if (turns.needsDrums(plan.transition, settings().mute)) plan.transition = "Echo";
+    compose(plan, seed(), false);
   };
   get("ask").setAttribute("aria-describedby", "turn-phrase");
   get("ask").textContent = proposals.hosted ? "Ask Cloudflare AI for a drop" : "Ask local AI for a drop";

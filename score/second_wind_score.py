@@ -55,7 +55,7 @@ SONGS = {
                 "Pickup",
                 4,
                 "F D G C",
-                "The keys spell out five notes. Listen for the bass arriving just before the next bar.",
+                "The keys spell out five notes. A low 808 enters in the fourth bar.",
             ),
             (
                 "Verse",
@@ -73,7 +73,7 @@ SONGS = {
                 "Turnaround",
                 4,
                 "D G Cs C",
-                "The kick steps out. A short bass walk leads back to the keys.",
+                "The kick steps out. The sub falls away before the keys return.",
             ),
             (
                 "Lift",
@@ -100,7 +100,7 @@ SONGS = {
                 "The bass and keys catch the last rim hit and lead into the pickup.",
             ),
         ),
-        ("Electric piano", "Fingerpicked guitar", "Round bass", "Rim & brushes"),
+        ("Electric piano", "Fingerpicked guitar", "Trap sub", "Rim & brushes"),
         "#b59aff",
     ),
     "static-bloom": Song(
@@ -223,9 +223,9 @@ SONGS = {
         "Switchback",
         "4/4",
         128,
-        "House / phonk",
+        "House / trance",
         (
-            ("Pulse", 4, "F F D D", "A pluck ticks against a low, short saw note."),
+            ("Pulse", 4, "F F D D", "A low pulse slips between the kicks under the pluck."),
             (
                 "Verse",
                 12,
@@ -248,7 +248,7 @@ SONGS = {
                 "Four on the floor",
                 12,
                 "F D B C F D B C D B Fx Cs",
-                "The kick settles onto every beat. The bass falls as the pluck rises.",
+                "The kick settles onto every beat. The bass rolls in sixteenths below the pluck.",
             ),
             (
                 "Break",
@@ -269,7 +269,7 @@ SONGS = {
                 "A bell doubles the pluck over a syncopated bass line.",
             ),
         ),
-        ("Sequenced pluck", "Pulse pad", "Saw bass", "Dance kit"),
+        ("Sequenced pluck", "Pulse pad", "Trance bass", "Dance kit"),
         "#ffca48",
     ),
 }

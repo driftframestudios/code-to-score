@@ -68,6 +68,15 @@ def catalog():
             "choices": freeplay.CHOICES,
             "song": {
                 "choices": directions.CHOICES,
+                "legacy": {
+                    "choices": directions.CLASSIC,
+                    "allowed": directions.CLASSIC_ALLOWED,
+                },
+                "profiles": directions.PROFILES,
+                "figure": directions.FIGURE,
+                "figureInstruction": directions.FIGURE_INSTRUCTION,
+                "styles": directions.TAPE_STYLES,
+                "studioInstruction": directions.STUDIO_INSTRUCTION,
                 "drumTurns": directions.DRUM_TURNS,
                 "allowed": directions.ALLOWED,
                 "bounds": directions.BOUNDS,

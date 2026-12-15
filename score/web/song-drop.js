@@ -2,6 +2,7 @@
 /** @typedef {Record<"transition"|"lead"|"articulation"|"rhythm"|"accent"|"a"|"b"|"c"|"d",string>} DropPlan */
 /** @typedef {Record<keyof DropPlan,string[]>} DropOptions */
 /** @typedef {{style:string,index:number,bars:number,hardStop:boolean}} DropStage */
+/** @typedef {Pick<LoopPart,"voicing"|"scale"|"call"> & {stems?:Hit[][],fit?:SongFit["style"]}} DropBar */
 const songDrop = (() => {
   // All timing here is in sixteenths. Let a note ring over the next attack
   // without moving either hit off the drummer's grid.
@@ -60,12 +61,12 @@ const songDrop = (() => {
     return stage.hardStop && stage.index === stage.bars - 1;
   }
 
-  /** @param {LoopPart} part */
+  /** @param {Pick<DropBar,"voicing">} part */
   function chordOf({ voicing }) {
     return [...voicing.notes, voicing.root];
   }
 
-  /** @param {DropPlan} plan @param {number} seed @param {LoopPart} part @param {LoopPart} next
+  /** @param {DropPlan} plan @param {number} seed @param {DropBar} part @param {Pick<DropBar,"voicing">} next
    * @param {DropStage} [stage] */
   function phrase(plan, seed, part, next, stage = fill) {
     const { transition, rhythm, articulation } = plan;
@@ -78,7 +79,7 @@ const songDrop = (() => {
     const forward = transition === "Rewind" ? times.map(t => 10 - t).reverse() : times;
     // Move a triplet as a group. A deliberate stop leaves beat three empty.
     const starts = forward.map(t => short ? t * 0.6 : t + (index % 2 ? 0.5 : 0));
-    const notes = songHarmony.line(proposed, starts.map(t => t / 2), chord, "passing");
+    const notes = songHarmony.line(proposed, starts.map(t => t / 2), chord, part.fit ?? "passing");
     const slide = articulation === "Slide";
     const chopped = articulation === "Staccato";
     const rise = transition === "Roll" || transition === "Swell" || style === "Pressure wave";
@@ -89,7 +90,7 @@ const songDrop = (() => {
       const gap = (starts[i + 1] ?? (short ? 8 : 14)) - at;
       const passing = songHarmony.nearest(pitch, chord) !== pitch;
       // A quieter attack leaves the call audible without breaking the pulse.
-      const occupied = part.stems[3].length && part.call[at / 2] != null;
+      const occupied = (part.stems?.[3].length ?? true) && part.call[at / 2] != null;
       const gain = (rise ? 0.36 + 0.069 * i : 0.49) * (occupied ? 0.79 : 1);
       const pan = (((seed >> (i * 2)) & 3) - 1.5) * (index % 2 ? -0.13 : 0.13);
       const from = i ? notes[i - 1] : part.call.find(n => n !== null) ?? pitch;
@@ -114,18 +115,17 @@ const songDrop = (() => {
   }
 
   /** @typedef {ReturnType<typeof playVoice>} Strike */
-  /** @param {Strike} play @param {number} step @param {DropStage} stage
-   * @param {LoopPart} part @param {number} seed */
-  function rhythmSection(play, step, stage, part, seed) {
+  /** @param {Strike|null} low @param {Strike|null} play @param {number} step
+   * @param {DropStage} stage @param {number} root @param {number} seed */
+  function rhythmSection(low, play, step, stage, root, seed) {
     const { style, index, bars } = stage;
-    const root = part.voicing.root;
-    if (part.stems[1].length) {
+    if (low) {
       if (style === "Undertow") {
-        play(0, "bass-" + root, 0.23, 0, 5 * step, 1, -4);
-        play(5 * step, "bass-" + root, 0.18, 0, 3 * step, 1, 5);
-      } else if (style === "Double tide" && index) play(0, "bass-" + root, 0.16);
+        low(0, "bass-" + root, 0.23, 0, 5 * step, 1, -4);
+        low(5 * step, "bass-" + root, 0.18, 0, 3 * step, 1, 5);
+      } else if (style === "Double tide" && index) low(0, "bass-" + root, 0.16);
     }
-    if (!part.stems[2].length) return;
+    if (!play) return;
     // Rotate the fill through the kit as a longer breakdown develops.
     const ending = index === bars - 1;
     const lift = (index + 1) / bars;
@@ -147,13 +147,20 @@ const songDrop = (() => {
     }
   }
 
+  /** @param {string} style */
+  function preset(style) {
+    const {degrees, lead, articulation, rhythm, transition, accent} = colors[style];
+    const [a,b,c,d] = degrees;
+    return {a,b,c,d,lead,articulation,rhythm,transition,accent};
+  }
+
   /** @param {PickupBank} pickups @param {ColorSample} sample */
   function instrument(pickups, sample) {
     const signal = tapesBank.signals(pickups);
     // One sounding bar and one release bar, retained together until the
     // transport commits this performance or replaces it with another take.
     /** @param {AudioBuffer} out @param {DropPlan} plan @param {number} seed
-     * @param {LoopPart} part @param {LoopPart} next @param {DropStage} stage */
+     * @param {DropBar} part @param {Pick<DropBar,"voicing">} next @param {DropStage} stage */
     return (out, plan, seed, part, next, stage) => {
       const bar = out.length / 2;
       const step = bar / 16;
@@ -198,7 +205,8 @@ const songDrop = (() => {
         for (const pitch of part.voicing.notes.slice(0, 3))
           reverse(step * 6, "Velvet-" + pitch, 0.13, -0.21, step * 6, 1, 0, 1000);
       }
-      rhythmSection(play, step, stage, part, seed);
+      if (part.stems) rhythmSection(part.stems[1].length ? play : null, part.stems[2].length ? play : null,
+        step, stage, part.voicing.root, seed);
       if (index === bars - 1 && plan.accent !== "none") {
         const { root } = next.voicing;
         const { start, length } = tapesBank.arrivalWindow(bar, step * 4, bar);
@@ -212,5 +220,5 @@ const songDrop = (() => {
       return events;
     };
   }
-  return { styles: Object.keys(colors), colors, phrase, instrument };
+  return { styles: Object.keys(colors), colors, phrase, instrument, preset, rhythmSection };
 })();

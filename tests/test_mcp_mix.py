@@ -4,7 +4,7 @@ import doctest
 import unittest
 from importlib.util import find_spec
 
-from score import mcp_mix, mix_trace
+from score import directions, mcp_mix, mix_trace
 from score.freeplay import OPENINGS
 
 
@@ -80,6 +80,37 @@ class MixServer(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(mcp_mix.parse_mix(data["link"]), current["mix"] | plan)
             self.assertEqual(
                 (await client.call_tool("read_mix")).structured_content, current
+            )
+
+    async def test_arrangement_lookup_follows_the_intent_and_leaves_the_mix_alone(self):
+        from mcp import Client
+
+        async with Client(mcp_mix.mix_server("call=036")) as client:
+            before = (await client.call_tool("read_mix")).structured_content
+            for tape, intent in (("slipstream", "directions"), ("loop", "transition")):
+                args = {"tape": tape, "intent": intent}
+                result = (
+                    await client.call_tool("read_arrangement", args)
+                ).structured_content
+                self.assertEqual(result["style"], directions.TAPE_STYLES[tape])
+                self.assertEqual(result["profiles"], directions.PROFILES)
+                self.assertEqual(
+                    result["choices"],
+                    {k: list(v) for k, v in directions.arrangement_choices(args).items()},
+                )
+            for bad in (
+                {"tape": "loop"},
+                {"tape": "unknown", "intent": "transition"},
+                {"tape": ["loop"], "intent": "transition"},
+                {"tape": "loop", "intent": "drop"},
+                {"tape": "loop", "intent": "directions", "brief": "extra"},
+            ):
+                with self.subTest(bad=bad):
+                    result = await client.call_tool("read_arrangement", bad)
+                    self.assertTrue(result.is_error)
+                    self.assertEqual(result.structured_content["code"], "scope")
+            self.assertEqual(
+                (await client.call_tool("read_mix")).structured_content, before
             )
 
     async def test_drop_wraps_to_the_shared_key_and_preserves_the_mix(self):

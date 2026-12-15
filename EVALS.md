@@ -18,7 +18,7 @@ Render [Cirrus with and without the reply](tools/scores/README.md). At 8 seconds
 
 ## Count choices and collisions
 
-A fixed Free Play call has 81 model plans across three chord progressions, directions, beats and reply rules. The selected sound is supplied separately. Arrangement has 16,632 six-field decisions before seeds and echo settings. Scope and mutes can make different plans sound alike. These are menu counts. A provider may favor a few settings.
+A fixed Free Play call has 81 model plans across three chord progressions, directions, beats and reply rules. The selected sound is supplied separately. Arrangement has 147,420 six-field directions and 836,075,520 drop plans before seeds and echo settings. Scope and mutes can make different plans sound alike. These are menu counts. A provider may favor a few settings.
 
 ```python
 from collections import Counter
@@ -69,6 +69,12 @@ Try Double tide across bars eight and one. Pause near the start of the second ba
 The model supplies four degrees from 1 to 8, one of six leads, three articulations, four rhythms, seven effects and four arrival options. With drums on, that gives 8,257,536 possible plans. With drums off, three effects remain. Different plans can converge on the same chord tones. The six playback styles, three lengths and optional rest are browser choices. Count model plans separately from scheduled pitches, onsets and distinct stereo samples. Ask a listener which version they want to keep.
 
 Run `node --test tests/song-file.test.cjs` for the phrase and landing checks. The local and hosted contract tests use synthetic replies. A live request uses one call. Repeat reuses that take. See [why a passing tone can work](planning/fitting-a-reply.md) and [the earlier comparison of providers](planning/listen-before-routing.md).
+
+## Compare Arrangement drops
+
+Run `node tools/turn-study.mjs --drops` after `python -m score.cloud_music`. The six offline cases compare the sound requested with the available exits. For a separate, authorized Cloudflare study, add `--synthetic`. The study compares Worker **directions** and Clef on the same 13 exits. It makes up to 18 calls and runs separately from the studio. A live **drop** request instead asks for one of six phrases and a new melody.
+
+Keep a two-bar Glass cascade and save the song. Reopen it offline. Check the four degrees and lead against the proposal, then move the section. The last note should fit its new destination. Mute Reply to isolate the kit. Compare one short preceding section with a longer one to hear where the figure starts.
 
 ## Hear a transition on your own mix
 

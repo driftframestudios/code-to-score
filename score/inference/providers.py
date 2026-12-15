@@ -34,11 +34,18 @@ class Provider(Protocol):
     ): ...
 
 
+REQUEST_BYTES = 4096
+
+
+def _wire(payload):
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+
+
 async def read(client, path, payload=None):
     """Bound bytes before decoding. Never follow a runner to a different host."""
     limit = 262144 if payload is None else 8192
-    body = b"" if payload is None else json.dumps(payload, ensure_ascii=False).encode()
-    if len(body) > 4096:
+    body = b"" if payload is None else _wire(payload)
+    if len(body) > REQUEST_BYTES:
         raise Unavailable(Problem.CAPACITY)
     async with client.stream(
         "GET" if payload is None else "POST",
@@ -133,10 +140,9 @@ def chat(prompt, schema, model, output, temperature=0):
     messages = [
         {"role": roles[m.type], "content": m.content} for m in convert_to_messages(prompt)
     ]
-    # Some servers accept a schema but ignore it. Validate the returned content independently.
-    messages[-1]["content"] += (
-        "\nReturn only a JSON object matching this schema: " + json.dumps(schema)
-    )
+    # MLX reads the schema in the prompt. Other runners also take it as a
+    # parameter. Include the text fallback only when it fits the same budget.
+    messages[-1]["content"] += "\nReturn only a JSON object matching the schema."
     request = {
         "model": model.name,
         "messages": messages,
@@ -151,6 +157,10 @@ def chat(prompt, schema, model, output, temperature=0):
             "type": "json_schema",
             "json_schema": {"name": "score", "strict": True, "schema": schema},
         }
+    original = messages[-1]["content"]
+    messages[-1]["content"] += "\n" + json.dumps(schema, separators=(",", ":"))
+    if model.provider != "MLX" and len(_wire(request)) > REQUEST_BYTES:
+        messages[-1]["content"] = original
     return request
 
 

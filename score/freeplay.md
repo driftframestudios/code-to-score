@@ -110,7 +110,9 @@ When a model is available, use **Describe the music** to ask for a new backing a
 
 The request includes your brief, sound family and eight-step call. The player includes your key and playing styles when they fit alongside your brief. Silk, Hollow, Ember and Sweep share the Acid family in the request. Your selected voices play in the browser. Cancel the request or edit a step to keep working on your current loop.
 
-When you ask for three directions for a song, one request supplies the model’s choices. The studio builds two more variations locally. Compare them before you change the song.
+In **Three directions**, the model suggests a band and a reply. The studio adds two variations. Listen to **A · Current** and **B · Proposal** before you keep one. For a smoky, slower feel, describe dark R&B with the electric piano. For a sharper attack, try a bell over drift phonk.
+
+**Ask AI for a drop** writes four notes and chooses one, two or four bars. **Double tide** rolls the hats. **Undertow** bends the bass. **Pressure wave** builds a snare roll. **Glass cascade** plays triplets. **Velvet trails** lets the notes echo. **Afterimage** reverses a chord into the change. A short section uses the bars it has. **Keep change** stores the phrase with the section you’re entering. **Save song** lets you play it again offline.
 
 ## Inside this take
 

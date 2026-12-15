@@ -16,6 +16,11 @@ from .second_wind_voices import sample, synth
 THEME = (66, 70, 73, 70, 77)
 
 
+def sub_root(root):
+    """Keep the chord root between C♯1 and C2, including inverted bass notes."""
+    return 25 + (root - 25) % 12
+
+
 def high_dance(k, j):
     return k in (4, 6) or k == 2 and j >= 4
 
@@ -292,14 +297,34 @@ class Desk(Tracks):
                 at + span * i / count, "closed hat", 0.035 + 0.011 * i, i / count - 0.5
             )
 
+    def trap_bass(self, root, steps, gain):
+        # Give the kick a 16 ms head start and release before the next attack.
+        pitch = sub_root(root)
+        lag = 0.016
+        for i, step in enumerate(steps):
+            stop = steps[i + 1] if i + 1 < len(steps) else 12
+            duration = (stop - step) * self.sec / 12 - lag - 0.012
+            level = gain if not i else gain * 0.82
+            self.play(2, step / 12, "sub", pitch, duration, level, late=lag)
+            # A short octave helps small speakers carry the attack.
+            self.play(
+                2,
+                step / 12,
+                "round",
+                pitch + 12,
+                min(0.24, duration),
+                level * 0.41,
+                late=lag,
+            )
+
     def soul(self, j, root, chord, *, ending=False):
         # Twelve subdivisions keep the late rim on the second dotted quarter.
         final = ending and j == 3
         kicks = (0, 5, 9, 11) if final else (0, 4, 9) if j % 2 else (0, 7, 10)
         for i, step in enumerate(kicks):
             self.beat(step / 12, "kick", 0.65 if not i else 0.42)
-            pitch = root + (7 if i == 1 else 0)
-            self.play(2, step / 12, "sub", pitch, 0.49 if not i else 0.22, 0.38)
+        # Hold through the middle kick. Only the last turnaround follows every hit.
+        self.trap_bass(root, kicks if final else (0, kicks[-1]), 0.31)
         self.beat(0.5, "rim", 0.32, 0.16, 0.019)
         if not final:
             self.chord(chord[:4], 0.052, 0.82, "wash")
@@ -350,15 +375,30 @@ class Desk(Tracks):
             self.play(0, at, "gaze", p, 0.58, 0.26, -0.28)
             self.play(0, at, "chime", p, 0.4, 0.11, 0.46, 0.026)
 
+    def trance_bass(self, root, kicks, *, rolling=False):
+        # Leave each kick clear. The offbeat carries the strongest note while
+        # quiet sixteenths on either side keep the low pulse moving.
+        pitch = sub_root(root)
+        for start, stop in zip(kicks, (*kicks[1:], 16)):
+            accent_at = min(start + 2, stop - 1)
+            for step in range(start + 1, stop):
+                accent = step == accent_at
+                if not rolling and not accent:
+                    continue
+                duration = (1 if rolling else stop - step) * self.sec / 16 - 0.006
+                self.play(2, step / 16, "round", pitch, duration, 0.48 if accent else 0.31)
+                if accent:
+                    self.play(2, step / 16, "saw", pitch + 12, 0.108, 0.102, late=0.004)
+
     def drift(self, j, root, chord, *, ending=False):
         # A clipped bell follows the house pluck over a displaced sub and kick.
         final = ending and j == 3
         if not final:
             self.chord(chord[:4], 0.047, 0.83, "pulsing pad")
-        for i, step in enumerate((0, 3, 7, 11, 14) if j % 2 else (0, 6, 10, 13)):
+        kicks = (0, 3, 7, 11, 14) if j % 2 else (0, 6, 10, 13)
+        for i, step in enumerate(kicks):
             self.beat(step / 16, "*kick", 0.75 if i == 0 else 0.55)
-            pitch = root + (7 if i == 1 else 12 if i == 2 else 0)
-            self.play(2, step / 16, "sub", pitch, 0.35, 0.43)
+        self.trance_bass(root, kicks, rolling=not final)
         for step in (4, 12):
             self.beat(step / 16, "*clap", 0.41, 0.08, 0.009)
         for step in range(0, 14, 2):
@@ -377,7 +417,6 @@ class Desk(Tracks):
             self.soul(j, root, ch, ending=k == 7)
             return
         full = k in (2, 4, 6)
-        h = self.sec / 6
         self.chord(ch[:4], 0.048 if full else 0.026)
         for part, gain in [(0, 0.072), (3, 0.055), (5, 0.047)]:
             if (k == 0 and j == 0 and part) or (k == 5 and part == 3):
@@ -404,21 +443,12 @@ class Desk(Tracks):
                 0.038,
             )
         if (k > 0 or j == 3) and k != 5:
-            for s, r, d, g in [
-                (0, 0, 2.15, 0.39),
-                (2, 7, 0.74, 0.24),
-                (3, 12, 1.28, 0.23),
-                (4.5, 7, 0.52, 0.2),
-                (5.25, 0, 0.58, 0.23),
-            ]:
-                if not full and s in (2, 4.5):
-                    continue
-                if k == 3 and j == 3 and s > 0:
-                    continue
-                self.play(2, s / 6, "round", root + r, d * h, g, 0, 0.005)
+            # Sustain through the late rim. Leave the last beat open for the lift.
             if k == 3 and j == 3:
-                for i, p in enumerate((37, 39, 41)):
-                    self.play(2, (3 + i) / 6, "round", p, 0.23, 0.33)
+                self.play(2, 0, "sub", sub_root(root), self.sec * 0.66, 0.30)
+            else:
+                steps = (0, 8 if j % 2 else 10) if full else (0,)
+                self.trap_bass(root, steps, 0.315 if full else 0.29)
         if full or k == 1 or (k == 0 and j >= 2) or (k == 3 and j < 2):
             for s in [0, 2.5, 4] if full else [0, 4.5]:
                 self.beat(s / 6, "kick", 0.58 if s == 0 else 0.34)
@@ -753,13 +783,15 @@ class Desk(Tracks):
                         i * 0.012,
                     )
         if not airy and k != 3:
-            for s in (
-                [0, 4, 8, 12]
-                if high_dance(k, j)
-                else [0, 3, 6, 10, 13]
+            straight = high_dance(k, j)
+            kicks = (
+                (0, 4, 8, 12)
+                if straight
+                else (0, 3, 6, 10, 13)
                 if j % 2
-                else [0, 6, 10, 14]
-            ):
+                else (0, 6, 10, 14)
+            )
+            for s in kicks:
                 self.beat(s / 16, "*kick", 0.82 if fast else 0.66)
             for a in (4, 12):
                 self.beat(a / 16, "*clap", 0.46, -0.13, 0.016)
@@ -775,20 +807,7 @@ class Desk(Tracks):
             if j % 4 == 3:
                 for a in (11, 13.5, 15):
                     self.beat(a / 16, "snare", 0.14, 0.36)
-            for i, a in enumerate([2, 5.5, 7, 10, 13, 15] if fast else [0, 3.5, 6, 10, 14]):
-                off = (
-                    [12, 10, 7, 5, 2, 0]
-                    if k in (4, 6) and j % 4 == 0
-                    else [0, 0, 12, 0, 7, 0]
-                )[i]
-                self.play(
-                    2,
-                    a / 16,
-                    "saw",
-                    root + off,
-                    0.24 if fast else 0.29,
-                    0.313 if off < 10 else 0.245,
-                )
+            self.trance_bass(root, kicks, rolling=straight or (fast and j % 2 == 1))
         if k == 3:
             div = (4, 8, 12, 16)[j]
             for a in range(div):
@@ -798,10 +817,10 @@ class Desk(Tracks):
                 self.beat(a / div, "snare", gain, -0.17)
                 self.beat(a / div, "snare", gain * 0.40, 0.62, 0.1875 * self.sec)
             self.rise(0.85, 0.11 + j * 0.038)
-        if k == 5 and j >= 3:
-            self.play(2, 0, "round", root, self.sec * 0.8, 0.28)
-            if j == 7:
-                self.rise(0.92, 0.19)
+        if k == 5 and j in (3, 4):
+            self.play(2, 0, "sub", sub_root(root), self.sec * 0.8, 0.26)
+        if k == 5 and j == 7:
+            self.rise(0.92, 0.19)
         notes = (
             (66, 70, 73, 77)
             if j % 4 == 0

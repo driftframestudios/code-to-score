@@ -1,6 +1,6 @@
 /** @param {FreePlaySource} source */
 function mountSong(source) {
-  const { tapes, directions } = /** @type {GalleryScore & {tapes:SongTape[],directions:SongOptions}} */ (
+  const { tapes, directions, figures } = /** @type {GalleryScore & {tapes:SongTape[],directions:SongOptions,figures:FigureOptions}} */ (
     source.song
   );
   const get = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById("song-" + id));
@@ -48,7 +48,7 @@ function mountSong(source) {
   let returning;
   /** @type {AbortController|undefined} */
   let pending;
-  /** @type {ColorPlan[]} */
+  /** @type {(ColorPlan & {figure?:SongFigure})[]} */
   let plans = [];
   let chosen = 0,
     drop = false;
@@ -170,8 +170,10 @@ function mountSong(source) {
     const prev = (selected + count() - 1) % count(),
       left = book.at(work, prev).bars,
       right = book.at(work, selected).bars;
+    // A and B must reach the same downbeat even when the proposed drop is longer.
+    const leadIn = Math.max(2, clip().figure?.bars ?? 1, plans[chosen]?.figure?.bars ?? 1);
     const span = [
-      { index: prev, from: Math.max(0, left - 2), to: left, next: selected },
+      { index: prev, from: Math.max(0, left - leadIn), to: left, next: selected },
       { index: selected, from: 0, to: short ? Math.min(2, right) : right, next: -1 },
     ];
     button("return").disabled = false;
@@ -451,6 +453,7 @@ function mountSong(source) {
     edit(
       () => {
         clip().transition = menu("exit").value;
+        delete clip().figure;
       },
       menu("exit").value === "Straight" ? "The band plays straight through." : "The exit starts in the previous bar.",
     );
@@ -664,6 +667,9 @@ function mountSong(source) {
     menu("exit").value = c.transition;
     menu("signal").value = c.accent;
     get("entry").textContent = c.name;
+    get("motif").textContent = c.figure
+      ? c.figure.lead + " · " + c.figure.degrees.split("").join(" – ") + " · " + spanLabel(c.figure, project)
+      : "";
     get("apply").textContent = menu("span").selectedIndex ? "Apply to whole song" : "Apply to selection";
     get("links").textContent = links > 1 ? links + " linked appearances" : "Independent";
     const tip = c.loop
@@ -703,8 +709,8 @@ function mountSong(source) {
   function seed() {
     return crypto.getRandomValues(new Uint16Array(1))[0];
   }
-  /** @param {SongProject} work @param {ColorPlan} plan @param {boolean} proposal */
-  function apply(work, plan, proposal) {
+  /** @param {SongProject} work @param {ColorPlan} plan @param {boolean} proposal @param {SongFigure} [figure] */
+  function apply(work, plan, proposal, figure) {
     const pads = source.read().call;
     const targets = menu("span").selectedIndex ? Object.values(work.clips) : [book.at(work, selected)];
     for (const part of targets) {
@@ -716,26 +722,39 @@ function mountSong(source) {
         part.pickupSeed = plan.seed;
         part.transition = plan.transition;
         part.accent = plan.accent;
+        if (figure) part.figure = {...figure};
+        else delete part.figure;
       }
     }
   }
   function candidate() {
     const work = structuredClone(project);
-    apply(work, { ...plans[chosen], scope: menu("scope").value }, true);
+    const {figure, ...plan} = plans[chosen];
+    const scope = menu("scope").value;
+    apply(work, { ...plan, scope }, true, figure);
     return work;
   }
   function heard() {
-    const tracks = book.lanes(menu("scope").value);
-    const audible = tracks.some(
-      (i) =>
-        clip().muted[i] === "0" &&
-        !project.levels[i].mute &&
-        project.levels[i].gain > 0 &&
-        (solo === -1 || solo === i),
-    );
+    const scope = menu("scope").value;
+    /** @param {SongClip} part @param {number} i */
+    const canHear = (part, i) => part.muted[i] === "0" && !project.levels[i].mute &&
+      project.levels[i].gain > 0 && (solo === -1 || solo === i);
+    if (drop && scope === "All") {
+      const before = book.at(project, (selected + count() - 1) % count());
+      if (canHear(before, 4)) return true;
+      trace("The drop plays on Reply in “" + before.name + "”. Check its level, Mute, Solo and Rest here.");
+      return false;
+    }
+    const audible = book.lanes(scope).some(i => canHear(clip(), i));
     if (!audible)
       trace("These parts are silent here. Check Solo, Mute, Rest here and the levels before comparing.");
     return audible;
+  }
+  /** @param {SongFigure} figure @param {SongProject} work */
+  function spanLabel(figure, work) {
+    const prior = (selected + work.order.length - 1) % work.order.length;
+    const n = Math.min(figure.bars, book.at(work, prior).bars);
+    return n === 1 ? "1 bar" : n + " bars";
   }
   function present() {
     const offers = get("offers");
@@ -752,6 +771,7 @@ function mountSong(source) {
         ...(scope === "Drums" ? [] : [p.color]),
         ...(["All", "Reply"].includes(scope) ? [p.lead + " · " + p.contour + " · " + p.echo + "% echo"] : []),
         ...(scope === "All" ? [p.transition + " → " + cues[p.accent]] : []),
+        ...(scope === "All" && p.figure ? [spanLabel(p.figure, project) + " · " + p.figure.degrees.split("").join(" – ")] : []),
       ];
       b.textContent = i + 1 + " · " + sound.join("\n");
       b.setAttribute("aria-pressed", String(i === chosen));
@@ -855,10 +875,13 @@ function mountSong(source) {
     const n = seed();
     /** @type {SongDecision} */
     let result;
+    /** @type {SongFigure|undefined} */
+    let motif;
     if (ai) {
       const song = {
         intent: drop ? "transition" : "directions",
-        style: clip().changes.findLast((p) => p.scope !== "Reply")?.groove ?? "Original",
+        tape: clip().loop ? "loop" : tape().key,
+        style: book.writer(clip(), "Drums")?.groove ?? "Original",
         bars: clip().bars,
         bpm: project.bpm,
         meter: tape().meter,
@@ -892,8 +915,15 @@ function mountSong(source) {
       try {
         const value = await proposals.send("/compose", body, run.signal);
         if (run !== pending) return;
-        if (!book.validDecision(value, directions)) throw Error();
-        result = value;
+        if (drop) {
+          if (!book.validFigure(value, figures)) throw Error();
+          const {a, b, c, d, length, ...direction} = value;
+          motif = { degrees: a + b + c + d, bars: length, lead: direction.lead };
+          result = direction;
+        } else {
+          if (!book.validDecision(value, directions)) throw Error();
+          result = value;
+        }
       } catch (error) {
         if (pending === run) trace(proposals.recovery(error) + " Try Shuffle parts offline.");
         return;
@@ -918,7 +948,14 @@ function mountSong(source) {
       };
     }
     chosen = 0;
-    plans = book.variations(result, directions, n);
+    const choices = motif ? { ...directions, transition: figures.transition } : directions;
+    const line = motif;
+    plans = book.variations(result, choices, n).map((plan, i) => {
+      if (!line) return plan;
+      const [a, b, c, d] = line.degrees;
+      const degrees = [line.degrees, d + c + b + a, c + d + a + b][i];
+      return { ...plan, figure: { ...line, degrees, lead: plan.lead } };
+    });
     if (!heard()) return;
     present();
     const origin = ai ? "1 · " + proposals.provider + ". 2 and 3 · local variations." : "Three local variations.";

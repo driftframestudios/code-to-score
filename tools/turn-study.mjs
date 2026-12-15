@@ -4,6 +4,7 @@ import music from "../cloudflare/catalog.json" with { type: "json" };
 import { respond } from "../cloudflare/service.mjs";
 import { ranked, studyClient } from "./cloud-study.mjs";
 
+const song = music.compose.song;
 const criteria = {
   Roll: "An accelerating snare roll builds to the next beat.",
   Air: "The rhythm fades early, leaving the pitched parts exposed.",
@@ -12,6 +13,7 @@ const criteria = {
   Swell: "A rising wash of brushes with a dip in the middle.",
   "Half-time": "A slow backbeat replaces the drums.",
   Rewind: "The second half pulls the recorded sound backwards.",
+  ...song.profiles,
 };
 const cases = [
   ["snare", "Speed up the snare into the next downbeat.", "Breakbeat", "Roll"],
@@ -26,29 +28,50 @@ const cases = [
   ["silence", "Keep the band silent.", "Trap", undefined, "11111"],
 ];
 
-export function trial([id, text, destination, expected, mute = "00000"]) {
-  const drumEffects = new Set(music.compose.song.drumTurns);
-  const options = music.compose.song.choices.transition.filter(
+// Describe what the musician wants to hear. Keep the expected name out of both prompts.
+const drops = [
+  ["pluck", "Let each pluck ring out in a long trail of echoes.", "Trap soul", "Velvet trails"],
+  ["hats", "Roll the hi-hats in two separate waves.", "Cloud rap", "Double tide"],
+  ["slide", "Slide the low notes down as the drums fall away.", "Drag", "Undertow"],
+  ["triplets", "Spill bright notes in groups of three.", "Chill phonk", "Glass cascade"],
+  ["build", "Play short, clipped notes over a climbing snare roll.", "Drift phonk", "Pressure wave"],
+  ["swell", "Swell into the next chord by playing it backwards.", "Dark R&B", "Afterimage"],
+];
+
+export function trial([id, text, destination, expected, mute = "00000"], tape) {
+  const drumEffects = new Set(song.drumTurns);
+  const options = (tape ? song : song.legacy).choices.transition.filter(
     (name) => mute !== "11111" && (mute[2] === "0" || !drumEffects.has(name)),
   );
-  const brief = text + " Into " + destination + ".";
+  const brief = (tape ? "Write a drop. " : "") + text + " Into " + destination + ".";
+  // The directions route offers both the classic exits and the six named drops.
+  // Asking for a dedicated drop narrows that choice to the six profiles.
   const input = {
     brief,
     palette: "Velvet",
     call: [0, 3, 6],
-    song: { intent: "transition", style: "Original", bars: 8, meter: "4/4", bpm: 120, seed: 11 },
+    song: {
+      ...(tape ? { intent: "directions", tape } : { intent: "transition" }),
+      style: "Original", bars: 8, meter: "4/4", bpm: 120, seed: 11,
+    },
   };
   const decision = {
-    state: { brief, bar: 1, destination, meter: input.song.meter, current: "Half-time" },
+    state: tape
+      ? { ...input, tapeStyle: song.styles[tape] }
+      : { brief, bar: 1, destination, meter: input.song.meter, current: "Half-time" },
     questions: {
       turn: {
         type: "choice",
-        instructions: "Which one-bar change fits the request?",
+        instructions: tape ? "Which drop fits the request?" : "Which one-bar change fits the request?",
         criteria: Object.fromEntries(options.map((key) => [key, criteria[key]])),
       },
     },
   };
   return { id, expected, options, input, decision };
+}
+
+export function dropTrials() {
+  return drops.map((row) => trial(row, "low-orbit"));
 }
 
 async function worker(api, { input, options }) {
@@ -95,10 +118,15 @@ export async function compare(api, sample) {
 }
 
 if (import.meta.main) {
-  const live = process.argv[2] === "--synthetic";
-  const api = live && studyClient(27);
-  for (const c of cases) {
-    const sample = trial(c);
+  const args = process.argv.slice(2);
+  if (args.some((arg) => !["--drops", "--synthetic"].includes(arg))) {
+    throw Error("Use --drops for the six drop trials. Add --synthetic for live inference.");
+  }
+  // Run one set per command. Each audible trial spends two calls, plus one on disagreement.
+  const expanded = args.includes("--drops");
+  const samples = expanded ? dropTrials() : cases.map((row) => trial(row));
+  const api = args.includes("--synthetic") && studyClient(expanded ? 18 : 27);
+  for (const sample of samples) {
     console.log(JSON.stringify(api ? await compare(api, sample) : sample));
   }
 }

@@ -4,12 +4,14 @@ import json
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from . import directions
 from .freeplay import CHOICES as MODEL_CHOICES
 from .freeplay import FILLS, MIX_HARMONIES, PULSES, answer
 from .gallery import GALLERY, LEADS, SCALES, TONICS
 from .inference.replies import choice_schema
 from .mix_trace import drop_chords, trace
 
+ARRANGEMENT = {key: directions.ALLOWED[key] for key in ("tape", "intent")}
 VIEWS = tuple(GALLERY)
 CHOICES = {**MODEL_CHOICES, "harmony": tuple(MIX_HARMONIES)}
 OPTIONS = {
@@ -165,6 +167,27 @@ def reply_options(original):
     return proposals
 
 
+def read_arrangement(args):
+    """Choose a transition to add four notes and a length to the section choices.
+
+    >>> def lengths(intent):
+    ...     tape = read_arrangement({"tape": "slipstream", "intent": intent})
+    ...     return tape["style"], tape["choices"].get("length")
+    >>> lengths("directions"), lengths("transition")
+    (('Drift phonk', None), ('Drift phonk', (1, 2, 4)))
+    """
+    if args.keys() != ARRANGEMENT.keys() or any(
+        args[key] not in offered for key, offered in ARRANGEMENT.items()
+    ):
+        raise ValueError("Choose a listed tape and either directions or transition.")
+    return {
+        **args,
+        "style": directions.TAPE_STYLES[args["tape"]],
+        "choices": dict(directions.arrangement_choices(args)),
+        "profiles": dict(directions.PROFILES),
+    }
+
+
 def read_drop(mix, args):
     bar, approach = args.get("bar"), args.get("approach")
     if args.keys() - {"bar", "approach"} or type(bar) is not int or not 1 <= bar <= 8:
@@ -189,6 +212,16 @@ def mix_server(query):
             description="Read the mix and choices. Written notes give (eighth, MIDI) for two bars before effects. Kick and snare slots repeat each bar.",
             annotations=annotations,
             inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
+        ),
+        types.Tool(
+            name="read_arrangement",
+            description=(
+                "Read the tape’s original style, playable choices and transition sounds. "
+                "Use loop for a Free Play pattern, directions for a section or transition "
+                "for the change into it."
+            ),
+            annotations=annotations,
+            inputSchema=choice_schema(ARRANGEMENT),
         ),
         types.Tool(
             name="read_drop",
@@ -230,6 +263,8 @@ def mix_server(query):
         try:
             if params.name == "read_mix" and not args:
                 result = {**original, "choices": CHOICES}
+            elif params.name == "read_arrangement":
+                result = read_arrangement(args)
             elif params.name == "read_drop":
                 result = read_drop(original["mix"], args)
             elif params.name == "compare_replies" and not args:

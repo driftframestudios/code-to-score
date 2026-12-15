@@ -255,6 +255,44 @@ class Catalog(unittest.IsolatedAsyncioTestCase):
             await self.play(runner)
         self.assertEqual(self.asked, [])
 
+    async def test_long_brief_keeps_the_drop_schema_within_the_local_budget(self):
+        from score import directions, freeplay
+
+        self.name = "a" * 160
+        plan = {k: v[-1] for k, v in directions.FIGURE.items()}
+        self.answer = json.dumps(plan)
+        section = {
+            "intent": "transition",
+            "tape": "velvet-hours",
+            "style": "Ambient trap",
+            "meter": "6/8",
+            "bars": 16,
+            "bpm": 132,
+            "seed": 65535,
+        }
+        request = {
+            "brief": "𝄞" * 180,
+            "palette": "Afterglow",
+            "call": list(range(7)),
+            "song": section,
+        }
+        propose = directions.composer(freeplay.propose)
+        for provider in ("LM Studio", "MLX"):
+            with self.subTest(provider=provider):
+                lane = await self.runner(provider)
+                self.assertEqual(
+                    await propose(lane, json.dumps(request, ensure_ascii=False)), plan
+                )
+                body = self.asked[-1]
+                self.assertIn(request["brief"], body["messages"][-1]["content"])
+                if provider == "MLX":
+                    self.assertIn("Glass cascade", body["messages"][-1]["content"])
+                else:
+                    properties = body["response_format"]["json_schema"]["schema"][
+                        "properties"
+                    ]
+                    self.assertEqual(properties["length"]["enum"], [1, 2, 4])
+
     async def test_duplicate_ids_and_withdrawal_before_dispatch(self):
         from score.inference.providers import candidates
 

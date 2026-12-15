@@ -250,10 +250,12 @@ def pictures():
 
 def desk(local=False, *, tapes=None, samples=None):
     from . import directions
+    from .afterglow_voices import HARMONICS
     from .home import ROOMS
-    from .second_wind_score import SONGS, H, catalog
+    from .second_wind_score import SCORES, SONGS, H, catalog
     from .second_wind_voices import SIGNALS, signal
 
+    shelf = {"low-orbit": 0, **{key: i for i, key in enumerate(SCORES, 1)}}
     if samples is None:
         samples = bank()
     # An eight-bit key indexes all playable calls. Each has at least one note and one gap.
@@ -267,9 +269,11 @@ def desk(local=False, *, tapes=None, samples=None):
             "turnTrials": directions.TURN_TRIALS,
             "drumTurns": directions.DRUM_TURNS,
             "tapes": sorted(
-                tapes or catalog(), key=lambda tape: tape["key"] != "low-orbit"
+                tapes or catalog(), key=lambda tape: shelf.get(tape["key"], len(shelf))
             ),
             "directions": directions.CHOICES,
+            "harmonics": HARMONICS,
+            "figures": directions.FIGURE,
             "dropChoices": directions.DROP_CHOICES,
             "scales": {**SCALES, "Original": SCALES["Ionian"]},
             # Tiny synthesis recipes let Free Play share Arrangement's pickups

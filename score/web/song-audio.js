@@ -7,7 +7,18 @@
 
 /** @param {FreePlaySource} source @param {SongTape} tape @param {SongProject} project @param {SongBank|undefined} bank */
 function songRenderer(source, tape, project, bank) {
-  const sample = samplesFor(source.song);
+  const studio = samplesFor(source.song);
+  /** @type {Map<string,Float32Array>} */
+  const voices = new Map();
+  /** @param {string} key */
+  function sample(key) {
+    const cached = voices.get(key);
+    if (cached) return cached;
+    const [name, note] = key.split("-");
+    const audio = tapesBank.lead(name, Number(note), source.song.harmonics) ?? studio(key);
+    voices.set(key, audio);
+    return audio;
+  }
   const speed = project.bpm / tape.bpm,
     bar = tape.bar / speed,
     beat = 60 / project.bpm,
@@ -72,6 +83,64 @@ function songRenderer(source, tape, project, bank) {
     // Film arrangements carry their original reply on the fifth fader.
     return result.length === 4 ? [...result, null] : result;
   }
+  // A figure belongs to the entrance. Refit it to each preceding chord,
+  // even when a linked refrain follows two different sections.
+  /** @param {SongClip} clip @param {ColorShape["chords"][number]} chord */
+  function voiced(clip, chord) {
+    const band = songBook.writer(clip, "Backing");
+    if (!band || band.fit) return chord;
+    return {root: chord.root, notes: songHarmony.tones(chord, band.color)};
+  }
+
+  /** @param {ColorShape} shape @param {SongClip} part @param {SongClip} entrance */
+  function playFigure(shape, part, entrance) {
+    const style = entrance.transition;
+    const plan = songDrop.preset(style);
+    const figure = entrance.figure;
+    if (figure) {
+      [plan.a, plan.b, plan.c, plan.d] = figure.degrees;
+      plan.lead = figure.lead;
+    }
+    // The tape's arrival instrument owns the pickup exactly once.
+    plan.accent = "none";
+    const bars = Math.min(figure?.bars ?? 1, part.bars);
+    const first = part.bars - bars;
+    const target = voiced(entrance, shapeAt(entrance).chords[0]);
+    const perform = songDrop.instrument(source.song.pickups, sample);
+    const frames = Math.round(rate * bar);
+    const answer = stereo(frames * (bars + 1));
+    /** @type {ColorParts} */
+    const parts = [null, null, null, null, answer];
+    /** @param {number} lane @param {number} offset @returns {ReturnType<typeof playVoice>} */
+    const strike = (lane, offset) => (t, key, ...args) => {
+      const out = parts[lane] ??= stereo(frames * bars);
+      playVoice(out, sample)(offset + t, key, ...args);
+    };
+    const fit = songBook.writer(entrance, "Reply")?.fit?.style ?? "passing";
+    for (let index = 0; index < bars; index++) {
+      const pos = first + index;
+      const voicing = voiced(part, shape.chords[pos]);
+      const next = pos + 1 === part.bars ? target : voiced(part, shape.chords[pos + 1]);
+      const root = songHarmony.octave(voicing.root, 58);
+      const minor = voicing.notes.some(n => (n - voicing.root + 120) % 12 === 3);
+      const scale = (minor ? [0,2,3,5,7,8,10] : [0,2,4,5,7,9,11]).map(n => root + n);
+      const call = Array.from({length:8}, (_,i) => part.muted[0] === "0" && part.call.includes(i) ? root : null);
+      const stage = {style, bars, index, hardStop:false};
+      // Render the lead on its own bus. The two rhythm tracks keep their own
+      // faders, including per-section rests and changes to Solo during playback.
+      const current = {voicing, scale, call, fit};
+      const scratch = stereo(frames * 2);
+      perform(scratch, plan, entrance.pickupSeed, current, {voicing:next}, stage);
+      for (let c = 0; c < 2; c++) {
+        const wave = scratch.getChannelData(c), out = answer.getChannelData(c);
+        for (let i = 0; i < wave.length; i++) out[index * frames + i] += wave[i] * 0.8;
+      }
+      songDrop.rhythmSection(strike(2, index * frames), strike(3, index * frames),
+        frames / 16, stage, voicing.root, entrance.pickupSeed);
+    }
+    return {parts, first, transition: plan.transition};
+  }
+
   /** @param {SongWindow} segment */
   function render(segment) {
     const part = songBook.at(project, segment.index),
@@ -79,8 +148,11 @@ function songRenderer(source, tape, project, bank) {
     const shape = shapeAt(part);
     let parts = part.loop ? fromPads(part) : fromTape(part);
     for (const change of part.changes) parts = songColors(parts, shape, change, sample);
-    if (entrance && entrance.transition !== "Straight" && segment.to === part.bars)
-      parts = songExit(parts, shape, entrance.transition, entrance.pickupSeed, sample);
+    const exit = entrance && entrance.transition !== "Straight" && segment.to === part.bars;
+    const figure = exit && songDrop.styles.includes(entrance.transition)
+      ? playFigure(shape, part, entrance) : null;
+    if (exit)
+      parts = songExit(parts, shape, figure?.transition ?? entrance.transition, entrance.pickupSeed, sample);
     let cue = null;
     if (entrance && entrance.accent !== "none" && segment.to === part.bars) {
       const first = shapeAt(entrance).chords[0];
@@ -97,7 +169,9 @@ function songRenderer(source, tape, project, bank) {
         notes && ((midi) => songHarmony.nearest(midi, notes)),
       );
     }
-    return { parts: parts.map((b, i) => (part.muted[i] === "1" ? null : b)), cue };
+    /** @param {ColorParts} stems */
+    const audible = (stems) => stems.map((b, i) => (part.muted[i] === "1" ? null : b));
+    return { parts: audible(parts), cue, figure: figure && {...figure, parts: audible(figure.parts)} };
   }
   return { render, bar, beat };
 }
@@ -108,7 +182,7 @@ function songPlayer(source, display) {
   let cache;
   /** @type {AbortController|undefined} */
   let active;
-  /** @type {Map<AudioBufferSourceNode, {gain: AudioParam, start:number, end:number, landing:number, retiring:boolean}>} */
+  /** @type {Map<AudioBufferSourceNode, {gain: AudioParam, start:number, end:number, landing:number, releaseAt:number, retiring:boolean}>} */
   const live = new Map();
   // The displayed position belongs to this instant on the audio clock.
   let sampledAt = 0,
@@ -134,6 +208,9 @@ function songPlayer(source, display) {
       // A pickup inside the scheduling guard belongs to the current take.
       // Let its attack and release finish once, even across another edit.
       if (voice.landing && voice.start < keepThrough) continue;
+      // Follow edits enter the next bar with the release that actually played.
+      // A replacement before that boundary owns both the attack and its tail.
+      if (keepThrough && voice.releaseAt <= at && voice.start < keepThrough) continue;
       voice.retiring = true;
       if (voice.start >= at) {
         node.stop(at);
@@ -245,7 +322,7 @@ function songPlayer(source, display) {
       /** @type {{start:number,end:number,bar:number,section:SongWindow}[]} */
       const clock = [];
       /** @param {AudioBuffer} buffer @param {AudioNode} to @param {number} start @param {number} offset @param {number} duration */
-      function queue(buffer, to, start, offset, duration) {
+      function queue(buffer, to, start, offset, duration, releaseAt = Infinity) {
         const node = context.createBufferSource();
         node.buffer = buffer;
         // A short taper controls clicks at a splice. Keep the incoming
@@ -263,6 +340,7 @@ function songPlayer(source, display) {
           start,
           end: start + duration,
           landing: to === pickup ? start + beat : 0,
+          releaseAt,
           retiring: false,
         });
         node.onended = () => {
@@ -278,7 +356,7 @@ function songPlayer(source, display) {
         try {
           const segment = windows[index];
           const next = index + 1 < windows.length ? index + 1 : repeat;
-          const { parts, cue } = render(segment);
+          const { parts, cue, figure } = render(segment);
           const now = context.currentTime;
           let start = edge || now + (live.size ? 0.025 : 0.065);
           let offset = segment.from;
@@ -310,6 +388,15 @@ function songPlayer(source, display) {
           parts.forEach((buffer, i) => {
             if (buffer) queue(buffer, channels[i].volume, start, offset * bar, duration);
           });
+          if (figure) {
+            const delta = (figure.first - offset) * bar;
+            const skip = Math.max(0, -delta);
+            const when = start + Math.max(0, delta);
+            figure.parts.forEach((buffer, i) => {
+              if (buffer && buffer.duration > skip)
+                queue(buffer, channels[i].volume, when, skip, buffer.duration - skip, i === 4 ? edge : Infinity);
+            });
+          }
           if (cue && songBook.fits(project.bpm, edge - now)) {
             const release = bar * Math.min(2, songBook.at(project, segment.next).bars);
             const arrival = tapesBank.arrivalWindow(edge, beat, release);

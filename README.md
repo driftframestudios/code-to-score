@@ -32,7 +32,7 @@ For a folder you can play offline, run `uv run --locked python -m score.home` an
 
 Write a call on the pads and hear a second part in the gaps. Open **Quick mix** to change the beat, chords or melody with six pads. Choose one of six drop styles for a fill, drop or breakdown. A connected model can write a phrase for it or suggest a new backing and answer. Open **Developer docs → Music words** for examples.
 
-The floating record takes you to the drums, bass and section controls in your current mix. **Arrangement** lets you build a song around a loop, compare entrances and keep the take you like. Pick from eleven tapes, starting with **Low Orbit**. Play **Cirrus** and mute Reply to hear the call on its own. **Lead sounds** compares four voices before a half-time bridge.
+The floating record takes you to the drums, bass and section controls in your current mix. **Arrangement** lets you build a song around a loop, compare entrances and keep the take you like. Ask AI for a drop or choose one of six styles yourself. Save the song to replay a kept phrase offline. Pick from eleven tapes, starting with **Low Orbit**. Play **Cirrus** and mute Reply to hear the call on its own. **Lead sounds** compares four voices before a half-time bridge.
 
 To score a video, render the [six film scores](tools/scores/README.md) or the [nine short interludes](tools/bumpers/README.md). The source includes the notes, instruments and timing for the film cuts. You can change a part and render a new take offline.
 

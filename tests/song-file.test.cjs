@@ -9,6 +9,7 @@ const book = runInNewContext(
   readFileSync(require.resolve("../score/web/song-score.js"), "utf8") + "\nsongBook",
   {
     TextDecoder,
+    songDrop: { styles: ["Undertow"] },
     URLSearchParams,
   },
 );
@@ -17,7 +18,7 @@ const choices = {
   groove: ["House"],
   lead: ["Silk"],
   contour: ["rise"],
-  transition: ["Roll"],
+  transition: ["Roll", "Undertow"],
   accent: ["none"],
   color: ["major", "minor", "suspended"],
 };
@@ -70,6 +71,24 @@ test("Save → Open preserves repeats, musical settings and punctuation at the b
   assert.deepEqual(d.errors, []);
   assert.equal(JSON.stringify(d.opened[0]), JSON.stringify(song));
   assert.equal(book.at(d.opened[0], 0), book.at(d.opened[0], 1));
+});
+
+test("a saved drop keeps four ordered degrees and rejects incompatible entrances", async () => {
+  const d = desk(), song = saved(), clip = song.clips[0];
+  clip.transition = "Undertow";
+  const figure = { lead: "Silk", bars: 4, degrees: "8533" };
+  clip.figure = figure;
+  await d.load(file(song));
+  assert.equal(d.opened[0].clips[0].figure.degrees, "8533");
+  for (const patch of [{degrees:"8539"}, {degrees:8533}, {bars:3}, {lead:"Other"}, {extra:1}]) {
+    clip.figure = {...figure, ...patch};
+    await d.load(file(song));
+  }
+  clip.figure = figure;
+  clip.transition = "Roll";
+  await d.load(file(song));
+  assert.equal(d.opened.length, 1);
+  assert.equal(d.errors.length, 6);
 });
 
 test("Refuse oversize before reading and reject damaged or ambiguous text before opening", async () => {
