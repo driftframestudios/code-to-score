@@ -7,10 +7,26 @@ import zlib
 
 import numpy as np
 
+from .afterglow_voices import HARMONICS
+from .compact import planes
 from .export import publish as write
 from .second_wind_parts import Desk
 from .second_wind_score import catalog
 from .second_wind_voices import SIGNALS, R, sample, signal, synth
+
+# Keep the seeded percussion and the slower multi-oscillator voices in the sample bank.
+GENERATED = {
+    "pad",
+    "pulsing pad",
+    "wash",
+    "chime",
+    "sub",
+    "round",
+    "electric",
+    "pluck",
+    "finger",
+    "gaze",
+}
 
 
 class Bank:
@@ -20,25 +36,25 @@ class Bank:
         self.voices = {}
         self.samples = bytearray()
 
-    def add(self, line, noise=False):
+    def add(self, line, noise=False, voice=None, midi=None):
         audio = np.ascontiguousarray(line, dtype="<f4")
         digest = hashlib.sha256(audio).digest()
-        voice = self.voices.get(digest)
-        if voice is not None:
-            return voice[0]
+        existing = self.voices.get(digest)
+        if existing is not None:
+            return existing[0]
+        ident = len(self.voices)
+        if voice in GENERATED:
+            self.voices[digest] = (ident, len(audio), 0, False, (voice, midi))
+            return ident
         # Keep the pitched notes at 16 bits. Use companding for unpitched noise.
         peak = float(abs(audio).max()) or 1.0
         if noise:
             values = np.rint(127 * np.sign(audio) * np.sqrt(abs(audio) / peak)).astype("i1")
         else:
             values = np.rint(audio * (32767 / peak)).astype("<i2")
-            # Split the byte planes of third differences for sustained notes.
-            for _ in range(3):
-                values[1:] -= values[:-1]
-            values = values.view("u1").reshape(-1, 2).T
-        ident = len(self.voices)
         self.voices[digest] = (ident, len(audio), peak, noise)
-        self.samples.extend(values.tobytes())
+        raw = values.tobytes()
+        self.samples.extend(raw if noise else planes(raw, 1))
         return ident
 
     def encode(self):
@@ -128,7 +144,7 @@ def render(meta):
         .tolist()
         for track in desk.stems
     ]
-    signals = {kind: signal(kind, key, bank) for kind in SIGNALS}
+    signals = {kind: signal(kind, key) for kind in SIGNALS}
     return {
         "key": key,
         "rate": R,
@@ -137,6 +153,7 @@ def render(meta):
         "sections": meta["sections"],
         "beat": 60 / meta["bpm"],
         "signals": signals,
+        "harmonics": HARMONICS,
         "rows": desk.events,
         "leads": desk.leads,
         "kicks": desk.kicks,

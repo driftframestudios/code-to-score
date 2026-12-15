@@ -34,6 +34,6 @@ Both entries change to `B`. The middle three stay put. Restore the example and r
 
 [Python](second_wind_parts.py) writes the attacks for four tracks in order. Each attack points to a [synthesized note or drum hit](second_wind_voices.py). The [exporter](second_wind.py) measures the stereo mix four times per bar for the overview. It writes one `wind-*.js` file per tape. Keep those files beside the studio when copying it for offline use.
 
-The [player](web/tapes-bank.js) loads the selected bank and reconstructs stereo sections at 48 kHz. Repeated notes share a sample. Pitched samples use 16 bits. Hats and noise swells use 8 bits with more resolution for quiet sounds. Section playback includes the preceding notes and echoes that reach its opening in the source arrangement.
+The [player](web/tapes-bank.js) loads the selected bank and reconstructs stereo sections at 48 kHz. The browser synthesizes pads, piano, bass and several other voices in short batches on first play. It builds the brass, glass and wood pickups from the timing and instrument settings in the score. Repeated notes share a sample. The remaining pitched sounds use 16 bits. Hats and noise swells use 8 bits with more resolution for quiet sounds. Section playback includes the preceding notes and echoes that reach its opening in the source arrangement.
 
 [Studio guide](../README.md)

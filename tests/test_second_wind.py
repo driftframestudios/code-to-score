@@ -17,6 +17,10 @@ class LeadComparison(unittest.TestCase):
         silk, chords, bass, kit = bank["rows"]
         self.assertEqual(silk, leads["silk"])
         self.assertEqual({row[0][4] for row in (silk, chords, bass)}, {60, 48, 36})
+        # Every generated attack must play the pitch shown on its track.
+        for track in (chords, bass):
+            for _, voice, _, _, note, _ in track:
+                self.assertEqual(bank["voices"][voice][4][1], note)
         self.assertEqual(kit[0][0], 0)
         self.assertTrue(all(max(track) > 0 for track in peaks))
         self.assertEqual(len({row[0][1] for row in leads.values()}), 4)

@@ -41,21 +41,25 @@ class Desk:
         self.leads = {}
         self.b = 0
 
-    def add(self, i, u, x, gain, pan=0, delay=0, *, midi=None, noise=False):
+    def add(self, i, u, x, gain, pan=0, delay=0, *, midi=None, noise=False, voice=None):
         a = (1 + pan) * math.pi * 0.25
-        self.place(i, u, x, gain * math.cos(a), gain * math.sin(a), midi, delay, noise)
+        self.place(
+            i, u, x, gain * math.cos(a), gain * math.sin(a), midi, delay, noise, voice
+        )
 
-    def place(self, i, u, x, left, right, midi=None, delay=0, noise=False):
+    def place(self, i, u, x, left, right, midi=None, delay=0, noise=False, voice=None):
         n = sample(self.sec * (self.b + u) + delay)
         if n < 0 or n >= self.length:
             return
         y = x[: self.length - n]
         self.stems[i, n : n + len(y), 0] += left * y
         self.stems[i, n : n + len(y), 1] += right * y
-        self.events[i].append([n, self.bank.add(x, noise), left, right, midi, self.b])
+        self.events[i].append(
+            [n, self.bank.add(x, noise, voice, midi), left, right, midi, self.b]
+        )
 
     def play(self, i, u, v, p, d, g, pan=0, late=0):
-        self.add(i, u, synth(v, p, round(d, 3)), g, pan, late, midi=p)
+        self.add(i, u, synth(v, p, round(d, 3)), g, pan, late, midi=p, voice=v)
 
     def arrange(self, key):
         if key == "lead-sounds":
@@ -119,10 +123,18 @@ class Desk:
             for p in (48, 55, 58, 63, 67):
                 pan = (-1) ** p * 0.38
                 self.place(
-                    1, 0, synth("wash", p, 1.9), 0.017 * (1 - pan), 0.017 * (1 + pan), p
+                    1,
+                    0,
+                    synth("wash", p, 1.9),
+                    0.017 * (1 - pan),
+                    0.017 * (1 + pan),
+                    p,
+                    voice="wash",
                 )
             for s in (2, 6, 10, 14):
-                self.place(2, s / 16, synth("sub", 36, 0.212), 0.136, 0.136, 36)
+                self.place(
+                    2, s / 16, synth("sub", 36, 0.212), 0.136, 0.136, 36, voice="sub"
+                )
         for track in range(1, 4):
             self.fade(track, 0.034)
 

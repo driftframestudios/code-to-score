@@ -98,7 +98,7 @@ def ease(x):
 SIGNALS = ("harbor", "glass", "wood")
 
 
-def signal(kind, key, bank):
+def signal(kind, key):
     """Anchor each attack to a beat. A reverse swell ends on its anchor."""
     song = SONGS[key]
     beat = song.bar / (2 if song.meter == "6/8" else 4)
@@ -106,24 +106,25 @@ def signal(kind, key, bank):
     tonic = H[chord][0] + 24
     third = 3 if chord in ("D", "Cm") else 4
     events = []
-    t = np.arange(round(R * (beat * 3 + 1.42))) / R - beat
+    count = sample(beat * 3 + 1.42)
 
     def put(degree, at, life, level, pos, partials, attack, bend=0, reverse=False):
-        x = t - at * beat
-        freq = 440 * 2 ** ((tonic + degree - 69) / 12)
-        phi = math.tau * freq * (x + bend * 0.044 * np.exp(-np.maximum(0, x) / 0.044))
-        u = np.maximum(0, -x if reverse else x)
-        tone = np.zeros(len(t))
-        for i, weight in enumerate(partials, start=1):
-            tone += weight * np.sin(i * phi) * np.exp(-u * (i - 1) * 1.55)
-        env = (1 - np.exp(-u / attack)) ** 2 * np.exp(-u / life)
         frame = sample((1 + at) * beat)
-        line = tone * env * level
-        if reverse:
-            clip, anchor = line[: frame + 1], frame
-        else:
-            clip, anchor = line[frame:], 0
-        events.append((at, bank.add(clip), anchor, math.sqrt(1 - pos), math.sqrt(1 + pos)))
+        events.append(
+            {
+                "at": at,
+                "frames": frame + 1 if reverse else count - frame,
+                "anchor": frame if reverse else 0,
+                "offset": frame / R - (1 + at) * beat,
+                "freq": ag.hz(tonic + degree),
+                "life": life,
+                "level": level,
+                "pan": pos,
+                "partials": partials,
+                "attack": attack,
+                "bend": bend,
+            }
+        )
 
     if kind == "harbor":
         horn = (1, 0.53, 0.23, 0.13, 0.06, 0.02)
