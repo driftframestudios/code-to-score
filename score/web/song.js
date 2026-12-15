@@ -27,8 +27,18 @@ function mountSong(source) {
   const edge = (/** @type {number} */ i) => book.edge(project, i);
   const total = () => edge(count());
   const locate = (/** @type {number} */ bar) => project.order.findIndex((id, i) => bar < edge(i + 1));
-  /** @typedef {{project:SongProject,selected:number,position:number}} SongHistory */
-  const snapshot = () => ({ project: structuredClone(project), selected, position });
+  // Linked sections share a clip. Give each appearance an editor-only identity
+  // so moving the second chorus never sends the playhead to the first.
+  let serial = 0;
+  const fresh = () => ++serial;
+  let appearances = project.order.map(fresh);
+  /** @typedef {{project:SongProject,selected:number,position:number,appearances:number[]}} SongHistory */
+  const snapshot = () => ({
+    project: structuredClone(project),
+    selected,
+    position,
+    appearances: appearances.slice(),
+  });
   /** @type {SongHistory[]} */
   const past = [];
   /** @type {SongHistory[]} */
@@ -57,8 +67,8 @@ function mountSong(source) {
   let cursor = -1;
   const orb = get("cue");
   const pulse = /** @type {HTMLElement} */ (orb.firstElementChild);
-  /** @param {number} at @param {number} index @param {number} [until] */
-  function point(at, index, until = Infinity) {
+  /** @param {number} at @param {number} index @param {number} [until] @param {number} [next] */
+  function point(at, index, until = Infinity, next = -1) {
     if (!dragging) marker.value = String(at);
     const percent = Math.max(0, Math.min(100, ((at - edge(index)) * 100) / book.at(project, index).bars));
     if (cursor !== index) {
@@ -82,7 +92,6 @@ function mountSong(source) {
       get("position").textContent = book.at(project, index).name;
       marker.setAttribute("aria-valuetext", clock);
     }
-    const next = (index + 1) % count();
     const cue = until <= 4 && next === selected && until > 0 ? String(Math.ceil(until)) : "✦";
     if (pulse.textContent !== cue) pulse.textContent = cue;
   }
@@ -94,7 +103,7 @@ function mountSong(source) {
     show: (clock) => {
       if (!shelf.classList.contains("running")) shelf.classList.add("running");
       if (!returning) position = clock.position;
-      point(clock.position, clock.index, clock.until);
+      point(clock.position, clock.index, clock.until, clock.next);
     },
     notice,
     done: (ended) => {
@@ -109,19 +118,28 @@ function mountSong(source) {
       get("now").textContent = "";
       notice(ended ? "Finished." : "Paused.");
       rest();
+      if (ended && before?.resume) run();
     },
   });
-  /** @param {SongProject} work @param {SongWindow[]} span @param {number} repeat */
-  function play(work, span, repeat) {
+  /** @param {SongProject} work @param {SongWindow[]} span @param {number} repeat @param {boolean} [follow] */
+  function play(work, span, repeat, follow = false) {
     get("play").textContent = "Pause";
     document.getElementById("stop")?.setAttribute("title", "Stop song");
-    void player.play(work, tape(), span, repeat, () => solo);
+    void player.play(
+      structuredClone(work),
+      tape(),
+      span,
+      repeat,
+      () => player.mix(project.levels, solo),
+      follow,
+    );
   }
-  function run() {
-    player.stop();
+  function run(follow = false) {
     const range = menu("range").value;
-    if (range === "Selection" && (position < edge(selected) || position >= edge(selected + 1)))
+    if (range === "Selection" && (position < edge(selected) || position >= edge(selected + 1))) {
       position = edge(selected);
+      follow = false;
+    }
     const first = Math.max(0, locate(position));
     const indices = range === "Selection" ? [selected] : project.order.map((_, i) => i);
     const windows = indices.map((index, i) => ({
@@ -133,7 +151,7 @@ function mountSong(source) {
     const from = indices.indexOf(first);
     const tail = windows.slice(from);
     tail[0] = { ...tail[0], from: position - edge(first) };
-    play(project, range === "Off" ? tail : tail.concat(windows), range === "Off" ? -1 : tail.length);
+    play(project, range === "Off" ? tail : tail.concat(windows), range === "Off" ? -1 : tail.length, follow);
   }
   /** @param {SongProject} work @param {boolean} short */
   function audition(work, short) {
@@ -169,7 +187,8 @@ function mountSong(source) {
     run();
   };
   menu("range").onchange = () => {
-    if (player.playing()) run();
+    if (returning) back();
+    else if (player.playing()) run(true);
   };
   document.getElementById("stop")?.addEventListener("click", () => player.stop());
   get("stop").onclick = () => {
@@ -182,7 +201,7 @@ function mountSong(source) {
   marker.onchange = () => {
     dragging = false;
     const start = Number(marker.value),
-      resume = player.playing();
+      resume = returning?.resume ?? player.playing();
     player.stop();
     position = start;
     if (menu("range").value === "Selection") {
@@ -202,7 +221,7 @@ function mountSong(source) {
     get("trace").textContent = "Request stopped. Your song is ready to play.";
   }
   function invalidate() {
-    if (returning) player.stop();
+    if (returning) back();
     revision++;
     stopRequest();
     plans = [];
@@ -210,26 +229,45 @@ function mountSong(source) {
     get("actions").hidden = true;
     get("trace").textContent = "";
   }
-  /** @param {()=>void} apply @param {string} text */
-  function edit(apply, text) {
-    player.stop();
+  // An edit changes the score, not the listener’s Play/Pause choice.
+  // History restores the music while the transport follows the live bar.
+  /** @param {()=>void} apply @param {boolean} [audio] */
+  function change(apply, audio = true) {
+    const preview = !!returning;
+    const resume = returning?.resume ?? player.playing();
+    if (preview) player.stop();
+    const index = Math.max(0, locate(position));
+    const key = appearances[index];
+    const local = position - edge(index);
+    const previousOrder = new Set(appearances);
     invalidate();
-    past.push(snapshot());
-    if (past.length > book.limit) past.shift();
-    future.length = 0;
     apply();
+    const same = appearances.indexOf(key);
+    const follow = same >= 0 && local < book.at(project, same).bars;
+    if (follow) position = edge(same) + local;
+    else if (appearances.some((id) => previousOrder.has(id)))
+      position = edge(same >= 0 ? same : Math.min(index, count() - 1));
     draw();
+    if (resume && (audio || preview)) run(follow);
+  }
+  /** @param {()=>void} apply @param {string} text @param {boolean} [audio] */
+  function edit(apply, text, audio = true) {
+    change(() => {
+      past.push(snapshot());
+      if (past.length > book.limit) past.shift();
+      future.length = 0;
+      apply();
+    }, audio);
     notice(text);
   }
   /** @param {SongHistory[]} from @param {SongHistory[]} to */
   function travel(from, to) {
     if (!from.length) return;
-    player.stop();
-    invalidate();
-    to.push(snapshot());
-    ({ project, selected, position } = /** @type {SongHistory} */ (from.pop()));
-    solo = -1;
-    draw();
+    change(() => {
+      to.push(snapshot());
+      ({ project, selected, position, appearances } = /** @type {SongHistory} */ (from.pop()));
+      solo = -1;
+    });
     notice("Restored " + clip().name + ".");
   }
   get("undo").onclick = () => travel(past, future);
@@ -239,6 +277,7 @@ function mountSong(source) {
     edit(
       () => {
         project = next;
+        appearances = project.order.map(fresh);
         selected = index;
         position = 0;
         solo = -1;
@@ -264,12 +303,14 @@ function mountSong(source) {
   get("new").onclick = () => openSong(myLoop(), 1);
   get("add").onclick = () =>
     edit(() => {
+      appearances.splice(selected + 1, 0, fresh());
       book.insert(project, ++selected, book.clip("My loop", 0, 8, source.read().call, source.encode()));
     }, "Added eight bars after the selection. The original instrument audio stays in Free Play.");
   get("repeat").onclick = () =>
     edit(() => {
       const id = project.order[selected];
       project.order.splice(++selected, 0, id);
+      appearances.splice(selected, 0, fresh());
     }, "Edits now follow both sections.");
   get("detach").onclick = () =>
     edit(() => {
@@ -283,10 +324,12 @@ function mountSong(source) {
         const j = selected + (i ? 1 : -1),
           order = project.order;
         [order[selected], order[j]] = [order[j], order[selected]];
+        [appearances[selected], appearances[j]] = [appearances[j], appearances[selected]];
         selected = j;
       }, "Moved the section.");
   get("remove").onclick = () =>
     edit(() => {
+      appearances.splice(selected, 1);
       const [id] = project.order.splice(selected, 1);
       if (!project.order.includes(id)) delete project.clips[id];
       selected = Math.min(selected, count() - 1);
@@ -297,9 +340,14 @@ function mountSong(source) {
       input("name").value = clip().name;
       return;
     }
-    edit(() => {
-      clip().name = name;
-    }, "Renamed the section.");
+    if (name === clip().name) return;
+    edit(
+      () => {
+        clip().name = name;
+      },
+      "Renamed the section.",
+      false,
+    );
   };
   for (const key of ["bpm", "bars"]) {
     const field = input(key);
@@ -309,6 +357,7 @@ function mountSong(source) {
         field.value = String(key === "bpm" ? project.bpm : clip().bars);
         return;
       }
+      if (n === (key === "bpm" ? project.bpm : clip().bars)) return;
       edit(
         () => {
           if (key === "bpm") project.bpm = n;
@@ -384,7 +433,7 @@ function mountSong(source) {
         f.setAttribute("aria-label", label + " " + f.parentElement?.textContent?.trim());
         f.oninput = () => {
           if (f === restHere) return;
-          if (returning) player.stop();
+          if (returning) back();
           volume.gain = level.valueAsNumber;
           volume.pan = pan.valueAsNumber;
           volume.mute = mute.checked;
@@ -413,11 +462,15 @@ function mountSong(source) {
   }
   /** @param {number} i */
   function select(i) {
-    if (returning) player.stop();
-    invalidate();
-    selected = i;
-    if (menu("range").value === "Selection" && player.playing()) player.stop();
-    draw();
+    if (menu("range").value === "Selection" && i !== selected) {
+      change(() => {
+        selected = i;
+      });
+    } else {
+      invalidate();
+      selected = i;
+      draw();
+    }
   }
   menu("select").onchange = () => select(menu("select").selectedIndex);
   function drawMap() {
@@ -636,7 +689,7 @@ function mountSong(source) {
   };
   for (const key of ["scope", "span"])
     menu(key).onchange = () => {
-      if (returning) player.stop();
+      if (returning) back();
       stopRequest();
       if (plans.length) {
         present();
@@ -673,7 +726,6 @@ function mountSong(source) {
     }, "Restored the written parts. Exit and arrival stay in place.");
   /** @param {boolean} ai @param {boolean} transition */
   async function request(ai, transition) {
-    if (returning) player.stop();
     document.dispatchEvent(new Event("score-request"));
     invalidate();
     drop = transition;
@@ -767,10 +819,7 @@ function mountSong(source) {
       " once. Your saved loop supplies its own rhythm. Written tapes use the pads above."
     : "Use rules offline. Open a studio with AI connected to ask for a direction or drop.";
   document.addEventListener("score-request", stopRequest);
-  document.addEventListener("score-edit", () => {
-    if (returning) player.stop();
-    invalidate();
-  });
+  document.addEventListener("score-edit", invalidate);
   window.addEventListener("pagehide", stopRequest);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopRequest();

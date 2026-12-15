@@ -1,7 +1,7 @@
 /**
  * @typedef {Awaited<ReturnType<typeof tapesBank.load>>} SongBank
  * @typedef {{index:number,from:number,to:number,next:number}} SongWindow
- * @typedef {{position:number,index:number,until:number,bar:number}} SongClock
+ * @typedef {{position:number,index:number,next:number,until:number,bar:number}} SongClock
  * @typedef {{show:(clock:SongClock)=>void,notice:(text:string)=>void,done:(ended:boolean)=>void}} SongDisplay
  */
 
@@ -98,8 +98,43 @@ function songPlayer(source, display) {
   let cache;
   /** @type {AbortController|undefined} */
   let active;
-  /** @type {Set<AudioBufferSourceNode>} */
-  const live = new Set();
+  /** @type {Map<AudioBufferSourceNode, {gain: AudioParam, start:number, end:number, landing:number, retiring:boolean}>} */
+  const live = new Map();
+  // The displayed position belongs to this instant on the audio clock.
+  let sampledAt = 0,
+    secondsPerBar = 0;
+  const fade = 0.004;
+  /** @param {number} downbeat @param {number} now */
+  function committed(downbeat, now) {
+    for (const voice of live.values()) {
+      if (
+        !voice.retiring &&
+        voice.landing &&
+        Math.abs(voice.landing - downbeat) < 1 / 48000 &&
+        voice.start < now + songBook.guard
+      )
+        return true;
+    }
+    return false;
+  }
+  /** @param {number} at */
+  function retire(at, keepThrough = 0) {
+    for (const [node, voice] of live) {
+      if (voice.retiring || voice.end <= at + fade) continue;
+      // A pickup inside the scheduling guard belongs to the current take.
+      // Let its attack and release finish once, even across another edit.
+      if (voice.landing && voice.start < keepThrough) continue;
+      voice.retiring = true;
+      if (voice.start >= at) {
+        node.stop(at);
+      } else {
+        voice.gain.cancelScheduledValues(at);
+        voice.gain.setValueAtTime(1, at);
+        voice.gain.linearRampToValueAtTime(0, at + fade);
+        node.stop(at + fade);
+      }
+    }
+  }
   /** @type {{volume:GainNode,pan:StereoPannerNode}[]} */
   let channels = [];
   let timer = 0,
@@ -121,13 +156,17 @@ function songPlayer(source, display) {
       pan.pan.setTargetAtTime(l.pan / 100, now, 0.006);
     });
   }
-  function stop(ended = false) {
-    if (!active) return;
-    active.abort();
-    active = undefined;
+  function unschedule() {
+    active?.abort();
     clearTimeout(timer);
     cancelAnimationFrame(frame);
-    for (const node of live) {
+    active = undefined;
+  }
+  function stop(ended = false) {
+    if (!active) return;
+    unschedule();
+    secondsPerBar = 0;
+    for (const node of live.keys()) {
       node.stop();
       node.disconnect();
     }
@@ -138,16 +177,20 @@ function songPlayer(source, display) {
     channels = [];
     display.done(ended);
   }
-  /** @param {SongProject} project @param {SongTape} tape @param {SongWindow[]} windows @param {number} repeat @param {()=>number} solo */
-  async function play(project, tape, windows, repeat, solo) {
-    stop();
-    document.dispatchEvent(new CustomEvent("score-play", { detail: "arrangement" }));
-    if (parent !== window) parent.postMessage({ kind: "studio-audio" }, "*");
+  /** @param {SongProject} project @param {SongTape} tape @param {SongWindow[]} windows @param {number} repeat @param {()=>void} refreshMix @param {boolean} follow */
+  async function play(project, tape, windows, repeat, refreshMix, follow) {
+    // A newer plan owns future scheduling. Already queued sources stay audible
+    // until we have a replacement, including during a tape load.
+    unschedule();
+    if (!master) {
+      document.dispatchEvent(new CustomEvent("score-play", { detail: "arrangement" }));
+      if (parent !== window) parent.postMessage({ kind: "studio-audio" }, "*");
+    }
     const run = (active = new AbortController());
     const original = project.order.some((id) => !project.clips[id].loop);
     const title = original ? tape.title : "My loop";
     const needsTape = original || project.order.some((id) => project.clips[id].accent !== "none");
-    display.notice("Preparing " + title + "…");
+    if (!master || (needsTape && cache?.key !== tape.key)) display.notice("Preparing " + title + "…");
     const fail = () => {
       if (active !== run) return;
       stop();
@@ -163,26 +206,29 @@ function songPlayer(source, display) {
       if (active !== run) return;
       if (bank) cache = { key: tape.key, bank };
       const { bar, beat, render } = songRenderer(source, tape, project, bank);
-      master = context.createGain();
-      master.gain.value = 0.76;
-      const limiter = context.createDynamicsCompressor();
-      limiter.threshold.value = -2;
-      limiter.knee.value = 3;
-      limiter.ratio.value = 12;
-      master.connect(limiter).connect(context.destination);
-      const bus = master;
-      const pickup = (arrivals = context.createGain());
-      pickup.connect(bus);
-      channels = project.levels.map((l) => {
-        const volume = context.createGain(),
-          pan = context.createStereoPanner();
-        volume.gain.value = 0;
-        pan.pan.value = l.pan / 100;
-        volume.connect(pan).connect(bus);
-        return { volume, pan };
-      });
-      mix(project.levels, solo());
-      /** @type {{start:number,end:number,section:SongWindow}[]} */
+      if (!master || !arrivals) {
+        master = context.createGain();
+        master.gain.value = 0.76;
+        const limiter = context.createDynamicsCompressor();
+        limiter.threshold.value = -2;
+        limiter.knee.value = 3;
+        limiter.ratio.value = 12;
+        master.connect(limiter).connect(context.destination);
+        const bus = master;
+        const pickup = (arrivals = context.createGain());
+        pickup.connect(bus);
+        channels = project.levels.map((l) => {
+          const volume = context.createGain(),
+            pan = context.createStereoPanner();
+          volume.gain.value = 0;
+          pan.pan.value = l.pan / 100;
+          volume.connect(pan).connect(bus);
+          return { volume, pan };
+        });
+      }
+      const pickup = arrivals;
+      refreshMix();
+      /** @type {{start:number,end:number,bar:number,section:SongWindow}[]} */
       const clock = [];
       /** @param {AudioBuffer} buffer @param {AudioNode} to @param {number} start @param {number} offset @param {number} duration */
       function queue(buffer, to, start, offset, duration) {
@@ -190,15 +236,21 @@ function songPlayer(source, display) {
         node.buffer = buffer;
         // A short taper controls clicks at a splice. Keep the incoming
         // pickup in its written shape.
+        const edgeGain = context.createGain();
         if (to !== pickup && duration > 0.012) {
-          const edgeGain = context.createGain();
           edgeGain.gain.setValueAtTime(0, start);
-          edgeGain.gain.linearRampToValueAtTime(1, start + 0.004);
-          edgeGain.gain.setValueAtTime(1, start + duration - 0.004);
+          edgeGain.gain.linearRampToValueAtTime(1, start + fade);
+          edgeGain.gain.setValueAtTime(1, start + duration - fade);
           edgeGain.gain.linearRampToValueAtTime(0, start + duration);
-          node.connect(edgeGain).connect(to);
-        } else node.connect(to);
-        live.add(node);
+        }
+        node.connect(edgeGain).connect(to);
+        live.set(node, {
+          gain: edgeGain.gain,
+          start,
+          end: start + duration,
+          landing: to === pickup ? start + beat : 0,
+          retiring: false,
+        });
         node.onended = () => {
           node.disconnect();
           live.delete(node);
@@ -207,22 +259,42 @@ function songPlayer(source, display) {
       }
       let edge = 0;
       /** @param {number} index */
-      function schedule(index) {
+      function schedule(index, splice = false) {
         if (active !== run) return;
         try {
           const segment = windows[index];
+          const next = index + 1 < windows.length ? index + 1 : repeat;
           const { parts, cue } = render(segment);
           const now = context.currentTime;
-          const start = edge || now + 0.065;
-          const duration = (segment.to - segment.from) * bar;
-          if (start < now) {
-            stop();
-            display.notice("Timing · Playback paused at the last bar. Press Play to resume.");
-            return;
+          let start = edge || now + (live.size ? 0.025 : 0.065);
+          let offset = segment.from;
+          if (!edge) {
+            if (follow && secondsPerBar) {
+              const downbeat = sampledAt + (segment.to - segment.from) * secondsPerBar;
+              // Once the current take owns an entrance, its pickup and
+              // downbeat move together. Apply a late tempo edit after both.
+              if (downbeat <= now + songBook.guard || (bar !== secondsPerBar && committed(downbeat, now))) {
+                clock.push({ start: sampledAt, end: downbeat, bar: secondsPerBar, section: segment });
+                edge = downbeat;
+                if (next >= 0) schedule(next, true);
+                return;
+              }
+              offset += Math.max(0, start - sampledAt) / secondsPerBar;
+            }
+            retire(start, follow ? now + songBook.guard : 0);
+          } else if (splice) {
+            start = Math.max(edge, now + 0.025);
+            retire(start, now + songBook.guard);
           }
+          // Rendering can finish just after an entrance. Join the ongoing
+          // beat instead of replaying the last bar or pausing the song.
+          if (edge && edge < now + 0.01) start = Math.max(start, now + 0.01);
+          if (edge) offset += (start - edge) / bar;
+          if (offset >= segment.to) offset = segment.from;
+          const duration = (segment.to - offset) * bar;
           edge = start + duration;
           parts.forEach((buffer, i) => {
-            if (buffer) queue(buffer, channels[i].volume, start, segment.from * bar, duration);
+            if (buffer) queue(buffer, channels[i].volume, start, offset * bar, duration);
           });
           if (cue && songBook.fits(project.bpm, edge - now))
             queue(
@@ -232,8 +304,7 @@ function songPlayer(source, display) {
               0,
               Math.min(cue.duration, beat + bar * Math.min(2, songBook.at(project, segment.next).bars)),
             );
-          clock.push({ start, end: edge, section: segment });
-          const next = index + 1 < windows.length ? index + 1 : repeat;
+          clock.push({ start, end: edge, bar, section: { ...segment, from: offset } });
           if (next >= 0)
             timer = window.setTimeout(
               () => schedule(next),
@@ -247,23 +318,26 @@ function songPlayer(source, display) {
         if (active !== run) return;
         const now = context.currentTime;
         while (clock.length > 1 && clock[0].end <= now) clock.shift();
-        const { start, end, section } = clock[0];
-        if (now >= end && repeat < 0 && end === edge && section === windows.at(-1)) {
+        const { start, end, section, bar } = clock[0];
+        if (now >= end && repeat < 0 && end === edge && section.next < 0) {
           stop(true);
           return;
         }
         const elapsed = Math.min(end - start, Math.max(0, now - start));
+        sampledAt = Math.max(start, now);
+        secondsPerBar = bar;
         display.show({
           index: section.index,
+          next: section.next,
           position: songBook.edge(project, section.index) + section.from + elapsed / bar,
-          until: section.next >= 0 ? (end - now) / beat : Infinity,
+          until: section.next >= 0 ? ((end - now) * (tape.meter === "6/8" ? 2 : 4)) / bar : Infinity,
           bar: elapsed / bar + section.from,
         });
         frame = requestAnimationFrame(tick);
       }
       schedule(0);
       if (active === run) {
-        display.notice(title + " · " + project.bpm + " BPM · " + tape.meter);
+        if (!follow) display.notice(title + " · " + project.bpm + " BPM · " + tape.meter);
         tick();
       }
     } catch {

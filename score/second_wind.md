@@ -10,13 +10,15 @@ Compare the same five notes in two arrangements. In **Velvet Hours**, the piano 
 | Switchback | 128 BPM, 4/4 | Follow the snare roll into a steady kick on bar 29. |
 | Lead sounds | 140 BPM, 4/4 | Bar 5 repeats the riff. Listen to Silk, Sweep, Hollow and Ember over the same band. |
 
-The arrival starts one beat before the change. Harbor plays a short brass pickup. Glass swells into the downbeat. Wood divides the pickup into thirds. A tempo edit moves each attack. The player tunes the arrival to the incoming bass note. Higher notes release sooner.
+The arrival starts one beat before the change. Harbor plays a short brass pickup. Glass swells into the downbeat. Wood divides the pickup into thirds. If the pickup has started or is less than 90 ms away, a tempo change takes effect at the next section. The player tunes the arrival to the incoming bass note. Higher notes release sooner.
 
 ## Keep the return you like
 
 Select **Refrain**, choose **Repeat linked** and move the repeat later in the piece. Choose **Detach** on the return, then **Drums** and **Use rules**. Play two versions and keep one. Add a separate **Reply**. The drums keep their rhythm while the new instrument answers your call. **Original parts** restores the written backing and reply.
 
-**Try the turn** plays up to two bars on each side of the entrance. Use **Return** to resume from your earlier position. The first section receives a pickup when the song loops back to it. **From selection** starts on the downbeat.
+While the song plays, change the tempo or lead, move a section or undo an edit. Playback follows the same occurrence, even when two choruses share their notes. If you shorten a section past the current bar, the player returns to its first bar. Removing the part you hear moves playback to the next section, or the last remaining section at the end. Choose **Loop → Selection** to hear one part while you work on it.
+
+**Try the turn** plays up to two bars on each side of the entrance. Use **Return** to go back early. If you were playing, the song resumes from your earlier position. If you were paused, it stays paused. The first section receives a pickup when the song loops back to it. **From selection** starts on the downbeat.
 
 **Save song** stores a small JSON file with the section order, linked edits, sounds, timing and mixer settings. Give your sections names you’re happy to share. The song references studio instruments. Keep the studio to play the file again. A mix link covers the eight-bar loop. The original recording from a floating record stays in the instrument session.
 
