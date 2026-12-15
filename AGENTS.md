@@ -1,5 +1,7 @@
 # Make music with Code to Score
 
+[Make a take](LLMS.md) · [Compare replies](EVALS.md)
+
 For a portable studio, follow [delivery](docs/delivery.md). Keep edits in source. Rebuild in a fresh folder and compare the affected sounds before sharing. A local build leaves the web origin unset. Include only reviewed readings and artwork. Keep the optional film renders and model files outside Git.
 
 Start with the musician’s request. Identify the piece, bar range, tracks you may change, intended audible difference and parts to preserve. For a general exploration, prepare a separate preview. The musician chooses the take to keep.

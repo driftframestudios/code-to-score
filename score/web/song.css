@@ -8,7 +8,7 @@
   color: var(--mint);
   padding-block: 10px;
 }
-#arrangement, #transitions, #call-panel, #request, details#evals {
+#arrangement, #loop-mixer, #directions, #song-tapes, #transitions, #call-panel, #request, details#evals {
   scroll-margin-top: var(--jump-inset, 8rem);
 }
 #arrangement {
@@ -356,3 +356,42 @@
     width: 100%;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  #song-cue.land::before, #song-cue.land::after {
+    content: ""; position: absolute; inset: 5%; border: 3px solid var(--gold);
+    border-radius: 50%; pointer-events: none; opacity: 0;
+    animation: return-ring 520ms ease-out;
+  }
+  #song-cue.land::after { animation-delay: 100ms; border-color: var(--mint); }
+  @keyframes return-ring {
+    from { transform: scale(.7); opacity: 1; }
+    to { transform: scale(1.36); opacity: 0; }
+  }
+}
+
+#song-fit-wrap[hidden], #song-flight[hidden] { display: none; }
+#song-flight {
+  display: flex; align-items: center; justify-content: center; gap: 2%;
+  height: 56px; border-radius: 30px; background: var(--ink); overflow: hidden;
+  color: var(--paper); font: bold 26px var(--mono);
+}
+#song-flight i { width: 7%; height: 12px; background: var(--mint); border-radius: 12px; }
+#song-flight i:nth-child(even) { background: var(--gold); height: 24px; }
+#song-flight.arrival i { background: var(--coral); }
+@media (prefers-reduced-motion: no-preference) {
+  #song-flight.arrival i { animation: crest .55s ease-out both; }
+  #song-flight.arrival i:is(:nth-child(3),:nth-child(7)) { animation-delay: 55ms; }
+  #song-flight.arrival i:is(:nth-child(2),:nth-child(8)) { animation-delay: 110ms; }
+  #song-flight.arrival i:is(:first-child,:last-child) { animation-delay: 165ms; }
+  @keyframes crest {
+    0% { transform: translateY(-18px) scaleY(.4); }
+    40% { transform: translateY(5px) scaleY(1.85); }
+    100% { transform: none; }
+  }
+}
+/* Keep the comparison buttons in place while the countdown runs. */
+.song-feedback { display: grid; min-height: 56px; }
+.song-feedback > * { grid-area: 1 / 1; }
+#song-flight { z-index: 1; align-self: center; }
+.song-feedback:has(#song-flight:not([hidden])) #song-trace { opacity: 0; }

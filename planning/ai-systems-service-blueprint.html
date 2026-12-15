@@ -232,7 +232,7 @@ const windowSeat=[
  "m Compare lexical and hybrid retrieval after changing the phrase boundary, paraphrasing a request or withdrawing a source."
  ]},
  {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146,161],
- handoff:"For the HTML audition, answer.py accepts a source bar, gain and attack. The saved-session gateway accepts just the source bar. Python reads the approved rhythm in both cases. The original MCP experiment checks a read-only lookup. For Free Play, an external client can return four choices in a music link. For a saved pair, the editor can launch score.mcp with a fixed take name. The client chooses an approved source bar for that preview.",
+ handoff:"For the HTML audition, answer.py accepts a source bar, gain and attack. The saved-session gateway accepts just the source bar. Python reads the approved rhythm in both cases. The original MCP experiment checks a read-only lookup. For Free Play, compare_replies returns up to two different rhythms for the same backing. It skips duplicates and muted answers. The client can also propose four settings in a music link with try_arrangement. The musician opens a link to audition it. For a saved pair, the editor can launch score.mcp with a fixed take name. The client chooses an approved source bar for that preview.",
  check:"Give the receiver a valid bar outside the returned matches. It must reject the request before compiling any sound.",
  cells:[
  "o Soften the answer and leave the backing untouched.",
@@ -317,8 +317,8 @@ const freePlay=[
  "c Inspect the extra context next to the brief. Key, mode and playing hints enter the request when they fit.",
  "c Check the gesture definitions in score/gallery.py against the note offsets in freeplay.js."
  ]},
- {id:"rules",name:"Use rules",owner:"Free Play in the browser",issues:[146,153],
- handoff:"Type “space” and choose Use rules. A keyword selects Undertow, Half-time and Space. The last open eighth carries the reply. The same controls work in the offline copy.",
+ {id:"rules",name:"Quick mix",owner:"Free Play in the browser",issues:[146,153],
+ handoff:"Type “space” and choose Quick mix. A keyword selects Undertow, Half-time and Space. The last open eighth carries the reply. A separate bass rhythm stays in place when drums change. The same controls work in the offline copy.",
  check:"Change the brief to “bright rising”. The rule selects Sunrise, House, an upward figure and Ripple. Check the network panel for model requests. Expect zero.",
  cells:[
  "c Try a musical direction before sharing a brief.",
@@ -393,7 +393,7 @@ const freePlay=[
  cells:[
  "c Keep playing while a service limit is in effect.",
  "c The studio distinguishes a short pause from the daily limit.",
- "c The operator chooses the daily ceiling. A musician can continue with Use rules.",
+ "c The operator chooses the daily ceiling. A musician can continue with Quick mix.",
  "c The Worker checks the request before it reserves calls. A failed reply after reservation still counts.",
  "c The counter stores the UTC day and count. The signed route also records a nonce and expiry to reject a replay.",
  "c One Durable Object uses a SQLite transaction for the reservation and receipt.",

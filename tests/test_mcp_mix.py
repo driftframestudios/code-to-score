@@ -43,6 +43,13 @@ class MixServer(unittest.IsolatedAsyncioTestCase):
         async with Client(mcp_mix.mix_server(source)) as client:
             current = (await client.call_tool("read_mix")).structured_content
             self.assertEqual(current["answer_slots"], [1, 5, 7])
+            trial = await client.call_tool("compare_replies")
+            choices = trial.structured_content["alternatives"]
+            self.assertEqual([c["answer_slots"] for c in choices], [[7], [1, 2, 4, 5, 7]])
+            for choice in choices:
+                self.assertEqual(choice["mix"] | {"reply": "Offbeats"}, current["mix"])
+            muted = mcp_mix.describe(mcp_mix.parse_mix("call=036&mute=00001"))
+            self.assertEqual(mcp_mix.reply_options(muted), [])
             plan = {key: current["mix"][key] for key in current["choices"]}
             for bad in (plan, {**plan, "call": "2"}, {"reply": "Space"}):
                 result = await client.call_tool("try_arrangement", bad)

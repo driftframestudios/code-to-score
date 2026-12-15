@@ -372,6 +372,7 @@
         );
     }
     if (detail?.kind === "studio-audio") pauseBoth();
+    if (detail?.kind === "studio-tone" && Number.isInteger(detail.tone)) recordTone(detail.tone);
     if (detail?.kind === "studio-mix" && typeof detail.query === "string" && detail.query.length < 380) {
       setup = studioLink.music(new URLSearchParams(detail.query));
       roomLinks();
@@ -426,8 +427,23 @@
       "modulation",
     ],
   };
+  /** @param {HTMLElement} art */
+  function drawRoom(art) {
+    const room = art.dataset.roomArt || "";
+    if (Object.hasOwn(camera, room))
+      art.innerHTML = roomArt(room, groups.All.indexOf(room)).svg;
+  }
+  const pictures = typeof IntersectionObserver === "function" ? new IntersectionObserver((items, observer) => {
+    for (const {target, isIntersecting} of items) {
+      if (isIntersecting && target instanceof HTMLElement && target.isConnected) {
+        drawRoom(target);
+        observer.unobserve(target);
+      }
+    }
+  }, { rootMargin: "240px" }) : null;
   /** @param {string[]} paths @param {string} [label] */
   function showRooms(paths, label = "All") {
+    pictures?.disconnect();
     group = label;
     share();
     get("players").replaceChildren();
@@ -439,6 +455,12 @@
       a.href = path === "freeplay" ? /** @type {HTMLAnchorElement} */ (get("full-play")).href : studioPage(path + ".html");
       a.textContent = name + " →";
       p.textContent = detail;
+      const art = document.createElement("span");
+      art.dataset.roomArt = path;
+      art.setAttribute("aria-hidden", "true");
+      a.prepend(art);
+      if (pictures) pictures.observe(art);
+      else drawRoom(art);
       a.append(p);
       get("players").append(a);
     }

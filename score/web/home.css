@@ -527,3 +527,9 @@ header .bar {gap: clamp(12px, 1.5vw, 22px); padding-block: 8px}
 }
 /* Only offer interactive controls once their handlers are connected. */
 main:has(#preparing) :is(.bench,#filters,#players,#full-play) {visibility:hidden}
+[data-room-art] { display:block; width:100%; aspect-ratio:16/9; background:var(--ink); border-radius:10px; overflow:hidden; margin-bottom:14px; }
+[data-room-art] svg { display:block; width:100%; height:100%; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-room-art] svg { transition: transform .2s ease-out; }
+  #players a:is(:focus-visible,:active) svg { transform:scale(1.04); }
+}

@@ -3,37 +3,6 @@ const { readFileSync, mkdirSync } = require("node:fs");
 const { chromium } = require("../rehearsals/node_modules/playwright");
 const { resolve } = require("node:path");
 
-const camera = {
-  freeplay: "duet",
-  listening: "takes",
-  phase: "drift",
-  voicing: "chords",
-  interlock: "ties",
-  stream: "verses",
-  arpeggio: "arpeggio",
-  modulation: "chorus",
-  relay: "beat",
-  atlas: "circles",
-  windows: "ending",
-  tapes: "revisions",
-  families: "harmony",
-  routing: "hits",
-  patchbay: "order",
-  afterglow: "breakbeat",
-  duet: "pairing",
-  decisions: "answers",
-  patterns: "loops",
-  soundscapes: "changes",
-  sketch: "lesson",
-  "window-seat": "echo",
-  selector: "beat",
-  rack: "delays",
-  seven: "arpeggio",
-  "one-space-left": "space",
-  "one-note-early": "lesson",
-  tour: "drift",
-};
-
 const frame = `<!doctype html><meta charset="utf-8"><style>
 * {box-sizing:border-box}
 body {margin:0; color:#fff5da; padding:62px; font:800 35px/1 "Avenir Next",system-ui;
@@ -69,12 +38,13 @@ async function render() {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
     await page.setContent(frame);
     await page.addScriptTag({ path: "score/web/pilot-art.js" });
+    await page.addScriptTag({ path: "score/web/room-art.js" });
     const folder = resolve("score/web/identity/cards");
     mkdirSync(folder, { recursive: true });
     for (const [i, [slug, [title]]] of Object.entries(rooms).entries()) {
-      if (!Object.hasOwn(camera, slug)) throw Error("Choose a camera for " + slug);
+      if (!(await page.evaluate(name => Object.hasOwn(camera, name), slug))) throw Error("Choose a camera for " + slug);
       await page.evaluate(
-        ({ title, i, view, slug }) => {
+        ({ title, i, slug }) => {
           const q = (s) => document.querySelector(s);
           const color = ["#57e3c8", "#ffca48", "#b59aff", "#ff714b"][i % 4];
           document.body.style.setProperty("--accent", color);
@@ -85,21 +55,15 @@ async function render() {
             if (heading.scrollHeight <= 344 && heading.scrollWidth <= 446) break;
           }
           if (heading.scrollHeight > 344 || heading.scrollWidth > 446) throw Error("Check title " + title);
-          const scale = [66, 70, 73, 77, 75, 68, 70, 73];
-          const phrase =
-            slug === "seven" ? [0, 3, 5] : ["window-seat", "freeplay"].includes(slug) ? [0, 3, 6] : null;
-          const notes = scale.map((_, k) => {
-            const play = phrase ? phrase.includes(k) : (k + i) % 3 !== 1;
-            return play ? scale[(k + i) % 8] : null;
-          });
-          q("section").innerHTML = pilotArt(view, notes, notes.findLastIndex(Boolean), true, i);
+          const { notes, svg } = roomArt(slug, i);
+          q("section").innerHTML = svg;
           q("footer span").textContent = "hits = " + notes.filter(Boolean).length;
           q("footer b").innerHTML = notes
             .slice(0, slug === "seven" ? 7 : 8)
             .map((n) => (n ? '<i class="hit"></i>' : "<i></i>"))
             .join("");
         },
-        { title, i, view: camera[slug], slug },
+        { title, i, slug },
       );
       await page.screenshot({ path: resolve(folder, slug + ".png") });
     }

@@ -23,7 +23,7 @@ code,pre{overflow-wrap:anywhere;font-size:.94em}footer{padding:2rem 0}.beat{disp
 <a href="index.html">← Code to Score</a>
 <h1>Developer docs</h1>
 <p>Follow one note from a Python tuple to the speakers. See how the studio checks an AI suggestion before you hear it.</p>
-<nav aria-label="Developer topics"><a href="#start">Get started</a><a href="#song-files">Song files</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#local-ai">Local AI</a><a href="#ai">AI engineering</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#tests">Tests</a><a href="#share">Share</a></nav>
+<nav aria-label="Developer topics"><a href="#start">Get started</a><a href="#song-files">Song files</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#words">Music words</a><a href="#local-ai">Local AI</a><a href="#ai">AI engineering</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#tests">Tests</a><a href="#share">Share</a></nav>
 </header>
 <main>
 <section id="start"><h2>Open the studio</h2>
@@ -47,6 +47,9 @@ uv run --locked python -m score window-seat</pre>
 <p>The <a href="planning/song.schema.json">JSON Schema</a> lists the fields, types and allowed values. Start with a saved song. Keep the version, use whole numbers and save as UTF-8 JSON up to 256 KiB.</p>
 <p>Open song reads the file on your device. The player checks the clip references and the settings for each loop before changing the music. If a check fails, your current song stays open. After a successful import, Undo brings it back.</p></article>
 </div></section>
+<section id="discover"><h2>Take a rhythm with you</h2>
+<p>The floating record opens tools for the music in front of you. In an instrument, bring the original part into Free Play or take its rhythm to the loop mixer. In Free Play, jump straight to the bass and drums, compare replies or try a transition.</p>
+<p><strong>Sound badges</strong> collect small discoveries in this tab. Tap one to play its tune. You can turn on automatic sounds in the shelf. Saving the song keeps the music you wrote and leaves the badge sounds on the shelf.</p></section>
 <section id="note"><h2>Count from zero</h2>
 <p>In <a href="window-seat.html">Window Seat</a>, one bar at 120 beats a minute lasts two seconds. Eight slots divide it into quarter seconds. The tuple <code>(1, 4, 7)</code> places the plucks at 250, 1,000 and 1,750 milliseconds.</p>
 <ol class="beat" start="0" aria-label="Plucks on the highlighted steps 1, 4 and 7"><li>0</li><li><strong>1</strong></li><li>2</li><li>3</li><li><strong>4</strong></li><li>5</li><li>6</li><li><strong>7</strong></li></ol>
@@ -62,12 +65,23 @@ print([step * 250 for step in plucks])</pre>
 <article><h3>Schedule the edit</h3>
 <p>The player uses the Web Audio clock to schedule each bar. If you edit a note after the next bar is queued, you hear the change one bar later. Pause and resume pick up where you left off.</p>
 <a href="docs/transport.md.html">Follow the playback lifecycle</a></article></div></section>
+<section id="words"><h2>Describe the music</h2>
+<p>Give the band a feel and the answer a direction. “Soft jazz rising” leaves room for one reply. “Driving house down” fills the gaps with a descending line.</p>
+<div class="columns"><article><h3>Quick mix</h3>
+<p>Your browser matches words in the description. It keeps the loop tempo steady.</p>
+<ul><li><strong>Space, sparse, slow, soft, ambient, quiet</strong> give you a half-time beat and one answer in the last gap.</li>
+<li><strong>Drive, driving, house, dance, bright, fast</strong> give you a house beat and an answer in every gap. The quieter words take priority.</li>
+<li><strong>Jazz</strong> picks the Turnaround chords. Otherwise <strong>minor</strong> or a quiet word picks Undertow. Sunrise is the default.</li>
+<li><strong>Rise, rising, up</strong> climb. <strong>Fall, falling, down</strong> descend and take priority. Otherwise the melody moves both ways.</li></ul>
+<p>With neither beat cue, you get Two-step and offbeats. Tap five or more pads and the reply fills every gap.</p></article>
+<article><h3>Ask AI</h3><p>Describe what to leave open and how the reply should move. Try “Leave space after my first note, then climb over a dance beat.” The connected model chooses chords, direction, drums and reply rhythm from the same menus. You choose the sound and key.</p>
+<h3>Write a longer part</h3><p>Pick a bass rhythm to keep it steady as you switch drums. Choose Follow drums to pair them again. In Arrangement, Lead sounds repeats a backing band at 140 BPM. Choose Drums under Change to compare beats, or Band + reply to preview a drop. Choose Reply and Match edited band to follow a backing harmony you added. Explore lets a different chord color come through. Keep change adds the take you like.</p></article></div></section>
 <section id="local-ai"><h2>Ask a local model to write an answer</h2>
 <p>Run the studio from your checkout. It builds the players and starts the web server. If the browser stays closed, open the address in the terminal. The studio can start Ollama if it’s installed. Start other model servers yourself. Choose <strong>Local AI studio</strong> in Free Play.</p>
 <pre>uv run --locked --extra local python -m score.live</pre>
 <p>Choose <strong>Find models</strong> and <strong>Test and use</strong>. The test sends a short example. Press <strong>Play test bar</strong> to hear it. <strong>Ask local AI</strong> sends your brief, rhythm, palette and available gaps to your chosen runner. Test two models to compare replies or assign parts.</p>
 <a href="docs/local-models.md.html">Choose a runner and check memory</a>
-<p><strong>Use rules</strong> reads a few keywords in your browser. The portable and standard Node releases offer rules and recorded demonstrations. The local studio talks to your runner. An AI-enabled Node deployment sends requests to <code>/api/</code> on its own domain.</p>
+<p><strong>Quick mix</strong> reads a few keywords in your browser. The portable and standard Node releases offer rules and recorded demonstrations. The local studio talks to your runner. An AI-enabled Node deployment sends requests to <code>/api/</code> on its own domain.</p>
 <a href="score/diagnostics.md.html">Check a failed request</a> · <a href="score/freeplay.md.html">Free Play and Evals Lab</a> · <a href="score/second_wind.md.html">Second Wind songs</a> · <a href="score/listening.md.html">Compare two arrangers</a> · <a href="score/gateway.md.html">Check the model</a></section>
 <section id="ai"><h2>Trace a proposed arrangement</h2>
 <p>The portable studio plays rules and recorded examples. A checkout adds Python commands, local session storage and optional live inference. The linked notes show the source paths and commands for each experiment.</p>

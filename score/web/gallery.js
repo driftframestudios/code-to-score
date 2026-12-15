@@ -7,7 +7,7 @@
  *   callFx:string, answerFx:string, callLead:string, answerLead:string, tonic:string, mode:string} & LoopPlan} LoopSettings
  * @typedef {{gallery:Record<string,string[]>, gestures:Record<string,[string,...[number,number,number,string][]]>,
  *   modes:Record<string,Record<string,{root:number,notes:number[],quality:string}>>,
- *   tonics:string[], rooms:Record<string,string>, families:Record<string,string>,
+ *   tonics:string[], spelling:Record<string,string[][]>, rooms:Record<string,string>, families:Record<string,string>,
  *   palettes:string[], local:boolean, replies:Record<string,number[][]>,
  *   choices:Record<keyof LoopChoices,string[]>,synthesize?:(key:string)=>Float32Array} & Score} GalleryScore
  * @typedef {{read:()=>LoopSettings & {parts:LoopPart[],author:string,brief:string},

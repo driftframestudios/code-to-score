@@ -187,7 +187,13 @@ def build(*, local=False, hosted=False):
             publish(player, desks[room](local=live))
         else:
             subprocess.run([sys.executable, "-B", "-m", *command], check=True)
-        publish(player, link_home(player.read_bytes(), local=local, hosted=hosted))
+        title, purpose = ROOMS.get(room, ("Studio tour", "Follow the rhythm from a tap to a full arrangement."))
+        summary = (
+            f"<h2>{title}</h2><p>{purpose}</p>"
+            '<p>Enable JavaScript to play and edit. <a href="developer.html">Read the studio guide</a>.</p>'
+        )
+        content = player.read_bytes().replace(b"Enable JavaScript to play this score.", summary.encode(), 1)
+        publish(player, link_home(content, local=local, hosted=hosted))
     data = comparisons(write_to=path.parent)
     intro = introduction(local=local, hosted=hosted)
     home = page("home", data).replace(b"<!-- agency -->", intro.encode(), 1)

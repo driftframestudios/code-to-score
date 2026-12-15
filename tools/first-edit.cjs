@@ -104,6 +104,10 @@ async function rehearse(engine) {
       await arrived(room.locator("#arrangement"));
     }
     assert.equal(await room.locator("#brief").inputValue(), "quiet keys");
+    await room.locator("#brief").tap();
+    await room.locator("#ideas button").first().tap();
+    await room.locator("#rule").tap();
+    assert.equal(await room.locator("#direction").inputValue(), "up");
     await phone.close();
 
     for (const name of ["rack", "patterns"]) {

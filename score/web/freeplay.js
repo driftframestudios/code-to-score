@@ -47,8 +47,8 @@
     const airy = /\b(space|sparse|slow|soft|ambient|quiet)\b/i.test(text);
     const drive = /\b(drive|driving|house|dance|bright|fast)\b/i.test(text);
     return {
-      harmony: /jazz/i.test(text) ? "Turnaround" : airy || /minor/i.test(text) ? "Undertow" : "Sunrise",
-      direction: /fall|down/i.test(text) ? "down" : /up|ris/i.test(text) ? "up" : "bounce",
+      harmony: /\b(jazz|jazzy)\b/i.test(text) ? "Turnaround" : airy || /\bminor\b/i.test(text) ? "Undertow" : "Sunrise",
+      direction: /\b(fall|falling|down|downward)\b/i.test(text) ? "down" : /\b(up|upward|rise|rising)\b/i.test(text) ? "up" : "bounce",
       groove: airy ? "Half-time" : drive ? "House" : "Two-step",
       reply: airy ? "Space" : drive || call.length > 4 ? "Ripple" : "Offbeats",
     };
@@ -90,7 +90,7 @@
       const voicing = song.modes[mode][symbol];
       const root = voicing.root + shift;
       const tones = voicing.notes.map((n) => n + shift);
-      const chord = song.tonics[root % 12].replace("s", "♯") + voicing.quality;
+      const chord = song.spelling[mode][shift + 6][root % 12] + voicing.quality;
       /** @type {Hit[][]} */
       const stems = [[], [], [], [], []];
       if (mute[0] === "0") stems[0].push([0, "pad-" + (written ? symbol : tones.join("-")), 0.3, 0.34]);
@@ -203,6 +203,7 @@
     picker.value = role === "call" ? "duet" : "auto";
     picker.onchange = () => {
       const panel = role === "call" ? callPanel : answerPanel;
+      if (picker.value === "arpeggio") discoveries("stairs");
       panel.show(picker.value, song.gallery[picker.value]?.[2], panel.voice.value);
       reshape();
     };
@@ -255,6 +256,8 @@
     el(role + "-art").innerHTML = pilotArt(id, frame.notes, frame.slot, frame.playing, frame.bar);
   }
 
+  const discoveries = soundBadges(deck.audio);
+  let lastTone = 0;
   let previous = "";
   const titles = new Map([
     [proposals.provider, "AI answer"],
@@ -269,6 +272,12 @@
     const key = [position, slot, playing, active === mix].join("/");
     if (previous !== key) {
       previous = key;
+      const tone = playing ? song.palettes.indexOf(active.plan.palette) + 1 : 0;
+      if (tone !== lastTone) {
+        lastTone = tone;
+        if (embedded) parent.postMessage({ kind: "studio-tone", tone }, location.protocol === "file:" ? "*" : location.origin);
+        else recordTone(tone);
+      }
       const part = active.parts[bar];
       el("answer-title").textContent = active.author.startsWith("AI · ")
         ? "AI answer"
@@ -315,6 +324,12 @@
   /** @param {string} origin @param {string} message */
   function update(origin, message) {
     cancel();
+    const names = song.spelling[field("mode").value];
+    for (const option of field("tonic").options) {
+      const label = names[option.index][option.index];
+      if (option.text !== label) option.text = label;
+    }
+    field("bass-pattern").value = bassline;
     mix = arrange(origin);
     linkMix();
     explainRequest();
@@ -383,6 +398,7 @@
       return false;
     }
     call = [...taps].sort((a, b) => a - b);
+    if (taps.length === 7) discoveries("gap");
     manual();
     return true;
   }
@@ -401,7 +417,7 @@
     const text = brief.value.trim();
     const { tonic, mode, callFx, answerFx, callLead, answerLead } = settings();
     const hints = [
-      tonic !== "Fs" || mode !== "Original" ? tonic.replace("s", "♯") + " " + mode : "",
+      tonic !== "Fs" || mode !== "Original" ? field("tonic").selectedOptions[0].text + " " + mode : "",
       callFx || callLead
         ? "call " + [callLead || palette, song.gestures[callFx]?.[0]].filter(Boolean).join(" ")
         : "",
@@ -441,11 +457,11 @@
       if (pending !== token) return;
       if (token.signal.aborted || !valid(result)) throw Error();
       pending = undefined;
-      perform(result, proposals.hosted ? proposals.provider : "AI · " + proposals.provider);
+      perform(result, proposals.hosted ? proposals.provider : "AI · " + proposals.provider, bassline);
     } catch (error) {
       if (pending === token) {
         pending = undefined;
-        status(proposals.recovery(error) + " Try “Use rules” with the same description.");
+        status(proposals.recovery(error) + " Try “Quick mix” with the same description.");
       }
     } finally {
       clearTimeout(timeout);
@@ -533,8 +549,27 @@
   };
   el("request").onsubmit = (event) => {
     event.preventDefault();
-    perform(rules(brief.value), "Rules");
+    perform(rules(brief.value), "Rules", bassline);
   };
+  // WebKit can blur the input before delivering a click to a button.
+  const ideas = el("ideas");
+  brief.onfocus = brief.onclick = () => { ideas.hidden = false; };
+  document.addEventListener("pointerdown", (event) => {
+    if (event.target instanceof Node && !el("request").contains(event.target)) ideas.hidden = true;
+  });
+  el("request").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      brief.focus();
+      ideas.hidden = true;
+    }
+  });
+  for (const example of ideas.querySelectorAll("button")) {
+    example.onclick = () => {
+      brief.value = example.textContent || "";
+      brief.dispatchEvent(new Event("input"));
+      brief.focus();
+    };
+  }
   brief.oninput = () => {
     cancel();
     retireComparison();
@@ -553,12 +588,21 @@
   for (const key of fields) {
     for (const value of song.choices[key]) select(key).add(new Option(value, value));
     select(key).onchange = () => {
-      // Only a new groove reunites the bass and drums after a split assignment.
-      if (key === "groove") bassline = "";
       manual();
     };
   }
-  field("tonic").onchange = field("mode").onchange = reshape;
+  const rhythm = field("bass-pattern");
+  for (const groove of song.choices.groove) rhythm.add(new Option(groove, groove));
+  rhythm.onchange = () => {
+    bassline = rhythm.value;
+    if (bassline && bassline !== select("groove").value) discoveries("cross");
+    manual();
+  };
+  field("tonic").onchange = reshape;
+  field("mode").onchange = () => {
+    reshape();
+    if (field("mode").value !== "Original") discoveries("mode");
+  };
   // Monitoring and timbre changes keep the source of the four musical decisions.
   function remix() {
     update(mix.author, "The rhythm and arrangement stay the same.");
@@ -851,7 +895,7 @@
     selected ? "Linked mix" : "Rules",
     selected
       ? "Reopened the musical settings. Press Play to hear them."
-      : "Choose “Use rules” for an instant reply. Try “space” for fewer notes or “drive” for a busier beat.",
+      : "Choose “Quick mix” for an instant reply. Try “space” for fewer notes or “drive” for a busier beat.",
   );
   mountSong(freePlaySource());
   mountEvals(freePlaySource());
