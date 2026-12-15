@@ -1,6 +1,6 @@
 // Each style has a pocket of its own. Onsets are sixteenths, measured from the bar line.
 /** @typedef {{bars:number,bar:number,chords:{root:number,notes:number[]}[],call:number[]}} ColorShape */
-/** @typedef {{groove:string,lead:string,contour:string,transition:string,accent:string,color:string,seed:number,echo:number,scope:string}} ColorPlan */
+/** @typedef {{groove:string,lead:string,contour:string,transition:string,accent:string,color:string,seed:number,echo:number,scope:string,fit?:SongFit}} ColorPlan */
 /** @typedef {(key:string)=>Float32Array} ColorSample */
 /** @typedef {(AudioBuffer|null)[]} ColorParts */
 
@@ -57,10 +57,7 @@ const { songColors, songExit } = (() => {
     return output;
   }
 
-  /** @param {number} note @param {number} low */
-  function octave(note, low) {
-    return note + 12 * Math.floor((low + 11 - note) / 12);
-  }
+  const { octave } = songHarmony;
 
   /** @param {AudioBuffer} out @param {ColorSample} sample */
   function player(out, sample) {
@@ -121,8 +118,6 @@ const { songColors, songExit } = (() => {
     const reply = answer && lead !== "Original" ? replace(4) : null;
     const [kick, snare, hats, bass, chops, swing, voice, density] = styles[groove] ?? styles.Original;
     const step = (shape.bar * rate) / 16;
-    /** @type {Record<string,number[]>} */
-    const colors = { minor: [0, 3, 7, 10], major: [0, 4, 7, 11], suspended: [0, 5, 7, 12] };
     const mask = shape.call.reduce((bits, n) => bits | (1 << n), 0);
     const gaps = Array.from({ length: 8 }, (_, i) => i).filter((i) => !(mask & (1 << i)));
     // Keep replies in the gaps. The style and the same seed reproduce the same phrase.
@@ -151,12 +146,15 @@ const { songColors, songExit } = (() => {
             for (let j = 0; j < 3; j++) kit(at(14.5 + j * 0.5), "snare", 0.065 + 0.046 * j, 0.25 - j * 0.23);
         }
       }
-      const { root, notes } = shape.chords[bar];
-      const intervals = colors[color];
-      const chord = intervals ? intervals.map((x) => octave(root, 54) + x) : notes;
-      if (low)
+      const harmony = shape.chords[bar];
+      const chord = songHarmony.tones(harmony, color);
+      const fit = params.fit;
+      const anchors = fit ? songHarmony.anchors(harmony, fit) : chord;
+      if (low) {
+        const root = octave(harmony.root, 32);
+        const fifth = fit ? songHarmony.nearest(root + 7, anchors) : root + 7;
         bass.forEach((s, j) => {
-          const pitch = octave(root, 32) + (j % 2 ? ((turn + j) % 3 === 0 ? 12 : 7) : 0);
+          const pitch = j % 2 ? ((turn + j) % 3 === 0 ? root + 12 : fifth) : root;
           const next = bass[j + 1] ?? 16;
           const upper = pitch + 24;
           // Read a pitched note two octaves lower, keeping the original attack grid.
@@ -169,11 +167,13 @@ const { songColors, songExit } = (() => {
             0.25,
           );
         });
+      }
       if (keys)
         chops.forEach((s, j) => {
           const spread = wide ? 1700 : soft ? 450 : 200;
           for (let k = 0; k < 3; k++) {
-            const note = octave(chord[(k + j + phase) % chord.length], 54 + k * 3);
+            const proposed = chord[(k + j + phase) % chord.length];
+            const note = octave(fit ? songHarmony.nearest(proposed, anchors) : proposed, 54 + k * 3);
             keys(
               at(s) + k * spread,
               voice + "-" + note,
@@ -196,13 +196,17 @@ const { songColors, songExit } = (() => {
         const span = count === 1 ? 4 : count;
         const take = Math.min(span, line.length);
         const pivot = (signature + (count === 1 ? Math.floor(bar / 4) : bar)) % (line.length - take + 1);
-        picks.forEach((s, j) => {
+        const phrase = picks.map((_, j) => {
           const pos = count === 1 ? phase : j;
           let i = Math.round(((take - 1) * pos) / (span - 1));
           if (contour === "fall") i = take - 1 - i;
           if (contour === "bounce")
             i = span === 2 ? (pos + phase) % 2 : Math.round((take - 1) * Math.sin((Math.PI * pos) / (span - 1)));
-          const note = line[pivot + i];
+          return line[pivot + i];
+        });
+        const notes = fit ? songHarmony.line(phrase, picks, anchors, fit.style) : phrase;
+        picks.forEach((s, j) => {
+          const note = notes[j];
           const attack = j === 0 ? 0.3 : 0.245;
           reply(at(2 * s), lead + "-" + note, attack, j % 2 ? -0.17 : 0.32, (soft ? 4.5 : 3.5) * step);
         });

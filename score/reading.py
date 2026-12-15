@@ -43,6 +43,7 @@ READINGS = {
     "planning": [
         "agent",
         "engineering-evidence",
+        "fitting-a-reply",
         "inference-and-music",
         "learning",
         "listen-before-routing",

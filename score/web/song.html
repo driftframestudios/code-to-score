@@ -77,14 +77,16 @@
     <div class="song-row">
       <label>Change <select id="song-scope"><option value="All">Band + reply</option><option>Backing</option><option>Drums</option><option>Reply</option></select></label>
       <label>Apply to <select id="song-span"><option>Selected section</option><option>Whole song</option></select></label>
-      <label id="song-fit-wrap">Reply harmony<select id="song-fit"><option value="free">Explore</option><option value="band">Match edited band</option></select></label>
+      <div id="song-fit-wrap">
+        <label>Reply notes <select id="song-fit"><option value="passing">Resolve by step</option><option value="close">Stay close</option><option value="free">Explore</option></select></label>
+      </div>
     </div>
+    <p id="song-fit-note"></p>
     <div class="song-row">
       <button id="song-vary">Shuffle parts</button>
       <button id="song-ask">Ask AI for directions</button><button id="song-drop">Ask AI for a drop</button>
       <button id="song-cancel" hidden>Cancel request</button>
     </div>
-    <p id="song-fit-note" hidden>Match edited band uses the last backing harmony in each section. Sections with the original backing keep the proposed harmony.</p>
     <p id="song-info"></p>
     <div class="song-feedback">
       <p id="song-trace" role="status"></p>

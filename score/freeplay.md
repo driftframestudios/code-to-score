@@ -69,7 +69,9 @@ Choose **Build a beat from this rhythm** on the floating record to open the mixe
 
 ## Arrangement
 
-**Backing bands** takes you to five tapes. **Lead sounds** puts four leads over the same 140 BPM band. Choose **Reply** under **Change**, then **Match edited band** to use the chord color of the most recent backing edit in each section. **Explore** leaves room for a contrasting harmony.
+**Backing bands** takes you to five tapes. **Lead sounds** puts four leads over the same 140 BPM band. Choose **Reply** under **Change** to keep the band. Choose **Band + reply** to fit both parts around your hook.
+
+Under **Reply notes**, **Resolve by step** can keep one offbeat note per bar that steps back into the chord. **Stay close** uses only chord tones. **Explore** plays the suggestion as proposed. Switch while previewing to hear the same rhythm and voice with different pitches. The browser handles each comparison locally. **Keep change** saves the choice. **Undo** restores the previous take. Open fitted songs in a player with Reply notes. [See how the notes are chosen](../planning/fitting-a-reply.md).
 
 Choose **Add current loop** to turn the eight bars into a section. Name it, repeat it and listen to the join. Each saved loop keeps its own call. When you edit a written tape, the pads above guide a new reply. A linked repeat shares edits with its source. Detach the repeat before changing just the return. Try bringing the drums back with the answer on that last section.
 

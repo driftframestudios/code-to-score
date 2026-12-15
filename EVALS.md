@@ -34,7 +34,7 @@ Of 254 playable calls, 209 yield three rhythms, 37 yield two and eight yield one
 | Question | Hold steady | Record |
 | --- | --- | --- |
 | Does the bass stay put? | Pick a bass rhythm, then vary drums | Bass attack slots, new kick and first change |
-| Does a reply fit? | Keep the edited band and phrase | Compare Explore and Match edited band. Mark where a tense note lands and where it resolves. |
+| Does a reply fit? | Keep the edited band and phrase | Compare Explore, Stay close and Resolve by step. Mark the tension and its resolution. [Repeat the pitch study](planning/fitting-a-reply.md). |
 | Is a proposal worth another request? | Use the same synthetic brief and call | Provider, requests, distinct settings, distinct onsets, first audible change and preference |
 | Can the player recover? | Start the original loop | Cancel a request or edit the call. Check that a late answer leaves the new take intact. |
 

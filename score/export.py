@@ -128,6 +128,7 @@ def page(name, data):
             "music-controls",
             "tapes-bank",
             "song-score",
+            "song-harmony",
             "song-colors",
             "performance",
             "song-audio",
