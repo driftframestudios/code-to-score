@@ -6,6 +6,7 @@ from . import freeplay
 from .compose import distinct
 from .drop_context import SHAPES, bars
 from .inference.replies import choice_schema, read_choices
+from .second_wind_score import SCORES, SONGS
 
 # These effects add hits to the drum stem. Manual pads can still shape other
 # stems with drums off, but a generated snare roll should include the snare.
@@ -31,7 +32,7 @@ TURN_TRIALS = (
     },
 )
 
-CHOICES = {
+CLASSIC = {
     "groove": (
         "Bossa",
         "Trap",
@@ -51,14 +52,52 @@ CHOICES = {
     "accent": ("harbor", "wood", "glass", "none"),
     "color": ("major", "minor", "suspended"),
 }
+# The tape ID selects the expanded catalog. A cached player still receives
+# only choices it can play. Never infer capabilities from a musician's text.
+PROFILES = {
+    "Velvet trails": "long plucked echoes",
+    "Double tide": "two waves of rolling hats",
+    "Undertow": "low slides with the drums falling away",
+    "Glass cascade": "cascading triplets",
+    "Pressure wave": "staccato notes and a rising snare roll",
+    "Afterimage": "a reverse chord swell",
+}
+TAPE_STYLES = {key: tape.style for key, tape in {**SONGS, **SCORES}.items()} | {
+    "loop": "Free Play"
+}
+GROOVES = (
+    "Ambient trap",
+    "Witch house",
+    "Drag",
+    "Cloud rap",
+    "Phonk",
+    "Drift phonk",
+    "Chill phonk",
+    "Dark R&B",
+    "Alt-R&B",
+    "Trap soul",
+)
+FILM_LEADS = ("Chime", "Electric", "Finger", "Bell", "Pluck", "Gaze")
+CHOICES = {
+    **CLASSIC,
+    "groove": (*CLASSIC["groove"], *GROOVES),
+    "lead": tuple(dict.fromkeys((*CLASSIC["lead"], *freeplay.LEADS, *FILM_LEADS))),
+    "transition": (*CLASSIC["transition"], *PROFILES),
+}
+
 TASKS = {
     "directions": "Pick a new direction for this section, including the way into it.",
     "transition": "Design the change into the next groove. Pick a transition and accent that set it up.",
 }
-ALLOWED = {
+CLASSIC_ALLOWED = {
     "intent": tuple(TASKS),
-    "style": ("Original", *CHOICES["groove"]),
+    "style": ("Original", *CLASSIC["groove"]),
     "meter": ("4/4", "6/8"),
+}
+ALLOWED = {
+    **CLASSIC_ALLOWED,
+    "tape": tuple(TAPE_STYLES),
+    "style": ("Original", *CHOICES["groove"]),
 }
 BOUNDS = {"bars": (1, 16), "bpm": (50, 200), "seed": (0, 65535)}
 INSTRUCTION = (
@@ -68,12 +107,48 @@ INSTRUCTION = (
 )
 
 
-# Only Free Play asks for notes. A saved Arrangement still uses the original
-# six fields. Sample a fresh figure within the same one-call, 96-token budget.
+STUDIO_INSTRUCTION = (
+    "Follow the brief first. The tape style describes the original band. "
+    "For deep ambient trap use Ambient trap, for PBR&B use Alt-R&B. "
+    "For a drop favor a named figure unless a simpler effect was requested. "
+    + ". ".join(f"{name} gives {sound}" for name, sound in PROFILES.items())
+    + ". Try Chime for glass, Bell for phonk, Finger for guitar, Gaze for a wash, "
+    "Electric for keys and Pluck for a short attack."
+)
+
+
+FIGURE = {
+    **CHOICES,
+    "transition": tuple(PROFILES),
+    "length": (1, 2, 4),
+    **dict.fromkeys("abcd", tuple("12345678")),
+}
+FIGURE_INSTRUCTION = (
+    "Compose a drop into the section. Choose a transition, length in bars and "
+    "four degrees a,b,c,d from 1 (low) to 8 (octave). Vary them with the call. "
+    "The lead plays the figure and answers the hook in the new groove. "
+    "Return only JSON. "
+)
+
+
+def arrangement_choices(song: dict) -> dict:
+    """Offer the wider palette to a player that identifies its tape.
+
+    >>> "Drift phonk" in arrangement_choices({"tape": "slipstream"})["groove"]
+    True
+    >>> "Drift phonk" in arrangement_choices({})["groove"]
+    False
+    """
+    if "tape" not in song:
+        return CLASSIC
+    return FIGURE if song.get("intent") == "transition" else CHOICES
+
+
+# Free Play keeps its own nine-field phrase and one-call, 96-token budget.
 DROP_TEMPERATURE = 0.75
 DROP_CHOICES = {
-    "transition": CHOICES["transition"],
-    "lead": CHOICES["lead"],
+    "transition": CLASSIC["transition"],
+    "lead": CLASSIC["lead"],
     "articulation": ("Slide", "Staccato", "Arpeggio"),
     "rhythm": ("Syncopated", "Rush", "Space", "Triplet"),
     **dict.fromkeys("abcd", tuple("12345678")),
@@ -92,7 +167,7 @@ DROP_ALLOWED = {
 }
 DROP_BOUNDS = {"bars": (8, 8), "bpm": (120, 120), "seed": BOUNDS["seed"]}
 DROP_INSTRUCTION = (
-    "Compose a one-bar drop over the loop. Use the brief as music, seed for variety. "
+    "Write a four-note motif for a drop over the loop. Use the brief as music, seed for variety. "
     "Call and replySteps are eighths from 0. Each bar lists bass then four MIDI notes. "
     "Write a,b,c,d in order, 1 low to 8 high. Vary intervals around the call. "
     "Choose rhythm, articulation, lead, transition and arrival accent. Return only JSON."
@@ -109,7 +184,7 @@ def drop_choices(drums: bool) -> dict:
     """
     if drums:
         return DROP_CHOICES
-    active = tuple(t for t in CHOICES["transition"] if t not in DRUM_TURNS)
+    active = tuple(t for t in DROP_CHOICES["transition"] if t not in DRUM_TURNS)
     return {**DROP_CHOICES, "transition": active}
 
 
@@ -127,7 +202,8 @@ def instruction(song: dict) -> str:
     if type(song) is not dict:
         raise ValueError("Send a song section.")
     drop = song.get("intent") == "drop"
-    allowed, bounds = (DROP_ALLOWED, DROP_BOUNDS) if drop else (ALLOWED, BOUNDS)
+    allowed = DROP_ALLOWED if drop else ALLOWED if "tape" in song else CLASSIC_ALLOWED
+    bounds = DROP_BOUNDS if drop else BOUNDS
     if song.keys() != allowed.keys() | bounds.keys():
         raise ValueError("Send the complete settings for this request.")
     for field, offered in allowed.items():
@@ -139,7 +215,12 @@ def instruction(song: dict) -> str:
             raise ValueError(f"Choose {field} from {low} to {high}.")
     if drop:
         return DROP_INSTRUCTION
-    return TASKS[song["intent"]] + " " + INSTRUCTION
+    prompt = TASKS[song["intent"]] + " " + INSTRUCTION
+    if "tape" in song:
+        if song["intent"] == "transition":
+            prompt = FIGURE_INSTRUCTION
+        prompt += " " + STUDIO_INSTRUCTION + " Tape style: " + TAPE_STYLES[song["tape"]]
+    return prompt
 
 
 def composer(ordinary):
@@ -154,7 +235,8 @@ def composer(ordinary):
         song = data.pop("song")
         request = freeplay.read_request(json.dumps(data))
         system = instruction(song)
-        choices, temperature = CHOICES, 0
+        choices = arrangement_choices(song)
+        temperature = DROP_TEMPERATURE if choices is FIGURE else 0
         if song["intent"] == "drop":
             choices, temperature = drop_choices(song["drums"]), DROP_TEMPERATURE
             request["replySteps"] = freeplay.answer(tuple(request["call"]), song["reply"])

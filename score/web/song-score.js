@@ -1,12 +1,15 @@
 // A song is an ordered list of references. A clip contains musical values only.
 // Keep selections, request tokens, private briefs and decoded audio outside snapshots.
 /**
- * @typedef {{key:string,title:string,style:string,accent:string,bpm:number,meter:string,bar:number,bars:number,
+ * @typedef {{key:string,title:string,style:string,accent:string,bpm:number,meter:string,bar:number,bars:number,focus?:number,
  *   sections:{name:string,bar:number,n:number,tip:string}[],chords:ColorShape["chords"],instruments:string[],waveform?:number[][]}} SongTape
  * @typedef {Pick<ColorPlan,"groove"|"lead"|"contour"|"transition"|"accent"|"color">} SongDecision
  * @typedef {{[k in keyof SongDecision]:string[]}} SongOptions
+ * @typedef {{degrees:string,bars:number,lead:string}} SongFigure
+ * @typedef {SongDecision & {a:string,b:string,c:string,d:string,length:number}} FigureDecision
+ * @typedef {SongOptions & {a:string[],b:string[],c:string[],d:string[],length:number[]}} FigureOptions
  * @typedef {{name:string,section:number,bars:number,loop:string,call:number[],muted:string,voice:string,
- *   changes:ColorPlan[],pickupSeed:number,transition:string,accent:string}} SongClip
+ *   changes:ColorPlan[],figure?:SongFigure,pickupSeed:number,transition:string,accent:string}} SongClip
  * @typedef {{gain:number,pan:number,mute:boolean}} SongLevel
  * @typedef {{version:1,tape:string,bpm:number,order:number[],clips:Record<number,SongClip>,levels:SongLevel[]}} SongProject
  */
@@ -29,6 +32,13 @@ const songBook = (() => {
   function validDecision(value, choices) {
     const keys = /** @type {K[]} */ (Object.keys(choices));
     return exact(value, keys) && keys.every((k) => choices[k].includes(/** @type {Record<K,string>} */ (value)[k]));
+  }
+  /** @param {unknown} value @param {FigureOptions} choices @returns {value is FigureDecision} */
+  function validFigure(value, choices) {
+    if (!exact(value, Object.keys(choices))) return false;
+    const { length, ...rest } = /** @type {FigureDecision} */ (value);
+    const { length: spans, ...options } = choices;
+    return spans.includes(length) && validDecision(rest, options);
   }
   /** @param {string} name @param {number} section @param {number} bars @param {number[]} call @param {string} [loop] @returns {SongClip} */
   function clip(name, section, bars, call, loop = "") {
@@ -172,9 +182,17 @@ const songBook = (() => {
       throw invalid();
     const fields = [...Object.keys(choices), "scope", "seed", "echo"];
     const fitted = [...fields, "fit"];
+    const base = Object.keys(clip("", 0, 0, []));
     for (const part of Object.values(song.clips)) {
+      if (!exact(part, base)) {
+        if (!exact(part, [...base, "figure"])) throw invalid();
+        const line = part.figure;
+        if (!line || !exact(line, ["degrees", "bars", "lead"]) ||
+            typeof line.degrees !== "string" || !/^[1-8]{4}$/.test(line.degrees) ||
+            ![1, 2, 4].includes(line.bars) || !choices.lead.includes(line.lead) ||
+            !songDrop.styles.includes(part.transition)) throw invalid();
+      }
       if (
-        !exact(part, Object.keys(clip("", 0, 0, []))) ||
         typeof part.name !== "string" ||
         !part.name.trim() ||
         part.name.length > 36 ||
@@ -261,7 +279,7 @@ const songBook = (() => {
       const pick = { ...decision };
       for (const key of /** @type {(keyof SongDecision)[]} */ (Object.keys(pick))) {
         const list = choices[key];
-        const stride = key === "groove" ? 4 : key === "transition" ? 3 : 1;
+        const stride = key === "groove" ? 4 : key === "transition" && list.length % 3 !== 0 ? 3 : 1;
         pick[key] = list[(list.indexOf(pick[key]) + stride * i) % list.length];
       }
       return { ...pick, seed: (seed + 193 * i) % 65536, scope: "All", echo: [24, 6, 55][i] };
@@ -289,6 +307,7 @@ const songBook = (() => {
     range,
     variations,
     validDecision,
+    validFigure,
     guard,
     fits,
   };

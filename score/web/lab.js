@@ -282,10 +282,17 @@ function mountEvals(desk, turns, trials = []) {
   document.getElementById("stop")?.addEventListener("click", stop);
   document.addEventListener("score-play", stop);
 
-  const local = location.protocol === "http:" && location.hostname === "127.0.0.1";
-  const online = song.local && (proposals.hosted || local);
-  get("trials").hidden = !online;
-  get("offline").hidden = online;
+  let online = false;
+  document.addEventListener("score-offline", (event) => {
+    if (running) get("offline").textContent = /** @type {CustomEvent<string>} */ (event).detail;
+  });
+  document.addEventListener("score-ai", (event) => {
+    online = /** @type {CustomEvent<boolean>} */ (event).detail;
+    get("trials").hidden = !online;
+    get("offline").hidden = online;
+    if (online) scope();
+    else cancel();
+  });
   const repeat = /** @type {HTMLSelectElement} */ (get("repeat"));
   /** @type {AbortController|undefined} */
   let running;
@@ -469,7 +476,7 @@ function mountEvals(desk, turns, trials = []) {
       source === "Rules" ? "Your edit · " + plan.reply : source,
       desk.read().bassline,
     );
-    get("listen").textContent = "B is now in Free Play. Use Restore arrangement to undo.";
+    get("listen").textContent = "B is now in Free Play.";
   };
   function clear() {
     const hadRun = running || get("log").childElementCount;

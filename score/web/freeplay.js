@@ -45,17 +45,28 @@
   const mask = (/** @type {number[]} */ taps) => taps.reduce((bits, i) => bits | (1 << i), 0);
   const embedded = params.has("embed") && parent !== window;
 
-  /** @param {string} text */
-  function rules(text) {
-    const airy = /\b(space|sparse|slow|soft|ambient|quiet)\b/i.test(text);
-    const drive = /\b(drive|driving|house|dance|bright|fast)\b/i.test(text);
-    return {
-      harmony: /\b(jazz|jazzy)\b/i.test(text) ? "Turnaround" : airy || /\bminor\b/i.test(text) ? "Undertow" : "Sunrise",
-      direction: /\b(fall|falling|down|downward)\b/i.test(text) ? "down" : /\b(up|upward|rise|rising)\b/i.test(text) ? "up" : "bounce",
-      groove: airy ? "Half-time" : drive ? "House" : "Two-step",
-      reply: airy ? "Space" : drive || call.length > 4 ? "Ripple" : "Offbeats",
+  // Each pad owns just its part of the mix. Keep the legacy brief links as complete presets.
+  const words = {
+    Space: { groove: "Half-time", reply: "Space" },
+    Drive: { groove: "House", reply: "Ripple" },
+    Jazz: { harmony: "Turnaround" },
+    Minor: { harmony: "Undertow" },
+    Rise: { direction: "up" },
+    Fall: { direction: "down" },
+  };
+  const quick = /** @type {HTMLDetailsElement} */ (el("quick-mix"));
+  const syncWords = Object.entries(words).map(([label, patch]) => {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.onclick = () => {
+      if (button.getAttribute("aria-pressed") === "true") return;
+      perform({ ...mix.plan, ...patch }, "Quick mix", bassline);
     };
-  }
+    const group = "groove" in patch ? "groove" : "harmony" in patch ? "harmony" : "direction";
+    el("quick-" + group).append(button);
+    const entries = /** @type {[keyof Choices, string][]} */ (Object.entries(patch));
+    return () => button.setAttribute("aria-pressed", String(entries.every(([k, v]) => mix.plan[k] === v)));
+  });
 
   /** @returns {LoopSettings} */
   function settings() {
@@ -203,7 +214,7 @@
   const view = (role) => /** @type {HTMLSelectElement} */ (el(role + "-view"));
   function reshape() {
     retireComparison();
-    update(mix.author, "The new sound keeps your rhythm.");
+    update(mix.author);
   }
   const callPanel = controls.panel("call", reshape),
     answerPanel = controls.panel("answer", reshape);
@@ -257,7 +268,7 @@
       el("follow").textContent =
         selected === "auto"
           ? frame.reply + " · " + (film?.title ?? "Arpeggio")
-          : (film?.title ?? (id === "curve" ? "Pitch curve" : "Arpeggio"));
+          : "";
     } else {
       const button = /** @type {HTMLButtonElement} */ (el("apply-motif"));
       button.hidden = !film;
@@ -280,6 +291,7 @@
   const titles = new Map([
     [proposals.provider, "AI answer"],
     ["Rules", "Rule-based answer"],
+    ["Quick mix", "Quick mix answer"],
     ["Linked mix", "Linked answer"],
   ]);
   /** @param {Notes} notes */
@@ -310,7 +322,7 @@
         else recordTone(tone);
       }
       const part = active.parts[bar];
-      el("answer-title").textContent = drop ? "AI drop" : active.author.startsWith("AI · ")
+      el("answer-title").textContent = drop ? (drop.ai ? "AI drop" : "Drop") : active.author.startsWith("AI · ")
         ? "AI answer"
         : (titles.get(active.author) ?? "Your answer");
       el("beat").textContent = take.original ? "Original" : `${bar + 1} · ${part.chord}`;
@@ -344,17 +356,7 @@
   }
 
   /** @param {string} origin */
-  function credit(origin) {
-    if (origin === "Rules") return "The keyword rules chose";
-    if (origin === "AI · Ensemble" || origin === "AI · Reply + backing") return "The local ensemble chose";
-    if (origin.startsWith("AI · Reply · ")) return "This reply over your backing uses";
-    if (origin.startsWith("AI · ")) return "The local model chose";
-    if (origin === proposals.provider) return proposals.provider + " chose";
-    return "Your mix uses";
-  }
-
-  /** @param {string} origin @param {string} message */
-  function update(origin, message) {
+  function update(origin, message = "") {
     cancel();
     const names = song.spelling[field("mode").value];
     for (const option of field("tonic").options) {
@@ -369,13 +371,10 @@
     for (const button of el("openings").querySelectorAll("button"))
       button.setAttribute("aria-pressed", String(button.dataset.mix === current));
     linkMix();
-    explainRequest();
+    for (const sync of syncWords) sync();
     el("origin").textContent = origin;
+    el("origin").hidden = Object.hasOwn(song.openings, origin) || origin === "Your edit";
     status(message);
-    const explain = credit(origin);
-    const p = mix.plan;
-    el("credit").textContent =
-      `${explain} ${p.harmony}, ${p.direction}, ${p.groove} and ${p.reply}.${bassline ? " Bass rhythm · " + bassline + "." : ""} Your pads set the gaps for the answer.`;
     for (const button of el("palettes").children)
       button.setAttribute("aria-pressed", String(button.textContent === palette));
     for (const i of slots) {
@@ -398,7 +397,9 @@
     bassline = bass;
     el("restore").hidden = false;
     choose(choices);
-    update(origin, "Listen to the new backing and reply. Choose “Restore arrangement” to go back.");
+    const summary = [choices.harmony, choices.direction, choices.groove, choices.reply];
+    if (bass) summary.push("Bass · " + bass);
+    update(origin, summary.join(" · "));
   }
   el("restore").onclick = () => {
     if (!prior) return;
@@ -414,7 +415,7 @@
     retireComparison();
     prior = undefined;
     el("restore").hidden = true;
-    update("Your edit", "Play your changes or try a different sound.");
+    update("Your edit");
   }
 
   /** @param {number[]} taps */
@@ -464,16 +465,17 @@
       brief: hints.length && expanded.length <= 180 && text ? expanded : text,
     };
   }
-  function explainRequest() {
-    const note = el("model-context");
-    const request = modelRequest();
-    const hints = request.brief.slice(brief.value.trim().length);
-    note.hidden = !song.local || (!hints && request.palette === palette);
-    note.textContent = "Music settings for AI · " + request.palette + " family" + hints;
+  let aiAvailable = false;
+  function setAI(/** @type {boolean} */ available) {
+    aiAvailable = available;
+    el("ai-brief").hidden = !available;
+    if (!available) ideas.hidden = true;
+    document.dispatchEvent(new CustomEvent("score-ai", { detail: available }));
   }
   document.addEventListener("score-request", cancel);
   async function ask() {
-    if (!song.local || !brief.reportValidity()) return;
+    if (!aiAvailable || !brief.reportValidity()) return;
+    ideas.hidden = true;
     retireComparison();
     if (proposals.hosted && /[\p{C}\p{Z}]/u.test(brief.value.trim().replaceAll(" ", ""))) {
       status("Use regular spaces between words in your description.");
@@ -493,7 +495,7 @@
     } catch (error) {
       if (pending === token) {
         pending = undefined;
-        status(proposals.recovery(error) + " Try “Quick mix” with the same description.");
+        status(proposals.recovery(error));
       }
     } finally {
       clearTimeout(timeout);
@@ -586,18 +588,18 @@
     deck.seek(0);
     paint();
   };
-  el("request").onsubmit = (event) => {
-    event.preventDefault();
-    perform(rules(brief.value), "Rules", bassline);
-    ideas.hidden = true;
-  };
   // WebKit can blur the input before delivering a click to a button.
   const ideas = el("ideas");
   brief.onfocus = brief.onclick = () => { ideas.hidden = false; };
   document.addEventListener("click", (event) => {
-    if (event.target instanceof Node && !el("request").contains(event.target)) ideas.hidden = true;
+    if (event.target instanceof Node && !el("ai-brief").contains(event.target)) ideas.hidden = true;
   });
-  el("request").addEventListener("keydown", (event) => {
+  el("ai-brief").addEventListener("keydown", (event) => {
+    if (event.target === brief && event.key === "Enter") {
+      event.preventDefault();
+      ideas.hidden = true;
+      el("ask").focus();
+    }
     if (event.key === "Escape") {
       brief.focus();
       ideas.hidden = true;
@@ -613,15 +615,13 @@
   brief.oninput = () => {
     cancel();
     retireComparison();
-    explainRequest();
     document.dispatchEvent(new Event("score-edit"));
   };
   el("ask").onclick = ask;
-  el("ask").hidden = !song.local;
   if (song.local)
     proposals.disclose(
       "ask",
-      "Cloudflare AI uses your description, rhythm and sound settings to suggest a backing track and a reply. You can edit both.",
+      "Cloudflare AI uses your description, rhythm and sound settings to suggest a backing track and a reply.",
     );
   el("setup").hidden = song.local;
   el("cancel").onclick = cancel;
@@ -663,7 +663,7 @@
   };
   // Monitoring and timbre changes keep the source of the four musical decisions.
   function remix() {
-    update(mix.author, "The rhythm and arrangement stay the same.");
+    update(mix.author);
   }
   for (const id of voices) input(id).onchange = remix;
   for (const name of song.palettes) {
@@ -728,7 +728,9 @@
         input(id).checked = muted[i] !== "1";
       });
   }
-  choose(rules(brief.value));
+  if (preset === "space") choose({ ...words.Space, ...words.Minor, direction: "bounce" });
+  else if (preset === "drive") choose({ ...words.Drive, ...words.Rise, harmony: "Sunrise" });
+  else choose({ ...words.Jazz, direction: "bounce", groove: "Two-step", reply: call.length > 4 ? "Ripple" : "Offbeats" });
   if (song.choices.groove.includes(seed.get("bassline") || "")) bassline = seed.get("bassline") || "";
   for (const id of fields) {
     const value = seed.get(id);
@@ -966,7 +968,7 @@
     view("answer").value = state.display;
     callPanel.show(state.camera, state.callFx, state.callLead);
     answerPanel.show(state.display, state.answerFx, state.answerLead);
-    update(name, "Press Play to hear " + name + ". Change the pads to make your own rhythm.");
+    update(name);
   }
   for (const [name, preset] of openings) {
     const button = document.createElement("button");
@@ -979,14 +981,18 @@
   const fresh = !seed.size && !params.has("brief") && !params.has("room");
   const selected = shared || [...fields, ...Object.keys(ornaments)].some((id) => seed.has(id));
   if (fresh && openings.length) loadOpening(...openings[0]);
-  else update(
-    selected ? "Linked mix" : "Rules",
-    selected
-      ? "Reopened the musical settings. Press Play to hear them."
-      : "Choose “Quick mix” for an instant reply. Try “space” for fewer notes or “drive” for a busier beat.",
-  );
+  else {
+    update(selected ? "Linked mix" : "Rules");
+    // Shared links carry settings. Only a catalog match restores its public brief.
+    if (selected && !params.has("brief")) {
+      const current = encode();
+      const opening = openings.find(([, item]) => item.mix === current);
+      if (opening) brief.value = opening[1].brief;
+    }
+  }
   mountSong(freePlaySource());
   mountEvals(freePlaySource(), turns, song.turnTrials);
+  setAI(song.local && proposals.hosted);
   if (embedded)
     parent.postMessage({ kind: "workbench-ready" }, location.protocol === "file:" ? "*" : location.origin);
 })();

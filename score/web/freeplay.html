@@ -39,22 +39,30 @@
       <b id="sound">Lead sound</b>
       <div id="palettes" role="group" aria-labelledby="sound"></div>
     </div>
-    <form id="request">
-      <label for="brief">Describe the music</label>
-      <input id="brief" maxlength="180" type="text" pattern=".*\S.*" autocomplete="off" required>
-      <div id="ideas" hidden role="group" aria-label="Editable examples">
-        <button type="button">Soft jazz rising</button>
-        <button type="button">Driving house down</button>
-        <button type="button">Quiet minor</button>
-        <button type="button">Jazz falling</button>
+    <div id="request">
+      <div id="ai-brief" hidden>
+        <label for="brief">Describe the music</label>
+        <a href="developer.html#words" target="_blank" rel="noopener">Music words ↗</a>
+        <input id="brief" maxlength="180" type="text" pattern=".*\S.*" autocomplete="off" required>
+        <div id="ideas" hidden role="group" aria-label="Editable examples">
+          <button type="button">Soft jazz rising</button>
+          <button type="button">Driving house down</button>
+          <button type="button">Quiet minor</button>
+          <button type="button">Jazz falling</button>
+        </div>
+        <button id="ask" type="button">Ask local AI</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
       </div>
-      <button id="rule" type="submit">Quick mix</button>
-      <button id="ask" type="button" hidden>Ask local AI</button>
-      <button id="cancel" type="button" hidden>Cancel</button>
+      <details id="quick-mix">
+        <summary id="rule">Quick mix</summary>
+        <div id="music-words">
+          <fieldset class="choice-pads"><legend>Groove</legend><div id="quick-groove"></div></fieldset>
+          <fieldset class="choice-pads"><legend>Harmony</legend><div id="quick-harmony"></div></fieldset>
+          <fieldset class="choice-pads"><legend>Direction</legend><div id="quick-direction"></div></fieldset>
+        </div>
+      </details>
       <button id="restore" type="button" hidden>Restore arrangement</button>
-    </form>
-    <p class="brief-help">Quick mix uses keywords on this device. <a href="developer.html#words" target="_blank" rel="noopener">Music word guide ↗</a></p>
-    <p id="model-context" hidden></p>
+    </div>
     <div id="ai-wait" hidden></div>
     <div class="feedback">
       <strong id="origin"></strong>
@@ -76,6 +84,7 @@
       </div>
       <div id="call-gesture" class="instrument-controls"></div>
       <button id="apply-motif">Use this rhythm</button>
+      <div id="turn-controls"></div>
     </section>
     <section id="answer-panel">
       <h2><span id="answer-title">Rule-based answer</span> <label><input id="answer" type="checkbox" checked> Hear answer</label></h2>
@@ -87,15 +96,33 @@
       </div>
       <div id="reply-taps" class="steps" role="group" aria-label="Answer rhythm"></div>
       <div id="live-turn">
-        <div class="turn-top"><b id="turn-title">Drops &amp; flourishes</b><button id="turn-again">Repeat</button></div>
+        <b id="turn-title">One-bar effects</b>
         <div id="turn-pads" role="group" aria-labelledby="turn-title"></div>
-        <div id="turn-ai" hidden>
-          <button id="turn-ask" aria-describedby="turn-help">Ask AI for a drop</button>
-          <small id="turn-help">AI writes a one-bar answer to your loop. Ask again for a new phrase or repeat it over the next chord.</small>
-          <p id="turn-phrase" hidden></p>
-          <button id="turn-cancel" hidden>Cancel</button>
+        <div id="turn-rack">
+          <div class="turn-top">
+            <b id="turn-style-label">Drop style</b>
+            <label><input type="checkbox" id="turn-break"> One beat of silence</label>
+          </div>
+          <div id="turn-styles" class="choice-pads" role="radiogroup" aria-labelledby="turn-style-label"></div>
+          <div id="turn-length" class="choice-pads" role="radiogroup" aria-label="Drop length">
+            <label><input type="radio" name="turn-bars" value="1">Fill <span>1 bar</span></label>
+            <label><input type="radio" name="turn-bars" value="2" checked>Drop <span>2 bars</span></label>
+            <label><input type="radio" name="turn-bars" value="4">Breakdown <span>4 bars</span></label>
+          </div>
+          <button id="turn-play">Play drop</button>
         </div>
-        <p id="turn-status" role="status">Tap a pad to play one bar, then return to the loop.</p>
+        <div id="turn-ai" hidden>
+          <button id="turn-ask">Ask AI for a drop</button>
+          <div id="turn-progress" hidden>
+            <div id="turn-wait" hidden></div>
+            <button id="turn-cancel" hidden>Cancel</button>
+          </div>
+        </div>
+        <p id="turn-phrase" aria-live="polite" hidden></p>
+        <div class="turn-result">
+          <button id="turn-again" hidden>Repeat</button>
+          <p id="turn-status" role="status"></p>
+        </div>
       </div>
       <div class="view-picker">
         <label for="answer-view">Answer view</label>
@@ -126,12 +153,11 @@
       <label><input id="bass" type="checkbox" checked> Bass</label>
       <label><input id="drums" type="checkbox" checked> Drums</label>
     </div>
-    <p id="credit"></p>
     <a id="mix-link" target="_top" href="freeplay.html">Open this mix in Free Play</a>
   </section>
   <details id="discoveries">
     <summary>Sound badges <span id="badge-count"></span></summary>
-    <p>Small discoveries from this session. Tap a badge to play its sound.</p>
+    <p>Tap a badge to hear it.</p>
     <label><input id="chimes" type="checkbox"> Play a sound when I find a badge</label>
     <p id="badge-note" role="status">Try a different mode to find a sound.</p>
     <div id="badge-list"></div>

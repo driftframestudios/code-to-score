@@ -36,7 +36,7 @@ OPENINGS = {
             "&answerLead=Ember&tonic=E&mode=Dorian&fill=Rush"
         ),
     },
-    "Original": {
+    "Glass steps": {
         "brief": "A jazzy two-step with a bouncing answer.",
         "mix": (
             "palette=Glass&call=036&camera=duet&display=auto&harmony=Turnaround"
@@ -250,10 +250,12 @@ def pictures():
 
 def desk(local=False, *, tapes=None, samples=None):
     from . import directions
+    from .afterglow_voices import HARMONICS
     from .home import ROOMS
-    from .second_wind_score import SONGS, catalog
+    from .second_wind_score import SCORES, SONGS, H, catalog
     from .second_wind_voices import SIGNALS, signal
 
+    shelf = {"low-orbit": 0, **{key: i for i, key in enumerate(SCORES, 1)}}
     if samples is None:
         samples = bank()
     # An eight-bit key indexes all playable calls. Each has at least one note and one gap.
@@ -266,8 +268,12 @@ def desk(local=False, *, tapes=None, samples=None):
             "openings": OPENINGS,
             "turnTrials": directions.TURN_TRIALS,
             "drumTurns": directions.DRUM_TURNS,
-            "tapes": tapes or catalog(),
+            "tapes": sorted(
+                tapes or catalog(), key=lambda tape: shelf.get(tape["key"], len(shelf))
+            ),
             "directions": directions.CHOICES,
+            "harmonics": HARMONICS,
+            "figures": directions.FIGURE,
             "dropChoices": directions.DROP_CHOICES,
             "scales": {**SCALES, "Original": SCALES["Ionian"]},
             # Tiny synthesis recipes let Free Play share Arrangement's pickups
@@ -275,7 +281,10 @@ def desk(local=False, *, tapes=None, samples=None):
             "pickups": {
                 "rate": RATE,
                 "beat": 60 / SONGS["lead-sounds"].bpm,
-                "signals": {kind: signal(kind, "lead-sounds") for kind in SIGNALS},
+                "signals": {
+                    kind: signal(kind, SONGS["lead-sounds"].bpm, *H["Cm"])
+                    for kind in SIGNALS
+                },
             },
             "rate": RATE,
             "drive": 1.22,
@@ -288,10 +297,7 @@ def desk(local=False, *, tapes=None, samples=None):
             "palettes": LEADS,
             "families": {lead: lead if lead in PALETTES else "Acid" for lead in LEADS},
             "tonics": TONICS,
-            "spelling": {
-                mode: [spellings(mode, key) for key in TONICS]
-                for mode in modes
-            },
+            "spelling": {mode: [spellings(mode, key) for key in TONICS] for mode in modes},
             "modes": modes,
             "gestures": GESTURES,
             "gallery": GALLERY,

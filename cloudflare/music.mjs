@@ -27,11 +27,19 @@ function direction(data, replies) {
   const { song } = data;
   const section = music.compose.song;
   const drop = song?.intent === "drop" ? music.compose.drop : null;
-  const { choices, allowed, bounds, instruction } = drop ?? section;
+  const studio = record(song) && Object.hasOwn(song, "tape");
+  const { choices, allowed } = drop ?? (studio ? section : section.legacy);
+  const { bounds, instruction } = drop ?? section;
   fields(song, [...Object.keys(allowed), ...Object.keys(bounds)]);
   for (const [key, options] of Object.entries(allowed)) requireInput(options.includes(song[key]));
   for (const [key, [min, max]] of Object.entries(bounds)) requireInput(integer(song[key], min, max));
-  if (!drop) return (choose) => choose(section.tasks[song.intent] + " " + instruction, data, choices);
+  if (!drop) {
+    const band = studio ? " " + section.studioInstruction + " Tape style: " + section.styles[song.tape] : "";
+    if (studio && song.intent === "transition") {
+      return (choose) => choose(section.figureInstruction + band, data, section.figure, music.compose.drop.temperature);
+    }
+    return (choose) => choose(section.tasks[song.intent] + " " + instruction + band, data, choices);
+  }
 
   // Use the player's written voicings and the actual free eighths. A musician
   // who muted drums can still ask for a phrase over the remaining voices.

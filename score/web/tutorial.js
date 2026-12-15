@@ -10,9 +10,11 @@
     ["call", "Leave a gap", "Tap a numbered pad to add or remove a note. Leave at least one step open for the reply."],
     ["reply", "Follow the answer", "Diamonds mark the reply. In Answer view, choose Arpeggio and compare Open rise with Skip and settle."],
     ["live-turn", "Drop into the next bar", "Tap Roll for a rising snare or Rewind to hear the band turn back. Repeat plays that effect again."],
-    ["brief", "Give the band a direction", "Try “soft jazz rising” with Quick mix. It reads keywords on this device. With AI connected, ask for a new backing track."],
+    ["drop", "Shape a drop", "Choose a style and length, then press Play drop. One beat of silence leaves a gap before the band returns."],
+    ["brief", "Give the band a direction", "Choose Drive for a reply in every gap or Space for a single note. With AI connected, describe the backing you want."],
     ["key", "Move the band together", "Tap a nearby key on the arc. Listen for the melody and bass shifting together."],
     ["fill", "Lead into the next phrase", "Choose a drum fill. The marks show the last beat of bars 4 and 8. Listen for the space before the band returns."],
+    ["tapes", "Choose a band", "Browse the tapes, then open one to start a song. In Cirrus, mute Reply to hear the call on its own."],
     ["map", "Build the song", "Pick a section. From selection starts there. Try changing its length, then listen for the next section coming in."],
     ["turn", "Try a transition", "Exit shapes the end of the previous section. Choose an arrival and press Try the turn to hear both sides."],
     ["options", "Remix one part", "Choose Drums and Selected section. Shuffle parts gives you three ideas to preview. Keep change adds your pick to the song."],
@@ -187,7 +189,6 @@
   back.onclick = () => show(step - 1);
   next.onclick = (event) => step + 1 === cues.length ? close(event.detail === 0) : show(step + 1);
   at("cue-close").onclick = (event) => close(event.detail === 0);
-  at("cue-show").onclick = () => locate(true);
   window.addEventListener("keydown", (event) => {
     if (!deck.hidden && event.key === "Escape" && !document.querySelector(":popover-open")) close(true);
   });

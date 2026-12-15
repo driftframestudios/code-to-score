@@ -8,7 +8,8 @@ Cloudflare uses the settings for the action you choose. If you describe the musi
 | --- | --- | --- |
 | Free Play | Brief with optional key, style and voice hints, palette family and occupied steps | Harmony, direction, groove and a reply rhythm |
 | Free Play drop | Mix, key, mode, progression, reply settings, drum switch and seed | Four relative notes, rhythm, playing style, lead, transition and arrival sound |
-| Arrangement | Free Play inputs plus intent, style, section length, tempo, meter and variation seed | Groove, lead, melodic contour, transition, arrival and chord color |
+| Arrangement | Free Play inputs plus tape ID or loop, intent, style, section length, tempo, meter and variation seed | Groove, lead, melodic contour, transition, arrival and chord color |
+| Arrangement drop | The same section with transition intent | The six choices above plus four relative notes and a length of 1, 2 or 4 bars |
 | Evals Lab | The same Free Play inputs for each trial | One Free Play reply per trial |
 | Duet | Instructions, pad positions, timing and reply settings | Repeat, mirror, rise or fall |
 | Write a piece | Brief, section limits, chords, parts, locks and optional reference | One rhythm per section |
@@ -17,7 +18,9 @@ Cloudflare uses the settings for the action you choose. If you describe the musi
 
 The Worker adds the relevant choices from a catalog built by Python. A short selection travels back. The browser plays the instruments, checks which request still owns the preview and keeps the original. When you bring in a part with the floating record, the request describes the rhythm as numbered steps. Your device plays the original sound.
 
-**Drops & flourishes** uses the same signed compose route. The new player sends `song.intent` set to `drop`. The Worker adds the eight voiced chords and reply steps from the Python catalog. It narrows the transition choices when drums are silent. Both servers check all nine fields. The browser tunes the phrase to the next available bar. Earlier players keep their six-field transition requests. Update the catalog and Worker before the player.
+**Ask Cloudflare AI for a drop** uses the same signed compose route. The player sends `song.intent` set to `drop`. The Worker adds the eight voiced chords and reply steps from the Python catalog. It narrows the transition choices when drums are silent. Both servers check all nine fields. The browser develops one reply over one, two or four bars. The six styles, optional rest and Repeat run locally. Earlier players keep their six-field transition requests. Update the catalog and Worker before the player.
+
+A tape ID selects the current Arrangement catalog. The Worker checks that ID before reserving a call. A request from an older player omits the ID and gets the original six fields and choices. The player fits the notes to each chord, schedules the pickup and stores the kept figure. A new preview or a saved take can play offline.
 
 The current Worker uses Llama for the hosted choices. The [Clef and Vectorize trials](../planning/listen-before-routing.md#what-the-trials-changed) informed the offline transition comparisons and the choice to keep phrase search local. The [five recorded comparisons](../EVALS.md#replay-the-five-films) run locally with the existing dependencies.
 

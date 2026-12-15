@@ -1,14 +1,24 @@
-# Second Wind
+# Arrangement tapes
 
 Compare the same five notes in two arrangements. In **Velvet Hours**, the piano plays them over two broad beats per bar. In **Low Orbit**, listen for the glass bells and the spaces before the snare. For a closer comparison, choose **Lead sounds** and switch from Silk to Hollow. The attacks, C minor riff and three backing parts stay in place.
 
 | Tape | Pulse | Listen across the change |
 | --- | --- | --- |
-| Velvet Hours | 72 dotted quarters per minute, 6/8 | The bass walks through the turnaround. The band returns at bar 25. |
-| Static Bloom | 112 BPM, 4/4 | The guitar swell gives way to the breakbeat at bar 25. |
 | Low Orbit | 132 BPM, 4/4 | The whole band drops out for the final eighth before bar 25. |
-| Switchback | 128 BPM, 4/4 | Follow the snare roll into a steady kick on bar 29. |
-| Lead sounds | 140 BPM, 4/4 | Bar 5 repeats the riff. Listen to Silk, Sweep, Hollow and Ember over the same band. |
+| Slow Glass | 120 BPM, 4/4 | The ambient trap hook makes room for the rhythm from Neon Rain. |
+| Night Dye | 120 BPM, 4/4 | Two beats under the same rising notes lead to a pulsing guitar and a descending answer. |
+| Cirrus | 60 dotted quarters per minute, 6/8 | A four-note reply grows to ten notes before the guitar returns in triplets. |
+| Slipstream | 120 BPM, 4/4 | A metallic bell comes back over a slower drum pattern. |
+| Violet Hour | 60 dotted quarters per minute, 6/8 | Each pair of bars follows the film’s 12/8 pulse. Listen for the space after the second answer. |
+| Deadline | 120 BPM, 4/4 | A pluck misses the cutoff by one millisecond. The guitar answers its return in reverse order. |
+| Velvet Hours | 72 dotted quarters per minute, 6/8 | A low 808 holds the root under the brushed rim and late backbeat. The band returns at bar 25. |
+| Static Bloom | 112 BPM, 4/4 | A half-time kick opens the verse. Reversed guitar swells answer the breakbeat. |
+| Switchback | 128 BPM, 4/4 | A low trance pulse rolls between kicks. A phonk bell doubles the pluck. The house beat returns after the snare roll. |
+| Lead sounds | 140 BPM, 4/4 | Compare Silk, Sweep, Hollow and Ember. A half-time bridge leads into a keyboard answer. |
+
+The six tapes from **Slow Glass** through **Deadline** each run for 64 seconds at their original tempo. In the five songs with a **Call** section, the **Reply** track plays the saved Cloudflare and local MLX responses. You can mute that track, write a new part or restore the original. The tape plays offline. Deadline uses the timing of a simulated stream.
+
+The original film scores keep their short endings. The tapes carry the phrases into new sections and finish with a pickup into the next pass.
 
 The arrival starts one beat before the change. Harbor plays a short brass pickup. Glass swells into the downbeat. Wood divides the pickup into thirds. If the pickup has started or is less than 90 ms away, a tempo change takes effect at the next section. The player tunes the arrival to the incoming bass note. Higher notes release sooner.
 
@@ -34,7 +44,7 @@ Both entries change to `B`. The middle three stay put. Restore the example and r
 
 ## Trace a sound
 
-[Python](second_wind_parts.py) writes the attacks for four tracks in order. Each attack points to a [synthesized note or drum hit](second_wind_voices.py). The [exporter](second_wind.py) measures the stereo mix four times per bar for the overview. It writes one `wind-*.js` file per tape. Keep those files beside the studio when copying it for offline use.
+[Python](second_wind_parts.py) writes the attacks for the band. The [film arrangements](film_arrangement.py) can also include a fifth track for the original replies. Each attack points to a [synthesized note or drum hit](second_wind_voices.py). The [exporter](second_wind.py) measures the stereo mix four times per bar for the overview. It writes one `wind-*.js` file per tape. Keep those files beside the studio when copying it for offline use.
 
 The [player](web/tapes-bank.js) loads the selected bank and reconstructs stereo sections at 48 kHz. The browser synthesizes pads, piano, bass and several other voices in short batches on first play. It builds the brass, glass and wood pickups from the timing and instrument settings in the score. Repeated notes share a sample. The remaining pitched sounds use 16 bits. Hats and noise swells use 8 bits with more resolution for quiet sounds. Section playback includes the preceding notes and echoes that reach its opening in the source arrangement.
 

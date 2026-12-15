@@ -4,7 +4,7 @@
 body.embedded { min-height: 0; }
 .embedded header .bar a.brand { display: none; }
 main { display: grid; gap: 14px; padding-block: 14px; }
-.intro, .feedback, .strip, form, .tracks, section label {
+.intro, .feedback, .strip, #request, .tracks, section label {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -36,7 +36,26 @@ section { padding: clamp(12px, 1.5vw, 20px); }
 #palettes button:nth-child(9) { background: white; }
 #palettes button[aria-pressed="true"] { color: white; background: var(--ink); }
 #palettes button[aria-pressed="true"]::before { content: "✓ "; }
-form { flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+#request { flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+#ai-brief:not([hidden]) { display: contents; }
+#ai-brief a { color: var(--deep); font-weight: 700; font-size: 15px; }
+#quick-mix[open] { flex-basis: 100%; order: 2; }
+#rule {
+  min-height: 44px; padding: 9px 12px; width: fit-content;
+  border: 2px solid var(--ink); border-radius: 12px;
+  background: var(--gold); color: var(--ink); font-weight: 700;
+}
+#music-words { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 18px; margin-top:8px }
+#music-words .choice-pads > div { display:grid; grid-template-columns:1fr 1fr; gap:2px }
+#music-words button:first-child { border-radius:10px 0 0 10px }
+#music-words button:last-child { border-radius:0 10px 10px 0 }
+#music-words button { color: var(--ink); padding-inline: 5px; border: 2px solid var(--ink); background: var(--swatch, var(--mint)); }
+#quick-harmony { --swatch: var(--lilac); }
+#quick-direction { --swatch: var(--coral); }
+#music-words button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+#music-words button[aria-pressed=true]::before { content: "✓ "; }
+.console .ai-scope { margin: 0; }
+.feedback:has(#origin[hidden] + #pending[hidden] + #status:empty) { display: none; }
 #brief, select {
   border: 2px solid var(--ink);
   border-radius: 10px;
@@ -49,7 +68,7 @@ form { flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 #ask { background: var(--deep); }
 #cancel { color: var(--ink); background: var(--coral); }
 .feedback { font-size: 15px; line-height: 1.35; }
-#origin { white-space: nowrap; }
+#origin { overflow-wrap: anywhere; }
 #status { line-height: inherit; }
 .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 #call-panel { background: var(--coral); }
@@ -84,7 +103,6 @@ select { width: 100%; }
 .tracks { gap: 8px 18px; flex-wrap: wrap; }
 .tracks label { min-height: 40px; }
 .tracks input { accent-color: var(--mint); }
-#credit { color: var(--mint); }
 #audio:empty { display: none; }
 @media (max-width: 850px) {
   .strip { display: block; }
@@ -96,9 +114,9 @@ select { width: 100%; }
   .feedback { display: block; }
   #origin { margin-right: 6px; }
   #status { display: inline; }
-  form label { min-width: 0; }
+  #music-words { grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); }
   #brief { flex-basis: 100%; }
-  form button { flex: auto; padding-inline: 8px; }
+  #request button { flex: auto; padding-inline: 8px; }
 }
 @media (max-width: 560px) {
   .brand { font-size: 0; }
@@ -153,7 +171,6 @@ select { width: 100%; }
 .instrument-controls label {display:grid;gap:4px;min-width:0}
 .instrument-controls select {min-width:0}
 .instrument-controls a {grid-column:1/-1;color:var(--ink);font-weight:700;min-height:36px;display:flex;align-items:center}
-#model-context {color:var(--deep);font-size:15px}
 #track {flex-wrap:wrap}
 #chords button {overflow-wrap:anywhere}
 @media(max-width:1120px) {
@@ -177,8 +194,6 @@ select { width: 100%; }
 #ideas { display: none; flex: 1 0 100%; flex-wrap: wrap; gap: 8px; order: 1; }
 #ideas:not([hidden]) { display: flex; }
 #ideas button { color: var(--ink); border: 1px solid var(--ink); font-size: 15px; background: var(--paper); min-height: 44px; }
-.brief-help { margin: 4px 0; font-size: 15px; }
-.brief-help a { color: inherit; font-weight: 700; }
 #reply-taps { background: var(--ink); border-radius: 6px; gap: 0; }
 #reply-taps span {
   background: transparent; color: var(--paper); box-shadow: none; border: 0;
@@ -290,12 +305,62 @@ select { width: 100%; }
 #live-turn button {padding:6px 8px; font-size:15px; min-width:0; border:1px solid var(--mint)}
 #turn-pads {display:grid; gap:6px; grid-template-columns:repeat(4,minmax(0,1fr)); margin-block:6px}
 #turn-pads button {background:var(--paper);color:var(--ink);border-color:transparent;box-shadow:inset 0 -4px var(--lilac)}
-#turn-pads button:first-child {grid-column:span 2; background:var(--gold); box-shadow:inset 0 -4px var(--coral)}
+#turn-pads button:first-child {grid-column:span 2}
 #turn-pads button.queued {border-color:var(--mint);background:var(--deep);color:white}
 #turn-pads button.sounding {background:var(--mint);color:var(--ink)}
-#turn-ai button {width:100%}
-#turn-help {display:block; margin-block:6px; line-height:1.35}
-#turn-phrase {font:700 14px/1.4 var(--mono); color:var(--gold); margin:0}
+#turn-rack {padding:10px;border-radius:12px;background:var(--ink);color:var(--paper);margin-top:12px}
+#live-turn #turn-rack {padding:0;margin:10px 0;border-top:1px solid #ffffff42;border-radius:0}
+#turn-rack label {font-size:14px;color:var(--paper)}
+#turn-break {accent-color:var(--gold)}
+#turn-styles,#turn-length {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+#turn-rack .choice-pads label {
+  position:relative;justify-content:center;min-width:0;min-height:48px;padding:7px 3px;
+  line-height:1.2;font-size:15px;border:2px solid transparent;border-radius:10px;background:#283556
+}
+#turn-length {gap:2px;background:var(--ink);border-radius:10px}
+#turn-length label {flex-direction:column;gap:2px}
+#turn-length label:not(:first-child) {border-top-left-radius:0;border-bottom-left-radius:0}
+#turn-length label:not(:last-child) {border-top-right-radius:0;border-bottom-right-radius:0}
+#turn-rack .choice-pads label:has(:checked)::after {
+  content:"";position:absolute;right:5px;top:5px;width:8px;height:4px;
+  border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)
+}
+#turn-rack .choice-pads label:focus-within {outline:3px solid white;outline-offset:1px;z-index:1}
+#turn-rack .turn-top label {min-height:44px}
+#turn-rack #turn-play {border:1px solid var(--mint);color:white;background:var(--deep)}
+#turn-styles label {display:flex;flex-direction:column;gap:5px;text-align:center}
+#turn-styles svg {width:min(88%,108px);height:25px;fill:var(--tone)}
+#turn-rack .choice-pads label:has(:checked) {background:var(--tone,var(--gold));color:var(--ink);box-shadow:inset 0 -4px #10162c42}
+#turn-rack .choice-pads label:has(:checked) svg {fill:currentColor}
+#turn-rack button:focus-visible,#live-turn button:focus-visible {outline:3px solid white;outline-offset:1px}
+#turn-rack button:active {transform:translateY(2px)}
+#turn-length span {display:block;font-weight:500;font-size:14px}
+#turn-rack #turn-play, #turn-ai #turn-ask {width:100%;border-color:var(--mint);font-size:16px}
+#turn-ai {padding-top:10px;border-top:1px solid #ffffff42;margin-top:10px}
+#turn-ai #turn-ask {color:var(--ink);background:var(--mint)}
+#turn-progress:not([hidden]) {display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#turn-wait.ai-wait:not([hidden]) {flex:1 1 150px;grid-template-columns:42px minmax(0,1fr);box-shadow:none;gap:3px 8px;padding:0;font-size:14px}
+#turn-wait [role=timer] {font-size:12px}
+#turn-wait .reply-steps {height:8px;margin:4px 0}
+#turn-wait [role=status] b, #turn-wait br {display:none}
+.turn-result {display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
+#turn-again {margin-top:6px;background:var(--mint);color:var(--ink)}
+#turn-status:empty {display:none}
+#turn-ai #turn-cancel {background:var(--coral);color:var(--ink);border-color:var(--coral)}
+@container(max-width:440px) {
+  #turn-styles {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #turn-rack .choice-pads label {font-size:14px}
+  #turn-styles label {flex-direction:row;flex-wrap:wrap;gap:4px}
+  #turn-styles svg {width:24px;height:16px}
+  #turn-length {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #turn-rack .choice-pads label:has(:checked)::after {top:3px;right:3px;width:6px;height:3px}
+}
+@container(max-width:337px) {
+  #turn-styles svg {width:100%;height:14px}
+  #turn-length {grid-template-columns:1fr 1fr 1.25fr}
+  #turn-rack #turn-length label {font-size:13px;overflow-wrap:anywhere}
+}
+#turn-phrase {font:700 14px/1.4 var(--mono); color:var(--gold); margin:8px 0 0}
 #turn-line {align-self:end; width:100%; background:#11182fd9; z-index:1}
 #turn-status {padding-top:6px; font-size:14px; color:var(--mint); line-height:1.3}
 @media(max-width:850px) {

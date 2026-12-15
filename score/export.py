@@ -65,12 +65,12 @@ def link_home(player: bytes, *, local=False, hosted=False) -> bytes:
             b"</style>", (WEB / "soundcheck.css").read_bytes() + b"</style>", 1
         )
     if local or hosted:
-        provider = b"Cloudflare AI" if hosted else b"local AI"
+        action = (
+            b"Ask Cloudflare AI for a backing track" if hosted else b"Quick mix &amp; local AI"
+        )
         record = record.replace(
             b"<!-- live request -->",
-            b'<a data-section="request" href="freeplay.html#request">Ask '
-            + provider
-            + b" for a backing track</a>",
+            b'<a data-section="request" href="freeplay.html#request">' + action + b"</a>",
         )
     return linked.replace(b"</main>", b"</main>\n" + record, 1)
 

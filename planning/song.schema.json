@@ -21,7 +21,13 @@
         "static-bloom",
         "low-orbit",
         "switchback",
-        "lead-sounds"
+        "lead-sounds",
+        "slow-glass",
+        "night-dye",
+        "cirrus",
+        "slipstream",
+        "violet-hour",
+        "deadline"
       ]
     },
     "bpm": {
@@ -167,9 +173,56 @@
         },
         "accent": {
           "$ref": "#/$defs/accent"
+        },
+        "figure": {
+          "description": "A kept four-note drop. The player fits its degrees to the preceding bars and aims the last note at this section.",
+          "type": "object",
+          "required": [
+            "degrees",
+            "bars",
+            "lead"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "degrees": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 4,
+              "pattern": "^[1-8]{4}$"
+            },
+            "bars": {
+              "enum": [
+                1,
+                2,
+                4
+              ]
+            },
+            "lead": {
+              "$ref": "#/$defs/change/properties/lead"
+            }
+          }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "required": [
+          "figure"
+        ]
+      },
+      "then": {
+        "properties": {
+          "transition": {
+            "enum": [
+              "Velvet trails",
+              "Double tide",
+              "Undertow",
+              "Glass cascade",
+              "Pressure wave",
+              "Afterimage"
+            ]
+          }
+        }
+      }
     },
     "transition": {
       "enum": [
@@ -180,7 +233,13 @@
         "Fake-out",
         "Swell",
         "Half-time",
-        "Rewind"
+        "Rewind",
+        "Velvet trails",
+        "Double tide",
+        "Undertow",
+        "Glass cascade",
+        "Pressure wave",
+        "Afterimage"
       ]
     },
     "accent": {
@@ -217,7 +276,17 @@
             "Post-rock",
             "Dub",
             "Breakbeat",
-            "House"
+            "House",
+            "Ambient trap",
+            "Witch house",
+            "Drag",
+            "Cloud rap",
+            "Phonk",
+            "Drift phonk",
+            "Chill phonk",
+            "Dark R&B",
+            "Alt-R&B",
+            "Trap soul"
           ]
         },
         "lead": {
@@ -227,7 +296,16 @@
             "Ember",
             "Glass",
             "Velvet",
-            "Halo"
+            "Halo",
+            "Sweep",
+            "Afterglow",
+            "Plain",
+            "Chime",
+            "Electric",
+            "Finger",
+            "Bell",
+            "Pluck",
+            "Gaze"
           ]
         },
         "contour": {
@@ -387,10 +465,54 @@
                 "section": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 1
+                  "maximum": 3
                 }
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tape": {
+            "enum": [
+              "slow-glass",
+              "night-dye",
+              "slipstream",
+              "deadline"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bpm": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 200
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tape": {
+            "enum": [
+              "cirrus",
+              "violet-hour"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bpm": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 120
           }
         }
       }

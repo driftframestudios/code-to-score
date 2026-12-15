@@ -68,6 +68,8 @@ For a fresh comparison, record the supplied call and palette, provider and model
 
 Use [the composed drop comparison](../../../EVALS.md#check-a-composed-drop) when changing a provider, sampling or playback. Predict the last note before listening. On a shared Turnaround mix, ask the mix server for `read_drop(bar=8, approach=69)`. Expect a one-semitone fall to MIDI 68. Keep the original key, call, drums and seed fixed when comparing two phrases. A muted Answer skips the request. Muted drums narrow the available transitions.
 
+Keep the model plan fixed for a playback comparison. Change only the length or style. On a two-bar drop, pause just after the second downbeat and resume. Which notes should still ring? Compare the actual first bar’s release against the written answer it displaced. Report the model choices, scheduled audio and listening judgment separately.
+
 Inspect the relative notes the model supplied, the fitted attacks the browser scheduled and the pickup into the next chord. Listen for a clipped repeat that delays a passing note. Check the unaltered following bar separately. A late reply belongs on an available downbeat. A canceled one leaves the original loop intact. Repeat should cost zero new calls. Report the provider, changed beat and recovery. Keep raw prompts and private mixes in the session.
 
 ## Check a producer at the decision point

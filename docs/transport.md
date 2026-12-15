@@ -10,7 +10,11 @@ Open **rehearsals/seven.html** and press **Play**. The guitar marks groups of th
 
 ## Catch the next available bar
 
-In [Free Play](../score/freeplay.md#play-a-drop-or-flourish), the browser keeps the original bar scheduled while it prepares a drop. If fewer than 90 ms remain when the new buffer is ready, the existing downbeat plays and the browser tries the next one. It reads the chord and the following chord from the same take, including the return from bar eight to bar one. A mute can cancel a queued phrase until that bar is committed. Pause clears the effect and retains the original audio for Resume.
+In [Free Play](../score/freeplay.md#play-a-drop-or-flourish), the browser keeps the original bar scheduled while it prepares a drop. If fewer than 90 ms remain when the new buffer is ready, the existing downbeat plays and the browser tries the next one. It reads the chord and the following chord from the same take, including the return from bar eight to bar one. A mute can cancel a queued phrase until that bar is committed. Only a scheduled bar advances the phrase. Replacing a future bar reuses its position in the phrase.
+
+The player keeps the sounding answer and its release together. It substitutes that release for the written answer’s echoes on the next bar. Pause cancels the live turn. Resume restores the written part over the release that actually led into the interrupted bar. Muting the answer fades that release over 10 ms. When another bar has already locked, the second restored bar follows the first restored part.
+
+The final pickup uses the same arrival window as Arrangement. The optional rest takes beat three of the last bar. A normal drop keeps the band moving.
 
 ## Why two bars have different lengths
 

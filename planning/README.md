@@ -16,7 +16,7 @@ Start with [Free Play](../score/freeplay.md). Change the **Voice** and **Play st
 | --- | --- | --- |
 | Change the sound | [Gallery](../score/gallery.py) and [player](../score/web/freeplay.js) | Which notes moved, which attacks the play style added and which settings survived reopening the link |
 | Write a live drop | [Model choices](../score/directions.py), [chord lookup](../score/drop_context.py) and [player](../score/web/song-drop.js) | Which notes the model supplied, which the player moved and the first ordinary bar after the pickup |
-| Plan a section | [Song design](free-play.md) and [direction choices](../score/directions.py) | The requested style, section length, tempo, meter and seed. Separate the model’s six choices from the variations the browser builds. |
+| Plan a section | [Song design](free-play.md) and [direction choices](../score/directions.py) | The requested style, section length, tempo, meter and seed. Compare the six settings for a direction with the additional four notes and length in a drop. The browser builds the two alternatives. |
 | Compare replies | [Evals Lab](../score/web/lab.js) and [listening check](../runbooks/README.md#compare-replies-in-free-play) | The first different step, trial count and time for each measured request. Record the musician’s preference separately. |
 
 The [service blueprint](ai-systems-service-blueprint.html) follows the same decisions through the local and hosted paths. A song request uses one model call. Three live trials in Evals Lab can use three. The browser can compare three rhythm rules and [three recorded disagreements](listen-before-routing.md#what-the-trials-changed) offline.

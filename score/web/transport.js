@@ -147,14 +147,16 @@ const PASS_COMPLETE = "Pass complete.";
  */
 function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda) {
   const mix = sampler(song, events);
-  /** @typedef {{name:string,accepts?:(take:Take)=>boolean,render:(audio:AudioBuffer,previous:Take,take:Take)=>AudioBuffer}} OneShot */
-  /** @type {OneShot | undefined} */
+  // Only committed takes advance a performance. Replacing a future bar
+  // reuses its index. The final release has no active notes of its own.
+  /** @typedef {{name:string, bars:number, accepts:(take:Take)=>boolean,
+   *   render:(dry:AudioBuffer,previous:Take,take:Take,index:number)=>AudioBuffer,
+   *   discard?:(take:Take)=>void, release?:(dry:AudioBuffer,previous:Take,take:Take)=>AudioBuffer}} Turn */
+  /** @type {Turn | undefined} */
   let armed;
-  /** @type {WeakMap<Take,{effect:OneShot,dry:AudioBuffer}>} */
+  /** @type {WeakMap<Take,{effect?:Turn,index:number,dry:AudioBuffer,resume:AudioBuffer}>} */
   const performed = new WeakMap();
-  // A replaceable future bar keeps its effect when its notes change.
-  // Consume the request only after the device accepts the buffer.
-  /** @param {OneShot} effect */
+  /** @param {Turn} effect */
   function cueOnce(effect) {
     if (!playing() || position().finalBar) return false;
     armed = effect;
@@ -163,7 +165,9 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
   }
   function effects() {
     const {take, upcoming} = position();
-    return { sounding: performed.get(take)?.effect, next: upcoming && performed.get(upcoming)?.effect, armed };
+    const playing = performed.get(take);
+    return { sounding: playing?.effect, index: playing?.index ?? 0,
+      next: upcoming && performed.get(upcoming)?.effect, armed };
   }
   // Print the selected edits, even while an old downbeat is locked for playback.
   // Keep the same release tails, stereo mix and integer bar boundaries as prepare().
@@ -292,12 +296,15 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
       // Preserve the exact release tails and any downbeat already inside the guard.
       const current = queue[1]?.at <= now ? 1 : 0;
       const locked = queue[1]?.locked || queue[current].end - now < guard;
-      held = queue.slice(current, current + (locked ? 2 : 1)).map(({ take, audio }) => {
-        // Cancel just the one-shot. Its dry buffer retains the exact incoming
-        // tails, and any following locked take keeps its original edit.
+      held = queue.slice(current, current + (locked ? 2 : 1)).map(({ take, audio }, i) => {
+        // Cancel the turn, but keep the release that actually led into this
+        // bar. A second locked bar will now follow the restored written part.
         const fx = performed.get(take);
-        if (fx) performed.delete(take);
-        return { take, audio: fx?.dry ?? audio };
+        if (fx) {
+          fx.effect?.discard?.(take);
+          performed.delete(take);
+        }
+        return { take, audio: fx ? (i === 0 ? fx.resume : fx.dry) : audio };
       });
     }
     for (const cue of queue) {
@@ -336,14 +343,25 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
       return;
     try {
       const prepared = prepare(ctx, current.take, fresh);
-      let effect = fresh.original ? undefined : armed ?? (next && performed.get(next.take)?.effect);
-      // A revised mix can mute a one-shot's destination before its downbeat.
-      if (effect?.accepts && !effect.accepts(fresh)) {
+      const last = performed.get(current.take);
+      const queued = next && performed.get(next.take);
+      let index = 0;
+      let effect = armed;
+      if (!effect && queued?.effect) {
+        effect = queued.effect;
+        index = queued.index;
+      } else if (!effect && last?.effect && last.index + 1 < last.effect.bars) {
+        effect = last.effect;
+        index = last.index + 1;
+      }
+      if (effect && (fresh.original || !effect.accepts(fresh))) {
         if (armed === effect) armed = undefined;
         effect = undefined;
       }
       const dry = prepared.audio;
-      if (effect) prepared.audio = effect.render(dry, current.take, fresh);
+      const resume = !fresh.original && last?.effect?.release
+        ? last.effect.release(dry, current.take, fresh) : dry;
+      prepared.audio = effect ? effect.render(resume, current.take, fresh, index) : resume;
       const lead = current.end - ctx.currentTime;
       if (next) {
         if (lead < guard) return;
@@ -354,10 +372,8 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
         return;
       }
       schedule(ctx, prepared, current.end);
-      if (effect) {
-        performed.set(fresh, {effect, dry});
-        if (armed === effect) armed = undefined;
-      }
+      if (effect || prepared.audio !== dry) performed.set(fresh, { effect, index, dry, resume });
+      if (armed === effect) armed = undefined;
     } catch {
       stop("Audio preparation paused. Resume to retry.");
     }

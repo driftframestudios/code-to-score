@@ -6,8 +6,16 @@
 
 const { songColors, songExit, playVoice } = (() => {
   const rate = 48000;
-  /** @typedef {[number[],number[],number[],number[],number[],number,string,number]} Pocket */
-  /** @type {Record<string,Pocket>} Kick, backbeat, hats, bass, chords, swing, keys, reply density. */
+  // Bass gate is a fraction of the interval until its next attack. Chord ring
+  // and the fourth-bar hat fill use sixteenths. Strum is in milliseconds.
+  /** @typedef {{snare:"snare"|"rim",hat:"hat"|"brush",bass:string,gate:number,ring:number,
+   *   strum:number,fill:number[],pedal?:boolean,open?:boolean}} Touch */
+  /** @typedef {[number[],number[],number[],number[],number[],number,string,number,Touch?]} Pocket */
+  // Keep the original twelve-step kick grids from Cirrus and Violet Hour
+  // (tools/scores/chart.py) at the same fractions of a bar in any tempo.
+  /** @param {...number} marks */
+  const triplets = (...marks) => marks.map(s => (s * 4) / 3);
+  /** @type {Record<string,Pocket>} Kick, backbeat, hats, bass, chords, swing, keys, reply density, touch. */
   const styles = {
     Bossa: [
       [0, 6, 8, 14],
@@ -47,6 +55,47 @@ const { songColors, songExit, playVoice } = (() => {
       4,
     ],
     House: [[0, 4, 8, 12], [4, 12], [0, 2, 4, 6, 8, 10, 12, 14], [2, 6, 10, 14], [2, 6, 10, 14], 0, "Silk", 5],
+    "Ambient trap": [
+      [0, 6, 11, 14], [8], [2, 4, 6, 7, 10, 12, 14], [0, 6, 11], [0, 11], 0, "Glass", 2,
+      { snare: "rim", hat: "hat", bass: "Plain", gate: 0.98, ring: 9, strum: 34, fill: triplets(9, 10.5, 11, 11.5), open: true },
+    ],
+    "Witch house": [
+      [0, 7, 10], [8], [0, 3, 6, 10, 13], [0, 7, 10], [0, 6, 12], 0, "Ember", 3,
+      { snare: "snare", hat: "brush", bass: "Hollow", gate: 0.94, ring: 6, strum: 46, fill: [12, 13, 14, 15], pedal: true },
+    ],
+    Drag: [
+      [0, 10], [8.5], [2, 6, 10, 14], [0, 10], [0, 8.5], 0, "Halo", 2,
+      { snare: "snare", hat: "brush", bass: "Ember", gate: 1, ring: 10, strum: 73, fill: [12, 14.5], pedal: true, open: true },
+    ],
+    "Cloud rap": [
+      triplets(0, 4, 9), [8], triplets(0, 2, 4, 6, 8, 10), triplets(0, 4, 9), triplets(0, 6, 10), 0, "Halo", 3,
+      { snare: "rim", hat: "brush", bass: "Plain", gate: 0.96, ring: 7, strum: 52, fill: triplets(9, 10, 11), open: true },
+    ],
+    Phonk: [
+      [0, 3, 6, 10, 14], [4, 12], [0, 2, 4, 5, 6, 8, 10, 12, 14], [0, 3, 6, 10, 14], [0, 3, 6, 12], 0.14, "Glass", 4,
+      { snare: "snare", hat: "hat", bass: "Hollow", gate: 0.8, ring: 1.9, strum: 3, fill: [12, 14, 15, 15.5] },
+    ],
+    "Drift phonk": [
+      [0, 4, 8, 12], [4, 12], [0, 2, 3, 6, 7, 10, 11, 14, 15], [0, 3, 6, 8, 11, 14], [0, 3, 6, 9, 12, 14], 0, "Glass", 5,
+      { snare: "snare", hat: "hat", bass: "Ember", gate: 0.68, ring: 1.2, strum: 1, fill: [12, 13, 14, 14.5, 15, 15.5] },
+    ],
+    "Chill phonk": [
+      [0, 5, 10], [4, 12], [2, 4, 7, 8, 10, 13, 14], [0, 5, 8, 13], [2, 7, 12], 0.23, "Afterglow", 3,
+      { snare: "rim", hat: "hat", bass: "Silk", gate: 0.91, ring: 4.5, strum: 12, fill: [12, 14, 15], open: true },
+    ],
+    "Dark R&B": [
+      [0, 6, 9], [8], [3, 6, 7, 11, 14], [0, 6, 9, 15], [0, 7, 13], 0.16, "Velvet", 2,
+      { snare: "rim", hat: "brush", bass: "Plain", gate: 0.97, ring: 6, strum: 31, fill: [13, 14, 15.5], open: true },
+    ],
+    // Alt-R&B also covers the PBR&B pocket, with a clipped offbeat chord.
+    "Alt-R&B": [
+      [0, 3, 10, 13], [4, 12], [1, 3, 6, 8, 10, 11, 14], [0, 3, 7, 10, 13], [1, 4, 7, 10, 15], 0.22, "Velvet", 4,
+      { snare: "rim", hat: "hat", bass: "Velvet", gate: 0.72, ring: 2.2, strum: 19, fill: [12, 13, 14, 15.5] },
+    ],
+    "Trap soul": [
+      triplets(0, 5, 8, 11), [8], triplets(0, 2, 3, 4, 6, 8, 9, 10), triplets(0, 5, 8), triplets(0, 5, 9), 0, "Velvet", 3,
+      { snare: "snare", hat: "hat", bass: "Plain", gate: 0.94, ring: 5, strum: 25, fill: triplets(9, 10, 10.5, 11, 11.5) },
+    ],
     Original: [[], [], [], [], [0, 6, 10], 0, "Velvet", 3],
   };
 
@@ -64,13 +113,13 @@ const { songColors, songExit, playVoice } = (() => {
     const l = out.getChannelData(0),
       r = out.getChannelData(1);
     /** @param {number} frame @param {string} name @param {number} gain */
-    return (frame, name, gain, pan = 0, span = Infinity, speed = 1, slide = 0) => {
+    return (frame, name, gain, pan = 0, span = Infinity, speed = 1, slide = 0, release = 600) => {
       const wave = sample(name);
       const at = Math.round(frame);
       const n = Math.min(out.length - at, Math.floor(span), Math.floor(wave.length / speed));
       const left = gain * (1 - pan),
         right = gain * (1 + pan);
-      const fade = Math.min(600, n / 4);
+      const fade = Math.min(release, n / 4);
       // Integrate the glide into one continuous read head. Hold the target
       // pitch after the attack. Ordinary sample reads keep their exact offset.
       const bend = Math.min(rate * 0.085, n * 0.55);
@@ -122,7 +171,7 @@ const { songColors, songExit, playVoice } = (() => {
     const keys = band && (changeBand || color !== "Original") ? replace(1) : null;
     const low = changeBand ? replace(2) : null;
     const reply = answer && lead !== "Original" ? replace(4) : null;
-    const [kick, snare, hats, bass, chops, swing, voice, density] = styles[groove] ?? styles.Original;
+    const [kick, snare, hats, bass, chops, swing, voice, density, touch] = styles[groove] ?? styles.Original;
     const step = (shape.bar * rate) / 16;
     const mask = shape.call.reduce((bits, n) => bits | (1 << n), 0);
     const gaps = Array.from({ length: 8 }, (_, i) => i).filter((i) => !(mask & (1 << i)));
@@ -133,6 +182,12 @@ const { songColors, songExit, playVoice } = (() => {
     );
     const soft = groove === "Bossa" || groove === "Chillhop" || groove === "Dub";
     const wide = groove === "Shoegaze" || groove === "Post-rock";
+    const backbeat = touch?.snare ?? (soft ? "rim" : "snare");
+    const cymbal = touch?.hat ?? (soft ? "brush" : "hat");
+    const lowVoice = touch?.bass ?? (soft ? "Velvet" : groove === "Trap" ? "Plain" : "Silk");
+    const spread = touch ? touch.strum * (rate / 1000) : wide ? 1700 : soft ? 450 : 200;
+    const sustain = touch?.ring ?? (groove === "Dub" ? 1.3 : wide ? 8 : 3.9);
+    const voicing = touch?.open ? [0, 2, 3] : [0, 1, 2];
     for (let bar = 0; bar < shape.bars; bar++) {
       const start = bar * 16 * step;
       const phase = bar % 4;
@@ -141,12 +196,17 @@ const { songColors, songExit, playVoice } = (() => {
       const at = (s) => start + step * (s + (s % 2 === 1 ? swing : 0));
       if (kit) {
         for (const s of kick) kit(at(s), "kick", s === 0 ? 0.49 : 0.4);
-        for (const s of snare) kit(at(s), soft ? "rim" : "snare", s % 4 ? 0.15 : 0.28, 0.08);
+        for (const s of snare) kit(at(s), backbeat, !touch && s % 4 ? 0.15 : 0.28, 0.08);
+        // Replace beat four instead of doubling its attacks under a roll.
+        const fill = phase === 3 && touch?.fill;
         for (const s of hats) {
+          if (fill && s >= 12) break;
           const accent = (s + (turn % 3)) % 4 === 2;
-          kit(at(s), soft ? "brush" : "hat", accent ? 0.107 : 0.065, s % 4 === 2 ? 0.31 : -0.27);
+          kit(at(s), cymbal, accent ? 0.107 : 0.065, s % 4 === 2 ? 0.31 : -0.27);
         }
-        if (phase === 1 || phase === 3) {
+        if (fill) {
+          fill.forEach((s, j) => kit(at(s), cymbal, 0.065 + (0.05 * j) / fill.length, j % 2 ? 0.28 : -0.28));
+        } else if (!touch && (phase === 1 || phase === 3)) {
           kit(at(13 + (turn % 3)), "rim", 0.13, -0.3);
           if (phase === 3)
             for (let j = 0; j < 3; j++) kit(at(14.5 + j * 0.5), "snare", 0.065 + 0.046 * j, 0.25 - j * 0.23);
@@ -160,32 +220,31 @@ const { songColors, songExit, playVoice } = (() => {
         const root = octave(harmony.root, 32);
         const fifth = fit ? songHarmony.nearest(root + 7, anchors) : root + 7;
         bass.forEach((s, j) => {
-          const pitch = j % 2 ? ((turn + j) % 3 === 0 ? root + 12 : fifth) : root;
+          const pitch = !touch?.pedal && j % 2 ? ((turn + j) % 3 === 0 ? root + 12 : fifth) : root;
           const next = bass[j + 1] ?? 16;
           const upper = pitch + 24;
           // Read a pitched note two octaves lower, keeping the original attack grid.
           low(
             at(s),
-            (soft ? "Velvet" : groove === "Trap" ? "Plain" : "Silk") + "-" + upper,
+            lowVoice + "-" + upper,
             0.31,
             0,
-            (next - s) * step * (soft ? 0.93 : 0.78),
+            touch ? (at(next) - at(s)) * touch.gate : (next - s) * step * (soft ? 0.93 : 0.78),
             0.25,
           );
         });
       }
       if (keys)
         chops.forEach((s, j) => {
-          const spread = wide ? 1700 : soft ? 450 : 200;
           for (let k = 0; k < 3; k++) {
-            const proposed = chord[(k + j + phase) % chord.length];
+            const proposed = chord[(voicing[k] + j + phase) % chord.length];
             const note = octave(fit ? songHarmony.nearest(proposed, anchors) : proposed, 54 + k * 3);
             keys(
               at(s) + k * spread,
               voice + "-" + note,
               wide ? 0.114 : 0.095,
               (k - 1) * 0.4,
-              step * (groove === "Dub" ? 1.3 : wide ? 8 : 3.9),
+              step * sustain,
             );
           }
         });

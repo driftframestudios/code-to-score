@@ -1,19 +1,21 @@
 <section id="arrangement" aria-labelledby="song-title">
   <div class="song-row">
     <h2 id="song-title">Arrangement</h2>
-    <span class="song-stamp">Second Wind · 5 tapes</span>
-    <button id="song-new">Start with my loop</button>
-    <button id="song-add">Add current loop</button>
-    <a href="#transitions">Try a drop ↓</a>
-  </div>
-  <div class="meter-start">
-    <div><h3>Start a song by meter</h3>
-      <p id="song-replace">A meter or tape replaces the song. Undo brings it back.</p>
+    <a href="#transitions">Transitions ↓</a>
+    <div class="song-row" id="song-start">
+      <button id="song-new">Start with my loop</button>
+      <button id="song-add" aria-description="Insert eight bars after the selected section.">Add current loop</button>
     </div>
-    <div id="song-meters" role="group" aria-label="Start a song by meter"></div>
   </div>
-  <p>To keep your song, select a section and choose “Add current loop” to insert eight bars after it. The pink tape compares Silk, Hollow and Ember over the same band.</p>
-  <div id="song-tapes" role="group" aria-label="Second Wind tapes"></div>
+  <div class="song-library">
+    <p id="song-replace"><span id="song-tape-count"></span>Open a tape to start a song.</p>
+    <div id="song-browse">
+      <button id="song-prev-tape" aria-label="Browse previous tape" aria-controls="song-tapes">←</button>
+      <select id="song-find-tape" aria-label="Browse tapes" aria-controls="song-tapes"></select>
+      <button id="song-next-tape" aria-label="Browse next tape" aria-controls="song-tapes">→</button>
+    </div>
+    <div id="song-tapes" role="group" aria-label="Backing tapes" aria-describedby="song-replace"></div>
+  </div>
   <div class="song-console ink">
     <div class="song-row">
       <button id="song-play" class="primary">▶ Play song</button>
@@ -49,14 +51,15 @@
       <button id="song-remove">Remove</button><b id="song-links"></b>
     </div>
     <details><summary>Mix tracks · level, pan, solo and mute</summary>
-      <p>Level, pan and mute affect the whole song. Choose “Rest here” to skip a part in this section. Solo lasts for this session.</p>
+      <p>Level, pan and mute apply to the song. “Rest here” applies to one section. Solo lasts for this session.</p>
       <div id="song-levels"></div>
     </details>
   </div>
   <div id="transitions">
     <div id="song-cue" aria-hidden="true"><strong>✦</strong></div>
     <h2>Into <span id="song-entry"></span></h2>
-    <p>Choose how the previous section ends under “Exit”. Use “Arrival” to add a pickup on the last beat. Preview up to two bars on each side.</p>
+    <p>Exit leads into the section. Arrival starts one beat before it.</p>
+    <strong id="song-motif"></strong>
     <div class="song-row">
       <label>Exit <select id="song-exit"></select></label>
       <label>Arrival <select id="song-signal"></select></label>
@@ -72,8 +75,7 @@
   </div>
   <div id="directions" class="song-direct">
     <h2>Three directions</h2>
-    <p>Choose the parts and sections to change. Preview the lead-in and the result before you keep it.</p>
-    <p id="song-guide"></p>
+    <p id="song-info" hidden></p>
     <div class="song-row">
       <label>Change <select id="song-scope"><option value="All">Band + reply</option><option>Backing</option><option>Drums</option><option>Reply</option></select></label>
       <label>Apply to <select id="song-span"><option>Selected section</option><option>Whole song</option></select></label>
@@ -84,10 +86,9 @@
     <p id="song-fit-note"></p>
     <div class="song-row">
       <button id="song-vary">Shuffle parts</button>
-      <button id="song-ask">Ask AI for directions</button><button id="song-drop">Ask AI for a drop</button>
+      <button id="song-ask" hidden>Ask AI for directions</button><button id="song-drop" hidden>Ask AI for a drop</button>
       <button id="song-cancel" hidden>Cancel request</button>
     </div>
-    <p id="song-info"></p>
     <div class="song-feedback">
       <p id="song-trace" role="status"></p>
     <div id="song-flight" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></div>
@@ -106,7 +107,7 @@
         <label>Echo % <input type="number" required id="song-echo" min="0" max="100" value="24"></label>
         <button id="song-apply">Apply to selection</button><button id="song-clear">Original parts</button>
       </div>
-      <p>Choose tracks under “Change”. Pick “Original parts” to reset the band and reply for the selected range. Your hook and transitions stay in place.</p>
+      <p>Reset the band and reply while keeping your hook and transitions.</p>
     </details>
   </div>
 </section>

@@ -168,6 +168,26 @@ test("Only a signed take can spend the allowance at the relay host, once", async
   assert.equal(counters.calls, 2);
 });
 
+test("only a player with a recognized tape can request a composed entrance", async () => {
+  const { env, counters } = studio(3);
+  const section = { intent: "transition", style: "Original", bars: 4, bpm: 60, meter: "6/8", seed: 91 };
+  const ask = (extra) => respond(request("/api/compose", { ...part, song: { ...section, ...extra } }), env);
+  assert.equal((await ask({ tape: "other" })).status, 400);
+  assert.equal(counters.calls, 0);
+  assert.equal(Object.keys(await (await ask({})).json()).length, 6);
+  const plan = { groove: "Alt-R&B", transition: "Glass cascade", lead: "Electric", contour: "fall",
+    accent: "glass", color: "minor", a: "8", b: "5", c: "3", d: "1", length: 2 };
+  env.AI.run = async (_, body) => {
+    assert.match(body.messages[0].content, /Cloud rap/);
+    assert.equal(body.max_tokens, 96);
+    return { response: plan };
+  };
+  assert.deepEqual(await (await ask({tape:"cirrus"})).json(), plan);
+  plan.c = "9";
+  assert.equal((await ask({tape:"cirrus"})).status, 502);
+  assert.equal((await ask({tape:"cirrus"})).status, 429);
+});
+
 test("A song transition spends one place after validating the full section", async () => {
   const { env, counters } = studio(2);
   const song = { intent: "transition", style: "Dub", bars: 16, bpm: 50, meter: "6/8", seed: 65535 };

@@ -13,7 +13,7 @@ from .inference.models import RUNTIMES
 from .launcher import local_runner
 from .reading import READINGS, SONG_EXAMPLE, SONG_GUIDE, SONG_SCHEMA
 from .routes import addresses, local_pages
-from .second_wind_score import SONGS
+from .second_wind_score import TAPE_KEYS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,7 +23,7 @@ EXPORTS = {
     "score/reference/LICENSE",
     "patchbay-cloud.js",
     "freeplay-voices-v2.js",
-    *(f"wind-{key}.js" for key in SONGS),
+    *(f"wind-{key}.js" for key in TAPE_KEYS),
     "planning/ai-systems-service-blueprint.html",
     SONG_GUIDE,
     SONG_EXAMPLE,

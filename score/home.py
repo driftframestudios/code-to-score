@@ -149,18 +149,10 @@ def comparisons(*, write_to: Path | None = None):
 def introduction(*, local: bool, hosted: bool) -> str:
     """Name the available arranger in the HTML the browser paints first."""
     if hosted:
-        return (
-            "Tap a rhythm and press Play. Ask AI to add chords, a beat "
-            "and a melody that answers your notes."
-        )
+        return "Tap a rhythm. Cloudflare AI can add chords, drums and a melody."
     if local:
-        return (
-            "Tap a rhythm and press Play. Ask a model on this computer to add chords, "
-            "a beat and a melody that answers your notes."
-        )
-    return (
-        "Tap a rhythm and press Play. Hear a second part fill the gaps between your notes."
-    )
+        return "Tap a rhythm. A local model can add chords, drums and a melody."
+    return "Tap a rhythm and hear the band answer."
 
 
 def build(*, local=False, hosted=False):

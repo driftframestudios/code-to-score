@@ -13,7 +13,7 @@ Open the printed HTML address in a browser. The WAV command renders the original
 
 In the full studio, open the floating record to [bring the selected part into Free Play](freeplay.md#bring-a-part-from-an-instrument). **Original, then reply** keeps the guitar and plucks at their original timing. **Add a transition** uses the eight-step guide to [build a new arrangement](freeplay.md#arrangement).
 
-In Free Play, [give the part a one-bar answer](freeplay.md#play-a-drop-or-flourish). Your original plays first. The studio queues drops on the loop that follows.
+In Free Play, [add a fill, drop or breakdown](freeplay.md#play-a-drop-or-flourish). Your original plays first. The studio queues drops on the loop that follows.
 
 ## Put both parts on the downbeat
 
