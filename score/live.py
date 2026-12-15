@@ -11,7 +11,7 @@ from .home import ROOMS
 from .identity import ASSETS
 from .inference.models import RUNTIMES
 from .launcher import local_runner
-from .reading import READINGS
+from .reading import READINGS, SONG_EXAMPLE, SONG_GUIDE, SONG_SCHEMA
 from .routes import addresses, local_pages
 from .second_wind_score import SONGS
 
@@ -25,6 +25,9 @@ EXPORTS = {
     "freeplay-voices-v2.js",
     *(f"wind-{key}.js" for key in SONGS),
     "planning/ai-systems-service-blueprint.html",
+    SONG_GUIDE,
+    SONG_EXAMPLE,
+    SONG_SCHEMA,
     *(f"{room}.html" for room in (*ROOMS, "tour", "index", "developer")),
     *(f"identity/{name}" for name in ASSETS),
     *(f"{folder}/{name}.md.html" for folder in READINGS for name in READINGS[folder]),

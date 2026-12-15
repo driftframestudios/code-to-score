@@ -23,7 +23,7 @@ code,pre{overflow-wrap:anywhere;font-size:.94em}footer{padding:2rem 0}.beat{disp
 <a href="index.html">← Code to Score</a>
 <h1>Developer docs</h1>
 <p>Follow one note from a Python tuple to the speakers. See how the studio checks an AI suggestion before you hear it.</p>
-<nav aria-label="Developer topics"><a href="#start">Get started</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#local-ai">Local AI</a><a href="#ai">AI engineering</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#tests">Tests</a><a href="#share">Share</a></nav>
+<nav aria-label="Developer topics"><a href="#start">Get started</a><a href="#song-files">Song files</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#local-ai">Local AI</a><a href="#ai">AI engineering</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#tests">Tests</a><a href="#share">Share</a></nav>
 </header>
 <main>
 <section id="start"><h2>Open the studio</h2>
@@ -35,6 +35,18 @@ code,pre{overflow-wrap:anywhere;font-size:.94em}footer{padding:2rem 0}.beat{disp
 <pre>uv run --locked python -m score.home
 uv run --locked python -m score window-seat</pre>
 <p>After an edit, rerun the affected builder and reload the new file. See <a href="docs/setup.md.html">platform setup</a> for macOS, Windows and optional model support.</p></article></div></section>
+<section id="song-files">
+<h2>Open a song and change the music</h2>
+<p><a href="planning/song-guide.html">Explore the song file guide</a> to see how a change in the text changes the music. Compare mixes, follow the same phrase through a song and download your own version.</p>
+<div class="columns">
+<article><h3>Try a linked repeat</h3>
+<p>Download the <a href="planning/example-song.json" download>example song</a>. In <a href="freeplay.html#arrangement">Free Play → Arrangement</a>, choose <strong>Open song</strong> and select the file. Change the first section from four bars to two. The last section changes too. Both use clip 0.</p>
+<pre>{ "order": [0, 1, 0] }</pre>
+<p>This excerpt shows the playing order. The complete file holds the clips, tempo and five track levels. Choose <strong>Save song</strong> to keep a copy.</p></article>
+<article><h3>Write a file with an editor or AI</h3>
+<p>The <a href="planning/song.schema.json">JSON Schema</a> lists the fields, types and allowed values. Start with a saved song. Keep the version, use whole numbers and save as UTF-8 JSON up to 256 KiB.</p>
+<p>Open song reads the file on your device. The player checks the clip references and the settings for each loop before changing the music. If a check fails, your current song stays open. After a successful import, Undo brings it back.</p></article>
+</div></section>
 <section id="note"><h2>Count from zero</h2>
 <p>In <a href="window-seat.html">Window Seat</a>, one bar at 120 beats a minute lasts two seconds. Eight slots divide it into quarter seconds. The tuple <code>(1, 4, 7)</code> places the plucks at 250, 1,000 and 1,750 milliseconds.</p>
 <ol class="beat" start="0" aria-label="Plucks on the highlighted steps 1, 4 and 7"><li>0</li><li><strong>1</strong></li><li>2</li><li>3</li><li><strong>4</strong></li><li>5</li><li>6</li><li><strong>7</strong></li></ol>

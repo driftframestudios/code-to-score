@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Code to Score · Song file v1",
+  "description": "Use UTF-8 and whole numbers written as digits, up to 256 KiB. Open song also checks unique object keys, visible names up to 36 UTF-16 units, matching clip references, ascending steps, and the saved Free Play settings against the studio catalog.",
+  "type": "object",
+  "required": [
+    "version",
+    "tape",
+    "bpm",
+    "order",
+    "clips",
+    "levels"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "tape": {
+      "enum": [
+        "velvet-hours",
+        "static-bloom",
+        "low-orbit",
+        "switchback",
+        "lead-sounds"
+      ]
+    },
+    "bpm": {
+      "type": "integer",
+      "minimum": 50,
+      "maximum": 200
+    },
+    "order": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535
+      }
+    },
+    "clips": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 32,
+      "propertyNames": {
+        "pattern": "^(0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+        "maxLength": 5
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/clip"
+      }
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/level"
+      },
+      "description": "Hook, Chords, Bass, Drums, Reply."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "level": {
+      "type": "object",
+      "required": [
+        "gain",
+        "pan",
+        "mute"
+      ],
+      "properties": {
+        "gain": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 125
+        },
+        "pan": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "mute": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "clip": {
+      "type": "object",
+      "required": [
+        "name",
+        "section",
+        "bars",
+        "loop",
+        "call",
+        "muted",
+        "voice",
+        "changes",
+        "pickupSeed",
+        "transition",
+        "accent"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 36,
+          "pattern": "\\S"
+        },
+        "section": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "bars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "loop": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Empty for a tape. For a Free Play loop use the exact settings string from Save song."
+        },
+        "call": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "uniqueItems": true,
+          "description": "Ascending steps. Step 0 is the first pad."
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^[01]{5}$",
+          "maxLength": 5
+        },
+        "voice": {
+          "enum": [
+            "silk",
+            "hollow",
+            "ember",
+            "acid"
+          ]
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "pickupSeed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        },
+        "accent": {
+          "$ref": "#/$defs/accent"
+        }
+      },
+      "additionalProperties": false
+    },
+    "transition": {
+      "enum": [
+        "Straight",
+        "Roll",
+        "Air",
+        "Echo",
+        "Fake-out",
+        "Swell",
+        "Half-time",
+        "Rewind"
+      ]
+    },
+    "accent": {
+      "enum": [
+        "harbor",
+        "wood",
+        "glass",
+        "none"
+      ]
+    },
+    "change": {
+      "type": "object",
+      "required": [
+        "groove",
+        "lead",
+        "contour",
+        "transition",
+        "accent",
+        "color",
+        "scope",
+        "seed",
+        "echo"
+      ],
+      "properties": {
+        "groove": {
+          "enum": [
+            "Bossa",
+            "Trap",
+            "Chillhop",
+            "Shoegaze",
+            "Two-step",
+            "Neo-soul",
+            "Synthwave",
+            "Post-rock",
+            "Dub",
+            "Breakbeat",
+            "House"
+          ]
+        },
+        "lead": {
+          "enum": [
+            "Silk",
+            "Hollow",
+            "Ember",
+            "Glass",
+            "Velvet",
+            "Halo"
+          ]
+        },
+        "contour": {
+          "enum": [
+            "rise",
+            "fall",
+            "bounce"
+          ]
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        },
+        "accent": {
+          "$ref": "#/$defs/accent"
+        },
+        "color": {
+          "enum": [
+            "major",
+            "minor",
+            "suspended"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "All",
+            "Backing",
+            "Drums",
+            "Reply"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "echo": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "tape": {
+            "const": "velvet-hours"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bpm": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 144
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tape": {
+            "const": "static-bloom"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bpm": {
+            "type": "integer",
+            "minimum": 56,
+            "maximum": 200
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tape": {
+            "const": "low-orbit"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bpm": {
+            "type": "integer",
+            "minimum": 66,
+            "maximum": 200
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tape": {
+            "const": "switchback"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bpm": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 200
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tape": {
+            "const": "lead-sounds"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bpm": {
+            "type": "integer",
+            "minimum": 70,
+            "maximum": 200
+          },
+          "clips": {
+            "additionalProperties": {
+              "properties": {
+                "section": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

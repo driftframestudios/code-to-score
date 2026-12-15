@@ -32,6 +32,8 @@ For a folder you can play offline, run `uv run --locked python -m score.home` an
 2. Give the answer a voice of its own. Try **Hollow** over a **Silk** lead. Use **Loop mixer** to change the key or hear the two parts alone.
 3. Open **Arrangement** and choose **Add current loop**. Repeat a section, try a transition and choose **Save song** to continue later.
 
+To exchange a song, open **Developer docs → Song files**. Download a [16-bar example](planning/example-song.json), compare mixes and check the [JSON Schema](planning/song.schema.json).
+
 [Explore Free Play](score/freeplay.md) · [Arrange sections](score/freeplay.md#arrangement) · [Hear the Second Wind tapes](score/second_wind.md)
 
 ### Bring your own local model
