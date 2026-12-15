@@ -4,15 +4,27 @@ import doctest
 import unittest
 from importlib.util import find_spec
 
-from score import mcp_mix
+from score import mcp_mix, mix_trace
+from score.freeplay import OPENINGS
 
 
 def load_tests(loader, tests, pattern):
     tests.addTests(doctest.DocTestSuite(mcp_mix))
+    tests.addTests(doctest.DocTestSuite(mix_trace))
     return tests
 
 
 class MixLinks(unittest.TestCase):
+    def test_openings_and_muted_tracks_are_readable_without_a_provider(self):
+        for preset in OPENINGS.values():
+            mix = mcp_mix.parse_mix(preset["mix"])
+            original = mix_trace.trace(mix)
+            self.assertTrue(original["notes"] and original["kick"])
+            self.assertEqual(
+                mix_trace.trace(mix | {"mute": "00101"}),
+                {"notes": [], "kick": [], "snare": []},
+            )
+
     def test_invalid_or_ambiguous_music_stays_out_of_the_session(self):
         for raw in (
             "call=036&call=047",

@@ -48,6 +48,8 @@ In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX o
 
 ### Hear a change
 
+Free Play opens with **Low tide**, a soft half-time groove. Choose **Night drive** for a steadier kick or **Original** for the Glass two-step. **Drops & flourishes** plays a one-bar change and brings your loop back. With an AI connection, you can ask the model to choose a turn. [See what the controls change](score/freeplay.md).
+
 Choose **See tutorial** beside Free Play, Play and write music or All instruments. The guide points to the live controls while you play. [Watch six film scenes](score/tour.md) to hear how a Python edit changes the music.
 
 Listen to **Window Seat** or **Glass reply** and open its editor. Open **AI Lab** to compare two ways to arrange the same phrase or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. Open **Developer docs** for the playback clock, editable Python examples, local inference and release instructions. The service blueprint and reading notes travel with the players.

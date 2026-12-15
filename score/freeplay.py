@@ -18,6 +18,33 @@ from .reference.instruments import glass
 from .reference.lesson import RATE, STEP_SAMPLES
 from .soundscapes import voice
 
+# Use the same portable settings in the home frame, a direct link and a saved loop.
+OPENINGS = {
+    "Low tide": {
+        "brief": "Deep ambient trap. A soft falling reply over half-time drums.",
+        "mix": (
+            "palette=Velvet&call=036&camera=drift&display=echo&harmony=Undertow"
+            "&direction=down&groove=Half-time&reply=Space&answerLead=Afterglow"
+            "&answerFx=echo&mode=Aeolian&pulse=3-3-2&fill=Triplet"
+        ),
+    },
+    "Night drive": {
+        "brief": "Chill phonk with a steady kick and a syncopated bass.",
+        "mix": (
+            "palette=Hollow&call=0256&camera=breakbeat&display=arpeggio&harmony=Dusk"
+            "&direction=bounce&groove=House&reply=Offbeats&bassline=Two-step"
+            "&answerLead=Ember&tonic=E&mode=Dorian&fill=Rush"
+        ),
+    },
+    "Original": {
+        "brief": "A jazzy two-step with a bouncing answer.",
+        "mix": (
+            "palette=Glass&call=036&camera=duet&display=auto&harmony=Turnaround"
+            "&direction=bounce&groove=Two-step&reply=Offbeats"
+        ),
+    },
+}
+
 PALETTES = ("Glass", "Halo", "Velvet", "Acid", "Afterglow", "Plain")
 # Bass and four close-position lead tones. The pad doubles the leads an octave down.
 CHORDS = {
@@ -235,6 +262,7 @@ def desk(local=False, *, tapes=None, samples=None):
         "freeplay",
         {
             "local": local,
+            "openings": OPENINGS,
             "tapes": tapes or catalog(),
             "directions": directions.CHOICES,
             "rate": RATE,

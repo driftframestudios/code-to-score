@@ -1,0 +1,235 @@
+[
+  {
+    "title": "Slow glass",
+    "request": {
+      "brief": "Deep ambient trap. Leave space after the call, falling over a minor chord with half-time drums.",
+      "palette": "Glass",
+      "call": [
+        0,
+        3,
+        6
+      ]
+    },
+    "results": {
+      "cloud": {
+        "ms": 1774,
+        "harmony": "Undertow",
+        "direction": "down",
+        "groove": "Half-time",
+        "reply": "Space"
+      },
+      "mlx": {
+        "ms": 2260,
+        "harmony": "Undertow",
+        "direction": "down",
+        "groove": "Half-time",
+        "reply": "Space"
+      },
+      "gguf": {
+        "ms": 1063,
+        "harmony": "Undertow",
+        "direction": "down",
+        "groove": "Half-time",
+        "reply": "Space"
+      },
+      "gemma": {
+        "ms": 8258,
+        "harmony": "Undertow",
+        "direction": "down",
+        "groove": "Half-time",
+        "reply": "Space"
+      }
+    },
+    "voicing": {
+      "tonic": "Fs",
+      "mode": "Aeolian"
+    }
+  },
+  {
+    "title": "Night dye",
+    "request": {
+      "brief": "Witch house. Drag the pulse. Answer in a dark rising cascade. Leave the downbeat open.",
+      "palette": "Velvet",
+      "call": [
+        0,
+        2,
+        5,
+        6
+      ]
+    },
+    "results": {
+      "cloud": {
+        "ms": 2420,
+        "harmony": "Undertow",
+        "direction": "up",
+        "groove": "Half-time",
+        "reply": "Ripple"
+      },
+      "mlx": {
+        "ms": 1587,
+        "harmony": "Undertow",
+        "direction": "up",
+        "groove": "House",
+        "reply": "Ripple"
+      },
+      "gguf": {
+        "ms": 1092,
+        "harmony": "Undertow",
+        "direction": "down",
+        "groove": "Two-step",
+        "reply": "Ripple"
+      },
+      "gemma": {
+        "ms": 1024,
+        "harmony": "Sunrise",
+        "direction": "up",
+        "groove": "Half-time",
+        "reply": "Space"
+      }
+    },
+    "voicing": {
+      "tonic": "D",
+      "mode": "Aeolian"
+    }
+  },
+  {
+    "title": "Cirrus",
+    "request": {
+      "brief": "Cloud rap. Float above bright chords. Bounce on the offbeats with a two-step kick.",
+      "palette": "Halo",
+      "call": [
+        0,
+        3,
+        5
+      ]
+    },
+    "results": {
+      "cloud": {
+        "ms": 1561,
+        "harmony": "Sunrise",
+        "direction": "bounce",
+        "groove": "Two-step",
+        "reply": "Offbeats"
+      },
+      "mlx": {
+        "ms": 1576,
+        "harmony": "Sunrise",
+        "direction": "bounce",
+        "groove": "Two-step",
+        "reply": "Ripple"
+      },
+      "gguf": {
+        "ms": 1046,
+        "harmony": "Sunrise",
+        "direction": "up",
+        "groove": "Two-step",
+        "reply": "Ripple"
+      },
+      "gemma": {
+        "ms": 1115,
+        "harmony": "Sunrise",
+        "direction": "up",
+        "groove": "Two-step",
+        "reply": "Space"
+      }
+    },
+    "voicing": {
+      "tonic": "Gs",
+      "mode": "Ionian"
+    }
+  },
+  {
+    "title": "Slipstream",
+    "request": {
+      "brief": "Drift phonk into chill phonk. Keep a driving floor pulse. Answer on the offbeats, going down.",
+      "palette": "Afterglow",
+      "call": [
+        0,
+        2,
+        4,
+        6
+      ]
+    },
+    "results": {
+      "cloud": {
+        "ms": 1632,
+        "harmony": "Undertow",
+        "direction": "down",
+        "groove": "House",
+        "reply": "Offbeats"
+      },
+      "mlx": {
+        "ms": 1631,
+        "harmony": "Undertow",
+        "direction": "down",
+        "groove": "Half-time",
+        "reply": "Offbeats"
+      },
+      "gguf": {
+        "ms": 1125,
+        "harmony": "Undertow",
+        "direction": "down",
+        "groove": "House",
+        "reply": "Offbeats"
+      },
+      "gemma": {
+        "ms": 1145,
+        "harmony": "Sunrise",
+        "direction": "down",
+        "groove": "Two-step",
+        "reply": "Space"
+      }
+    },
+    "voicing": {
+      "tonic": "E",
+      "mode": "Aeolian"
+    }
+  },
+  {
+    "title": "Violet hour",
+    "request": {
+      "brief": "Dark alternative R&B. Answer with a jazz turnaround, a climbing phrase and half-time drums. Leave room for the singer.",
+      "palette": "Velvet",
+      "call": [
+        0,
+        1,
+        4,
+        7
+      ]
+    },
+    "results": {
+      "cloud": {
+        "ms": 1829,
+        "harmony": "Turnaround",
+        "direction": "up",
+        "groove": "Half-time",
+        "reply": "Ripple"
+      },
+      "mlx": {
+        "ms": 1558,
+        "harmony": "Turnaround",
+        "direction": "up",
+        "groove": "Half-time",
+        "reply": "Space"
+      },
+      "gguf": {
+        "ms": 997,
+        "harmony": "Turnaround",
+        "direction": "up",
+        "groove": "Half-time",
+        "reply": "Space"
+      },
+      "gemma": {
+        "ms": 1144,
+        "harmony": "Turnaround",
+        "direction": "up",
+        "groove": "Half-time",
+        "reply": "Space"
+      }
+    },
+    "voicing": {
+      "tonic": "Fs",
+      "mode": "Ionian"
+    }
+  }
+]

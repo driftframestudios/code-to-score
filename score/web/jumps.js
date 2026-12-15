@@ -1,3 +1,25 @@
+// WebKit can redeliver a parent resize while its child is still being
+// measured. Read the latest geometry once, outside the observer delivery.
+// The callback also runs on restoration, when the viewport may have changed.
+/** @param {()=>void} measure @param {...(Element|null)} nodes */
+function observeStudioLayout(measure, ...nodes) {
+  let pending = 0;
+  function queueLayout() {
+    if (pending) return;
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      measure();
+    });
+  }
+  const observer = new ResizeObserver(queueLayout);
+  for (const node of nodes) if (node) observer.observe(node);
+  window.addEventListener("pagehide", () => {
+    cancelAnimationFrame(pending);
+    pending = 0;
+  });
+  window.addEventListener("pageshow", queueLayout);
+}
+
 // The home page owns the scroll when Free Play expands to its natural height.
 (() => {
   const header = document.querySelector("header");
@@ -132,7 +154,7 @@
       if (event.key === "Escape") parent.postMessage({ kind: "tutorial-close" }, origin);
     });
     const shots = new Map([
-      ["start", "#play"], ["call", "#taps"], ["reply", "#reply-taps"],
+      ["start", "#play"], ["call", "#taps"], ["reply", "#reply-taps"], ["live-turn", "#turn-pads"],
       ["brief", "#request"], ["key", ".key-arc"], ["fill", "fieldset:has([name=pad-fill])"],
       ["map", "#song-map"], ["turn", "#transitions .song-row"], ["options", "#directions .song-row"],
       ["rings", ".lab-record .lab-row:has(#lab-a)"], ["trials", "#lab-options"],
@@ -217,14 +239,14 @@
 
   // Re-align when a slow instrument moves the catalog. Explicit user input
   // interrupts the animation. Inertial scroll events alone never cancel it.
-  const layout = new ResizeObserver(() => {
-    document.documentElement.style.setProperty("--jump-inset", inset() + "px");
+  observeStudioLayout(() => {
+    const style = document.documentElement.style;
+    const value = inset() + "px";
+    if (style.getPropertyValue("--jump-inset") !== value) style.setProperty("--jump-inset", value);
     if (!target || frame) return;
     if (embedded) report(target, true);
     else move(destination(target));
-  });
-  layout.observe(document.body);
-  if (header) layout.observe(header);
+  }, document.body, header);
   for (const type of ["pointerdown", "touchstart", "wheel", "keydown", "blur", "pagehide"])
     window.addEventListener(type, release, { passive: true });
   studio?.addEventListener("studio-section", (event) => {

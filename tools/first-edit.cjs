@@ -12,7 +12,13 @@ async function rehearse(engine) {
   const page = await browser.newPage();
   page.setDefaultTimeout(10000);
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  // Keep every error. Identify the active page without logging a visitor query.
+  function traceErrors(tab, device) {
+    tab.on("pageerror", (error) => {
+      errors.push({ engine: engine.name(), device, page: new URL(tab.url()).pathname, message: error.message });
+    });
+  }
+  traceErrors(page, "desktop");
   let release;
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -40,7 +46,7 @@ async function rehearse(engine) {
   const home = "http://127.0.0.1:" + server.address().port;
   try {
     const phone = await browser.newPage({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true });
-    phone.on("pageerror", (error) => errors.push(error.message));
+    traceErrors(phone, "phone");
     phone.setDefaultTimeout(6500);
     // A desktop mixer can receive samples while a phone mutes ambient audio.
     await phone.addInitScript(() => {
@@ -230,6 +236,15 @@ async function rehearse(engine) {
     await page.locator("#ask").click();
     assert.equal((await next).headers()["x-score-session"], "selected");
     await page.locator("#origin").filter({ hasText: active.label }).waitFor();
+    // A one-bar turn leaves the written mix and its share link alone.
+    const shared = await page.locator("#mix-link").getAttribute("href");
+    const turn = page.locator("#turn-pads button").first();
+    await turn.click();
+    await page.locator("#turn-pads .sounding").waitFor();
+    await page.locator("#turn-pads .sounding").waitFor({ state: "hidden" });
+    assert.equal(await page.locator("#mix-link").getAttribute("href"), shared);
+    assert.match(await page.locator("#play").innerText(), /Pause/);
+    await page.locator("#stop").click();
     // A linked refrain shares the edit until the musician detaches its return.
     await page.locator("#song-tapes").getByText("Lead sounds").click();
     const bars = page.locator("#song-bars");

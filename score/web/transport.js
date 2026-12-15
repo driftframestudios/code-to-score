@@ -147,6 +147,24 @@ const PASS_COMPLETE = "Pass complete.";
  */
 function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda) {
   const mix = sampler(song, events);
+  /** @typedef {{name:string,render:(audio:AudioBuffer,previous:Take,take:Take)=>AudioBuffer}} OneShot */
+  /** @type {OneShot | undefined} */
+  let armed;
+  /** @type {WeakMap<Take,{effect:OneShot,dry:AudioBuffer}>} */
+  const performed = new WeakMap();
+  // A replaceable future bar keeps its effect when its notes change.
+  // Consume the request only after the device accepts the buffer.
+  /** @param {OneShot} effect */
+  function cueOnce(effect) {
+    if (!playing() || position().finalBar) return false;
+    armed = effect;
+    revise();
+    return playing();
+  }
+  function effects() {
+    const {take, upcoming} = position();
+    return { sounding: performed.get(take)?.effect, next: upcoming && performed.get(upcoming)?.effect, armed };
+  }
   // Print the selected edits, even while an old downbeat is locked for playback.
   // Keep the same release tails, stereo mix and integer bar boundaries as prepare().
   /** @param {string} label @param {string} settings @param {number} [first]
@@ -265,6 +283,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
   function stop(message = "") {
     generation++;
     starting = false;
+    armed = undefined;
     clearInterval(timer);
     cancelAnimationFrame(frame);
     const now = context?.currentTime ?? 0;
@@ -273,7 +292,13 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
       // Preserve the exact release tails and any downbeat already inside the guard.
       const current = queue[1]?.at <= now ? 1 : 0;
       const locked = queue[1]?.locked || queue[current].end - now < guard;
-      held = queue.slice(current, current + (locked ? 2 : 1)).map(({ take, audio }) => ({ take, audio }));
+      held = queue.slice(current, current + (locked ? 2 : 1)).map(({ take, audio }) => {
+        // Cancel just the one-shot. Its dry buffer retains the exact incoming
+        // tails, and any following locked take keeps its original edit.
+        const fx = performed.get(take);
+        if (fx) performed.delete(take);
+        return { take, audio: fx?.dry ?? audio };
+      });
     }
     for (const cue of queue) {
       if (disposed || context?.state !== "running" || cue.at > now) {
@@ -297,6 +322,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     if (queue[1] && queue[1].at <= ctx.currentTime) queue.shift();
     const [current, next] = queue;
     if (finish(current.take.bar)) {
+      armed = undefined;
       if (next) {
         retire(next);
         queue.pop();
@@ -305,11 +331,14 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     }
     if (next && (next.locked || current.end - ctx.currentTime < guard)) return;
     const fresh = snapshot(adjacent(current.take.bar, 1));
-    if (next && fresh.bar === next.take.bar && fresh.patch === next.take.patch &&
+    if (!armed && next && fresh.bar === next.take.bar && fresh.patch === next.take.patch &&
         fresh.solo === next.take.solo && fresh.dry === next.take.dry)
       return;
     try {
       const prepared = prepare(ctx, current.take, fresh);
+      const effect = fresh.original ? undefined : armed ?? (next && performed.get(next.take)?.effect);
+      const dry = prepared.audio;
+      if (effect) prepared.audio = effect.render(dry, current.take, fresh);
       const lead = current.end - ctx.currentTime;
       if (next) {
         if (lead < guard) return;
@@ -320,6 +349,10 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
         return;
       }
       schedule(ctx, prepared, current.end);
+      if (effect) {
+        performed.set(fresh, {effect, dry});
+        if (armed === effect) armed = undefined;
+      }
     } catch {
       stop("Audio preparation paused. Resume to retry.");
     }
@@ -410,5 +443,5 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
   }
   document.addEventListener("visibilitychange", pauseHidden);
   window.addEventListener("pagehide", leave);
-  return { playing, position, route, seek, start, stop, revise, draw, dispose, timeline, audio, phrase };
+  return { playing, position, route, seek, start, stop, revise, draw, dispose, timeline, audio, phrase, cueOnce, effects };
 }

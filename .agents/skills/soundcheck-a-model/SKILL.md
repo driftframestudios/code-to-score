@@ -47,3 +47,13 @@ Follow [the local model runbook](../../../runbooks/local-models.md) for a live c
 ## Check variation at the speakers
 
 Use [the fixed call](../../../EVALS.md) before adding model requests. Ask a second reviewer to predict which attack changes when only one gap remains. Compare answer slots, then pitch, voice and timing. A different setting can yield the same rhythm. Keep the same bass assignment for both takes. Record the model decision separately from the takes built in the browser. Offer the musician the original and the alternative in either order.
+
+## Check a response against the phrase
+
+Start with `uv run --locked python -m tools.five_takes`. Predict which of the two Night dye takes changes the drums. Inspect the kick slots and pitches separately. In a scratch copy, change the contour in the small `score/mix_trace.py` example. A passing count can hide a reversed melody. Run the focused test, restore the example and check it again.
+
+```sh
+uv run --locked --extra mcp python -B -m unittest discover -s tests -p test_mcp_mix.py -v
+```
+
+For a fresh comparison, record the supplied call and palette, provider and model, schema path, timer boundaries and the first changed note or drum. Report a cold model load separately when measured. A repeated answer can be a good fit. Ask a listener to compare both orders before ranking the choices. Keep the audio clock independent of model time and leave publication to the musician.
