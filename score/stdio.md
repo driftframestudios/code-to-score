@@ -24,6 +24,12 @@ With `try_arrangement(harmony="Turnaround", direction="bounce", groove="Two-step
 
 Each comparison starts from the mix you shared. The client receives the eight-step guide and settings. The original recording, browser edits and playback stay with you. Start another connection with a different query to work from a new take.
 
+### End a comparison
+
+`compare_replies` returns `next: audition` with playable alternatives or `next: ask_musician` when another rhythm needs an edit. With one gap, every rhythm lands on the same step. With a muted reply, ask whether the musician wants to hear it. A new decision belongs to the musician.
+
+The client controls its own repetition. For one rhythm request, read the mix once, compare it once and return the links. Use one extra arrangement call only for an approved band change. End the turn if a tool offers the same result again. See [the host instructions](../runbooks/coordinate.md#stop-at-a-decision).
+
 ### Read a reply before playing it
 
 The mix tools return `written.notes` as pairs of zero-based eighth and MIDI pitch for the first two bars. `written.kick` and `written.snare` list attacks within one repeating bar. Muted parts return empty lists. These values describe the basic pattern before fills, echoes and one-bar turns. With a sparse rising answer to `036` over Turnaround, the first two notes are 66 and 68 on steps 7 and 15. Switch to a falling line and the same steps play 75 and 71. Open the links to hear the difference.

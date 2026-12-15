@@ -42,6 +42,7 @@ The proposal endpoints return a short JSON code when a request fails. The studio
 | `input`, `size` | Check the selection or shorten the brief. The studio stopped before inference. |
 | `access` | Open the exact loopback address printed at startup. |
 | `offline`, `deadline` | Check that the selected runner is running and allow the model time to load. |
+| `exhausted` | A local operation tried to send an extra generation. Keep the current take. Check the route and SDK retry settings before a fresh request. |
 | `busy`, `cooling` | Finish a pending request or wait for the pause to end. |
 | `identity`, `capacity`, `auth` | Check the [approved model, resource limits and local setup](gateway.md). |
 | `changed` | Reopen the room to use the new model selection. |

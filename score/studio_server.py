@@ -7,6 +7,7 @@ from aiohttp import web
 
 from .inference.models import load
 from .inference.protocol import ReplyError
+from .inference.session import Studio, TurnRunner
 from .local_ollama import ManagedLane, Problem, Unavailable
 
 HOST = "127.0.0.1"
@@ -55,6 +56,10 @@ def routes(lane, proposals, studio=None):
         check_host(request)
         return web.json_response((studio.lane if studio else lane).stats(), headers=HEADERS)
 
+    async def arrange(runner, path, raw):
+        turn = TurnRunner(runner, comparison=path == "/compare")
+        return await proposals[path](turn, raw)
+
     async def write(request):
         try:
             check_host(request)
@@ -65,12 +70,12 @@ def routes(lane, proposals, studio=None):
                 return failure(RequestProblem.ACCESS)
             raw = await request.read()
             if studio is None:
-                plan = await proposals[request.path](lane, raw)
+                plan = await arrange(lane, request.path, raw)
             elif request.path == "/models":
                 plan = await studio.command(raw)
             else:
                 with studio.turn(request.headers.get("X-Score-Session")) as runner:
-                    plan = await proposals[request.path](runner, raw)
+                    plan = await arrange(runner, request.path, raw)
             return web.json_response(plan, headers=HEADERS)
         except web.HTTPForbidden:
             return failure(RequestProblem.ACCESS)
@@ -141,8 +146,6 @@ def serve(desk, propose, endpoint):
 
 
 def start():
-    from .inference.session import Studio
-
     try:
         return Studio(load())
     except (OSError, ValueError):

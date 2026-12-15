@@ -401,17 +401,17 @@ const freePlay=[
  "c Rate and capacity identify different limits. Count reservations separately from successful replies.",
  "c A comparison reserves two places together. A repeated signature spends at most one reservation."
  ]},
- {id:"validate",name:"Check the reply",owner:"Model adapter and browser",issues:[146,154,161],
- handoff:"For a loop reply the model chooses harmony, direction, groove and reply. The host checks all four fields and returns the requested palette family. The browser checks the plan before playback.",
+ {id:"validate",name:"Check the reply",owner:"Model adapter and browser",issues:[146,154,161,214],
+ handoff:"For a loop reply the model chooses harmony, direction, groove and reply. The host checks all four fields and returns the requested palette family. The browser checks the plan before playback. Looping audio uses the accepted notes. Repeating the sound takes zero extra model calls.",
  check:"Try a repeated key in a local fixture. Count reply.duplicate. Then try an unavailable groove. Count reply.choice. A valid arrangement should clear the earlier reason.",
  cells:[
  "c Keep the chosen lead sound while trying a different arrangement.",
  "c The player names the source and lists the four decisions.",
  "c An edit withdraws a pending request. A late answer leaves the newer mix in place.",
  "c The Python schema factory and reader share the offered choices. The Worker uses its own validator with the generated catalog.",
- "c Use reply for unusable model output, input for an invalid request and stale when the selection needs review.",
+ "c Use reply for unusable output, input for an invalid request, stale for a changed selection and exhausted for a blocked extra local generation.",
  "c Local adapters check the model identity before and after inference. The Worker checks the hosted result against its allowed fields.",
- "c The local model content limit is 256 UTF-8 bytes. Hosted generation allows up to 96 output tokens. Free Play gives the browser 20 seconds to wait.",
+ "c One Free Play request gets one generation. Listening gets two for comparison. Local reply content fits 256 UTF-8 bytes. Hosted generation allows 96 output tokens. Free Play waits 20 seconds in the browser.",
  "c Local diagnostics mark a success as answered. A rejected reply can have a last_reason such as choice or duplicate.",
  "c Edit the boolean in the read_choices example. Python treats True and 1 as equal in comparisons. The validator checks their types too."
  ]},

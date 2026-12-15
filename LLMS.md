@@ -20,6 +20,10 @@ Name the source of each suggestion. Quick mix reads keywords. A connected provid
 
 Compare and Ensemble ask each distinct local model once in sequence. Budget 15 seconds per model and 30 seconds for the group. On a deadline keep the current take, report the missed comparison and let the musician choose whether to retry. [Local model setup](docs/local-models.md#compare-and-arrange) describes the controls.
 
+## End the turn
+
+Give the musician the first valid preview. A fixed A/B comparison ends after both choices. A muted answer or one remaining gap can leave `compare_replies` empty. Follow `next` and ask which change the musician wants. End on cancellation, stale access, a repeated state, `exhausted` or a deadline. Keep the current take available. The [host limits](runbooks/coordinate.md#stop-at-a-decision) include calls made by other agents on this request.
+
 ## Check a musical choice
 
 Use the [five recorded briefs](planning/five-takes.json) with `uv run --locked python -m tools.five_takes`. The command works offline after setup. Compare the first differing attack, pitch and drum position before adding model calls. The [evaluation guide](EVALS.md) explains what the recordings establish.

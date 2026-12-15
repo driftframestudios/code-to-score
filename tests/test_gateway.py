@@ -106,6 +106,31 @@ class LocalReply(unittest.IsolatedAsyncioTestCase):
         )
         self.assertFalse(any(self.root.iterdir()))
 
+    async def test_second_sdk_send_stops_before_dispatch_and_a_new_turn_can_play(self):
+        local = self.local
+        lane = local.ManagedLane(gateway.Model(), transport=self.lane.transport)
+        invoke = local.ChatOllama.ainvoke
+
+        async def repeat(model, *args, **kwargs):
+            await invoke(model, *args, **kwargs)
+            return await invoke(model, *args, **kwargs)
+
+        send = self.lane.transport.handle_async_request
+        prompt = [("human", "Choose one source.")]
+        schema = gateway.schema((89,))
+        with (
+            patch.object(self.lane.transport, "handle_async_request", wraps=send) as sent,
+            patch.object(local.ChatOllama, "ainvoke", repeat),
+            self.assertRaises(local.Unavailable) as stopped,
+        ):
+            await lane.run(prompt, schema)
+        paths = [call.args[0].url.path for call in sent.await_args_list]
+        self.assertEqual(paths.count("/api/chat"), 1)
+        self.assertEqual(stopped.exception.code, "exhausted")
+        self.assertEqual(lane.stats()["last_outcome"], "exhausted")
+        self.assertEqual((await lane.run(prompt, schema)).content, self.reply)
+        self.unchanged()
+
     async def test_resident_alias_must_match_the_selected_digest(self):
         self.resident = [{**self.model, "digest": "0" * 64}]
         with self.assertRaises(self.local.Unavailable):

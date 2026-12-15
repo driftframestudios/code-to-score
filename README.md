@@ -42,7 +42,7 @@ To exchange a song, open **Developer docs → Song files**. Download a [16-bar e
 
 The studio uses Qwen3 8B on Ollama as its reference. You choose which models to install. The launcher reuses Ollama or starts an installed copy on your computer. For other runners, start the server in your preferred app.
 
-In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX or vLLM. Choose **Find models**, select a model and press **Test and use**. Listen to the test bar before asking for your own arrangement. Test a second model to compare answers or assign the bass and drums separately.
+In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX or vLLM. Choose **Find models**, select a model and press **Test and use**. Listen to the test bar before asking for your own arrangement. Test a second model to compare answers or assign the bass and drums separately. Each selected model gets one turn per comparison. You decide when to ask again.
 
 [Choose a model and check memory](docs/local-models.md) · [Rehearse with a coding agent](runbooks/local-models.md) · [Check a failed request](score/diagnostics.md)
 

@@ -1,5 +1,6 @@
 """Rehearse the local studio with a temporary site and an in-memory arranger."""
 
+import json
 import unittest
 from importlib.util import find_spec
 from pathlib import Path
@@ -64,8 +65,13 @@ class LiveStudio(unittest.IsolatedAsyncioTestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(name, encoding="utf8")
         (site / "preview.wav").write_bytes(b"private rehearsal")
-        lane = object()
-        choose = AsyncMock(return_value={"choice": "mirror"})
+        lane = AsyncMock()
+        lane.run.return_value = {"choice": "mirror"}
+
+        async def play(runner, raw):
+            return await runner.run(raw)
+
+        choose = AsyncMock(side_effect=play)
         with patch("score.freeplay.propose", choose), patch("score.duet.reply", choose):
             app = live.application(site, lane)
 
@@ -93,6 +99,19 @@ class LiveStudio(unittest.IsolatedAsyncioTestCase):
 
         headers["Origin"] = f"http://{ADDRESS}"
         for endpoint in ("/compose", "/duet"):
-            await visit("POST", endpoint, **headers)
-            choose.assert_awaited_once_with(lane, b"{}")
-            choose.reset_mock()
+            response = await visit("POST", endpoint, **headers)
+            self.assertEqual(response.status, 200)
+            lane.run.assert_awaited_once_with(b"{}")
+            lane.run.reset_mock()
+
+        async def cycle(runner, raw):
+            await runner.run(raw)
+            return await runner.run(raw)
+
+        choose.side_effect = cycle
+        stopped = await visit("POST", "/duet", **headers)
+        self.assertEqual(stopped.status, 503)
+        self.assertEqual(json.loads(stopped.text)["code"], "exhausted")
+        lane.run.assert_awaited_once_with(b"{}")
+        choose.side_effect = play
+        self.assertEqual((await visit("POST", "/duet", **headers)).status, 200)

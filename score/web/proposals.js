@@ -77,6 +77,7 @@ const proposals = (() => {
         ["storage", "Check write access to your local model preferences."],
         ["identity", "The installed model changed. Repeat its soundcheck in Free Play."],
         ["capacity", "Check the context window and memory profile. Close unused models."],
+        ["exhausted", "The model already had its turn. Keep this take or ask for a new one."],
         ["deadline", "The request timed out. Let the model finish loading before you try again."],
         ["auth", "Check local runner access and start the studio with OLLAMA_API_KEY unset."],
         ["internal", "Check the local studio setup before trying again."],
