@@ -9,8 +9,8 @@ const tapesBank = (() => {
   /** @typedef {(midi:number,track:number,sourceBar:number)=>number} Tuning */
 
   // Use a classic sibling script so the portable desk also works from file URLs.
-  /** @param {string} key @param {AbortSignal} [signal] @returns {Promise<WindScore>} */
-  function read(key, signal) {
+  /** @param {SongTape} tape @param {AbortSignal} [signal] @returns {Promise<WindScore>} */
+  function read({ key, bankUrl }, signal) {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
       function done() {
@@ -24,7 +24,7 @@ const tapesBank = (() => {
         reject(signal?.aborted ? signal.reason : Error("Keep the tape files beside the studio and try again."));
       }
       const timer = window.setTimeout(failed, 30000);
-      if (signal?.aborted || !/^[a-z-]{1,32}$/.test(key)) return failed();
+      if (signal?.aborted || !/^[a-z-]{1,32}$/.test(key) || !bankUrl?.startsWith("wind-" + key + ".js?v=")) return failed();
       signal?.addEventListener("abort", failed, { once: true });
       script.onerror = failed;
       script.onload = () => {
@@ -37,7 +37,7 @@ const tapesBank = (() => {
           failed();
         }
       };
-      script.src = "wind-" + key + ".js";
+      script.src = bankUrl;
       document.head.append(script);
     });
   }
@@ -446,9 +446,9 @@ const tapesBank = (() => {
     return signal;
   }
 
-  /** @param {string} key @param {AbortSignal} [signal] */
-  async function load(key, signal) {
-    const score = await read(key, signal);
+  /** @param {SongTape} tape @param {AbortSignal} [signal] */
+  async function load(tape, signal) {
+    const score = await read(tape, signal);
     const voices = await unpack(score, signal);
     signal?.throwIfAborted();
     return prepare(score, voices);

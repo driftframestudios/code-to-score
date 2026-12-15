@@ -10,15 +10,16 @@ def main():
     patterns.main()
     rack.main()
     selector.main()
-    freeplay.publish_desk()
     path = Path("rehearsals/rack.html")
+    banks = freeplay.publish_banks(path.parent)
+    publish(path.with_name("freeplay.html"), freeplay.desk(banks))
     publish(path.with_name("linked-rack.html"), link_home(path.read_bytes()))
     publish(
         path.with_name("first-home.html"),
         link_home(page("home", home.comparisons())),
     )
     publish(
-        path.with_name("local-room.html"), link_home(freeplay.desk(local=True), local=True)
+        path.with_name("local-room.html"), link_home(freeplay.desk(banks, local=True), local=True)
     )
 
 

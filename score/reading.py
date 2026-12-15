@@ -6,6 +6,7 @@ from html import escape
 from pathlib import Path
 
 from .export import WEB, publish
+from .identity import icon_links
 
 ROOT = WEB.parents[1]
 SONG_GUIDE = "planning/song-guide.html"
@@ -65,6 +66,7 @@ def approved(name: str) -> bytes:
 
 def guides(site: Path):
     """Keep the reading room usable offline, including the blueprint links."""
+    icon = icon_links(b'<link rel="icon" href="../identity/favicon.svg">').decode()
     for folder, names in READINGS.items():
         for name in names:
             title = escape(name.replace("-", " ").replace("_", " ").capitalize())
@@ -75,7 +77,7 @@ def guides(site: Path):
                     '<!doctype html><html lang="en"><meta charset="utf-8">'
                     '<meta name="viewport" content="width=device-width,initial-scale=1">'
                     f"<title>{title} · Code to Score</title>"
-                    '<link rel="icon" href="../identity/favicon.svg">'
+                    f"{icon}"
                     "<style>body{background:#fff5da;color:#11182f;line-height:1.6;"
                     "margin:2rem auto;max-width:74ch;padding:0 1rem;font:18px system-ui}"
                     "pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.6 monospace}</style>"
@@ -98,6 +100,6 @@ def guides(site: Path):
     tag = f'<script id="sample" type="application/json">{data}</script>'
     guide = approved(SONG_GUIDE).replace(b"<!-- example-song -->", tag.encode())
     publish(site / SONG_GUIDE, guide)
-    publish(site / "developer.html", approved("score/web/developer.html"))
+    publish(site / "developer.html", icon_links(approved("score/web/developer.html")))
     for name in ("LICENSE", "score/reference/LICENSE"):
         publish(site / name, approved(name))

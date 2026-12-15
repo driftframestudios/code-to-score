@@ -10,8 +10,9 @@ from . import duet, freeplay, listening, sketch, voicing, workers
 from .arrangement import render, samples
 from .band import instruments
 from .export import link_home, page, publish, wav
-from .identity import install_identity
+from .identity import icon_links, install_identity
 from .reading import guides
+from .routes import asset_url
 from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
 
@@ -112,9 +113,10 @@ def comparisons(*, write_to: Path | None = None):
 
     def record(name, beats, clip):
         path = f"home-audio/{name}.wav"
+        content = wav(clip)
         if write_to is not None:
-            publish(write_to / path, wav(clip))
-        takes[name] = {"beats": beats, "audio": path}
+            publish(write_to / path, content)
+        takes[name] = {"beats": beats, "audio": asset_url(path, content)}
 
     data, bank = instruments()
     bank = samples(bank)
@@ -189,7 +191,13 @@ def build(*, local=False, hosted=False):
     data = comparisons(write_to=path.parent)
     intro = introduction(local=local, hosted=hosted)
     home = page("home", data).replace(b"<!-- agency -->", intro.encode(), 1)
-    publish(path, link_home(home, local=local, hosted=hosted))
+    # The native controls in noscript play the same takes as the listening room.
+    for name in ("49", "57"):
+        home = home.replace(
+            f'src="home-audio/{name}.wav"'.encode(),
+            f'src="{data["clips"][name]["audio"]}"'.encode(),
+        )
+    publish(path, link_home(icon_links(home), local=local, hosted=hosted))
     install_identity(path.parent)
     guides(path.parent)
     print(path.resolve().as_uri())

@@ -2,7 +2,7 @@
   /** @typedef {{id:string,beat:number,duration:number,pitch:number,level:number}} Note */
   /** @typedef {{span:number,notes:Note[],stages:Note[][]}} Plan */
   /** @typedef {Record<string,string>} Bank */
-  /** @typedef {{bpm:number,rate:number,ppq:number,midi:number[][],pickups:Record<string,Note>,plans:Record<string,Record<string,Plan>>,bank:Bank,code:string}} Book */
+  /** @typedef {{bpm:number,rate:number,ppq:number,midi:number[][],pickups:Record<string,Note>,plans:Record<string,Record<string,Plan>>,bank:Bank,cloudUrl:string,code:string}} Book */
   /** @typedef {{pan:number,gain:number,decay:number}} Hat */
   /** @typedef {{id:string,key:string,time:number,span:number,level:number,pan:number,attack:number,sustain?:boolean,hat?:number}} EventSpec */
   /** @typedef {EventSpec & {wave:AudioBuffer}} VoiceSpec */
@@ -112,7 +112,7 @@
         button("release").onclick = collect;
       };
       signal.addEventListener("abort", fail, { once: true });
-      script.src = "patchbay-cloud.js";
+      script.src = book.cloudUrl;
       document.head.append(script);
     });
   }

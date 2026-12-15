@@ -43,6 +43,12 @@ For public link previews, include `--origin` with the final HTTPS site root when
 
 A successful clean extraction establishes the local result. Record the Preview revision and playback check separately once the host receives the ZIP.
 
+### Check a returning listener’s browser
+
+Before replacing a build, play a tape and a Free Play loop. Leave the browser cache enabled. After the upload, open the studio again at the same address. Play the changed section in Chromium and WebKit. For Lead sounds, choose Bridge and start from the selection. Check both the playhead and the audio against a fresh visit.
+
+The player requests each tape, voice bank, Cloud organ sample and listening clip with a `?v=` value derived from its file contents. Keep the query in the host’s cache key. A changed file gets a new URL while an unchanged one can play from cache. If a tab still requests a previous version after an upload, the Node server returns 409 for that request. Save the song, reload and reopen it to play the current version.
+
 ## What changes on a server?
 
 The studio runs on the visitor’s device. The home page requests an excerpt when the listener chooses one. The browser can synthesize a pluck, schedule a loop and apply an edit without calling an inference service. The writing and audio clocks stay independent.

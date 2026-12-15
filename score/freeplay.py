@@ -11,7 +11,7 @@ from .arpeggio import indices
 from .band import event, kit
 from .compact import bundle
 from .compose import distinct
-from .export import page, pcm, publish
+from .export import page, pcm, publish, publish_bank
 from .gallery import GALLERY, GESTURES, LEADS, SCALES, TONICS, lead, spellings, voicings
 from .inference.replies import choice_schema, read_choices
 from .reference.instruments import glass
@@ -248,16 +248,13 @@ def pictures():
     return result
 
 
-def desk(local=False, *, tapes=None, samples=None):
+def desk(banks, *, local=False):
     from . import directions
     from .afterglow_voices import HARMONICS
     from .home import ROOMS
-    from .second_wind_score import SCORES, SONGS, H, catalog
+    from .second_wind_score import SONGS, H
     from .second_wind_voices import SIGNALS, signal
 
-    shelf = {"low-orbit": 0, **{key: i for i, key in enumerate(SCORES, 1)}}
-    if samples is None:
-        samples = bank()
     # An eight-bit key indexes all playable calls. Each has at least one note and one gap.
     modes = voicings(CHORDS)
     calls = [tuple(i for i in range(8) if mask & (1 << i)) for mask in range(1, 255)]
@@ -268,9 +265,7 @@ def desk(local=False, *, tapes=None, samples=None):
             "openings": OPENINGS,
             "turnTrials": directions.TURN_TRIALS,
             "drumTurns": directions.DRUM_TURNS,
-            "tapes": sorted(
-                tapes or catalog(), key=lambda tape: shelf.get(tape["key"], len(shelf))
-            ),
+            **banks,
             "directions": directions.CHOICES,
             "harmonics": HARMONICS,
             "figures": directions.FIGURE,
@@ -293,7 +288,6 @@ def desk(local=False, *, tapes=None, samples=None):
             ]
             * 8,
             "bank": {},
-            "sampleBytes": {key: len(raw) for key, raw in samples.items()},
             "palettes": LEADS,
             "families": {lead: lead if lead in PALETTES else "Acid" for lead in LEADS},
             "tonics": TONICS,
@@ -317,15 +311,26 @@ def desk(local=False, *, tapes=None, samples=None):
     )
 
 
-def publish_desk(local=False):
-    """Keep the sample bank beside the player so file URLs work offline."""
-    path = Path("rehearsals/freeplay.html")
+def publish_banks(directory: Path):
+    """Share the same published files across standalone and connected players."""
+    from .second_wind import publish as publish_tapes
+    from .second_wind_score import SCORES
+
+    shelf = {"low-orbit": 0, **{key: i for i, key in enumerate(SCORES, 1)}}
     samples = bank()
     sounds = bundle((key, 1, value) for key, value in samples.items())
-    publish(path.with_name("freeplay-voices-v2.js"), sounds)
-    from .second_wind import publish as publish_tapes
+    return {
+        "voicesUrl": publish_bank(directory / "freeplay-voices-v2.js", sounds),
+        "sampleBytes": {key: len(raw) for key, raw in samples.items()},
+        "tapes": sorted(
+            publish_tapes(directory), key=lambda tape: shelf.get(tape["key"], len(shelf))
+        ),
+    }
 
-    publish(path, desk(local=local, tapes=publish_tapes(path.parent), samples=samples))
+
+def publish_desk(local=False):
+    path = Path("rehearsals/freeplay.html")
+    publish(path, desk(publish_banks(path.parent), local=local))
     return path
 
 

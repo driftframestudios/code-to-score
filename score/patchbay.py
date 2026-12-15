@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from .band import kit
-from .export import encode, page, pcm, publish
+from .export import encode, page, pcm, publish, publish_bank
 from .reference.instruments import bass
 from .reference.lesson import RATE
 from .reference.music import TAU, clock, hz
@@ -203,7 +203,7 @@ def pickup(velocity):
     return asdict(adapt(stream)[0])
 
 
-def desk():
+def desk(cloud_url):
     bank = {str(pitch): voice(pitch) for pitch in pitches()}
     drums = kit()
     bank.update(
@@ -216,6 +216,7 @@ def desk():
     return page(
         "patchbay",
         {
+            "cloudUrl": cloud_url,
             "bpm": BPM,
             "rate": RATE,
             "ppq": PPQ,
@@ -240,8 +241,8 @@ def desk():
 def main():
     folder = Path("rehearsals")
     target = folder / "patchbay.html"
-    publish(folder / "patchbay-cloud.js", cloud_module())
-    publish(target, desk())
+    cloud = publish_bank(folder / "patchbay-cloud.js", cloud_module())
+    publish(target, desk(cloud))
     print(target.resolve().as_uri())
 
 

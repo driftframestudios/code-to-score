@@ -8,7 +8,7 @@
   /** @typedef {{
    * scales:Record<string,number[]>, dropChoices:DropOptions, pickups:PickupBank, openings:Record<string,{mix:string,brief:string}>, directions:SongOptions, turnTrials:TurnTrial[], drumTurns:string[],
    * pictures:Record<string,{title:string,steps:number[],take:string}>,
-   * sampleBytes:Record<string,number>, local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
+   * voicesUrl:string, sampleBytes:Record<string,number>, local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
    * chords:Record<string,number[]>,progressions:Record<string,string[]>,
    * paths:Record<string,number[]>, replies:Record<string,number[][]>,
    * rhythms:Record<string,{bass:Hit[],drums:Hit[]}>,accents:Record<string,Hit[]>,fills:Record<string,Hit[]>
@@ -532,7 +532,7 @@
             failed();
           }
         };
-        script.src = "freeplay-voices-v2.js";
+        script.src = song.voicesUrl;
         document.head.append(script);
       });
     return loading;
@@ -565,7 +565,7 @@
       el("audio").textContent =
         location.protocol === "file:"
           ? "Allow audio and keep freeplay-voices-v2.js next to the player. Then press Play again."
-          : "Allow audio on this site, check your connection and press Play again.";
+          : "Allow audio and press Play again. If the studio just updated, save your song and reload.";
     }).finally(() => {
       if (starting === gesture) starting = undefined;
     });

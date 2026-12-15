@@ -13,7 +13,7 @@ from tools.scores import SCORES
 from . import film_arrangement
 from .afterglow_voices import HARMONICS
 from .compact import planes
-from .export import publish as write
+from .export import publish_bank
 from .second_wind_parts import Desk, Tracks
 from .second_wind_score import catalog
 from .second_wind_voices import SIGNALS, R, sample, signal, synth
@@ -204,7 +204,7 @@ def publish(directory):
         finally:
             synth.cache_clear()
         body = json.dumps(bank, separators=(",", ":")).replace("<", r"\u003c")
-        write(
+        meta["bankUrl"] = publish_bank(
             directory / f"wind-{meta['key']}.js",
             ("document.currentScript.dataset.wind=" + json.dumps(body) + ";\n").encode(),
         )

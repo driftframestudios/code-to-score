@@ -284,7 +284,7 @@ function songPlayer(source, display) {
       display.notice(
         location.protocol === "file:"
           ? "Keep the tape and Free Play files beside the player. Allow audio and press Play song again."
-          : "Allow audio on this site, check your connection and press Play song again.",
+          : "Allow audio and press Play song again. If the studio just updated, save your song and reload.",
       );
     };
     try {
@@ -292,7 +292,7 @@ function songPlayer(source, display) {
       const [, , bank] = await Promise.all([
         context.resume(),
         source.bank(),
-        !needsTape ? undefined : cache?.key === tape.key ? cache.bank : tapesBank.load(tape.key, run.signal),
+        !needsTape ? undefined : cache?.key === tape.key ? cache.bank : tapesBank.load(tape, run.signal),
       ]);
       if (active !== run) return;
       if (bank) cache = { key: tape.key, bank };
