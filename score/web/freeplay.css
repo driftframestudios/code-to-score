@@ -195,12 +195,16 @@ select { width: 100%; }
 #badge-list button:nth-child(even) { background:var(--mint); }
 
 /* One hand can slide the arc horizontally. Vertical swipes still scroll the page. */
-#loop-mixer .selects { grid-template-columns: minmax(355px, 1.8fr) repeat(3,minmax(0,1fr)); align-items:end; gap:14px; }
-.tonality { display:flex; align-items:flex-end; gap:12px; }
-.tonality label { width:5.4em; flex-shrink:0; }
+#loop-mixer .selects { grid-template-columns:repeat(6,minmax(0,1fr)); align-items:end; gap:12px; }
+.tonality {
+  grid-column:span 2; grid-row:span 2; display:grid; justify-items:center; gap:6px;
+}
+.tonality label { width:8em; }
+#loop-mixer label:has(#bass-pattern), #loop-mixer .choice-pads { grid-column:span 2; }
+#loop-mixer .choice-pads:has([name="pad-groove"]) { grid-row:3; grid-column:1/3; }
 .key-arc {
   display:flex; justify-content:space-between; align-items:flex-start; gap:4px;
-  min-height:76px; min-width:240px; max-width:312px; flex:1;
+  min-height:76px; min-width:240px; max-width:312px; width:100%;
   touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none;
   background:radial-gradient(ellipse 68% 148% at 50% 153%, transparent 78%, #ffca48 79% 80%, transparent 81%);
 }
@@ -226,27 +230,33 @@ select { width: 100%; }
 }
 .choice-pads label:focus-within { outline:3px solid var(--blue); outline-offset:2px; }
 .ink .choice-pads label:focus-within { outline-color:var(--mint); }
-#loop-mixer .choice-pads:nth-of-type(2) { grid-column:span 2; }
+#loop-mixer .choice-pads label:has(.hit-strip) { flex-direction:column; gap:1px; min-height:56px; }
+.hit-strip {
+  position:relative; width:100%; max-width:6em; height:12px; pointer-events:none;
+  background:linear-gradient(transparent 75%, #151d4340 75%);
+}
+.hit-strip i { position:absolute; bottom:0; width:4px; background:var(--blue); border-radius:3px; }
 @media (max-width:1050px) {
   #loop-mixer .selects { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .tonality { grid-column:1/-1; }
-  #loop-mixer .choice-pads:nth-of-type(2) { grid-column:auto; }
+  #loop-mixer .choice-pads, #loop-mixer label:has(#bass-pattern),
+  #loop-mixer .choice-pads:has([name="pad-groove"]) { grid-column:auto; grid-row:auto; }
+  .tonality { display:contents; }
+  .tonality label { width:auto; }
+  .key-arc { grid-column:1/-1; justify-self:center; min-height:66px; }
+}
+@media (min-width:681px) and (max-width:1050px) {
+  #loop-mixer .choice-pads:has([name="pad-groove"]) { grid-column:1/-1; }
 }
 @media (max-width:680px) {
   #loop-mixer .selects { gap:8px; }
-  .tonality { display:contents; }
-  .tonality label { width:auto; }
-  .key-arc { grid-column:1/-1; grid-row:1; width:100%; justify-self:center; min-height:66px; }
-  #loop-mixer .choice-pads { grid-column:1/-1; }
-  #loop-mixer .choice-pads:nth-of-type(2) { grid-column:1/-1; }
+  #loop-mixer .choice-pads, #loop-mixer .choice-pads:has([name="pad-groove"]) { grid-column:1/-1; }
   #loop-mixer .choice-pads label, #arrangement .choice-pads label { padding-inline:6px; }
-  #loop-mixer label:has(#bass-pattern) { grid-row:3; grid-column:2; }
   #loop-mixer .selects label:has(select) { gap:4px; }
   #arrangement .choice-pads { width:100%; }
 }
 @media (max-width:360px) {
-  #loop-mixer .selects label:has(#harmony,#bass-pattern) { grid-column:1/-1; grid-row:auto; }
-  #loop-mixer .selects label:has(#harmony,#bass-pattern) { grid-template-columns:6.6em minmax(0,1fr); align-items:center; }
+  #loop-mixer .selects label:has(#harmony,#bass-pattern) { grid-column:1/-1; }
+  #loop-mixer .choice-pads label:has(.hit-strip) { padding-inline:3px; font-size:13px; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .key-arc button { transition:transform 100ms ease-out, background-color 130ms; }

@@ -1,6 +1,9 @@
 // The existing field owns the score value and change event. Pads mirror it on recall.
-/** @param {HTMLSelectElement} select */
-function choicePads(select) {
+/** @param {HTMLSelectElement} select
+ * @param {Record<string,Hit[]>} [patterns]
+ * @param {[number,number]} [span] First and exclusive last audio frame.
+ */
+function choicePads(select, patterns, span) {
   const label = select.labels[0];
   const group = document.createElement("fieldset");
   group.className = "choice-pads";
@@ -21,6 +24,20 @@ function choicePads(select) {
       select.dispatchEvent(new Event("change", { bubbles: true }));
     };
     pad.append(radio, option.text);
+    if (patterns && span) {
+      // Draw from the same onsets as playback, including subdivisions between pads.
+      const strip = document.createElement("span");
+      strip.className = "hit-strip";
+      strip.setAttribute("aria-hidden", "true");
+      const [start, end] = span;
+      for (const [frame, , left, right] of patterns[option.value]) {
+        const hit = document.createElement("i");
+        hit.style.left = (100 * (frame - start)) / (end - start) + "%";
+        hit.style.height = Math.round(4 + 17 * (left + right)) + "px";
+        strip.append(hit);
+      }
+      pad.append(strip);
+    }
     row.append(pad);
     return radio;
   });
@@ -40,7 +57,7 @@ function keyArc(key) {
   arc.className = "key-arc";
   arc.setAttribute("role", "group");
   arc.setAttribute("aria-label", "Nearby keys. Tap a key or slide sideways.");
-  key.labels[0].after(arc);
+  key.labels[0].before(arc);
   const wrap = (/** @type {number} */ n) => ((n % 12) + 12) % 12;
   function choose(/** @type {number} */ index) {
     if (index === key.selectedIndex) return;

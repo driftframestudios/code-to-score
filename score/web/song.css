@@ -35,6 +35,34 @@
   letter-spacing: 0.06em;
   margin-right: auto;
 }
+#arrangement .meter-start {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 20px;
+}
+#song-meters {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  width:min(100%,24em);
+}
+#arrangement #song-meters button {
+  display:grid;
+  justify-items:center;
+  gap:4px;
+  padding:7px 3px;
+  color:var(--ink);
+  background:var(--mint);
+  box-shadow:0 3px var(--ink);
+}
+#arrangement #song-meters button:last-child {background:var(--gold)}
+#arrangement #song-meters button:active {transform:translateY(2px);box-shadow:0 1px var(--ink)}
+#song-meters strong {font:800 18px var(--mono)}
+#song-meters span {display:flex;align-items:center;gap:3px}
+#song-meters button > span {gap:8px}
+#song-meters i {width:6px;height:6px;border-radius:50%;background:var(--ink)}
+#song-meters i:first-child {width:10px;height:10px}
 #song-tapes {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

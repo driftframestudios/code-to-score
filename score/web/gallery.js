@@ -3,7 +3,7 @@
  * @typedef {{harmony:string,direction:string,groove:string,reply:string}} LoopChoices
  * @typedef {LoopChoices & {palette:string}} LoopPlan
  * @typedef {{hits:Hit[], call:(number|null)[], answer:(number|null)[], chord:string, stems:Hit[][]}} LoopPart
- * @typedef {{call:number[], bassline:string, mute:string, camera:string, display:string,
+ * @typedef {{call:number[], bassline:string, pulse:string, fill:string, mute:string, camera:string, display:string,
  *   callFx:string, answerFx:string, callLead:string, answerLead:string, tonic:string, mode:string} & LoopPlan} LoopSettings
  * @typedef {{gallery:Record<string,string[]>, gestures:Record<string,[string,...[number,number,number,string][]]>,
  *   modes:Record<string,Record<string,{root:number,notes:number[],quality:string}>>,

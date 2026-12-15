@@ -1,6 +1,7 @@
 """Play an eight-bar exchange. The musician owns the call and both lead sounds."""
 
 import json
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +33,15 @@ PROGRESSIONS = {
     "Undertow": ["D♯m7", "Bmaj7", "F♯maj7", "C♯7", "D♯m7", "Bmaj7", "Emaj7", "C♯7"],
     "Turnaround": ["G♯m7", "C♯7", "F♯maj7", "D♯m7", "G♯m7", "C♯7", "Bmaj7", "F♯maj7"],
 }
+# Keep the model's three familiar choices stable. Players can hold a two-chord
+# vamp, borrow the flat seventh, or let a descending bass lead into the return.
+MIX_HARMONIES = {
+    **PROGRESSIONS,
+    "Drift": ["F♯maj7", "D♯m7"] * 4,
+    "Veil": ["F♯maj7", "F♯maj7", "Emaj7", "Bmaj7", "F♯maj7", "G♯m7", "Emaj7", "Emaj7"],
+    "Dusk": ["D♯m7", "C♯7", "Bmaj7", "G♯m7", "D♯m7", "C♯7", "Bmaj7", "C♯7"],
+    "Orbit": ["Bmaj7", "G♯m7", "C♯7", "F♯maj7", "Bmaj7", "D♯m7", "G♯m7", "C♯7"],
+}
 PATHS = {name: indices(4, name) for name in ("up", "down", "bounce")}
 # Kick, backbeat and bass onsets in eighths.
 GROOVES = {
@@ -45,6 +55,40 @@ CHOICES = {
     "groove": tuple(GROOVES),
     "reply": ("Space", "Offbeats", "Ripple"),
 }
+
+
+# The audio clock stays in 4/4. Each number counts eighths until the next accent.
+PULSES = ("Plain", "3-3-2", "3-2-3", "2-3-3")
+FILLS = {
+    "Brush": (
+        event(6.5, "rim", 0.12, -0.4),
+        event(7, "brush", 0.22),
+        event(7.5, "rim", 0.18, 0.4),
+    ),
+    "Rush": (
+        event(6.5, "brush", 0.16),
+        *(event(7 + i / 4, "snare", 0.08 + i * 0.04, (i - 1.5) / 4) for i in range(4)),
+    ),
+    "Triplet": tuple(
+        event(6 + Fraction(2 * i, 3), "rim", 0.16 + 0.03 * i, 0.45 * (1 - i))
+        for i in range(3)
+    ),
+    "Off": (),
+}
+
+
+def accents(pulse):
+    """Place a rim on each group start while the eight-step call stays fixed.
+
+    >>> [frame // STEP_SAMPLES for frame, *_ in accents("3-3-2")]
+    [0, 3, 6]
+    """
+    if pulse == "Plain":
+        return []
+    if pulse not in PULSES:
+        raise ValueError("Choose an eighth-note grouping.")
+    first, second, _ = map(int, pulse.split("-"))
+    return [event(slot, "rim", 0.15, -0.18) for slot in (0, first, first + second)]
 
 
 def answer(call: tuple[int, ...], reply: str) -> tuple[int, ...]:
@@ -215,14 +259,11 @@ def desk(local=False, *, tapes=None, samples=None):
             "choices": CHOICES,
             "pictures": pictures(),
             "chords": {name: notes for name, (_, notes) in CHORDS.items()},
-            "progressions": PROGRESSIONS,
+            "progressions": MIX_HARMONIES,
             "paths": PATHS,
             "rhythms": {name: rhythm(*parts) for name, parts in GROOVES.items()},
-            "fill": [
-                event(6.5, "rim", 0.12, -0.4),
-                event(7, "brush", 0.22),
-                event(7.5, "rim", 0.18, 0.4),
-            ],
+            "accents": {pulse: accents(pulse) for pulse in PULSES},
+            "fills": FILLS,
             "replies": {
                 name: [answer(call, name) for call in calls] for name in CHOICES["reply"]
             },

@@ -296,6 +296,7 @@ function mountSong(source) {
     );
   }
   const shelf = get("tapes");
+  const meters = get("meters");
   for (const t of tapes) {
     const b = document.createElement("button");
     b.className = "cassette";
@@ -303,8 +304,31 @@ function mountSong(source) {
     b.innerHTML = "<b></b><i aria-hidden='true'></i><span></span>";
     b.children[0].textContent = t.title;
     b.children[2].textContent = t.bpm + " BPM · " + t.meter;
-    b.onclick = () => openSong(book.start(t, source.read().call), Math.min(t.sections.length - 1, 4));
+    const startTape = () => openSong(book.start(t, source.read().call), Math.min(t.sections.length - 1, 4));
+    b.onclick = startTape;
     shelf.append(b);
+
+    // Each shortcut starts a score written in this meter. Tempo edits and
+    // imported loops retain the clock of the chosen tape.
+    if (t.key !== "velvet-hours" && t.key !== "switchback") continue;
+    const start = document.createElement("button");
+    start.type = "button";
+    const beats = t.meter === "6/8" ? 2 : 4;
+    const group = t.meter === "6/8" ? 3 : 2;
+    start.setAttribute("aria-label", `Start ${t.title} in ${t.meter}, ${beats} groups of ${group} eighth notes`);
+    start.setAttribute("aria-describedby", "song-replace");
+    const name = document.createElement("strong");
+    name.textContent = t.meter;
+    const dots = document.createElement("span");
+    dots.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < beats; i++) {
+      const pulse = document.createElement("span");
+      for (let j = 0; j < group; j++) pulse.append(document.createElement("i"));
+      dots.append(pulse);
+    }
+    start.append(name, dots, t.title);
+    start.onclick = startTape;
+    meters.append(start);
   }
   function myLoop() {
     const t = tapes.find((t) => t.key === "switchback") || tapes[0];
