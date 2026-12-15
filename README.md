@@ -48,7 +48,7 @@ In **Free Play → Local AI studio**, select Ollama, LM Studio, llama.cpp, MLX o
 
 ### Hear a change
 
-Choose [**Take the studio tour**](score/tour.md) to hear six Python decisions. Follow the moving score, switch takes and open any instrument.
+Choose **See tutorial** beside Free Play, Play and write music or All instruments. The guide points to the live controls while you play. [Watch six film scenes](score/tour.md) to hear how a Python edit changes the music.
 
 Listen to **Window Seat** or **Glass reply** and open its editor. Open **AI Lab** to compare two ways to arrange the same phrase or choose **All instruments** to browse by topic. The players run offline. Keep the folder together when you move it. Open **Developer docs** for the playback clock, editable Python examples, local inference and release instructions. The service blueprint and reading notes travel with the players.
 
@@ -74,7 +74,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 
 | Area | What you can do | Where to start |
 | --- | --- | --- |
-| Studio tour | Watch two versions of a phrase and follow the line of Python that changes the sound. | [Six scenes](score/tour.md) |
+| Tutorials | Build a song, compare replies or explore the instruments. Follow a phrase from Python to playback. | [Walkthroughs and films](score/tour.md) |
 | Free Play | Tap a rhythm, choose voices and turn a loop into a song. | [Play the drawings](score/freeplay.md#play-the-drawings) · [Arrangement](score/freeplay.md#arrangement) |
 | Second Wind | Follow a five-note phrase through four songs and compare lead sounds over the same beat. | [Songs and lead sounds](score/second_wind.md) |
 | Inside this take | Compare your first bar with a second version. Test how often a model reaches the same step. | [Evals Lab](score/freeplay.md#inside-this-take) |

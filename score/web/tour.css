@@ -108,11 +108,6 @@ figure {
   display: block;
   margin: auto;
   aspect-ratio: 4/3;
-  transform-origin: var(--focus);
-  transition: transform 0.45s cubic-bezier(0.24, 0.78, 0.22, 1);
-}
-figure.zoom #drawing {
-  transform: scale(1.39);
 }
 figcaption {
   position: relative;
@@ -120,15 +115,6 @@ figcaption {
   color: var(--mint);
   font: 700 clamp(14px, 1.4vw, 18px)/1.25 var(--mono);
   padding: 8px 14px;
-}
-#camera {
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 15px;
-  padding: 7px 10px;
-}
-#camera[aria-pressed="true"] {
-  background: var(--mint);
 }
 .rail {
   grid-area: rail;
@@ -318,14 +304,6 @@ pre {
   figcaption {
     padding: 2px 10px;
   }
-  #camera {
-    background: var(--ink);
-    color: var(--paper);
-    text-decoration: underline;
-  }
-  #camera[aria-pressed="true"] {
-    color: var(--ink);
-  }
   .actions {
     justify-content: space-between;
     gap: 2px 6px;
@@ -432,10 +410,5 @@ pre {
   }
   #mode {
     font-size: 16px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #drawing {
-    transition: none;
   }
 }

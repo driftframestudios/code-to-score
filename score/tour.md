@@ -1,8 +1,16 @@
 # Follow a change from Python to the band
 
-Run `uv run --locked python -m score.home` and open **rehearsals/index.html**. Choose **Take the studio tour** and press **Play tour**. Each scene plays two takes against the same backing. The tour includes 50 seconds of music. The two-second phrases play twice so you can hear the change again.
+Choose **See tutorial** beside a heading on the [home page](../README.md). The gold frame points to controls you can use while the music plays. Scroll to explore and choose **Show me** to find the current step again. Close the guide when you want to keep playing on your own.
 
-Choose either take to stay with it. **Loop take** repeats it while you read the Python. Pause and move the playhead to inspect one note. **Close-up** moves the camera toward the part that changes. Open the instrument below the code to try your own edit. Each instrument opens with its own controls and starting score.
+- **Free Play** follows your rhythm from the first tap through a reply, a drum fill and a change between sections.
+- **Play and write music** follows a recorded AI decision back to the Python behind it. Evals Lab compares two answers to your own rhythm.
+- **All instruments** follows the current filter. Choose a group to shorten the route or choose All to see the full set.
+
+## Hear six Python edits
+
+Under **Play and write music**, choose **Watch six film scenes** and press **Play tour**. Each scene plays two takes against the same backing. The tour includes 50 seconds of music. The two-second phrases play twice so you can hear the change again.
+
+Choose either take to stay with it. **Loop take** repeats it while you read the Python. Pause and move the playhead to inspect one note. Open the instrument below the code to try your own edit. Each instrument opens with its own controls and starting score.
 
 | Scene | Change to listen for | Where to keep playing |
 | --- | --- | --- |
@@ -11,7 +19,7 @@ Choose either take to stay with it. **Loop take** repeats it while you read the 
 | Drums | Reverse the order of snapping and delaying a hit. The roll starts 100 ms earlier. | [Drum cut](tapes.md) |
 | Pairs | Give a fifth note a default accent when four accents run out. Listen for D over the band. | [Pairing board](tapes.md) |
 | Stream | Move a simulated arrival from 3,400 to 3,401 ms. The last pluck misses its deadline. | [First note in](stream.md) |
-| Encore | Change one chord index in the Super Reel arpeggio. Two high plucks land side by side. | [Afterglow](afterglow.md) |
+| Encore | Change one chord index in the Afterglow arpeggio. Two high plucks land side by side. | [Afterglow](afterglow.md) |
 
 ## Check a camera change
 
