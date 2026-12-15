@@ -123,7 +123,9 @@ A model-generated operation crosses the same schema, permission and musical chec
 
 ### When a second client wants a server
 
-Start in process. In the [MCP experiment](https://github.com/driftframestudios/code-to-score/issues/35) the local agent host owns a client connection to a reviewed score server. Offer a selected-phrase resource and a lookup tool over [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio). A later lesson server could expose reviewed examples separately. Give each server only a scoped data view, fixed executable, minimal environment and a bounded lifetime. Preserve stdout for protocol messages.
+For a second client, [share a Free Play mix or a saved passage](../score/stdio.md). The client can return a different arrangement as a local music link. A separate launch for Window Seat can produce one named WAV for review. Keep playback on the musician’s clock. The editor accepts a take in the session.
+
+In the [original MCP experiment](https://github.com/driftframestudios/code-to-score/issues/35) the local agent host owns a client connection to a reviewed score server. Offer a selected-phrase resource and a lookup tool over [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio). A later lesson server could expose reviewed examples separately. Give each server only a scoped data view, fixed executable, minimal environment and a bounded lifetime. Preserve stdout for protocol messages.
 
 Pin a mutually supported [protocol revision](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) and SDK. For the 2026-07-28 protocol, probe `server/discover` before use and declare the version on requests. Earlier session-based clients use a different handshake. Refuse an unsupported pairing with a clear setup action. Compare tool definitions with the reviewed allowlist, validate [inputs and results](https://modelcontextprotocol.io/specification/2026-07-28/server/tools), recheck grants on every call and pause changed contracts. A tool server is a separate process with its own privileges. Review isolation and shutdown as part of installation.
 

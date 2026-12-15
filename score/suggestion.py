@@ -90,13 +90,24 @@ def render(proposal: Proposal) -> bytes:
     return audition(proposal.score, data, samples(bank))
 
 
-def publish_preview(db, proposal: Proposal, rendered: bytes, check, *, prepared=None):
+def publish_preview(
+    db, proposal: Proposal, rendered: bytes, check, *, prepared=None, create_only=False
+):
     path = ROOT / f"preview-{proposal.name}.wav"
     # The coordinator prepares the WAV separately. Acquire the write lock before
     # moving it so a busy reader can postpone the entire handoff.
-    with stage(db, proposal, exclusive=prepared is not None):
+    with stage(db, proposal, exclusive=prepared is not None, create_only=create_only):
         check()
-        if prepared is None:
+        if create_only:
+            if prepared is None:
+                raise ValueError("Prepare the WAV before reserving a new take.")
+            # Link the complete file under an unused name. Another editor may
+            # have written a WAV while the coordinator rendered the arrangement.
+            try:
+                path.hardlink_to(prepared)
+            except FileExistsError:
+                raise ValueError("Choose an unused preview name.") from None
+        elif prepared is None:
             publish(path, rendered, before_replace=check)
         else:
             prepared.replace(path)

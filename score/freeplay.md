@@ -6,6 +6,8 @@ From the [repository root](../README.md), run `python -m score.freeplay` and ope
 
 For a live model, start [the local studio](../docs/local-models.md). Open **Local AI studio** to test one reply. With two saved models you can compare the same brief, try a quick reply while the second model arranges the backing, or choose separate parts.
 
+To compare ideas with an external client, [share the musical settings in your Free Play link](stdio.md#try-another-free-play-arrangement). Open the proposed link in a second tab to keep the original handy.
+
 ## Bring a part from an instrument
 
 Open the studio and choose an instrument. Make a change you can hear, then open the floating record. The part label names the passage you’ll bring. A long tape supplies the selected passage, up to 30 seconds. If you start with a blank score, add a note first.

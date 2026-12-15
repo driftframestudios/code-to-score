@@ -1,0 +1,73 @@
+"""Compare a musician's Free Play mix with a new arrangement using the local SDK."""
+
+import doctest
+import unittest
+from importlib.util import find_spec
+
+from score import mcp_mix
+
+
+def load_tests(loader, tests, pattern):
+    tests.addTests(doctest.DocTestSuite(mcp_mix))
+    return tests
+
+
+class MixLinks(unittest.TestCase):
+    def test_invalid_or_ambiguous_music_stays_out_of_the_session(self):
+        for raw in (
+            "call=036&call=047",
+            "call=036&%63all=047",
+            "call=003",
+            "call=01234567",
+            "call=036&mute=10",
+            "call=036&brief=private",
+            "call=036&direction=sideways",
+            "call=036&camera=auto",
+            "https:///freeplay?call=036",
+            "https://studio.example:bad/freeplay?call=036",
+        ):
+            with self.subTest(raw=raw), self.assertRaises(ValueError) as failed:
+                mcp_mix.parse_mix(raw)
+            self.assertEqual(str(failed.exception), mcp_mix.BAD_LINK)
+
+
+@unittest.skipUnless(find_spec("mcp"), "Install the mcp extra for the client rehearsal.")
+class MixServer(unittest.IsolatedAsyncioTestCase):
+    async def test_a_comparison_preserves_the_original_and_shares_only_music(self):
+        from mcp import Client
+
+        source = (
+            "https://private.example/freeplay?call=036&palette=Halo&camera=echo"
+            "&display=curve&mute=10000&bassline=House"
+        )
+        async with Client(mcp_mix.mix_server(source)) as client:
+            current = (await client.call_tool("read_mix")).structured_content
+            self.assertEqual(current["answer_slots"], [1, 5, 7])
+            plan = {key: current["mix"][key] for key in current["choices"]}
+            for bad in (plan, {**plan, "call": "2"}, {"reply": "Space"}):
+                result = await client.call_tool("try_arrangement", bad)
+                self.assertTrue(result.is_error)
+                self.assertEqual(result.structured_content["code"], "scope")
+            plan["reply"] = "Space"
+            trial = await client.call_tool("try_arrangement", plan)
+            data = trial.structured_content
+            self.assertEqual(data["answer_slots"], [7])
+            self.assertEqual(data["first_change"]["field"], "reply")
+            self.assertTrue(data["link"].startswith("freeplay.html?"))
+            self.assertNotIn("private", str(data))
+            self.assertEqual(mcp_mix.parse_mix(data["link"]), current["mix"] | plan)
+            self.assertEqual(
+                (await client.call_tool("read_mix")).structured_content, current
+            )
+
+    async def test_one_gap_makes_the_other_reply_rhythms_sound_identical(self):
+        from mcp import Client
+
+        async with Client(mcp_mix.mix_server("call=0123456")) as client:
+            plan = {
+                "harmony": "Turnaround",
+                "direction": "bounce",
+                "groove": "Two-step",
+                "reply": "Space",
+            }
+            self.assertTrue((await client.call_tool("try_arrangement", plan)).is_error)

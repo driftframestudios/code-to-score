@@ -35,6 +35,31 @@ class Review(unittest.TestCase):
         self.assertEqual(kept[5], ORIGINAL[5])
         self.assertEqual(path.read_bytes(), music.render(take))
 
+    def test_new_preview_respects_another_writers_file_or_reservation(self):
+        take = music.propose(self.ask, ORIGINAL, (89,), music.recorded(self.ask))
+        prepared = music.ROOT / "render.partial"
+        prepared.write_bytes(b"new")
+        target = music.ROOT / "preview-room.wav"
+        target.write_bytes(b"first")
+
+        def finish():
+            music.publish_preview(
+                self.db, take, b"", lambda: None, prepared=prepared, create_only=True
+            )
+
+        with self.assertRaises(ValueError):
+            finish()
+        self.assertEqual(target.read_bytes(), b"first")
+        with self.assertRaises(ValueError):
+            keep(self.db, "room", 0, "player")
+
+        target.unlink()
+        with stage(self.db, take):
+            pass
+        with self.assertRaises(ValueError):
+            finish()
+        self.assertFalse(target.exists())
+
     def test_a_manual_edit_wins_while_the_answer_is_in_flight(self):
         def edit(request):
             new = music.change(ORIGINAL, 9, "guitar", (0,))

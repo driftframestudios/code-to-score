@@ -102,7 +102,7 @@ def read(db, revision: int) -> Score:
 
 
 @contextmanager
-def stage(db, offer: Proposal, *, exclusive=False):
+def stage(db, offer: Proposal, *, exclusive=False, create_only=False):
     """Reserve one name during publication. A failed write rolls the reservation back."""
     payload = json.dumps([(r.guitar, r.plucks, r.branch) for r in offer.score])
     values = (offer.base, offer.author, payload, offer.restored)
@@ -128,7 +128,7 @@ def stage(db, offer: Proposal, *, exclusive=False):
                 "INSERT INTO takes (name, base, author, score, restored) VALUES (?,?,?,?,?)",
                 (offer.name, *values),
             )
-        elif tuple(old) != values:
+        elif create_only or tuple(old) != values:
             raise ValueError("This name identifies another proposal. Choose a new name.")
         yield
 

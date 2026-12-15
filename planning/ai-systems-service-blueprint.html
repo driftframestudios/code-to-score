@@ -125,7 +125,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <p>Start <a href="../score/freeplay.md">Free Play</a> with the local server. The musician chooses the rhythm and palette. A model can return four musical decisions. Python limits each field to known choices. The same gateway serves the duet, voicing, sketch and listening rooms. Opening a room leaves inference idle.</p>
 <p>Read <a href="../score/diagnostics.md">how to open the local request report</a> to check capacity, recent failures and when to try again. In Free Play, the musician decides when to send the rhythm and brief to the local model.</p>
 <p>Run <a href="../score/ensemble.md">two arrangers</a> against one score. Each gets its own ranked phrases. A shared gateway pauses repeated calls after two transient failures, then lets a single request test recovery. The reviewer stages one take from a complete comparison.</p>
-<p>Compare <a href="../score/workers.md">one arranger with two workers</a> and follow the <a href="../score/duet.md">duet deadline</a>. The optional <a href="../score/stdio.md">MCP reader</a> exposes a small selection. The <a href="../score/orchestrator.md">coordinator</a> prepares previews. Only the musician can accept a change in the <a href="../score/session.md">local session</a>.</p>
+<p>Compare <a href="../score/workers.md">one arranger with two workers</a> and follow the <a href="../score/duet.md">duet deadline</a>. The <a href="../score/stdio.md">local MCP server</a> lets a client compare a Free Play mix by link. In a separate Window Seat session, the client can read a pair of bars and find approved phrases. Give the server a take name at launch to let the <a href="../score/orchestrator.md">coordinator</a> prepare one preview. The editor decides what to keep in the <a href="../score/session.md">local session</a>.</p>
 <p><a href="../score/listening.md">Hear the pickup</a> to compare a request with the notes the mixer receives. Remove one source and inspect missing and extra attacks. The exported player replays the build. The local evaluation runs the workers again.</p>
 <p>Read the <a href="../score/trace.md">trace</a> to replay a missing pickup. The <a href="../score/exchange.md">Python session</a> accepts bounded note data from the musician’s own interpreter.</p></details>
 <div class="steps" aria-label="Stages" role="group" id="steps"></div>
@@ -231,7 +231,7 @@ const windowSeat=[
  "m Compare lexical and hybrid retrieval after changing the phrase boundary, paraphrasing a request or withdrawing a source."
  ]},
  {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146,161],
- handoff:"For the HTML audition, answer.py accepts a source bar, gain and attack. The saved-session gateway accepts just the source bar. Python reads the approved rhythm in both cases. The optional MCP reader checks the local server and current grants.",
+ handoff:"For the HTML audition, answer.py accepts a source bar, gain and attack. The saved-session gateway accepts just the source bar. Python reads the approved rhythm in both cases. The original MCP experiment checks a read-only lookup. For Free Play, an external client can return four choices in a music link. For a saved pair, the editor can launch score.mcp with a fixed take name. The client chooses an approved source bar for that preview.",
  check:"Give the receiver a valid bar outside the returned matches. It must reject the request before compiling any sound.",
  cells:[
  "o Soften the answer and leave the backing untouched.",
