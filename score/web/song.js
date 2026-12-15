@@ -770,7 +770,7 @@ function mountSong(source) {
       }
       const body = JSON.stringify({ ...request, song });
       if (new TextEncoder().encode(body).length > 2048 || !request.brief) {
-        trace("Enter a short musical brief in Free Play and try again.");
+        trace("Describe the music at the top of Free Play, then try again.");
         return;
       }
       const run = (pending = new AbortController());
@@ -829,9 +829,9 @@ function mountSong(source) {
   get("cancel").onclick = stopRequest;
   get("drop").hidden = get("ask").hidden = !source.song.local;
   get("info").textContent = source.song.local
-    ? "Each AI button sends your brief, palette family, rhythm and section settings to " +
-      (proposals.hosted ? "Cloudflare AI" : "your local model") +
-      " once. Loops use their saved rhythm. Tapes use the pads above."
+    ? (proposals.hosted ? "Cloudflare AI" : "Your local model") +
+      " uses your description, rhythm, sound and section settings to suggest a change. " +
+      "The studio adds two variations. Listen to all three before you choose."
     : "Use rules offline. Open a studio with AI connected to ask for a direction or drop.";
   document.addEventListener("score-request", stopRequest);
   document.addEventListener("score-edit", invalidate);

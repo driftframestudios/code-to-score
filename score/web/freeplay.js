@@ -351,7 +351,7 @@
     bassline = bass;
     el("restore").hidden = false;
     choose(choices);
-    update(origin, "Arrangement ready. Listen or restore the previous one.");
+    update(origin, "Listen to the new backing and reply. Choose “Restore arrangement” to go back.");
   }
   el("restore").onclick = () => {
     if (!prior) return;
@@ -367,7 +367,7 @@
     retireComparison();
     prior = undefined;
     el("restore").hidden = true;
-    update("Your edit", "Play your changes or try another brief.");
+    update("Your edit", "Play your changes or try a different sound.");
   }
 
   /** @param {number[]} taps */
@@ -421,14 +421,14 @@
     const request = modelRequest();
     const hints = request.brief.slice(brief.value.trim().length);
     note.hidden = !song.local || (!hints && request.palette === palette);
-    note.textContent = "Extra context for AI · " + request.palette + " family" + hints;
+    note.textContent = "Music settings for AI · " + request.palette + " family" + hints;
   }
   document.addEventListener("score-request", cancel);
   async function ask() {
     if (!song.local || !brief.reportValidity()) return;
     retireComparison();
     if (proposals.hosted && /[\p{C}\p{Z}]/u.test(brief.value.trim().replaceAll(" ", ""))) {
-      status("Retype your brief using regular spaces between words.");
+      status("Use regular spaces between words in your description.");
       return;
     }
     document.dispatchEvent(new Event("score-request"));
@@ -445,7 +445,7 @@
     } catch (error) {
       if (pending === token) {
         pending = undefined;
-        status(proposals.recovery(error) + " Try “Use rules” with the same brief.");
+        status(proposals.recovery(error) + " Try “Use rules” with the same description.");
       }
     } finally {
       clearTimeout(timeout);
@@ -543,7 +543,11 @@
   };
   el("ask").onclick = ask;
   el("ask").hidden = !song.local;
-  if (song.local) proposals.disclose("ask", "your brief, sound palette and eight-step rhythm");
+  if (song.local)
+    proposals.disclose(
+      "ask",
+      "Cloudflare AI uses your description, rhythm and sound settings to suggest a backing track and a reply. You can edit both.",
+    );
   el("setup").hidden = song.local;
   el("cancel").onclick = cancel;
   for (const key of fields) {
@@ -847,11 +851,7 @@
     selected ? "Linked mix" : "Rules",
     selected
       ? "Reopened the musical settings. Press Play to hear them."
-      : song.local
-        ? proposals.hosted
-          ? "Try “space” or “drive” with Use rules, or ask Cloudflare AI for a take."
-          : "Try “space” or “drive” with Use rules, or ask local AI for a take."
-        : "Try “space”, “jazz” or “drive” in your brief, then choose Use rules.",
+      : "Choose “Use rules” for an instant reply. Try “space” for fewer notes or “drive” for a busier beat.",
   );
   mountSong(freePlaySource());
   mountEvals(freePlaySource());

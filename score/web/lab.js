@@ -239,17 +239,17 @@ function mountEvals(desk) {
       : "Change your call or choose another check. All three rules miss this goal with the current rhythm.";
     get("run").toggleAttribute("disabled", !feasible);
     get("data").textContent =
-      "Sends “" +
+      "Each trial asks for “" +
       brief +
       "” with " +
       palette +
       " and steps " +
       call.map((i) => i + 1).join(", ") +
-      ". Audio stays in your browser.";
+      ".";
     get("run").textContent = "Ask " + proposals.provider + " × " + n;
     get("scope").textContent =
       (proposals.hosted
-        ? "Each request uses the shared Cloudflare allowance."
+        ? "Each trial counts toward the studio’s daily limit for Cloudflare AI."
         : "Uses the selected model on this computer.") + " Times cover the full request and validation.";
   }
   function busy(/** @type {boolean} */ active) {
@@ -287,7 +287,7 @@ function mountEvals(desk) {
       request.brief.length > 180 ||
       /[\p{C}\p{Z}]/u.test(request.brief.replaceAll(" ", ""))
     ) {
-      get("progress").textContent = "Type a short brief above using regular spaces between words.";
+      get("progress").textContent = "Describe the music at the top of Free Play. Use regular spaces between words.";
       return;
     }
     document.dispatchEvent(new Event("score-request"));

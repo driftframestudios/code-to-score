@@ -97,7 +97,7 @@ select { width: 100%; }
   #origin { margin-right: 6px; }
   #status { display: inline; }
   form label { min-width: 0; }
-  #brief { flex-basis: calc(100% - 54px); }
+  #brief { flex-basis: 100%; }
   form button { flex: auto; padding-inline: 8px; }
 }
 @media (max-width: 560px) {

@@ -336,7 +336,11 @@
   }
   button("cancel").onclick = () => keepPlaying("Request cancelled.");
   button("model").hidden = !score.local;
-  if (score.local) proposals.disclose("model", "your chord, register, score revision and allowed source IDs");
+  if (score.local)
+    proposals.disclose(
+      "model",
+      "Cloudflare AI uses the chord, pitch range and available patterns in this version of the score to pick an arpeggio for bar 2.",
+    );
 
   /** @param {boolean} live */
   async function ask(live) {

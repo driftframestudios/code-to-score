@@ -1,8 +1,8 @@
 # Play with Cloudflare AI
 
-Choose **Ask Cloudflare AI** to try an arrangement. You can keep playing while you wait. In **Write a piece**, select the AI option and choose **Send to Cloudflare AI**. Edit the preview or discard it.
+Tap a rhythm and describe the sound you want. Choose **Ask Cloudflare AI** to hear backing chords, a beat and a reply to your notes. You can edit the result or choose **Restore arrangement**. In **Write a piece**, select the AI option and choose **Preview with Cloudflare AI** to try a new rhythm before keeping it.
 
-Each request sends a small set of musical choices to Cloudflare. Use a musical description you’re comfortable sharing. Leave names, private lyrics and other personal details out of the brief. **Use rules** in Free Play works in the browser, even after the studio uses its daily AI allowance.
+When you choose an AI action, Cloudflare receives the words you type and the music settings for that action. Keep your description about the music. For example, try “Add a rising melody over a slow beat.” **Use rules** in Free Play works in the browser, even after the studio uses its daily AI allowance.
 
 | Room | What leaves the browser | What the model can choose |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Each request sends a small set of musical choices to Cloudflare. Use a musical d
 | Voicing | Chord, register, revision and approved source identifiers and digests | A single available arpeggio |
 | Listening | Whether to exclude the pickup | One source for each of two takes |
 
-The Worker adds the relevant choices from a catalog built by Python. A short selection travels back. The browser plays the instruments, checks which request still owns the preview and keeps the original. For a part from the floating record, only the guide informs the AI. Audio stays on the device.
+The Worker adds the relevant choices from a catalog built by Python. A short selection travels back. The browser plays the instruments, checks which request still owns the preview and keeps the original. When you bring in a part with the floating record, the request describes the rhythm as numbered steps. Your device plays the original sound.
 
 ## Run the checks
 

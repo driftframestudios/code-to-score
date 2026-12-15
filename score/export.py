@@ -70,7 +70,7 @@ def link_home(player: bytes, *, local=False, hosted=False) -> bytes:
             b"<!-- live request -->",
             b'<a data-section="request" href="freeplay.html#request">Ask '
             + provider
-            + b" for a track</a>",
+            + b" for a backing track</a>",
         )
     return linked.replace(b"</main>", b"</main>\n" + record, 1)
 

@@ -77,8 +77,9 @@
   scrollbar-color: var(--lilac) transparent;
 }
 #song-map button {
-  min-width: 100px;
+  min-width: 124px;
   flex-basis: 0;
+  grid-template-columns: minmax(0, 1fr);
   padding: 9px 6px 6px;
   overflow: hidden;
   text-align: left;
@@ -272,9 +273,6 @@
     font-size: 14px;
   }
 
-  #song-map button {
-    min-width: 90px;
-  }
   #song-map svg {
     height: 38px;
   }
@@ -297,10 +295,7 @@
   position: relative;
 }
 #song-map span {
-  white-space: nowrap;
-}
-#song-map button {
-  min-width: 110px;
+  white-space: normal;
 }
 #arrangement .song-console label {
   flex-wrap: nowrap;

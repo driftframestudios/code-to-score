@@ -150,16 +150,17 @@ def introduction(*, local: bool, hosted: bool) -> str:
     """Name the available arranger in the HTML the browser paints first."""
     if hosted:
         return (
-            "Tap a rhythm and press Play. “Ask Cloudflare AI” sends "
-            "your brief, sound palette and rhythm to Cloudflare Workers AI. "
-            "Recordings stay in your browser."
+            "Tap a rhythm and press Play. Ask AI to add chords, a beat "
+            "and a melody that answers your notes."
         )
     if local:
         return (
-            "Tap a rhythm and press Play. Choose “Ask local AI” to use the model "
-            "on this computer or “Use rules” for an offline reply."
+            "Tap a rhythm and press Play. Ask a model on this computer to add chords, "
+            "a beat and a melody that answers your notes."
         )
-    return "Tap a rhythm and press Play to hear a rule-based reply. For AI replies, start the local studio."
+    return (
+        "Tap a rhythm and press Play. Hear a second part fill the gaps between your notes."
+    )
 
 
 def build(*, local=False, hosted=False):

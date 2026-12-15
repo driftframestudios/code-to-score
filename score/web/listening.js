@@ -194,7 +194,11 @@
   button("rules").onclick = rules;
   get("omit").onchange = rules;
   button("ask").hidden = !data.local;
-  if (data.local) proposals.disclose("ask", "your choice to include or skip bar 57");
+  if (data.local)
+    proposals.disclose(
+      "ask",
+      "Cloudflare AI picks a phrase for each take. Let it use bar 57 or leave that bar out and listen for the missing note.",
+    );
   button("cancel").onclick = () => {
     retire();
     status("Request cancelled. You can still play your last comparison.");

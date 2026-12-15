@@ -29,8 +29,8 @@ const proposals = (() => {
     return opening;
   }
 
-  /** @param {string} id @param {string} inputs */
-  function disclose(id, inputs) {
+  /** @param {string} id @param {string} explanation */
+  function disclose(id, explanation) {
     if (!hosted) {
       if (location.protocol === "http:" && location.hostname === "127.0.0.1") {
         if (id !== "ask" || !document.getElementById("palettes")) {
@@ -47,7 +47,7 @@ const proposals = (() => {
     const note = document.createElement("p");
     note.className = "ai-scope";
     note.id = "ai-scope";
-    note.textContent = `When you ask for an AI answer, the studio sends ${inputs} to Cloudflare. Audio stays in your browser.`;
+    note.textContent = explanation;
     document.getElementById("ai-wait")?.before(note);
     if (control) {
       control.textContent = ask;

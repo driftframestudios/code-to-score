@@ -63,6 +63,13 @@ async function rehearse(engine) {
         await phone.evaluate(() => scrollBy(0, 2));
       }
       await arrived(phone.locator("#" + id));
+      if (id === "compare") {
+        await phone.locator("#compare h2:focus").waitFor();
+        // macOS WebKit uses Option-Tab to include buttons in keyboard traversal.
+        const allControls = engine === webkit && process.platform === "darwin";
+        await phone.keyboard.press(allControls ? "Alt+Tab" : "Tab");
+        await phone.locator("#topics button:first-child:focus").waitFor();
+      }
     }
     await room.locator('main a[href="#evals"]').tap();
     await arrived(room.locator("#evals[open]"));

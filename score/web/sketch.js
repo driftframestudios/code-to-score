@@ -41,7 +41,11 @@
   for (const [id, slots] of Object.entries(references))
     ref.add(new Option("Window Seat " + id.split("-")[1] + " · " + slots.join(" "), id));
   el("model").hidden = !song.local;
-  if (song.local) proposals.disclose("ask", "your instructions, direction, bar range, parts, chords, rhythm reference and track locks");
+  if (song.local)
+    proposals.disclose(
+      "ask",
+      "Cloudflare AI uses your instructions, chords, rhythm and track settings to suggest a rhythm for the bars you choose. Listen before you keep it.",
+    );
   if (proposals.hosted) {
     el("instructions").textContent = "Instructions for Cloudflare AI";
     button("write").setAttribute("aria-describedby", "ai-scope");
@@ -459,7 +463,7 @@
       ? "Cancel request"
       : direct
         ? "Use reference rhythm"
-        : proposals.hosted && local.checked ? "Send to Cloudflare AI" : "Write preview";
+        : proposals.hosted && local.checked ? "Preview with Cloudflare AI" : "Write preview";
     paint();
   }
   function paint() {

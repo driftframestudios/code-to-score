@@ -8,7 +8,7 @@ Start with what someone can do, then name the change they can hear. In Signal ra
 | --- | --- | --- |
 | Finding a section | Match the link to the heading. Free Play, All instruments and AI Lab each have their own destination. | Start near the bottom. Tap once, then use Back and Forward. Look for the heading under the header. |
 | Trying a musical idea | Name the gesture and what to listen for. Explain a term like *pickup* when the first example plays. | Follow the instruction once. Check the step against the score. |
-| Choosing AI or rules | Name the provider on the button that sends the request. Identify recorded answers and simulated timing where the examples play. | Open an offline copy, a local session and the hosted build. Check which choices appear before sending a request. |
+| Choosing AI or rules | Lead with the result, such as a melody that answers the player’s notes. Name the provider on the button. Put the music settings it uses beside that button. Identify recorded answers and simulated timing where the examples play. | Open an offline copy, a local session and the hosted build. Check which choices appear before sending a request. |
 | Waiting or editing | Say what is loading and whether the current loop keeps playing. Announce a result once. | Listen with the status updates enabled. Keep the playhead out of the announcement stream. |
 | Recovering | State the allowed input or the action that recovers the current work. | Enter 17 bars. The field restores the previous length and states the 1 to 16 range. Block a recording, then retry. A hosted visitor can check their connection. A file user can restore the missing folder. |
 
