@@ -17,7 +17,7 @@ section { padding: clamp(12px, 1.5vw, 20px); }
 .console, .mix { display: grid; gap: 10px; }
 .console { font-weight: 600; }
 #palettes, .pair, .steps, #chords, .selects { display: grid; gap: 8px; }
-#palettes { grid-template-columns: repeat(6, minmax(0, 1fr)); flex: 1; }
+#palettes { grid-template-columns: repeat(9, minmax(0, 1fr)); flex: 1; }
 #palettes button, #chords button {
   min-width: 0;
   padding: 6px 3px;
@@ -30,7 +30,10 @@ section { padding: clamp(12px, 1.5vw, 20px); }
 #palettes button:nth-child(3) { background: var(--lilac); }
 #palettes button:nth-child(4) { background: #c8ec61; }
 #palettes button:nth-child(5) { background: var(--coral); }
-#palettes button:nth-child(6) { background: white; }
+#palettes button:nth-child(6) { background: #ffb690; }
+#palettes button:nth-child(7) { background: #95cfff; }
+#palettes button:nth-child(8) { background: #ffaabe; }
+#palettes button:nth-child(9) { background: white; }
 #palettes button[aria-pressed="true"] { color: white; background: var(--ink); }
 #palettes button[aria-pressed="true"]::before { content: "✓ "; }
 form { flex-wrap: wrap; gap: 8px; margin-top: 2px; }
@@ -75,7 +78,7 @@ section input[type="checkbox"] { margin: 0; width: 20px; height: 20px; }
 .steps .playing { outline: 3px solid white; outline-offset: 1px; }
 #chords button { background: var(--paper); font-size: clamp(15px, 1.45vw, 19px); }
 #chords button[aria-current="true"] { background: var(--gold); text-decoration: underline 3px; }
-.selects { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.selects { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .selects label { display: grid; min-width: 0; }
 select { width: 100%; }
 .tracks { gap: 8px 18px; flex-wrap: wrap; }
@@ -113,8 +116,7 @@ select { width: 100%; }
   .tracks label { font-size: 15px; }
 }
 .embedded .intro h1,.embedded .intro p {display:none}
-.embedded .intro:has(#setup[hidden]) {display:none}
-.embedded .intro {order:1}
+.embedded .intro {gap:8px 18px}
 #answer-title {font:inherit;color:inherit;letter-spacing:inherit}
 .pair h2 {flex-wrap:wrap;gap:6px}
 @media(max-width:540px){.pair h2 {font-size:20px}.pair h2 label{font-size:14px}}
@@ -140,3 +142,28 @@ select { width: 100%; }
 #take-panel p,#take-settings {display:block;margin-block:6px;line-height:1.45}
 #take-panel [hidden],#take-panel[hidden] {display:none}
 #take-replay {background:var(--gold);color:var(--ink)}
+
+.instrument-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:12px 0}
+.instrument-controls label {display:grid;gap:4px;min-width:0}
+.instrument-controls select {min-width:0}
+.instrument-controls a {grid-column:1/-1;color:var(--ink);font-weight:700;min-height:36px;display:flex;align-items:center}
+#gallery-rooms summary {color:var(--gold)}
+#room-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:6px;margin-block:12px}
+#room-list a {background:#263565;color:var(--paper);border-radius:9px;padding:10px;min-height:44px;font-weight:700}
+#model-context {color:var(--deep);font-size:15px}
+#track {flex-wrap:wrap}
+#chords button {overflow-wrap:anywhere}
+@media(max-width:1120px) {
+  #palettes {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .selects {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:850px) {
+  #palettes {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .selects {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px) {
+  .instrument-controls {grid-template-columns:minmax(0,1fr)}
+  #track span {font-size:13px}
+}
+/* WebKit includes the long film titles in scroll overflow at small widths. */
+.view-picker select,.instrument-controls select,.selects select {overflow:hidden}

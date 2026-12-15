@@ -3,8 +3,8 @@
   /** @typedef {Choices & {palette:string}} Arrangement */
   /** @typedef {(number|null)[]} Notes */
   /** @typedef {{bar:number,slot:number,playing:boolean,notes:Notes} & Arrangement} Frame */
-  /** @typedef {{hits:Hit[],call:Notes,answer:Notes,chord:string}} Part */
-  /** @typedef {Patch & {parts: Part[], plan:Arrangement, author:string}} Mix */
+
+  /** @typedef {Patch & {parts: LoopPart[], plan:Arrangement, author:string}} Mix */
   /** @typedef {{
    * pictures:Record<string,{title:string,steps:number[],take:string}>,
    * local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
@@ -14,7 +14,7 @@
    * }} Library */
   const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const input = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ (el(id));
-  const song = /** @type {Score & Library} */ (JSON.parse(el("data").textContent || ""));
+  const song = /** @type {GalleryScore & Library} */ (JSON.parse(el("data").textContent || ""));
   // The transferred performance has its own duration. The answer keeps its written grid.
   const replyBars = song.bars.slice();
   const voices = ["pad", "bass", "drums", "call", "answer"];
@@ -29,7 +29,11 @@
   const preset = params.get("brief");
   brief.value =
     preset === "space" || preset === "drive" ? presets[preset] : "A jazzy two-step with a bouncing answer.";
-  const sound = params.get("palette");
+  const controls = galleryControls(song);
+  const field = controls.field;
+  song.synthesize = transposeBank(song);
+  const seed = studioLink.music(params);
+  const sound = seed.get("palette") === "Acid" ? "Sweep" : seed.get("palette");
   let palette = sound && song.palettes.includes(sound) ? sound : "Glass";
   let call = [0, 3, 6];
   let bassline = "";
@@ -50,59 +54,90 @@
     };
   }
 
-  // Capture a whole mix for each downbeat. An edit leaves the sounding bar and its release intact.
-  /** @param {string} author @param {Arrangement} [example] @returns {Mix} */
-  function arrange(author, example = undefined, taps = call, lowPattern = bassline) {
-    const plan = example || {
+  /** @returns {LoopSettings} */
+  function settings() {
+    return {
       palette,
+      call: [...call],
+      bassline,
       harmony: select("harmony").value,
       direction: select("direction").value,
       groove: select("groove").value,
       reply: select("reply").value,
+      mute: voices.map((id) => (input(id).checked ? "0" : "1")).join(""),
+      camera: view("call").value,
+      display: view("answer").value,
+      callFx: callPanel.gesture.value,
+      answerFx: answerPanel.gesture.value,
+      callLead: callPanel.voice.value,
+      answerLead: answerPanel.voice.value,
+      tonic: field("tonic").value,
+      mode: field("mode").value,
     };
-    const answer = song.replies[plan.reply][mask(taps) - 1];
-    const path = song.paths[plan.direction];
-    const rhythm = song.rhythms[plan.groove];
-    const low = song.rhythms[lowPattern || plan.groove];
-    const parts = song.progressions[plan.harmony].map((chord, bar) => {
-      /** @type {Hit[]} */
-      const hits = [];
-      if (example || input("pad").checked) hits.push([0, "pad-" + chord, 0.3, 0.34]);
-      if (example || input("bass").checked) {
-        for (const [at, , left, right] of low.bass) hits.push([at, "bass-" + chord, left, right]);
+  }
+
+  // Capture one mix per downbeat, including the voices for the previous bar's release.
+  /** @param {string} author @param {LoopSettings} [state] @returns {Mix} */
+  function arrange(author, state = settings()) {
+    const { call: taps, bassline, mute, tonic, mode, harmony, direction, groove, reply, palette } = state;
+    const plan = { harmony, direction, groove, reply, palette };
+    const answer = song.replies[reply][mask(taps) - 1];
+    const rhythm = song.rhythms[groove];
+    const low = song.rhythms[bassline || groove];
+    const shift = song.tonics.indexOf(tonic) - 6;
+    const written = !shift && mode === "Original";
+    const parts = song.progressions[harmony].map((symbol, bar) => {
+      const voicing = song.modes[mode][symbol];
+      const root = voicing.root + shift;
+      const tones = voicing.notes.map((n) => n + shift);
+      const chord = song.tonics[root % 12].replace("s", "♯") + voicing.quality;
+      /** @type {Hit[][]} */
+      const stems = [[], [], [], [], []];
+      if (mute[0] === "0") stems[0].push([0, "pad-" + (written ? symbol : tones.join("-")), 0.3, 0.34]);
+      if (mute[1] === "0") {
+        for (const [at, , left, right] of low.bass)
+          stems[1].push([at, "bass-" + (written ? symbol : root), left, right]);
       }
-      if (example || input("drums").checked) {
-        hits.push(...rhythm.drums);
-        if (bar % 4 === 3) hits.push(...song.fill);
+      if (mute[2] === "0") {
+        stems[2].push(...rhythm.drums);
+        if (bar % 4 === 3) stems[2].push(...song.fill);
       }
-      /** @param {"call"|"answer"} role @param {number[]} taps @param {number[]} order */
-      function phrase(role, taps, order) {
-        const enabled = example || input(role).checked;
+      /** @param {3|4} lane @param {number[]} steps @param {number[]} order */
+      function phrase(lane, steps, order) {
+        const left = lane === 3;
+        const lead = (left ? state.callLead : state.answerLead) || palette;
+        const fx = left ? state.callFx : state.answerFx;
+        const [, ...extras] = song.gestures[fx] || [];
         /** @type {Notes} */
         const notes = Array(8).fill(null);
-        taps.forEach((slot, i) => {
-          // Keep the contour moving across bar lines, even with one free step.
-          const phase = role === "answer" ? bar * taps.length : 0;
-          const note = song.chords[chord][order[(phase + i) % order.length]];
+        steps.forEach((slot, i) => {
+          const phase = left ? 0 : bar * steps.length;
+          const index = order[(phase + i) % order.length];
+          const note = tones[index];
           notes[slot] = note;
-          const gain = i === 0 ? 0.69 : 0.57;
-          const left = role === "call";
-          if (enabled)
-            hits.push([
-              replyBars[bar].edges[slot],
-              plan.palette + "-" + note,
-              gain * (left ? 1 : 0.65),
-              gain * (left ? 0.65 : 1),
+          if (mute[lane] === "1") return;
+          const at = replyBars[bar].edges[slot];
+          const gain = (i === 0 ? 0.69 : 0.57) / Math.sqrt(1 + 0.26 * extras.length);
+          const l = gain * (left ? 1 : 0.65),
+            r = gain * (left ? 0.65 : 1);
+          stems[lane].push([at, lead + "-" + note, l, r]);
+          for (const [n, [ms, delta, amount, voice]] of extras.entries()) {
+            const drum = voice && !song.palettes.includes(voice);
+            const key = drum ? voice : (voice || lead) + "-" + tones[(index + delta + 4) % 4];
+            const swap = fx !== "bounce" || n % 2 === 0;
+            stems[lane].push([
+              at + Math.round((song.rate * ms) / 1000),
+              key,
+              amount * (swap ? r : l),
+              amount * (swap ? l : r),
             ]);
+          }
         });
         return notes;
       }
-      return {
-        chord,
-        hits,
-        call: phrase("call", taps, [0, 2, 1, 3, 2, 0, 3]),
-        answer: phrase("answer", answer, path),
-      };
+      const lead = phrase(3, taps, [0, 2, 1, 3, 2, 0, 3]);
+      const response = phrase(4, answer, song.paths[direction]);
+      return { chord, call: lead, answer: response, stems, hits: stems.flat() };
     });
     return { parts, plan, author, guitar: taps, plucks: answer, branch: "if", level: 0, attack: 0 };
   }
@@ -133,7 +168,7 @@
   function drawCurve(role, { notes, slot, playing }) {
     const tint = role === "call" ? "var(--coral)" : "var(--mint)";
     const stars = notes.map((n, i) => {
-      const y = n ? 288 - (n - 62) * 14 : 178;
+      const y = n ? 316 - (n - 57) * 10.5 : 178;
       const now = i === slot && playing;
       const mark =
         role === "call"
@@ -153,6 +188,12 @@
 
   /** @param {"call"|"answer"} role */
   const view = (role) => /** @type {HTMLSelectElement} */ (el(role + "-view"));
+  function reshape() {
+    retireComparison();
+    update(mix.author, "The new sound keeps your rhythm.");
+  }
+  const callPanel = controls.panel("call", reshape),
+    answerPanel = controls.panel("answer", reshape);
   for (const role of /** @type {const} */ (["call", "answer"])) {
     const picker = view(role);
     if (role === "answer") picker.add(new Option("Follow the reply", "auto"));
@@ -161,9 +202,9 @@
     picker.add(new Option("Pitch curve", "curve"));
     picker.value = role === "call" ? "duet" : "auto";
     picker.onchange = () => {
-      linkMix();
-      previous = "";
-      paint();
+      const panel = role === "call" ? callPanel : answerPanel;
+      panel.show(picker.value, song.gallery[picker.value]?.[2], panel.voice.value);
+      reshape();
     };
     for (const [dir, delta] of /** @type {const} */ ([
       ["back", -1],
@@ -186,7 +227,8 @@
   function responseView(frame) {
     if (frame.reply === "Ripple") return "arpeggio";
     if (frame.reply === "Space") return "space";
-    if (frame.groove === "House") return "breakbeat";
+    if (frame.groove === "House" || frame.palette === "Hollow") return "breakbeat";
+    if (frame.palette === "Ember") return "changes";
     if (frame.palette === "Afterglow") return "echo";
     if (frame.palette === "Velvet") return "chords";
     return "beat";
@@ -199,11 +241,12 @@
     const film = song.pictures[id];
     if (role === "answer") {
       el("follow").textContent =
-        selected === "auto" ? frame.reply + " · " + (film?.title ?? "Arpeggio") : "Using your selected view";
+        selected === "auto"
+          ? frame.reply + " · " + (film?.title ?? "Arpeggio")
+          : (film?.title ?? (id === "curve" ? "Pitch curve" : "Arpeggio"));
     } else {
       const button = /** @type {HTMLButtonElement} */ (el("apply-motif"));
-      button.disabled = !film;
-      button.textContent = film ? "Use this rhythm" : "Choose a film for its rhythm";
+      button.hidden = !film;
     }
     if (id === "curve") {
       drawCurve(role, frame);
@@ -227,7 +270,9 @@
     if (previous !== key) {
       previous = key;
       const part = active.parts[bar];
-      el("answer-title").textContent = active.author.startsWith("AI · ") ? "AI answer" : titles.get(active.author) ?? "Your answer";
+      el("answer-title").textContent = active.author.startsWith("AI · ")
+        ? "AI answer"
+        : (titles.get(active.author) ?? "Your answer");
       el("beat").textContent = take.original ? "Original" : `${bar + 1} · ${part.chord}`;
       el("take-panel").classList.toggle("sounding", Boolean(take.original && playing));
       const frame = { bar, slot, playing: playing && !take.original, ...active.plan };
@@ -272,6 +317,7 @@
     cancel();
     mix = arrange(origin);
     linkMix();
+    explainRequest();
     el("origin").textContent = origin;
     status(message);
     const explain = credit(origin);
@@ -294,8 +340,9 @@
     if (deck.playing()) deck.revise();
     else deck.seek(0);
     paint();
+    document.dispatchEvent(new Event("score-edit"));
   }
-  /** @type {{plan:Choices, origin:string, bass:string}|undefined} */
+  /** @type {{plan:Choices, origin:string, bass:string, sound?:string}|undefined} */
   let prior;
   /** @param {Choices} choices @param {string} origin */
   function perform(choices, origin, bass = "", comparing = false) {
@@ -309,6 +356,7 @@
   el("restore").onclick = () => {
     if (!prior) return;
     bassline = prior.bass;
+    if (prior.sound) palette = prior.sound;
     choose(prior.plan);
     update(prior.origin, "Previous arrangement restored.");
     prior = undefined;
@@ -348,8 +396,35 @@
     if (!result || typeof result !== "object" || Object.keys(result).length !== fields.length + 1)
       return false;
     const plan = /** @type {Arrangement} */ (result);
-    return plan.palette === palette && fields.every((k) => song.choices[k].includes(plan[k]));
+    return plan.palette === song.families[palette] && fields.every((k) => song.choices[k].includes(plan[k]));
   }
+  function modelRequest() {
+    const text = brief.value.trim();
+    const { tonic, mode, callFx, answerFx, callLead, answerLead } = settings();
+    const hints = [
+      tonic !== "Fs" || mode !== "Original" ? tonic.replace("s", "♯") + " " + mode : "",
+      callFx || callLead
+        ? "call " + [callLead || palette, song.gestures[callFx]?.[0]].filter(Boolean).join(" ")
+        : "",
+      answerFx || answerLead
+        ? "reply " + [answerLead || palette, song.gestures[answerFx]?.[0]].filter(Boolean).join(" ")
+        : "",
+    ].filter(Boolean);
+    const expanded = text + " · " + hints.join(", ");
+    return {
+      call: [...call],
+      palette: song.families[palette],
+      brief: hints.length && expanded.length <= 180 && text ? expanded : text,
+    };
+  }
+  function explainRequest() {
+    const note = el("model-context");
+    const request = modelRequest();
+    const hints = request.brief.slice(brief.value.trim().length);
+    note.hidden = !song.local || (!hints && request.palette === palette);
+    note.textContent = "Extra context for AI · " + request.palette + " family" + hints;
+  }
+  document.addEventListener("score-request", cancel);
   async function ask() {
     if (!song.local || !brief.reportValidity()) return;
     retireComparison();
@@ -357,17 +432,13 @@
       status("Use plain spaces and visible characters in the brief.");
       return;
     }
-    cancel();
+    document.dispatchEvent(new Event("score-request"));
     const token = new AbortController();
     pending = token;
     status("Keep playing or edit a step to cancel the request.", true);
     const timeout = setTimeout(() => token.abort(), 20000);
     try {
-      const result = await proposals.send(
-        "/compose",
-        JSON.stringify({ brief: brief.value.trim(), palette, call }),
-        token.signal,
-      );
+      const result = await proposals.send("/compose", JSON.stringify(modelRequest()), token.signal);
       if (pending !== token) return;
       if (token.signal.aborted || !valid(result)) throw Error();
       pending = undefined;
@@ -420,6 +491,7 @@
       pause();
       return;
     }
+    document.dispatchEvent(new CustomEvent("score-play", { detail: "freeplay" }));
     const gesture = Symbol();
     starting = gesture;
     el("play").textContent = "Cancel";
@@ -439,6 +511,9 @@
       }
     }
   }
+  document.addEventListener("score-play", (event) => {
+    if (/** @type {CustomEvent} */ (event).detail !== "freeplay" && (starting || deck.playing())) pause();
+  });
   el("play").onclick = toggle;
   el("stop").onclick = () => {
     pause();
@@ -449,7 +524,12 @@
     event.preventDefault();
     perform(rules(brief.value), "Rules");
   };
-  brief.oninput = () => { cancel(); retireComparison(); };
+  brief.oninput = () => {
+    cancel();
+    retireComparison();
+    explainRequest();
+    document.dispatchEvent(new Event("score-edit"));
+  };
   el("ask").onclick = ask;
   el("ask").hidden = !song.local;
   if (song.local) proposals.disclose("ask", "your brief, sound palette and eight-step rhythm");
@@ -463,6 +543,7 @@
       manual();
     };
   }
+  field("tonic").onchange = field("mode").onchange = reshape;
   // Monitoring and timbre changes keep the source of the four musical decisions.
   function remix() {
     update(mix.author, "The rhythm and arrangement stay the same.");
@@ -473,7 +554,9 @@
     button.textContent = name;
     button.onclick = () => {
       retireComparison();
+      callPanel.voice.value = answerPanel.voice.value = "";
       palette = name;
+      if (prior) prior.sound = undefined;
       remix();
     };
     el("palettes").append(button);
@@ -523,7 +606,6 @@
       if (starting) pause();
     }
   });
-  const seed = studioLink.music(params);
   const taps = seed.get("call") || "";
   const shared = /^[0-7]{1,7}$/.test(taps) && Array.from(taps).every((n, i) => !i || n > taps[i - 1]);
   if (shared) {
@@ -548,18 +630,32 @@
     const pick = view(role);
     if (name && Array.from(pick.options).some((option) => option.value === name)) pick.value = name;
   }
+  field("tonic").value = song.tonics.includes(seed.get("tonic") || "") ? seed.get("tonic") || "" : "Fs";
+  field("mode").value = Object.hasOwn(song.modes, seed.get("mode") || "")
+    ? seed.get("mode") || ""
+    : "Original";
+  callPanel.show(view("call").value, seed.get("callFx") || "", seed.get("callLead") || "");
+  answerPanel.show(view("answer").value, seed.get("answerFx") || "", seed.get("answerLead") || "");
+
+  /** @param {LoopSettings} [state] */
+  function encode(state = settings()) {
+    const query = new URLSearchParams({
+      palette: state.palette,
+      call: state.call.join(""),
+      camera: state.camera,
+      display: state.display,
+    });
+    for (const id of fields) query.set(id, state[id]);
+    for (const id of /** @type {const} */ (["bassline", "callLead", "answerLead", "callFx", "answerFx"]))
+      if (state[id]) query.set(id, state[id]);
+    if (state.mute !== "00000") query.set("mute", state.mute);
+    if (state.tonic !== "Fs") query.set("tonic", state.tonic);
+    if (state.mode !== "Original") query.set("mode", state.mode);
+    return query.toString();
+  }
   function linkMix() {
     if (inRoom) return;
-    const query = new URLSearchParams({
-      palette,
-      call: call.join(""),
-      camera: view("call").value,
-      display: view("answer").value,
-    });
-    for (const id of fields) query.set(id, select(id).value);
-    if (bassline) query.set("bassline", bassline);
-    const mute = voices.map((id) => (input(id).checked ? "0" : "1")).join("");
-    if (mute !== "00000") query.set("mute", mute);
+    const query = new URLSearchParams(encode());
     el("mix-link").setAttribute("href", studioPage("freeplay.html") + "?" + query);
     if (embedded)
       parent.postMessage(
@@ -581,6 +677,8 @@
       if (event.source !== parent || (location.protocol !== "file:" && event.origin !== location.origin))
         return;
       if (event.data?.kind === "leave-mix") {
+        document.dispatchEvent(new CustomEvent("score-play", { detail: "return" }));
+        document.dispatchEvent(new Event("score-request"));
         cancel();
         pause();
       }
@@ -643,6 +741,96 @@
     parent.postMessage({ kind: "mix-ready" }, target, [channel.port2]);
   }
   /* soundcheck */
+  /** @param {string} encoded */
+  function decode(encoded) {
+    if (typeof encoded !== "string" || encoded.length > 512) return;
+    const params = studioLink.music(new URLSearchParams(encoded));
+    const get = (/** @type {string} */ key) => params.get(key) || "";
+    const taps = get("call");
+    const state = {
+      call: Array.from(taps, Number),
+      palette: get("palette"),
+      mute: get("mute") || "00000",
+      camera: get("camera"),
+      display: get("display"),
+      callFx: get("callFx"),
+      answerFx: get("answerFx"),
+      callLead: get("callLead"),
+      answerLead: get("answerLead"),
+      direction: get("direction"),
+      reply: get("reply"),
+      groove: get("groove"),
+      harmony: get("harmony"),
+      bassline: get("bassline"),
+      tonic: get("tonic") || "Fs",
+      mode: get("mode") || "Original",
+    };
+    /** @param {string} view @param {string} effect */
+    const matches = (view, effect) =>
+      Object.hasOwn(song.gallery, view) && (!effect || song.gallery[view].slice(2).includes(effect));
+    if (
+      encode(state) !== encoded ||
+      !/^[0-7]{1,7}$/.test(taps) ||
+      state.call.some((s, i) => i && s <= state.call[i - 1]) ||
+      !/^[01]{5}$/.test(state.mute) ||
+      !song.palettes.includes(state.palette) ||
+      !song.tonics.includes(state.tonic) ||
+      !Object.hasOwn(song.modes, state.mode) ||
+      !fields.every((k) => song.choices[k].includes(state[k])) ||
+      [state.callLead, state.answerLead].some((name) => name && !song.palettes.includes(name)) ||
+      (state.bassline && !song.choices.groove.includes(state.bassline)) ||
+      !matches(state.camera, state.callFx) ||
+      !((state.display === "auto" && !state.answerFx) || matches(state.display, state.answerFx))
+    )
+      return;
+    return state;
+  }
+
+  /** @param {string} encoded */
+  function loopParts(encoded) {
+    const saved = decode(encoded);
+    if (!saved) throw Error("Choose a complete Free Play mix.");
+    return arrange("Loop", saved).parts;
+  }
+
+  /** @returns {FreePlaySource} */
+  function freePlaySource() {
+    return {
+      song,
+      bank,
+      pause,
+      audio: deck.audio,
+      request: modelRequest,
+      valid,
+      encode,
+      loopParts,
+      setCall,
+      validate: (encoded) => !!decode(encoded),
+      read: () => ({ ...settings(), brief: brief.value.trim(), author: mix.author, parts: mix.parts }),
+      play: () => {
+        if (!deck.playing() && !starting) void toggle();
+      },
+      apply: (plan, origin, bass) => perform(plan, origin, bass),
+      preview: (plan, bass = "") =>
+        arrange("Preview", {
+          ...settings(),
+          harmony: plan.harmony,
+          groove: plan.groove,
+          direction: plan.direction,
+          reply: plan.reply,
+          bassline: bass,
+        }).parts[0],
+      setPlan: (plan, name, origin) => {
+        if (!song.palettes.includes(name) || !fields.every((key) => song.choices[key].includes(plan[key])))
+          throw Error("Choose a listed sound and arrangement.");
+        const sound = palette;
+        palette = name;
+        perform(plan, origin);
+        if (prior) prior.sound = sound;
+      },
+    };
+  }
+
   const selected = shared || fields.some((id) => seed.has(id));
   update(
     selected ? "Linked mix" : "Rules",
@@ -654,5 +842,8 @@
           : "Use rules or send your brief and beat to local AI."
         : "Offline. Try space, jazz or drive in your brief.",
   );
-  if (embedded) parent.postMessage({ kind: "workbench-ready" }, location.protocol === "file:" ? "*" : location.origin);
+  mountSong(freePlaySource());
+  mountEvals(freePlaySource());
+  if (embedded)
+    parent.postMessage({ kind: "workbench-ready" }, location.protocol === "file:" ? "*" : location.origin);
 })();

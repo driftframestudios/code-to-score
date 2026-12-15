@@ -10,6 +10,7 @@ from .arpeggio import indices
 from .band import event, kit
 from .compose import distinct
 from .export import encode, page, pcm, publish
+from .gallery import GALLERY, GESTURES, LEADS, TONICS, lead, voicings
 from .inference.replies import choice_schema, read_choices
 from .reference.instruments import glass
 from .reference.lesson import RATE, STEP_SAMPLES
@@ -122,8 +123,12 @@ def bank():
             sum(afterglow("pad", midi - 12, 2.25) for midi in notes)
         )
     for midi in sorted({note for _, notes in CHORDS.values() for note in notes}):
-        for name in PALETTES:
+        for name in LEADS:
             match name:
+                case "Silk" | "Hollow" | "Ember":
+                    wave = lead(name, midi)
+                case "Sweep":
+                    wave = voice("acid", midi)
                 case "Glass":
                     wave = glass(midi, False)
                 case "Afterglow":
@@ -170,13 +175,19 @@ def pictures():
     return result
 
 
-def desk(local=False):
+def desk(local=False, *, tapes=None):
+    from . import directions
+    from .home import ROOMS
+    from .second_wind_score import catalog
+
     # An eight-bit key indexes all playable calls. Each has at least one note and one gap.
     calls = [tuple(i for i in range(8) if mask & (1 << i)) for mask in range(1, 255)]
     return page(
         "freeplay",
         {
             "local": local,
+            "tapes": tapes or catalog(),
+            "directions": directions.CHOICES,
             "rate": RATE,
             "drive": 1.22,
             "bars": [
@@ -184,7 +195,13 @@ def desk(local=False):
             ]
             * 8,
             "bank": {},
-            "palettes": PALETTES,
+            "palettes": LEADS,
+            "families": {lead: lead if lead in PALETTES else "Acid" for lead in LEADS},
+            "tonics": TONICS,
+            "modes": voicings(CHORDS),
+            "gestures": GESTURES,
+            "gallery": GALLERY,
+            "rooms": {k: v[0] for k, v in ROOMS.items() if k != "freeplay"},
             "choices": CHOICES,
             "pictures": pictures(),
             "chords": {name: notes for name, (_, notes) in CHORDS.items()},
@@ -211,7 +228,9 @@ def publish_desk(local=False):
         f'document.dispatchEvent(new CustomEvent("freeplay-bank",{{detail:{payload}}}));'
     )
     publish(path.with_name("freeplay-bank.js"), script.encode())
-    publish(path, desk(local=local))
+    from .second_wind import publish as publish_tapes
+
+    publish(path, desk(local=local, tapes=publish_tapes(path.parent)))
     return path
 
 

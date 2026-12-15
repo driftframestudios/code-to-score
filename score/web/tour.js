@@ -82,7 +82,7 @@
       name: "Encore",
       title: "Lift the fourth pluck",
       cue: "Change one index in an eight-note figure. Listen for the two high notes side by side.",
-      operation: "Chord indices · Super Reel, 2:00",
+      operation: "Chord indices · Afterglow, 2:00",
       labels: ["Index 1", "Index 3"],
       effects: [
         "The fourth pluck is A♯. E♯ follows it. The figure repeats over the same bass and drums.",

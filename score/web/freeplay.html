@@ -18,6 +18,8 @@
   <div class="intro">
     <h1>Free Play</h1>
     <p>Tap the steps. Hear a reply in the gaps.</p>
+    <a class="song-jump" href="#arrangement">Arrangement ↓</a>
+    <a class="song-jump" href="#evals">Evals Lab ↓</a>
     <a id="setup" href="developer.html#local-ai" target="_top">Set up local AI</a>
   </div>
   <section id="take-panel" hidden>
@@ -39,6 +41,7 @@
       <button id="cancel" type="button" hidden>Cancel</button>
       <button id="restore" type="button" hidden>Restore arrangement</button>
     </form>
+    <p id="model-context" hidden></p>
     <div id="ai-wait" hidden></div>
     <div class="feedback">
       <strong id="origin"></strong>
@@ -58,6 +61,7 @@
         <select id="call-view"></select>
         <button id="call-next" aria-label="Next call view">→</button>
       </div>
+      <div id="call-gesture" class="instrument-controls"></div>
       <button id="apply-motif">Use this rhythm</button>
     </section>
     <section id="answer-panel">
@@ -70,15 +74,18 @@
         <select id="answer-view"></select>
         <button id="answer-next" aria-label="Next answer view">→</button>
       </div>
+      <div id="answer-gesture" class="instrument-controls"></div>
       <div id="follow"></div>
     </section>
   </div>
   <section class="mix ink" aria-labelledby="track">
-    <h2 id="track">Eight bars <span>120 BPM · 4/4</span></h2>
+    <h2 id="track">Loop mixer <span>8 bars · 120 BPM · 4/4</span></h2>
     <div id="chords" role="group" aria-label="Start at a chord"></div>
     <div class="selects">
+      <label>Key<select id="tonic"></select></label>
+      <label>Mode<select id="mode"></select></label>
       <label>Harmony<select id="harmony"></select></label>
-      <label>Arpeggio<select id="direction"></select></label>
+      <label>Answer path<select id="direction"></select></label>
       <label>Groove<select id="groove"></select></label>
       <label>Reply rhythm<select id="reply"></select></label>
     </div>
@@ -87,9 +94,16 @@
       <label><input id="bass" type="checkbox" checked> Bass</label>
       <label><input id="drums" type="checkbox" checked> Drums</label>
     </div>
+    <details id="gallery-rooms" hidden>
+      <summary>Open an instrument</summary>
+      <p>Shape a part in its own tab. Use the floating record there to bring it into a fresh mix.</p>
+      <nav aria-label="All instruments" id="room-list"></nav>
+    </details>
     <p id="credit"></p>
     <a id="mix-link" target="_top" href="freeplay.html">Open this mix in Free Play</a>
   </section>
+  <!-- song -->
+  <!-- evals -->
 </main>
 <script type="application/json" id="data"><!-- score --></script>
 <script type="module">/* player */</script>
