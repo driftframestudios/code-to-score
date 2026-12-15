@@ -48,7 +48,7 @@ For a startup checkpoint listed by absolute path, select **default_model**. The 
 
 ## Compare and arrange
 
-Test two models to compare their answers. Both receive the same brief, rhythm and palette. The studio queues the work in order so each runner can finish its turn.
+Test two models to compare their answers. Both receive the same brief, rhythm and palette. The studio asks each model in order. Each gets up to 15 seconds. Compare and Assign each part share a 30-second limit per request, even with five different models. If time runs out, the current take stays available. Try fewer models or ask again after they load.
 
 - **Compare A and B** creates two takes. Select A, press Play, then switch to B. Restore returns to the arrangement you started with.
 - **Quick reply + backing** lets you try the first model’s arpeggio and reply over your current backing while the second arranges chords, drums and bass.

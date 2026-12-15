@@ -18,6 +18,8 @@ Use the musician’s approved mix query. Keep their free text, local paths, cred
 
 Name the source of each suggestion. Quick mix reads keywords. A connected provider can choose a plan. The browser schedules the notes and builds the two companion takes in Arrangement. Describe fixture checks, live inference, rendered audio and listening separately.
 
+Compare and Ensemble ask each distinct local model once in sequence. Budget 15 seconds per model and 30 seconds for the group. On a deadline keep the current take, report the missed comparison and let the musician choose whether to retry. [Local model setup](docs/local-models.md#compare-and-arrange) describes the controls.
+
 ## Check a musical choice
 
 Use the [five recorded briefs](planning/five-takes.json) with `uv run --locked python -m tools.five_takes`. The command works offline after setup. Compare the first differing attack, pitch and drum position before adding model calls. The [evaluation guide](EVALS.md) explains what the recordings establish.

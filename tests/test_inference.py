@@ -106,6 +106,37 @@ class LocalStudio(unittest.IsolatedAsyncioTestCase):
         await self.desk.command(self.command_for(self.b))
         self.assertEqual(self.desk.lane.model, self.b)
 
+    async def test_stalled_second_model_releases_the_session_for_the_next_take(self):
+        for model in self.plans:
+            await self.desk.command(self.command_for(model))
+        request = json.dumps(
+            {
+                "action": "compare",
+                "ticket": self.desk.ticket,
+                "request": self.session.DEMO,
+                "owners": {"A": self.a.key, "B": self.b.key},
+            }
+        )
+        attempted = []
+
+        async def stall(lane, _request):
+            attempted.append(lane.model)
+            if lane.model == self.b:
+                await asyncio.Future()
+            return {"plan": self.plans[lane.model]}
+
+        # Expire at the first suspension. A completes before B waits.
+        with (
+            patch.object(self.session, "GROUP_SECONDS", 0),
+            patch.object(self.session, "timed", stall),
+            self.assertRaises(TimeoutError),
+        ):
+            await self.desk.command(request)
+        self.assertEqual(attempted, [self.a, self.b])
+        self.assertEqual(self.desk.lane.model, self.b)
+        retry = await self.desk.command(request)
+        self.assertEqual([r["plan"]["reply"] for r in retry["takes"]], ["Space", "Ripple"])
+
     async def test_compare_identical_prompts_then_mix_one_choice_per_part(self):
         for model in self.plans:
             await self.desk.command(self.command_for(model))
