@@ -320,10 +320,11 @@ const tapesBank = (() => {
       return parts;
     }
 
-    /** @param {string} kind */
-    function signal(kind = "harbor", semitones = 0, tempoFactor = 1) {
+    /** @param {string} kind @param {number} [semitones] @param {number} [tempoFactor]
+     *  @param {(midi:number)=>number} [fit] */
+    function signal(kind = "harbor", semitones = 0, tempoFactor = 1, fit) {
       if (!Object.hasOwn(score.signals, kind)) throw RangeError("Choose Harbor, Glass or Wood.");
-      const speed = ratio(semitones);
+      const transpose = ratio(semitones);
       // Shift attacks in beats. Pitch shifts change the tails but leave the pickup in place.
       const beat = (rate * score.beat) / tempo(tempoFactor);
       const out = buffer(Math.round(beat * 3 + rate * 1.42));
@@ -333,6 +334,12 @@ const tapesBank = (() => {
         const { at, anchor, pan } = cue,
           l = Math.sqrt(1 - pan),
           r = Math.sqrt(1 + pan);
+        // Fit the transposed note, keeping the original wave and its beat anchor.
+        let speed = transpose;
+        if (fit) {
+          const midi = Math.round(69 + 12 * Math.log2(cue.freq / 440));
+          speed = ratio(fit(midi + semitones) - midi);
+        }
         const wave = cues.get(cue) ?? arrival(cue);
         cues.set(cue, wave);
         const when = Math.round(beat * (1 + at));
