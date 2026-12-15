@@ -2,9 +2,9 @@
 
 Tap a rhythm and describe the sound you want. Choose **Ask Cloudflare AI** to hear backing chords, a beat and a reply to your notes. You can edit the result or choose **Restore arrangement**. In **Write a piece**, select the AI option and choose **Preview with Cloudflare AI** to try a new rhythm before keeping it.
 
-When you choose an AI action, Cloudflare receives the words you type and the music settings for that action. Keep your description about the music. For example, try “Add a rising melody over a slow beat.” **Use rules** in Free Play works in the browser, even after the studio uses its daily AI allowance.
+Cloudflare uses the settings for the action you choose. If you describe the music, it uses those words too. Try “Add a rising melody over a slow beat.” **Use rules** in Free Play works in the browser, even after the studio uses its daily AI allowance.
 
-| Room | What leaves the browser | What the model can choose |
+| Room | What the studio sends for this choice | What the model can choose |
 | --- | --- | --- |
 | Free Play | Brief with optional key, style and voice hints, palette family and occupied steps | Harmony, direction, groove and a reply rhythm |
 | Arrangement | Free Play inputs plus intent, style, section length, tempo, meter and variation seed | Groove, lead, melodic contour, transition, arrival and chord color |
