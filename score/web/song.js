@@ -51,8 +51,7 @@ function mountSong(source) {
   /** @type {ColorPlan[]} */
   let plans = [];
   let chosen = 0,
-    drop = false,
-    revision = 0;
+    drop = false;
   const ruler = get("map"),
     marker = input("seek");
   let dragging = false;
@@ -223,7 +222,7 @@ function mountSong(source) {
   }
   function invalidate() {
     if (returning) back();
-    revision++;
+    imports.cancel();
     stopRequest();
     plans = [];
     get("offers").replaceChildren();
@@ -401,20 +400,18 @@ function mountSong(source) {
     setTimeout(() => URL.revokeObjectURL(link.href), 2000);
     notice("Keep the downloaded file. Choose “Open song” to load it again.");
   };
-  get("open").onclick = () => input("file").click();
-  input("file").onchange = async () => {
+  const imports = book.importer(tapes, directions, source, (song) => openSong(song, 0), notice);
+  // Text fields and faders can change before the browser fires change on blur.
+  document.getElementById("arrangement")?.addEventListener("input", imports.cancel);
+  window.addEventListener("pagehide", imports.cancel);
+  get("open").onclick = () => {
+    imports.cancel();
+    input("file").click();
+  };
+  input("file").onchange = () => {
     const file = input("file").files?.[0];
     input("file").value = "";
-    const id = ++revision;
-    if (!file) return;
-    try {
-      if (file.size > 256 * 1024) throw Error();
-      const song = book.parse(await file.text(), tapes, directions, source);
-      if (id === revision) openSong(song, 0);
-    } catch {
-      if (id === revision)
-        notice("Your song is unchanged. Choose a JSON file from “Save song”, up to 256 KiB.");
-    }
+    if (file) void imports.load(file);
   };
   const tracks = get("levels");
   function mixer() {
