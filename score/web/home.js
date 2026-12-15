@@ -367,7 +367,9 @@
       studio.height = String(detail.height);
       const top = detail.sectionTop;
       if (Number.isInteger(top) && top >= 0 && top < detail.height)
-        studio.dispatchEvent(new CustomEvent("studio-section", { detail: top }));
+        studio.dispatchEvent(
+          new CustomEvent("studio-section", { detail: { offset: top, reflow: detail.reflow } }),
+        );
     }
     if (detail?.kind === "studio-audio") pauseBoth();
     if (detail?.kind === "studio-mix" && typeof detail.query === "string" && detail.query.length < 380) {

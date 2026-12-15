@@ -95,6 +95,14 @@ async function rehearse(engine) {
     await phone.locator('button[popovertarget="record-menu"]').tap();
     await phone.locator('#record-menu [data-section="arrangement"]').tap();
     await arrived(room.locator("#arrangement"));
+    for (const [width, height] of [[667, 320], [320, 568]]) {
+      await phone.setViewportSize({ width, height });
+      // Let the embedded picker reflow before measuring the destination.
+      await room.locator("body").evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      );
+      await arrived(room.locator("#arrangement"));
+    }
     assert.equal(await room.locator("#brief").inputValue(), "quiet keys");
     await phone.close();
 
