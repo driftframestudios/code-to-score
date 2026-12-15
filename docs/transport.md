@@ -8,6 +8,10 @@ uv run --locked python -m score.seven
 
 Open **rehearsals/seven.html** and press **Play**. The guitar marks groups of three, two and two eighths. Choose **One eighth earlier**. The last glass attack moves from slot 6 to 5, on top of the guitar. **Original** restores the written pickup. Try cancelling the edit during a bar. Compare with **rehearsals/seven.wav**, a stereo render of the written two-bar loop. Both files are replaced on the next render.
 
+## Catch the next available bar
+
+In [Free Play](../score/freeplay.md#play-a-drop-or-flourish), the browser keeps the original bar scheduled while it prepares a drop. If fewer than 90 ms remain when the new buffer is ready, the existing downbeat plays and the browser tries the next one. It reads the chord and the following chord from the same take, including the return from bar eight to bar one. A mute can cancel a queued phrase until that bar is committed. Pause clears the effect and retains the original audio for Resume.
+
 ## Why two bars have different lengths
 
 The [Python clock](../score/clock.py) uses a rational number of samples per eighth. At 113 quarter notes per minute, each eighth lasts 30/113 seconds. It rounds each absolute sample boundary once, then subtracts the start of the bar. At 48 kHz the first bar spans 89,204 samples and the second spans 89,203. The loop repeats that fixed 178,407-frame recording. The extra glass echo near the end returns over the first chord.

@@ -243,3 +243,41 @@ test("the arrival follows the incoming band's third while a separate reply leave
   assert.deepEqual(arrival(major, minor, 70), [67, 66, 66]);
   assert.deepEqual(arrival(minor, major, 66), [69, 70, 70]);
 });
+
+const drops = runInNewContext(
+  readFileSync(require.resolve("../score/web/song-drop.js"), "utf8") + "\nsongDrop",
+  { songHarmony: harmony },
+);
+// C Sunrise, bar three. The bass is A and the fourth bar starts on F.
+const bar = {
+  voicing: { root: 33, notes: [57, 60, 64, 67] },
+  scale: [60, 62, 64, 65, 67, 69, 71],
+  call: [60, null, null, 64, null, null, 67, null],
+  answer: [null, null, null, null, null, null, null, 64],
+  stems: [[], [], [], [[0]], [[1]]],
+};
+const following = { voicing: { root: 29, notes: [60, 64, 65, 69] } };
+const idea = {
+  transition: "Rewind", rhythm: "Rush", articulation: "Staccato", lead: "Silk",
+  a: "2", b: "4", c: "5", d: "2", accent: "none",
+};
+
+test("a passing F resolves directly to G, even with a staccato repeat available", () => {
+  const notes = drops.phrase(idea, 33561, bar, following);
+  assert.deepEqual(Array.from(notes, e => [e.at, e.pitch]), [[1.25, 60], [2, 65], [4, 67], [8.25, 60], [14, 60]]);
+  const changed = drops.phrase(idea, 33561, bar, { voicing: { root: 37, notes: [61, 64, 68, 71] } });
+  assert.deepEqual(changed.slice(0, -1), notes.slice(0, -1));
+  assert.equal(changed.at(-1).pitch, 59); // Equal distance from B and C♯. Take B.
+});
+
+test("the model writes notes within the same effect and the seed reproduces the take", () => {
+  const plan = { ...idea, transition: "Roll", articulation: "Slide", rhythm: "Syncopated" };
+  const render = p => drops.phrase(p, 101, bar, following);
+  const slide = render(plan);
+  assert.deepEqual(slide, render(plan));
+  assert.ok(slide.some(note => note.bend));
+  assert.notDeepEqual(slide.map(e => e.pitch), render({...plan, a:"7", b:"2", c:"4", d:"1"}).map(e => e.pitch));
+  const arp = render({ ...plan, articulation: "Arpeggio" });
+  assert.ok(arp.length > slide.length);
+  assert.ok(arp.every(e => e.at + e.span <= 16 && e.bend === 0));
+});

@@ -8,7 +8,7 @@ from .freeplay import CHOICES as MODEL_CHOICES
 from .freeplay import FILLS, MIX_HARMONIES, PULSES, answer
 from .gallery import GALLERY, LEADS, SCALES, TONICS
 from .inference.replies import choice_schema
-from .mix_trace import trace
+from .mix_trace import drop_chords, trace
 
 VIEWS = tuple(GALLERY)
 CHOICES = {**MODEL_CHOICES, "harmony": tuple(MIX_HARMONIES)}
@@ -165,6 +165,15 @@ def reply_options(original):
     return proposals
 
 
+def read_drop(mix, args):
+    bar, approach = args.get("bar"), args.get("approach")
+    if args.keys() - {"bar", "approach"} or type(bar) is not int or not 1 <= bar <= 8:
+        raise ValueError("Choose a bar from 1 to 8 and an optional approach note.")
+    if "approach" in args and (type(approach) is not int or not 0 <= approach <= 127):
+        raise ValueError("Use a whole MIDI pitch from 0 to 127 for the approach.")
+    return drop_chords(mix, bar, approach)
+
+
 def mix_server(query):
     """Create a read-only server with a fixed mix and local comparison links."""
     from mcp import types
@@ -180,6 +189,23 @@ def mix_server(query):
             description="Read the mix and choices. Written notes give (eighth, MIDI) for two bars before effects. Kick and snare slots repeat each bar.",
             annotations=annotations,
             inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
+        ),
+        types.Tool(
+            name="read_drop",
+            description=(
+                "Read a bar and its next chord, including the bass root and upper "
+                "MIDI pitches. Add an approach note to find its closest landing."
+            ),
+            annotations=annotations,
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "bar": {"type": "integer", "minimum": 1, "maximum": 8},
+                    "approach": {"type": "integer", "minimum": 0, "maximum": 127},
+                },
+                "required": ["bar"],
+                "additionalProperties": False,
+            },
         ),
         types.Tool(
             name="compare_replies",
@@ -204,6 +230,8 @@ def mix_server(query):
         try:
             if params.name == "read_mix" and not args:
                 result = {**original, "choices": CHOICES}
+            elif params.name == "read_drop":
+                result = read_drop(original["mix"], args)
             elif params.name == "compare_replies" and not args:
                 alternatives = reply_options(original)
                 if alternatives:
@@ -220,9 +248,7 @@ def mix_server(query):
             elif params.name == "try_arrangement":
                 result = change(original, args)
             else:
-                raise ValueError(
-                    "Choose read_mix, compare_replies or try_arrangement with its listed inputs."
-                )
+                raise ValueError("Choose a listed mix tool and check its inputs.")
         except ValueError as error:
             failed = True
             result = {"code": "scope", "message": str(error)}

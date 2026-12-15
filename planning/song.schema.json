@@ -252,11 +252,11 @@
         },
         "fit": {
           "type": "object",
-          "description": "Optional pitch rule. Band + reply follows the written chords. A reply alone can follow an edited backing. Omit for Explore.",
+          "description": "Optional pitch rule for a kept change. Band + reply follows the written chords and tunes the arrival. A reply alone can follow an edited backing. Explore keeps the original pitches when fit is absent.",
           "required": ["style", "target"],
           "properties": {
-            "style": { "enum": ["passing", "close"] },
-            "target": { "enum": ["written", "major", "minor", "suspended"] }
+            "style": { "description": "Passing allows one offbeat approach that resolves by step per bar. Close uses chord tones.", "enum": ["passing", "close"] },
+            "target": { "description": "The chord source at the time of the edit. Written includes the original voicing and bass root.", "enum": ["written", "major", "minor", "suspended"] }
           },
           "additionalProperties": false
         },

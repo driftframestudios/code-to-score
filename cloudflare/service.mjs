@@ -48,7 +48,7 @@ async function authenticate(request, secret, body) {
   return { nonce, expires: Number(stamp) + 30 };
 }
 
-async function choose(ai, instruction, evidence, choices) {
+async function choose(ai, instruction, evidence, choices, temperature = 0) {
   const properties = {};
   for (const [key, options] of Object.entries(choices)) {
     properties[key] = { type: typeof options[0] === "number" ? "integer" : "string", enum: options };
@@ -67,7 +67,7 @@ async function choose(ai, instruction, evidence, choices) {
     ],
     response_format: { type: "json_schema", json_schema: schema },
     max_tokens: 96,
-    temperature: 0,
+    temperature,
   });
   // JSON mode can still return an incomplete or unsupported choice.
   let value = result?.response;

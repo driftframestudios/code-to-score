@@ -54,7 +54,15 @@ Run `uv run --locked python -m tools.five_takes`. This reads [twenty recorded ch
 
 The hosted Worker, MLX Qwen3-8B, Ollama Qwen3-8B and Ollama Gemma 3 4B returned five valid plans each. Their median request times were 1,774, 1,587, 1,063 and 1,144 ms respectively. The longest Gemma call took 8,258 ms. These single trials mix network, model loading and inference costs. The MLX harness loaded weights before timing, included the schema in the prompt and parsed the response in Python. The other paths requested structured JSON. The two local Qwen builds differ in format and runtime. Treat timing as a scheduling observation for this session.
 
-The musician and mix tools can choose seven progressions. The model still chooses among three. A one-bar request plays just the transition field of an Arrangement decision, so seven effects reach the player. A seed can change the sound inside one effect. Count distinct attacks, pitches and drum placements, then check the recording. Read [the design and listening notes](planning/listen-before-routing.md).
+The musician and mix tools can choose seven progressions. The ordinary mix request offers three. A Free Play drop follows the progression already playing, including any of the seven.
+
+## Check a composed drop
+
+Keep Low tide, Roll and seed 101 fixed. Compare the manual pad with a slide on Silk using the syncopated rhythm, first with degrees 1, 4, 5, 8 and then 7, 2, 4, 1. Listen for the first changed note. Compare the original bar on both sides of the change. The recorded effect comparisons below use the manual pads.
+
+The model supplies four degrees from 1 to 8, one of six leads, three articulations, four rhythms, seven effects and four arrival options. With drums on, that gives 8,257,536 possible plans. With drums off, three effects remain. Different plans can converge on the same chord tones. Measure distinct scheduled pitches, onsets and stereo samples separately. Ask a listener which version they want to keep.
+
+Run `node --test tests/song-file.test.cjs` for the phrase and landing checks. The local and hosted contract tests use synthetic replies. A live request uses one call. Repeat reuses that take. See [why a passing tone can work](planning/fitting-a-reply.md) and [the earlier comparison of providers](planning/listen-before-routing.md).
 
 ## Hear a transition on your own mix
 

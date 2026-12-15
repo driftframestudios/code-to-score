@@ -1,9 +1,49 @@
 """Trace the written reply and kick pattern before effects or sample playback."""
 
-from .freeplay import CHORDS, GROOVES, MIX_HARMONIES, PATHS, answer
-from .gallery import TONICS, voicings
+from .drop_context import SHAPES, bars
+from .freeplay import GROOVES, MIX_HARMONIES, PATHS, answer
+from .gallery import spellings
 
-_SHAPES = voicings(CHORDS)
+
+def drop_chords(mix, bar: int, approach: int | None = None):
+    """Read the chord under a drop and the chord on the next downbeat.
+
+    A loop returns to bar one. In C Dorian the first chord contains both
+    58 and 60. A pickup at 59 lands on the lower of those two neighbors.
+
+    >>> mix = {"tonic": "C", "mode": "Dorian", "harmony": "Veil"}
+    >>> turn = drop_chords(mix, 8, 59)
+    >>> turn["current"]["name"], turn["following"]["bar"], turn["following"]["name"]
+    ('B♭maj7', 1, 'Cm7')
+    >>> turn["landing"]
+    {'approach': 59, 'pitch': 58, 'semitones': -1}
+    """
+    tonic, mode = mix.get("tonic", "Fs"), mix.get("mode", "Original")
+    harmony = mix["harmony"]
+    chords = bars(tonic, mode, harmony)
+    names = spellings(mode, tonic)
+
+    def chord(index):
+        root, *notes = chords[index]
+        symbol = MIX_HARMONIES[harmony][index]
+        name = names[root % 12] + SHAPES[mode][symbol]["quality"]
+        return {"bar": index + 1, "name": name, "root": root, "notes": notes}
+
+    following = chord(bar % len(chords))
+    result = {"current": chord(bar - 1), "following": following}
+    if approach is not None:
+        # Match songHarmony.nearest across octaves and keep both MIDI edges playable.
+        targets = {n % 12 for n in (following["root"], *following["notes"])}
+        pitch = min(
+            (n for n in range(128) if n % 12 in targets),
+            key=lambda n: (abs(n - approach), n),
+        )
+        result["landing"] = {
+            "approach": approach,
+            "pitch": pitch,
+            "semitones": pitch - approach,
+        }
+    return result
 
 
 def trace(mix):
@@ -18,16 +58,13 @@ def trace(mix):
     """
     slots = answer(tuple(map(int, mix["call"])), mix["reply"])
     path = PATHS[mix["direction"]]
-    shift = TONICS.index(mix.get("tonic", "Fs")) - 6
-    chords = MIX_HARMONIES[mix["harmony"]][:2]
-    shapes = _SHAPES[mix.get("mode", "Original")]
+    chords = bars(mix.get("tonic", "Fs"), mix.get("mode", "Original"), mix["harmony"])
     notes = []
     if mix["mute"][4] == "0":
-        for bar, chord in enumerate(chords):
-            tones = shapes[chord]["notes"]
+        for bar, (_, *tones) in enumerate(chords[:2]):
             for step in slots:
                 degree = path[len(notes) % len(path)]
-                notes.append((8 * bar + step, tones[degree] + shift))
+                notes.append((8 * bar + step, tones[degree]))
     kick, snare, _ = GROOVES[mix["groove"]]
     drums = mix["mute"][2] == "0"
     return {

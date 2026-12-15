@@ -147,7 +147,7 @@ const PASS_COMPLETE = "Pass complete.";
  */
 function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda) {
   const mix = sampler(song, events);
-  /** @typedef {{name:string,render:(audio:AudioBuffer,previous:Take,take:Take)=>AudioBuffer}} OneShot */
+  /** @typedef {{name:string,accepts?:(take:Take)=>boolean,render:(audio:AudioBuffer,previous:Take,take:Take)=>AudioBuffer}} OneShot */
   /** @type {OneShot | undefined} */
   let armed;
   /** @type {WeakMap<Take,{effect:OneShot,dry:AudioBuffer}>} */
@@ -336,7 +336,12 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
       return;
     try {
       const prepared = prepare(ctx, current.take, fresh);
-      const effect = fresh.original ? undefined : armed ?? (next && performed.get(next.take)?.effect);
+      let effect = fresh.original ? undefined : armed ?? (next && performed.get(next.take)?.effect);
+      // A revised mix can mute a one-shot's destination before its downbeat.
+      if (effect?.accepts && !effect.accepts(fresh)) {
+        if (armed === effect) armed = undefined;
+        effect = undefined;
+      }
       const dry = prepared.audio;
       if (effect) prepared.audio = effect.render(dry, current.take, fresh);
       const lead = current.end - ctx.currentTime;

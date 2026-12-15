@@ -6,6 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from . import directions, duet, ensemble, freeplay, listening, sketch, voicing
+from .drop_context import SHAPES, WRITTEN, bars
 from .export import publish
 from .session_store import ORIGINAL, change
 from .window_seat import rhythm
@@ -72,6 +73,21 @@ def catalog():
                 "bounds": directions.BOUNDS,
                 "tasks": directions.TASKS,
                 "instruction": directions.INSTRUCTION,
+            },
+            "drop": {
+                "allowed": directions.DROP_ALLOWED,
+                "bounds": directions.DROP_BOUNDS,
+                "choices": directions.DROP_CHOICES,
+                "instruction": directions.DROP_INSTRUCTION,
+                "temperature": directions.DROP_TEMPERATURE,
+                "written": WRITTEN,
+                "bars": {
+                    mode: {
+                        name: bars(freeplay.TONICS[WRITTEN], mode, name)
+                        for name in freeplay.MIX_HARMONIES
+                    }
+                    for mode in SHAPES
+                },
             },
             "replies": [replies(mask) for mask in range(1, 255)],
         },

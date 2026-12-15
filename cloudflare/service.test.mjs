@@ -185,3 +185,41 @@ test("A song transition spends one place after validating the full section", asy
   assert.equal((await ask(song)).status, 502);
   assert.equal((await ask(song)).status, 429);
 });
+
+test("A drop writes a phrase over the transposed loop in one call", async () => {
+  const { env, counters } = studio(3);
+  const song = {
+    intent: "drop", style: "Half-time", meter: "4/4", bars: 8, bpm: 120, seed: 42,
+    tonic: "F", mode: "Original", harmony: "Sunrise", direction: "up", reply: "Offbeats", drums: false,
+  };
+  const ask = (changes = {}) => respond(request("/api/compose", { ...part, song: { ...song, ...changes } }), env);
+  for (const invalid of [{ drums: 1 }, { harmony: "Other" }, { bpm: 96 }, { temperature: 1 }]) {
+    assert.equal((await ask(invalid)).status, 400);
+  }
+  assert.equal(counters.calls, 0);
+
+  let sent;
+  const run = env.AI.run;
+  env.AI.run = (model, options) => {
+    sent = options;
+    return run(model, options);
+  };
+  const result = await ask();
+  assert.equal(result.status, 200);
+  assert.equal(counters.calls, 1);
+  const evidence = JSON.parse(sent.messages.at(-1).content);
+  assert.deepEqual(evidence.bars[1], [36, 64, 67, 70, 72]);
+  assert.deepEqual(evidence.replySteps, [1, 5, 7]);
+  assert.ok(sent.temperature > 0);
+  assert.equal(sent.max_tokens, 96);
+  const plan = await result.json();
+  assert.deepEqual(plan, {
+    transition: "Air", lead: "Silk", articulation: "Slide", rhythm: "Syncopated",
+    a: "1", b: "1", c: "1", d: "1", accent: "harbor",
+  });
+  for (const invalid of [{ transition: "Roll" }, { b: "9" }]) {
+    env.AI.run = async () => ({ response: { ...plan, ...invalid } });
+    assert.equal((await ask()).status, 502);
+  }
+  assert.equal((await ask()).status, 429);
+});

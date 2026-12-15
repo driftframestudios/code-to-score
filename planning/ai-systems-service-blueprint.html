@@ -121,6 +121,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <details><summary>Play the examples and follow a request</summary>
 <p>Choose <b>AI Lab</b> on the home page to compare five <a href="learning.md">engineering decisions</a>. Compare A/B plays both recordings. The latency example uses simulated arrival times. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
 <p><b>Compare a reply locally.</b> The producer reads one Free Play mix through MCP, then compares the gaps in the answer. You can keep the original, take the reply or ask for a new groove. Only the groove adds a third tool call. Listening and up to two model generations share 30 seconds. A repeat, a changed model or a timeout ends the turn with your original mix intact.</p>
+<p><b>Write a one-bar drop.</b> The model writes four notes relative to the key. The browser decides when they can play and fits them to the sounding chord. A local client can check the return with <code>read_drop(bar=8, approach=69)</code>. <a href="../score/stdio.md">Inspect a landing note</a>.</p>
 <p><b>Keep the rhythm.</b> In Arrangement, compare one direction under Reply notes. The browser fits the same phrase to each bar. Switching styles costs zero extra model calls. <a href="fitting-a-reply.md">Compare the notes and the measurements</a>.</p>
 <p><b>Hear the difference.</b> In Evals Lab, open <b>Which transition fits?</b> Your browser plays two recorded decisions on the same bar. Both work offline. <a href="listen-before-routing.md">See why search stays local and how the choices compared</a>.</p>
 <p>In Free Play, open <b>Inside this take</b>. Choose <b>Leave one gap</b> under <b>Why do different rules sound alike?</b> The three rules place the written answer on step 8. Now choose <b>Leave five gaps</b> and compare Space with Ripple. Evals Lab checks these rhythms offline. Live trials repeat one request with the provider you select.</p>
@@ -362,8 +363,22 @@ const freePlay=[
  "c Each take carries the model label and elapsed milliseconds.",
  "c In score/inference/session.py the assign example changes bass timing and leaves the drum pattern intact."
  ]},
- {id:"song",name:"Song direction",owner:"Musician, arranger and browser",issues:[178,180,181],
- handoff:"For a section or transition, the browser adds a song object to the usual compose request. One model answer specifies groove, lead, contour, transition, accent and color. The browser builds the alternatives.",
+ {id:"drop",name:"Free Play drop",owner:"Musician, model and audio clock",issues:[223,224],
+ handoff:"The model writes a four-note idea. The browser turns it into a phrase over the live mix and lands on the next chord. Repeat uses the same notes and seed on the next available bar.",
+ check:"Hold the loop, Roll and seed fixed. Change the four notes alone. Compare both channels through the next downbeat. The following bar should match the original loop.",
+ cells:[
+ "c Ask for a one-bar change and hear the original answer return.",
+ "c The answer shows the lead, rhythm, articulation and the chord where the phrase will land.",
+ "c The musician owns the call and the mutes. A new edit cancels a pending request.",
+ "c Local /compose and hosted /api/compose accept the drop intent. A separate read_drop lookup runs in the local MCP client.",
+ "c Both routes use the same eight voiced chords and the reply steps for the current call. The model writes four degrees and chooses five musical settings.",
+ "c The servers and player check all nine fields. With drums muted the model can choose Air, Echo or Rewind.",
+ "c One request uses one generation. The player fits the phrase and arrival locally. Repeat uses zero calls.",
+ "m Compare the pitch contour and the landing across keys. Count model choices separately from audible differences.",
+ "c Check the 90 ms scheduling guard, a mute before the downbeat and the return from bar eight to bar one."
+ ]},
+ {id:"song",name:"Song direction",owner:"Musician, arranger and browser",issues:[178,180,181,219,220],
+ handoff:"For a section or transition, the browser adds a song object to the usual compose request. One model answer specifies groove, lead, contour, transition, accent and color. The browser builds the alternatives. Resolve by step fits the reply to each chord and tunes the incoming band’s arrival. Stay close keeps chord tones. Explore preserves the original pitches.",
  check:"Try a 16-bar section in a fixture, then change it to 17. Both servers reject the longer request before inference. In a second fixture, return an unknown transition and check that the current take survives.",
  cells:[
  "c Try a different groove or decide how to enter the next section.",

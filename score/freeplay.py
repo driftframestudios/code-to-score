@@ -12,7 +12,7 @@ from .band import event, kit
 from .compact import bundle
 from .compose import distinct
 from .export import page, pcm, publish
-from .gallery import GALLERY, GESTURES, LEADS, TONICS, lead, spellings, voicings
+from .gallery import GALLERY, GESTURES, LEADS, SCALES, TONICS, lead, spellings, voicings
 from .inference.replies import choice_schema, read_choices
 from .reference.instruments import glass
 from .reference.lesson import RATE, STEP_SAMPLES
@@ -251,7 +251,8 @@ def pictures():
 def desk(local=False, *, tapes=None, samples=None):
     from . import directions
     from .home import ROOMS
-    from .second_wind_score import catalog
+    from .second_wind_score import SONGS, catalog
+    from .second_wind_voices import SIGNALS, signal
 
     if samples is None:
         samples = bank()
@@ -267,6 +268,15 @@ def desk(local=False, *, tapes=None, samples=None):
             "drumTurns": directions.DRUM_TURNS,
             "tapes": tapes or catalog(),
             "directions": directions.CHOICES,
+            "dropChoices": directions.DROP_CHOICES,
+            "scales": {**SCALES, "Original": SCALES["Ionian"]},
+            # Tiny synthesis recipes let Free Play share Arrangement's pickups
+            # without fetching a backing tape while the loop is playing.
+            "pickups": {
+                "rate": RATE,
+                "beat": 60 / SONGS["lead-sounds"].bpm,
+                "signals": {kind: signal(kind, "lead-sounds") for kind in SIGNALS},
+            },
             "rate": RATE,
             "drive": 1.22,
             "bars": [

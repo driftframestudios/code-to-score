@@ -6,7 +6,7 @@
 
   /** @typedef {Patch & {parts: LoopPart[], plan:Arrangement, author:string}} Mix */
   /** @typedef {{
-   * openings:Record<string,{mix:string,brief:string}>, directions:SongOptions, turnTrials:TurnTrial[], drumTurns:string[],
+   * scales:Record<string,number[]>, dropChoices:DropOptions, pickups:PickupBank, openings:Record<string,{mix:string,brief:string}>, directions:SongOptions, turnTrials:TurnTrial[], drumTurns:string[],
    * pictures:Record<string,{title:string,steps:number[],take:string}>,
    * sampleBytes:Record<string,number>, local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
    * chords:Record<string,number[]>,progressions:Record<string,string[]>,
@@ -90,6 +90,7 @@
     const rhythm = song.rhythms[groove];
     const low = song.rhythms[bassline || groove];
     const shift = song.tonics.indexOf(tonic) - 6;
+    const scale = song.scales[mode].map((degree) => degree + 66 + shift);
     const written = !shift && mode === "Original";
     const parts = song.progressions[harmony].map((symbol, bar) => {
       const voicing = song.modes[mode][symbol];
@@ -149,7 +150,7 @@
       }
       const lead = phrase(3, taps, [0, 2, 1, 3, 2, 0, 3]);
       const response = phrase(4, answer, song.paths[direction]);
-      return { chord, call: lead, answer: response, stems, hits: stems.flat() };
+      return { chord, voicing: {root, notes: tones}, scale, call: lead, answer: response, stems, hits: stems.flat() };
     });
     return { parts, plan, author, guitar: taps, plucks: answer, branch: "if", level: 0, attack: 0 };
   }
@@ -268,7 +269,10 @@
     el(role + "-art").innerHTML = pilotArt(id, frame.notes, frame.slot, frame.playing, frame.bar);
   }
 
-  const turns = liveTurn(song, (take) => /** @type {Mix} */ (take.patch).parts[passage(take.bar)]);
+  const turns = liveTurn(song, (take, offset = 0) => {
+    const { parts } = /** @type {Mix} */ (take.patch);
+    return parts[(passage(take.bar) + offset) % parts.length];
+  });
   const performancePads = mountPerformance(deck, song, turns, play, modelRequest, settings);
   const discoveries = soundBadges(deck.audio);
   let lastTone = 0;
@@ -278,6 +282,18 @@
     ["Rules", "Rule-based answer"],
     ["Linked mix", "Linked answer"],
   ]);
+  /** @param {Notes} notes */
+  function showAnswer(notes) {
+    for (const i of slots) {
+      const hit = notes[i] !== null;
+      const response = el("reply-taps").children[i];
+      if (response.hasAttribute("aria-label") && response.classList.contains("on") === hit) continue;
+      response.classList.toggle("on", hit);
+      response.textContent = hit ? "◆" : "·";
+      response.setAttribute("aria-label", `Step ${i + 1}, ${hit ? "answer" : "rest"}`);
+    }
+  }
+
   function paint() {
     const { bar: position, slot, take } = deck.position();
     const bar = passage(position);
@@ -286,7 +302,7 @@
     const key = [position, slot, playing, active === mix].join("/");
     if (previous !== key) {
       previous = key;
-      performancePads.paint(slot);
+      const drop = performancePads.paint(slot);
       const tone = playing ? song.palettes.indexOf(active.plan.palette) + 1 : 0;
       if (tone !== lastTone) {
         lastTone = tone;
@@ -294,14 +310,15 @@
         else recordTone(tone);
       }
       const part = active.parts[bar];
-      el("answer-title").textContent = active.author.startsWith("AI · ")
+      el("answer-title").textContent = drop ? "AI drop" : active.author.startsWith("AI · ")
         ? "AI answer"
         : (titles.get(active.author) ?? "Your answer");
       el("beat").textContent = take.original ? "Original" : `${bar + 1} · ${part.chord}`;
       el("take-panel").classList.toggle("sounding", Boolean(take.original && playing));
       const frame = { bar, slot, playing: playing && !take.original, ...active.plan };
       drawArt("call", { ...frame, notes: part.call });
-      drawArt("answer", { ...frame, notes: part.answer });
+      drawArt("answer", { ...frame, notes: drop?.notes ?? part.answer });
+      showAnswer(drop?.notes ?? part.answer);
       for (const i of slots) {
         el("chords").children[i].setAttribute("aria-current", String(!take.original && i === bar));
         for (const row of ["taps", "reply-taps"])
@@ -364,11 +381,6 @@
     for (const i of slots) {
       const tap = el("taps").children[i];
       tap.setAttribute("aria-pressed", String(call.includes(i)));
-      const hit = mix.plucks.includes(i);
-      const response = el("reply-taps").children[i];
-      response.classList.toggle("on", hit);
-      response.textContent = hit ? "◆" : "·";
-      response.setAttribute("aria-label", `Step ${i + 1}, ${hit ? "answer" : "rest"}`);
       el("chords").children[i].textContent = mix.parts[i].chord;
     }
     previous = "";

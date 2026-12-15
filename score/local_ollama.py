@@ -200,24 +200,24 @@ class Ollama:
         return candidates(rows, "Ollama", profile)
 
     async def exchange(
-        self, selected, prompt, schema, guard, limits, seconds, transport, timing
+        self, model, prompt, schema, guard, limits, seconds, transport, timing, temperature
     ):
         context, output = limits
-        wire = _Wire(selected, transport, guard, limits)
+        wire = _Wire(model, transport, guard, limits)
         async with httpx.AsyncClient(
             base_url=URL, transport=wire, trust_env=False
         ) as client:
             with _provider_errors():
-                thinking = await _ready(client, selected)
+                thinking = await _ready(client, model)
             if prompt is None:
                 guard()
-                return selected.digest
+                return model.digest
             with _provider_errors(), tracing_context(enabled=False):
-                model = ChatOllama(
-                    model=selected.name,
+                chat = ChatOllama(
+                    model=model.name,
                     base_url=URL,
                     cache=False,
-                    temperature=0,
+                    temperature=temperature,
                     reasoning=False if thinking else None,
                     num_ctx=context,
                     num_predict=output,
@@ -229,8 +229,8 @@ class Ollama:
                     },
                     async_client_kwargs={"transport": wire},
                 )
-                reply = await model.ainvoke(prompt, stream=False)
-                await _pin(client, selected)
+                reply = await chat.ainvoke(prompt, stream=False)
+                await _pin(client, model)
             if wire.content is None or reply.content != wire.content:
                 raise Unavailable(Problem.REPLY)
         timing.update(wire.measurements)
@@ -295,6 +295,7 @@ class Lane:
         check=None,
         limits=(CONTEXT, OUTPUT),
         reply_bytes=RESULT_BYTES,
+        temperature=0,
     ):
         context, output = limits
         if (
@@ -306,6 +307,8 @@ class Lane:
             or not output < context <= CONTEXT
         ):
             raise ValueError("Choose a context and reply within the local budget.")
+        if type(temperature) not in (float, int) or not 0 <= temperature <= 1:
+            raise ValueError("Choose a sampling temperature from 0 to 1.")
         if not 0 < seconds <= 45:
             raise ValueError("Allow up to 45 seconds.")
         async with self._slot(seconds, prompt is not None) as start:
@@ -330,6 +333,7 @@ class Lane:
                     seconds,
                     self.transport,
                     measured,
+                    temperature,
                 )
                 if prompt is not None and self._validator:
                     self._validator(reply.content, schema, reply_bytes)

@@ -64,6 +64,12 @@ uv run --locked --extra mcp python -B -m unittest discover -s tests -p test_mcp_
 
 For a fresh comparison, record the supplied call and palette, provider and model, schema path, timer boundaries and the first changed note or drum. Report a cold model load separately when measured. A repeated answer can be a good fit. Ask a listener to compare both orders before ranking the choices. Keep the audio clock independent of model time and leave publication to the musician.
 
+## Follow four notes across the bar line
+
+Use [the composed drop comparison](../../../EVALS.md#check-a-composed-drop) when changing a provider, sampling or playback. Predict the last note before listening. On a shared Turnaround mix, ask the mix server for `read_drop(bar=8, approach=69)`. Expect a one-semitone fall to MIDI 68. Keep the original key, call, drums and seed fixed when comparing two phrases. A muted Answer skips the request. Muted drums narrow the available transitions.
+
+Inspect the relative notes the model supplied, the fitted attacks the browser scheduled and the pickup into the next chord. Listen for a clipped repeat that delays a passing note. Check the unaltered following bar separately. A late reply belongs on an available downbeat. A canceled one leaves the original loop intact. Repeat should cost zero new calls. Report the provider, changed beat and recovery. Keep raw prompts and private mixes in the session.
+
 ## Check a producer at the decision point
 
 Start with [one Free Play turn](../../../runbooks/coordinate.md#try-a-different-reply-in-free-play). Predict the reply slots and the two tool calls. Press Enter at review. Compare the returned link to the original mix. On a fresh turn, request a groove and check the third tool call. A single fitting rhythm takes zero generations. Keep any listening pause inside the original deadline.

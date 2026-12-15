@@ -142,9 +142,9 @@ const tapesBank = (() => {
     return wave;
   }
 
-  /** @param {WindSignal} cue */
-  function arrival(cue) {
-    const { freq, bend, anchor, life, attack, partials, level, frames, offset } = cue;
+  /** @param {WindSignal} cue @param {number} frames */
+  function arrival(cue, frames) {
+    const { freq, bend, anchor, life, attack, partials, level, offset } = cue;
     const wave = new Float32Array(frames);
     for (let i = 0; i < frames; i++) {
       const x = (i - anchor) / 48000 + offset,
@@ -238,8 +238,6 @@ const tapesBank = (() => {
   /** @param {WindScore} score @param {Float32Array[]} voices */
   function prepare(score, voices) {
     const { rate, fx } = score;
-    /** @type {Map<WindSignal, Float32Array>} */
-    const cues = new Map();
     /** @param {number} frames */
     const buffer = (frames) => new AudioBuffer({ numberOfChannels: 2, sampleRate: rate, length: frames });
     /** @type {{key:string, parts:AudioBuffer[]}|undefined} */
@@ -320,14 +318,24 @@ const tapesBank = (() => {
       return parts;
     }
 
+    return { section, signal: signals(score) };
+  }
+
+  /** @typedef {Pick<WindScore,"rate"|"beat"|"signals">} PickupBank */
+  /** @param {PickupBank} score */
+  function signals(score) {
+    const { rate } = score;
+    /** @type {Map<WindSignal, Float32Array>} */
+    const cues = new Map();
     /** @param {string} kind @param {number} [semitones] @param {number} [tempoFactor]
-     *  @param {(midi:number)=>number} [fit] */
-    function signal(kind = "harbor", semitones = 0, tempoFactor = 1, fit) {
+     *  @param {(midi:number)=>number} [fit] @param {number} [limit] */
+    function signal(kind = "harbor", semitones = 0, tempoFactor = 1, fit, limit = Infinity) {
       if (!Object.hasOwn(score.signals, kind)) throw RangeError("Choose Harbor, Glass or Wood.");
       const transpose = ratio(semitones);
       // Shift attacks in beats. Pitch shifts change the tails but leave the pickup in place.
       const beat = (rate * score.beat) / tempo(tempoFactor);
-      const out = buffer(Math.round(beat * 3 + rate * 1.42));
+      const length = Math.min(limit, Math.round(beat * 3 + rate * 1.42));
+      const out = new AudioBuffer({ length, sampleRate: rate, numberOfChannels: 2 });
       const left = out.getChannelData(0),
         right = out.getChannelData(1);
       for (const cue of score.signals[kind]) {
@@ -340,9 +348,16 @@ const tapesBank = (() => {
           const midi = Math.round(69 + 12 * Math.log2(cue.freq / 440));
           speed = ratio(fit(midi + semitones) - midi);
         }
-        const wave = cues.get(cue) ?? arrival(cue);
-        cues.set(cue, wave);
         const when = Math.round(beat * (1 + at));
+        // Synthesize only the part that can reach this buffer. Keep one
+        // reusable prefix per cue, including the next interpolation sample.
+        const frames = Math.min(cue.frames, Math.ceil(anchor + (length - when) * speed) + 1);
+        if (frames <= 0) continue;
+        let wave = cues.get(cue);
+        if (!wave || wave.length < frames) {
+          wave = arrival(cue, frames);
+          cues.set(cue, wave);
+        }
         const from = Math.max(0, Math.ceil(when - anchor / speed));
         const until = Math.min(left.length, when + (wave.length - anchor) / speed);
         for (let i = from; i < until; i++) {
@@ -368,7 +383,7 @@ const tapesBank = (() => {
       }
       return out;
     }
-    return { section, signal };
+    return signal;
   }
 
   /** @param {string} key @param {AbortSignal} [signal] */
@@ -378,5 +393,5 @@ const tapesBank = (() => {
     signal?.throwIfAborted();
     return prepare(score, voices);
   }
-  return { load };
+  return { load, signals };
 })();

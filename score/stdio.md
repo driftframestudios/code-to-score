@@ -36,6 +36,12 @@ The client controls its own repetition. For one rhythm request, read the mix onc
 
 The mix tools return `written.notes` as pairs of zero-based eighth and MIDI pitch for the first two bars. `written.kick` and `written.snare` list attacks within one repeating bar. Muted parts return empty lists. These values describe the basic pattern before fills, echoes and one-bar turns. With a sparse rising answer to `036` over Turnaround, the first two notes are 66 and 68 on steps 7 and 15. Switch to a falling line and the same steps play 75 and 71. Open the links to hear the difference.
 
+### Find a landing for a drop
+
+Ask the client for `read_drop(bar=8, approach=69)` on the Turnaround mix above. The last bar plays F♯maj7. When the loop returns to G♯m7 at bar one, the closest chord tone to MIDI note 69 is 68. Moving down one semitone gives the pickup a place to land.
+
+Choose a bar from 1 to 8. The result gives both chord names, bass roots and four upper pitches in the shared key and mode. These are the written chords even when a track is muted. Leave out `approach` to read just the chords. With a MIDI pitch from 0 to 127, the tool also returns the nearest playable pitch and the move in semitones. Ties go to the lower pitch. One local lookup completes the comparison. You can play the drop in Free Play.
+
 ## Hear a proposed Window Seat change
 
 Run `uv run --locked python -m score.session status` in the repository root. A fresh session starts at revision 0. Start a separate server with the revision from status, an odd start bar from 1 to 95 and a mood of `sparse`, `together` or `push`.

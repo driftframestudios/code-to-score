@@ -6,13 +6,14 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from score import cloud_music, directions, freeplay
+from score import cloud_music, directions, drop_context, freeplay
 
 
 def load_tests(loader, tests, pattern):
     tests.addTests(doctest.DocTestSuite(freeplay))
     tests.addTests(doctest.DocTestSuite(cloud_music))
     tests.addTests(doctest.DocTestSuite(directions))
+    tests.addTests(doctest.DocTestSuite(drop_context))
     return tests
 
 
@@ -92,3 +93,59 @@ class FreePlay(unittest.IsolatedAsyncioTestCase):
         response.content = json.dumps(dict(plan, transition="Unexpected"))
         with self.assertRaises(ValueError):
             await propose(lane, json.dumps(request))
+
+    async def test_drop_follows_the_call_and_excludes_muted_drums(self):
+        song = {
+            "intent": "drop",
+            "style": "Half-time",
+            "bars": 8,
+            "meter": "4/4",
+            "bpm": 120,
+            "seed": 42,
+            "tonic": "F",
+            "mode": "Original",
+            "harmony": "Sunrise",
+            "direction": "up",
+            "reply": "Offbeats",
+            "drums": False,
+        }
+        plan = {
+            "transition": "Echo",
+            "lead": "Silk",
+            "accent": "glass",
+            "articulation": "Slide",
+            "rhythm": "Triplet",
+            "a": "1",
+            "b": "5",
+            "c": "2",
+            "d": "8",
+        }
+        response = SimpleNamespace(content=json.dumps(plan))
+        lane = SimpleNamespace(run=AsyncMock(return_value=response))
+        route = directions.composer(freeplay.propose)
+
+        async def play(**changes):
+            request = {
+                "brief": "A glassy slide",
+                "call": [0, 3, 6],
+                "palette": "Halo",
+                "song": song | changes,
+            }
+            return await route(lane, json.dumps(request))
+
+        for invalid in ({"drums": 1}, {"harmony": "Other"}, {"temperature": 1}):
+            with self.assertRaises(ValueError):
+                await play(**invalid)
+        lane.run.assert_not_awaited()
+        self.assertEqual(await play(), plan)
+        lane.run.assert_awaited_once()
+        prompt, schema = lane.run.call_args.args
+        evidence = json.loads(prompt[-1][1])
+        self.assertEqual(evidence["bars"][1], [36, 64, 67, 70, 72])
+        self.assertEqual(evidence["replySteps"], [1, 5, 7])
+        self.assertNotIn("Roll", schema["properties"]["transition"]["enum"])
+        self.assertGreater(lane.run.call_args.kwargs["temperature"], 0)
+        for invalid in ({"transition": "Roll"}, {"c": "9"}, {"a": 1}, {"tempo": 60}):
+            response.content = json.dumps(plan | invalid)
+            with self.assertRaises(ValueError):
+                await play()

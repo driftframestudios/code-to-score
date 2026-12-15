@@ -82,6 +82,36 @@ class MixServer(unittest.IsolatedAsyncioTestCase):
                 (await client.call_tool("read_mix")).structured_content, current
             )
 
+    async def test_drop_wraps_to_the_shared_key_and_preserves_the_mix(self):
+        from mcp import Client
+
+        source = "call=036&harmony=Veil&tonic=C&mode=Dorian"
+        async with Client(mcp_mix.mix_server(source)) as client:
+            before = (await client.call_tool("read_mix")).structured_content
+            turn = await client.call_tool("read_drop", {"bar": 8, "approach": 59})
+            self.assertEqual(
+                turn.structured_content["following"],
+                {"bar": 1, "name": "Cm7", "root": 36, "notes": [58, 60, 63, 67]},
+            )
+            self.assertEqual(turn.structured_content["landing"]["pitch"], 58)
+            for bad in (
+                {"bar": True},
+                {"bar": 9},
+                {"bar": 1, "approach": 128},
+                {"bar": 1, "approach": None},
+                {"bar": 1, "tonic": "D"},
+            ):
+                with self.subTest(bad=bad):
+                    failed = await client.call_tool("read_drop", bad)
+                    self.assertTrue(failed.is_error)
+                    self.assertEqual(failed.structured_content["code"], "scope")
+            first = (await client.call_tool("read_drop", {"bar": 1})).structured_content
+            self.assertEqual(first["current"], turn.structured_content["following"])
+            self.assertNotIn("landing", first)
+            self.assertEqual(
+                (await client.call_tool("read_mix")).structured_content, before
+            )
+
     async def test_one_gap_makes_the_other_reply_rhythms_sound_identical(self):
         from mcp import Client
 
