@@ -33,7 +33,7 @@
     ],
     Visitor: [
       "Transpose the answer",
-      "A visitor walks both parts. It changes only the answer. An octave down subtracts 12 from each MIDI pitch. A fifth up adds 7.",
+      "The Visitor pattern checks both parts and shifts only the answer. An octave down subtracts 12 from each MIDI pitch. A fifth up adds 7.",
     ],
     Factory: [
       "Build a voice",

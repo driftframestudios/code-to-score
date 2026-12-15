@@ -1,6 +1,6 @@
 # Rehearse a change
 
-Use `dev` for fast shared edits. A small verified change can move directly to `main`. Reserve `stg` for a deeper rehearsal across players. Keep `snapshot` at the original comparison point. [Choose a route](docs/branches.md) for direct pushes, concurrent work or a staged review.
+Use `dev` for fast shared edits. A small verified change can move directly to `main`. Reserve `stg` for a deeper rehearsal across players. Keep `snapshot` at the agreed comparison point between releases. [Choose a route](docs/branches.md) for direct pushes, concurrent work or a staged review.
 
 For an independent experiment, start a short branch from current main.
 

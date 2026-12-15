@@ -18,7 +18,7 @@
   <div class="head">
     <div>
       <h1>Follow a note</h1>
-      <p>Change one Python operation. Pick a result to trace it back to the original.</p>
+      <p>Choose a Python operation, then select a note in Result to find the source note.</p>
     </div>
     <div class="panel">
       <label>Lead sound<select id="tone"><option value="reel">Afterglow</option><option value="plain">Plain</option></select></label>
@@ -35,7 +35,7 @@
       <strong id="cost"></strong>
       <details><summary>Inspect Python inputs</summary>
         <pre id="input"></pre>
-        <p>Match each MIDI pitch to the same index in steps. None gives the lead a rest.</p>
+        <p>Match each MIDI pitch to the same position in <code>steps</code>. <code>None</code> marks a rest.</p>
       </details>
     </section>
     <section class="ink">

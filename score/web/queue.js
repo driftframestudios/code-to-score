@@ -84,7 +84,7 @@ async function play() {
     await track.play();
   } catch (error) {
     if (error.name !== "AbortError")
-      el("status").textContent = "Check audio playback or step through the beats.";
+      el("status").textContent = "Check your browser’s sound settings and press Play again, or use the arrows to step through the beats.";
   }
 }
 track.onplay = () => {

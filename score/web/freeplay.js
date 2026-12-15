@@ -323,7 +323,7 @@
     const explain = credit(origin);
     const p = mix.plan;
     el("credit").textContent =
-      `${explain} ${p.harmony}, ${p.direction}, ${p.groove} and ${p.reply}.${bassline ? " Bass rhythm · " + bassline + "." : ""} Python supplies the chords, the available gaps and the ${palette} sounds.`;
+      `${explain} ${p.harmony}, ${p.direction}, ${p.groove} and ${p.reply}.${bassline ? " Bass rhythm · " + bassline + "." : ""} Your pads set the gaps for the answer.`;
     for (const button of el("palettes").children)
       button.setAttribute("aria-pressed", String(button.textContent === palette));
     for (const i of slots) {
@@ -351,7 +351,7 @@
     bassline = bass;
     el("restore").hidden = false;
     choose(choices);
-    update(origin, "Arrangement ready. Listen or restore the previous one.");
+    update(origin, "Listen to the new backing and reply. Choose “Restore arrangement” to go back.");
   }
   el("restore").onclick = () => {
     if (!prior) return;
@@ -367,7 +367,7 @@
     retireComparison();
     prior = undefined;
     el("restore").hidden = true;
-    update("Your edit", "Play your changes or try another brief.");
+    update("Your edit", "Play your changes or try a different sound.");
   }
 
   /** @param {number[]} taps */
@@ -379,7 +379,7 @@
       [...taps].some((i) => !slots.includes(i)) ||
       new Set(taps).size !== taps.length
     ) {
-      if (!pending) status("Leave at least one beat for each part.");
+      if (!pending) status("Keep at least one pad on for your call and one open for the answer.");
       return false;
     }
     call = [...taps].sort((a, b) => a - b);
@@ -421,20 +421,20 @@
     const request = modelRequest();
     const hints = request.brief.slice(brief.value.trim().length);
     note.hidden = !song.local || (!hints && request.palette === palette);
-    note.textContent = "Extra context for AI · " + request.palette + " family" + hints;
+    note.textContent = "Music settings for AI · " + request.palette + " family" + hints;
   }
   document.addEventListener("score-request", cancel);
   async function ask() {
     if (!song.local || !brief.reportValidity()) return;
     retireComparison();
     if (proposals.hosted && /[\p{C}\p{Z}]/u.test(brief.value.trim().replaceAll(" ", ""))) {
-      status("Use plain spaces and visible characters in the brief.");
+      status("Use regular spaces between words in your description.");
       return;
     }
     document.dispatchEvent(new Event("score-request"));
     const token = new AbortController();
     pending = token;
-    status("Keep playing or edit a step to cancel the request.", true);
+    status("Keep playing while you wait. Editing a step cancels the request.", true);
     const timeout = setTimeout(() => token.abort(), 20000);
     try {
       const result = await proposals.send("/compose", JSON.stringify(modelRequest()), token.signal);
@@ -445,7 +445,7 @@
     } catch (error) {
       if (pending === token) {
         pending = undefined;
-        status(proposals.recovery(error) + " Try “Use rules” with the same brief.");
+        status(proposals.recovery(error) + " Try “Use rules” with the same description.");
       }
     } finally {
       clearTimeout(timeout);
@@ -516,7 +516,9 @@
       if (starting === gesture) {
         pause();
         el("audio").textContent =
-          "Check audio access and freeplay-voices-v2.js beside the player, then try Play again.";
+          location.protocol === "file:"
+            ? "Allow audio and keep freeplay-voices-v2.js next to the player. Then press Play again."
+            : "Allow audio on this site, check your connection and press Play again.";
       }
     }
   }
@@ -541,7 +543,11 @@
   };
   el("ask").onclick = ask;
   el("ask").hidden = !song.local;
-  if (song.local) proposals.disclose("ask", "your brief, sound palette and eight-step rhythm");
+  if (song.local)
+    proposals.disclose(
+      "ask",
+      "Cloudflare AI uses your description, rhythm and sound settings to suggest a backing track and a reply. You can edit both.",
+    );
   el("setup").hidden = song.local;
   el("cancel").onclick = cancel;
   for (const key of fields) {
@@ -730,7 +736,7 @@
         el("take-settings").textContent =
           part.settings + " · " + (part.left.length / part.rate).toFixed(2) + " s";
         el("take-help").textContent =
-          "Your original plays first. Use the pads to guide the eight-bar reply. Changing the guide keeps the original intact.";
+          "Your part plays first. The pads change only the eight-bar reply.";
         el("take-replay").hidden = false;
         el("take-replay").onclick = () => {
           deck.seek(0);
@@ -845,11 +851,7 @@
     selected ? "Linked mix" : "Rules",
     selected
       ? "Reopened the musical settings. Press Play to hear them."
-      : song.local
-        ? proposals.hosted
-          ? "Try the rules or ask Cloudflare AI for an answer."
-          : "Use rules or send your brief and beat to local AI."
-        : "Offline. Try space, jazz or drive in your brief.",
+      : "Choose “Use rules” for an instant reply. Try “space” for fewer notes or “drive” for a busier beat.",
   );
   mountSong(freePlaySource());
   mountEvals(freePlaySource());

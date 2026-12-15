@@ -348,3 +348,15 @@ html:has(meta[name="hosted-ai"][content="cloudflare"]) :is(#setup, #record-menu 
   .quick-record > button {transition:rotate .48s ease-out}
   .quick-record > button:is(:hover,:focus-visible) {rotate:110deg}
 }
+
+/* Keep room for the transport next to the home link and floating record. */
+@media (max-width: 520px) {
+  header .bar:has(a.brand):not(:has(nav)) {gap: 4px 6px; padding-block: 5px}
+  header .bar:not(:has(nav)) a.brand {
+    width: 44px;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
+  }
+  header .bar:not(:has(nav)) a.brand i {display: block; font-size: 22px}
+}

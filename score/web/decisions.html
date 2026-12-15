@@ -31,7 +31,7 @@
         <label>Source for B<select id="source"></select></label>
         <label>Condition for B<select id="branch"><option value="if">Second if</option><option value="elif" selected>Use elif</option></select></label>
       </div>
-      <p>Changing either setting selects B. Compare A and B from the same downbeat. Both use the original chords.</p>
+      <p>Changing either setting selects B. With <code>elif</code>, Python skips the pluck whenever the guitar plays on the same step.</p>
     </section>
     <section>
       <h2 id="take"></h2>
@@ -41,7 +41,7 @@
     </section>
   </div>
   <div class="actions"><button id="solo" aria-pressed="false">Isolate plucks</button><button id="restore">Restore original</button>
-    <p id="status" role="status">The offer uses a recorded source choice. Python prepared each variation offline.</p>
+    <p id="status" role="status">A uses the arranger’s recorded choice of rhythm. Python prepared the variations before playback.</p>
   </div>
 </main>
 <script type="application/json" id="data"><!-- score --></script>

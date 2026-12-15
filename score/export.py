@@ -39,7 +39,7 @@ def link_home(player: bytes, *, local=False, hosted=False) -> bytes:
     """Give complete studio exports a home link. Single-room files travel alone."""
     linked, found = re.subn(
         rb'<(div|strong) class="brand"><i[^>]*></i>[^<]+</\1>',
-        b'<a class="brand" href="index.html"><i aria-hidden="true"></i>Code to Score</a>',
+        b'<a class="brand" href="index.html" aria-label="Code to Score"><i aria-hidden="true"></i>Code to Score</a>',
         player,
         count=1,
     )
@@ -68,7 +68,9 @@ def link_home(player: bytes, *, local=False, hosted=False) -> bytes:
         provider = b"Cloudflare AI" if hosted else b"local AI"
         record = record.replace(
             b"<!-- live request -->",
-            b'<a href="freeplay.html#request">Ask ' + provider + b" for a track</a>",
+            b'<a data-section="request" href="freeplay.html#request">Ask '
+            + provider
+            + b" for a backing track</a>",
         )
     return linked.replace(b"</main>", b"</main>\n" + record, 1)
 
@@ -104,7 +106,6 @@ def page(name, data):
         script = (WEB / "handoff.js").read_text(encoding="utf8") + "\n" + script
     if name in ("home", "freeplay"):
         script = (WEB / "links.js").read_text(encoding="utf8") + "\n" + script
-    if name == "home":
         script += "\n" + (WEB / "jumps.js").read_text(encoding="utf8")
     if name == "tour":
         for module in ("tour-art.js", "tour-score.js"):

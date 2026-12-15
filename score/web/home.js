@@ -9,17 +9,17 @@
   const lessons = [
     {
       topic: "Retrieval",
-      title: "Where’s the pickup?",
+      title: "Which riff leads into bar two?",
       room: "windows",
       action: "Search for a riff",
       guide: "ranking",
-      task: "A search found both phrases. Listen for the last eighth before bar two.",
+      task: "Listen for a pluck just before bar two. Musicians call it a pickup.",
       options: [
-        ["Top result", "49", "The combined search ranked bar 49 first. Its final pluck lands on step 6."],
+        ["Top result", "49", "Search put bar 49 first. The plucks stop at step 6."],
         [
           "Check the notes",
           "57",
-          "The reranker checked for steps 1 and 7. Bar 57 brings the pickup back at 1.75 seconds.",
+          "Checking for notes on steps 1 and 7 puts bar 57 first. You hear the pickup at 1.75 seconds.",
         ],
       ],
     },
@@ -29,42 +29,42 @@
       room: "listening",
       action: "Compare recorded takes",
       guide: "context",
-      task: "Hear two sparse answers. The context builder reserves space for the reply before fitting examples.",
+      task: "The studio saves room for a reply. Try a smaller limit for the examples it can send.",
       options: [
         [
           "Both sources",
           "89",
-          "The recorded choice uses bar 89. Its two plucks leave the end of the bar open.",
+          "Both examples fit. The arranger chose bar 89. Listen for two plucks.",
         ],
         [
           "800 bytes",
           "93",
-          "Only bar 93 fits the smaller example budget. Its single pluck lands on step 3. This limit counts UTF-8 bytes, separate from model tokens.",
+          "Only bar 93 fits in 800 bytes of text. Listen for one pluck on step 3.",
         ],
       ],
     },
     {
       topic: "Latency",
-      title: "Can the reply enter?",
+      title: "Will the reply start on time?",
       room: "duet",
       action: "Record a call",
       guide: "duet",
-      task: "Move the simulated ready time. The player reserves 90 ms before bar 3 at 4 seconds.",
+      task: "Choose when the reply arrives. It must be ready before 3.91 seconds so the player has 90 ms to cue bar 3.",
       options: [
         [
           "3.80 s",
           data.arrival[3800],
-          "The glass enters one eighth after the bar line, at 4.25 seconds. The rest belongs to the score.",
+          "The reply arrived in time. The first glass note plays at 4.25 seconds.",
         ],
         [
           "3.91 s",
           data.arrival[3910],
-          "The scheduling window just closed. The band plays on. The duet player holds this answer for a later audition.",
+          "The reply arrived at the cutoff. The band plays on. You can hear late replies separately in the duet.",
         ],
         [
           "4.06 s",
           data.arrival[4060],
-          "The first note is still ahead, but the bar has begun. The player keeps the groove and defers the answer.",
+          "Bar 3 has started. You hear the band alone, even though the first glass note would come later.",
         ],
       ],
     },
@@ -74,17 +74,17 @@
       room: "freeplay",
       action: "Arrange your own reply",
       guide: "workers",
-      task: "Compare two measured routes for the same call. Both selected Echo and Mirror. Listen to the glass reply after four seconds.",
+      task: "One arranger chose both rhythm and melody. Two workers split the job. Listen for the reply after four seconds.",
       options: [
         [
           "One arranger",
           "mirror",
-          "The single call used 244 input tokens. It selected the rhythm and contour together.",
+          "One request used 244 input tokens. The arranger chose Echo and Mirror.",
         ],
         [
           "Two workers",
           "mirror",
-          "The split requests used 484 input tokens. Their stereo samples matched the single call in both trial orders. Both buttons replay that same answer.",
+          "Two requests used 484 input tokens. Both trials produced identical audio, so both buttons play the same recording.",
         ],
       ],
     },
@@ -94,13 +94,13 @@
       room: "listening",
       action: "Inspect a source",
       guide: "tools",
-      task: "A tool proposes bar 89 for the glass part. Change which sources the host permits.",
+      task: "The tool suggests bar 89. Choose which bars it can use.",
       options: [
-        ["Allow bar 89", "89", "The host can offer this rhythm for preview. Listen for two plucks per bar."],
+        ["Allow bar 89", "89", "Bar 89 is allowed. Listen for two plucks per bar."],
         [
           "Allow only 93",
           "original",
-          "The host rejects the proposal for 89. The original keeps playing. To hear 93, the arranger needs to make a new proposal.",
+          "The studio keeps the original part. To use bar 93, the tool would need to suggest it.",
         ],
       ],
     },
@@ -127,6 +127,12 @@
       report(id, message);
     }
   }
+  /** @param {string} action */
+  function playbackHelp(action) {
+    return (location.protocol === "file:"
+      ? "Keep the home-audio folder beside index.html. "
+      : "Check your connection and allow audio on this site. ") + "Press " + action + " to retry.";
+  }
   const audio = new Audio();
   // One audible preview at a time. Both decks reuse clips the score already owns.
   const sample = new Audio();
@@ -150,8 +156,8 @@
   }
   function cue() {
     return glass
-      ? "The guitar calls for two bars. Listen for the glass notes answering in the next two."
-      : "Listen for three plucks in each bar. Turn the pluck ring to move them against the guitar.";
+      ? "The guitar plays for two bars. Glass notes answer in the next two."
+      : "Listen for three plucks per bar. In Window Seat, turn the ring to change when they play.";
   }
   async function listen() {
     pauseStudio();
@@ -169,7 +175,7 @@
     } catch {
       if (preview === ticket) {
         silence();
-        get("listenFor").textContent = "Check the home-audio folder beside index.html and try Listen again.";
+        get("listenFor").textContent = playbackHelp("Listen");
       }
     }
   }
@@ -259,7 +265,7 @@
     } catch {
       if (id === generation) {
         stop();
-        get("result").textContent = "Check the home-audio folder beside index.html and try Play again.";
+        get("result").textContent = playbackHelp("Play");
       }
     }
   }
@@ -357,8 +363,12 @@
       Number.isInteger(detail.height) &&
       detail.height > 200 &&
       detail.height < 20000
-    )
+    ) {
       studio.height = String(detail.height);
+      const top = detail.sectionTop;
+      if (Number.isInteger(top) && top >= 0 && top < detail.height)
+        studio.dispatchEvent(new CustomEvent("studio-section", { detail: top }));
+    }
     if (detail?.kind === "studio-audio") pauseBoth();
     if (detail?.kind === "studio-mix" && typeof detail.query === "string" && detail.query.length < 380) {
       setup = studioLink.music(new URLSearchParams(detail.query));
@@ -372,6 +382,7 @@
     const link = studioPage("freeplay.html") + (setup.size ? "?" + setup : "");
     get("full-play").setAttribute("href", link);
     get("eval-link").setAttribute("href", link + "#evals");
+    get("players").querySelector('a[data-room="freeplay"]')?.setAttribute("href", link);
   }
   roomLinks();
   studio.src = studioPage("freeplay.html") + "?" + open;
@@ -422,7 +433,8 @@
       const [name, detail] = data.rooms[path];
       const a = document.createElement("a"),
         p = document.createElement("p");
-      a.href = studioPage(path + ".html");
+      a.dataset.room = path;
+      a.href = path === "freeplay" ? /** @type {HTMLAnchorElement} */ (get("full-play")).href : studioPage(path + ".html");
       a.textContent = name + " →";
       p.textContent = detail;
       a.append(p);

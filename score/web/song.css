@@ -1,12 +1,15 @@
+.intro a, #arrangement .song-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .song-jump {
   font-weight: 800;
   color: var(--mint);
   padding-block: 10px;
 }
-#arrangement,
-#transitions,
-#evals {
-  scroll-margin-top: 104px;
+#arrangement, #transitions, #call-panel, #request, details#evals {
+  scroll-margin-top: var(--jump-inset, 8rem);
 }
 #arrangement {
   display: grid;
@@ -74,8 +77,9 @@
   scrollbar-color: var(--lilac) transparent;
 }
 #song-map button {
-  min-width: 100px;
+  min-width: 124px;
   flex-basis: 0;
+  grid-template-columns: minmax(0, 1fr);
   padding: 9px 6px 6px;
   overflow: hidden;
   text-align: left;
@@ -269,9 +273,6 @@
     font-size: 14px;
   }
 
-  #song-map button {
-    min-width: 90px;
-  }
   #song-map svg {
     height: 38px;
   }
@@ -280,10 +281,6 @@
   }
   .song-console #song-status:empty {
     display: none;
-  }
-  #transitions,
-  #evals {
-    scroll-margin-top: 76px;
   }
 }
 #song-position,
@@ -298,10 +295,7 @@
   position: relative;
 }
 #song-map span {
-  white-space: nowrap;
-}
-#song-map button {
-  min-width: 110px;
+  white-space: normal;
 }
 #arrangement .song-console label {
   flex-wrap: nowrap;

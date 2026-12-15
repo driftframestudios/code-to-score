@@ -47,7 +47,11 @@
   custom.disabled = true;
   select("phrase").add(custom);
   el("model").hidden = !song.local;
-  if (song.local) proposals.disclose("ask", "your instructions, note positions, pads and reply settings");
+  if (song.local)
+    proposals.disclose(
+      "ask",
+      "Cloudflare AI uses your instructions, pad notes, timing and reply settings to choose how the second part follows your melody.",
+    );
   if (proposals.hosted) write("instructions", "Instructions for Cloudflare AI");
   /** @param {number} n @returns {Line} */
   const empty = (n) => Array(n).fill(null);
@@ -250,7 +254,7 @@
     player.seek(0);
     recording = empty(16);
     update();
-    tell("Recording the call in bars 1 and 2. Each new tap takes its eighth.");
+    tell("Recording bars 1 and 2. If you tap twice in one step, the last tap counts.");
     void player.start();
   };
   button("cancel-take").onclick = () => {
@@ -288,7 +292,7 @@
     const leadMs = Math.round((at - ctx.currentTime - lead) * 1000);
     const cue = "Bar " + start() + " · written +" + Math.round((first * 1000) / song.rate) + " ms";
     if (ctx.currentTime + lead >= at) {
-      tell("The answer missed its entrance. Audition it on a later pass.");
+      tell("The answer arrived after its cue. Press Audition to hear it on the next pass.");
       write("cue", cue + " · missed the cutoff by " + Math.abs(leadMs) + " ms");
       return;
     }

@@ -69,8 +69,8 @@
       ports[runtime.value] +
       " · " +
       (runtime.value === "Ollama"
-        ? "The studio checks the model digest and reported memory use."
-        : "The studio checks the server listing only. Use a trusted local server with cached models. Check memory on your device.");
+        ? "The studio checks the model’s digital fingerprint and reported memory use."
+        : "The studio checks only the server’s model list. Use a trusted local server with downloaded models and check your available memory.");
   }
   function selections() {
     return Object.fromEntries(
@@ -166,7 +166,7 @@
           demo.harmony +
           " · " +
           demo.reply +
-          ". Saved on this computer. " +
+          ". Model choice saved on this computer. " +
           (state.demo.ms > 8000
             ? "Try arranging first. This test took longer than the duet’s eight-second limit."
             : "Try a duet or arrange a loop."),

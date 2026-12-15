@@ -21,8 +21,8 @@ function registerTake(read, pause) {
       <label>Part<select id="take-source"></select></label>
       <p id="take-info"></p>
       <svg id="take-wave" viewBox="0 0 320 56" aria-hidden="true"></svg>
-      <label>Use<select id="take-mode"><option value="original">Original, then reply</option><option value="rhythm">Rhythm only</option><option value="transitions">Rhythm into Transitions</option></select></label>
-      <label id="guide-picker">Guide source<select id="take-guide"></select></label>
+      <label>Use<select id="take-mode"><option value="original">Original, then reply</option><option value="rhythm">Rhythm only</option><option value="transitions">Add a transition</option></select></label>
+      <label id="guide-picker">Rhythm source<select id="take-guide"></select></label>
       <div class="guide-title"><b>Reply guide</b><button type="button" id="reset-guide">Reset</button></div>
       <div role="group" aria-label="Edit the reply guide" id="take-steps"></div>
       <p id="guide-result" role="status"></p>
@@ -155,13 +155,13 @@ function registerTake(read, pause) {
       const received = await read();
       if (ticket !== generation) return;
       parts = received.filter(validPart);
-      if (!parts.length) throw new Error("Choose a part with notes and reopen the record.");
+      if (!parts.length) throw new Error("Tap a rhythm by ear or choose a part with notes and open Make music again.");
       status.textContent = "";
     } catch (err) {
       if (ticket !== generation) return;
       parts = [];
       status.textContent =
-        err instanceof Error ? err.message : "Reopen the record after preparing your part.";
+        err instanceof Error ? err.message : "Choose a part and open Make music again.";
     }
     source.replaceChildren(...parts.map((p) => new Option(p.label)), new Option("Tap by ear"));
     const first = source.value;
@@ -231,7 +231,7 @@ function registerTake(read, pause) {
       retry.hidden = true;
       reminder = window.setTimeout(() => {
         opening.classList.remove("is-loading");
-        message.textContent = "Free Play is taking longer than usual. Wait or try again.";
+        message.textContent = "Free Play is still loading. You can wait or try again.";
         retry.hidden = false;
       }, 5000);
       frame.src = studioPage("freeplay.html") + "?" + query + destination;

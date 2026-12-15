@@ -321,7 +321,7 @@
     button("recorded").disabled = !eligible().some((row) => row.id === "turn");
     rule(
       pending
-        ? "Request retired. The local rule uses the current chord and sources."
+        ? "Request cancelled. The local rule now uses your current chord and sources."
         : "Local rule ready. Press Play to hear both bars.",
     );
   }
@@ -336,7 +336,11 @@
   }
   button("cancel").onclick = () => keepPlaying("Request cancelled.");
   button("model").hidden = !score.local;
-  if (score.local) proposals.disclose("model", "your chord, register, score revision and allowed source IDs");
+  if (score.local)
+    proposals.disclose(
+      "model",
+      "Cloudflare AI uses the chord, pitch range and available patterns in this version of the score to pick an arpeggio for bar 2.",
+    );
 
   /** @param {boolean} live */
   async function ask(live) {
@@ -402,7 +406,7 @@
   button("model").onclick = () => void ask(true);
   function leave() {
     release();
-    if (pending) keepPlaying("Request retired.");
+    if (pending) keepPlaying("Request cancelled.");
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) leave();

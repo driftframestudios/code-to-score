@@ -7,7 +7,7 @@ Use `main` for the working studio. Keep one person or agent responsible for inte
 | `main` | Start from a working score or share a small, verified change. | Push a fast-forward update or merge a pull request. GitHub blocks force pushes to this branch. |
 | `dev` | Share the next small iteration with another musician or agent. | Check the diff and the affected bar. Move it to main promptly. |
 | `stg` | Try a large change across playback, file formats or several players. | Assemble the candidate, rehearse it from a clean checkout, then promote the tested revision. |
-| `snapshot` | Compare a change with [the studio before Afterglow](https://github.com/driftframestudios/code-to-score/commit/110a8d8b45bab2ced5059062a3cea657d7c91979756d23d32004256b430dc9a9). | Leave the pointer at this commit. Use `git diff origin/snapshot HEAD -- score` after fetching. |
+| `snapshot` | Compare a change with a tested studio. | Use `git diff origin/snapshot HEAD -- score` after fetching. Advance the branch by fast-forward only when the owner requests a new comparison point. |
 
 ## Work together
 
@@ -36,7 +36,9 @@ If the histories diverge, fetch again and inspect both sides. Keep a collaborato
 
 ## Rehearse wide changes
 
-Start staging from current main. Check whether anyone is rehearsing another candidate on `stg`. Share the exact revision, exercise one risky transition and a recovery in each affected player, and compare exported audio when timing crosses a boundary. A pull request from staging runs the relevant workflows. If main changes the same paths, replay the combined result. Bring the accepted changes back into main while the comparison is fresh. Fast-forward active branches after integration when their unique changes are already included. The snapshot stays separate. A revert preserves the history of an accepted change.
+Start staging from current main. Check whether anyone is rehearsing another candidate on `stg`. Share the exact revision, exercise one risky transition and a recovery in each affected player, and compare exported audio when timing crosses a boundary. A pull request from staging runs the relevant workflows. If main changes the same paths, replay the combined result. Bring the accepted changes back into main while the comparison is fresh. Fast-forward active branches after integration when their unique changes are already included. A revert preserves the history of an accepted change.
+
+When the owner requests a fresh snapshot, first check the exact staged commit. Fast-forward `snapshot` to that commit and compare its tree with the merged release. Tag the accepted commit on `main`. The [original studio before Afterglow](https://github.com/driftframestudios/code-to-score/commit/110a8d8b45bab2ced5059062a3cea657d7c91979756d23d32004256b430dc9a9) remains available by commit.
 
 ## Why keep the route short?
 

@@ -2,7 +2,7 @@
 
 Run the [local studio](../README.md#run-the-studio-locally) first. Each command builds a file, then exits. After changing Python, CSS or JavaScript, run the command again and reload its output. Keep another filename for a comparison you want to preserve.
 
-Open **Developer docs** in the built studio for an offline map of the score, playback clock and AI examples. [Build the portable players](delivery.md) to check delivery separately from the source checkout.
+Open **Developer docs** (**Docs** on a phone) in the built studio for an offline map of the score, playback clock and AI examples. [Build the portable players](delivery.md) to check delivery separately from the source checkout.
 
 ## Follow a note through the code
 

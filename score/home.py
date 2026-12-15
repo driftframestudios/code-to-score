@@ -18,15 +18,15 @@ from .suggestion import Request, matches, propose
 ROOMS = {
     "freeplay": (
         "Free Play",
-        "Write a call and build an eight-bar arrangement around the gaps.",
+        "Tap a rhythm, hear a reply and turn the loop into a song.",
     ),
     "listening": (
         "Hear the pickup",
-        "Compare two arrangers and hear what changes when a phrase drops out of search.",
+        "Compare two arrangers. Hear what changes when a search misses a phrase.",
     ),
     "phase": (
         "Crossing point",
-        "Turn three notes against four beats and find the next shared downbeat.",
+        "Play three notes over four beats. Hear when they line up again.",
     ),
     "voicing": (
         "Hold the common tones",
@@ -34,19 +34,19 @@ ROOMS = {
     ),
     "interlock": (
         "Interlock",
-        "Give two players the same queue and hear which notes miss their beats.",
+        "Share a queue between two players. Hear which notes arrive late.",
     ),
     "stream": (
         "First note in",
-        "Hear when a streamed note is ready and when the whole phrase can start.",
+        "Play each note as it arrives or wait for the full phrase.",
     ),
     "arpeggio": (
         "Turnaround",
-        "Break a chord into notes and decide whether a rest spends a step.",
+        "Play a chord one note at a time. Choose whether a rest skips a note.",
     ),
     "modulation": (
         "Signal rack",
-        "Turn queue depth into a filter sweep and change the drum feel.",
+        "Add items to a queue and hear the chord brighten.",
     ),
     "relay": (
         "Who plays next?",
@@ -54,7 +54,7 @@ ROOMS = {
     ),
     "atlas": (
         "Note Atlas",
-        "Trace a note through a collection, find a missing ending and play a tree or a graph.",
+        "Trace a note through a list, a tree or a graph.",
     ),
     "windows": (
         "Tape windows",
@@ -70,27 +70,30 @@ ROOMS = {
     ),
     "routing": (
         "Who gets the fill?",
-        "Route one trigger to a bass, pad or rest and restore the previous arrangement.",
+        "Send one beat to the bass, the pad or both.",
     ),
     "patchbay": (
         "Double Take",
-        "Reorder a gate and delay, patch an instrument and hear how long its echoes last.",
+        "Swap the gate and delay. Hear which echoes get cut short.",
     ),
     "afterglow": (
         "Afterglow",
         "Follow the arpeggio, bring the drums back in and blend wobble, shoegaze and glitch.",
     ),
-    "duet": ("Trade phrases", "Record on five pads and play a harmony."),
-    "decisions": ("Follow a choice", "Hear which notes an elif skips."),
+    "duet": ("Trade phrases", "Tap a rhythm on five pads and hear a harmony."),
+    "decisions": ("Follow a choice", "Hear which notes Python skips when you use elif."),
     "patterns": ("Pattern studio", "Build a loop or reshape it in Python."),
     "soundscapes": ("Four soundscapes", "Edit a passage of a complete song."),
     "sketch": ("Write a piece", "Arrange eight bars from a brief."),
     "window-seat": ("Window Seat", "Rotate a rhythm against the guitar."),
     "selector": ("Lists and cubes", "Play the oldest or newest note first."),
     "rack": ("Studio rack", "Turn a delay dial and compare takes."),
-    "seven": ("Seven", "Move the pickup in a 7/8 loop."),
-    "one-space-left": ("One space left", "Try a full queue at the next beat."),
-    "one-note-early": ("One note early", "Edit a list that a player still holds."),
+    "seven": ("Seven", "Move the note that leads into the next bar of a 7/8 loop."),
+    "one-space-left": (
+        "One space left",
+        "Add a note to a full queue and hear which note drops out.",
+    ),
+    "one-note-early": ("One note early", "Edit a list of notes while the player uses it."),
 }
 
 
@@ -147,16 +150,17 @@ def introduction(*, local: bool, hosted: bool) -> str:
     """Name the available arranger in the HTML the browser paints first."""
     if hosted:
         return (
-            "Tap a rhythm and try the browser rules. Choose “Ask Cloudflare AI” to send "
-            "your brief, sound palette and rhythm to Cloudflare Workers AI. "
-            "Recordings stay in your browser."
+            "Tap a rhythm and press Play. Ask AI to add chords, a beat "
+            "and a melody that answers your notes."
         )
     if local:
         return (
-            "Tap a rhythm. Choose Ask local AI for an answer from the model selected "
-            "on this computer, or use the offline rules."
+            "Tap a rhythm and press Play. Ask a model on this computer to add chords, "
+            "a beat and a melody that answers your notes."
         )
-    return "Write your part and hear a rule-based answer. Start the local Python studio to ask AI."
+    return (
+        "Tap a rhythm and press Play. Hear a second part fill the gaps between your notes."
+    )
 
 
 def build(*, local=False, hosted=False):

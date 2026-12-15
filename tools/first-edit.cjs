@@ -16,6 +16,7 @@ async function rehearse(engine) {
   let release;
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    if (req.url === "/") return res.end(readFileSync("rehearsals/first-home.html"));
     if (req.url === "/local-room") return res.end(readFileSync("rehearsals/local-room.html"));
     if (req.url === "/linked-rack") return res.end(readFileSync("rehearsals/linked-rack.html"));
     if (req.url === "/freeplay-voices-v2.js" || req.url === "/wind-lead-sounds.js") {
@@ -38,6 +39,46 @@ async function rehearse(engine) {
   await once(server, "listening");
   const home = "http://127.0.0.1:" + server.address().port;
   try {
+    const phone = await browser.newPage({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true });
+    phone.on("pageerror", (error) => errors.push(error.message));
+    phone.setDefaultTimeout(6500);
+    await phone.goto(home);
+    const room = phone.frameLocator("#instrument");
+    await room.locator("#brief").fill("quiet keys");
+    // A changed hash alone can hide a cancelled scroll. Check where the heading actually lands.
+    async function arrived(target) {
+      const header = await phone.locator("header").boundingBox();
+      const deadline = Date.now() + 3000;
+      while (Date.now() < deadline) {
+        const box = await target.boundingBox();
+        if (box && box.y >= header.height && box.y < header.height + 32) return;
+        await phone.waitForTimeout(40);
+      }
+      assert.fail("Missed " + target);
+    }
+    for (const id of ["rooms", "compare", "free-play"]) {
+      await phone.locator('header a[href="#' + id + '"]').tap();
+      if (id === "rooms") {
+        await phone.waitForTimeout(60);
+        await phone.evaluate(() => scrollBy(0, 2));
+      }
+      await arrived(phone.locator("#" + id));
+      if (id === "compare") {
+        await phone.locator("#compare h2:focus").waitFor();
+        // macOS WebKit uses Option-Tab to include buttons in keyboard traversal.
+        const allControls = engine === webkit && process.platform === "darwin";
+        await phone.keyboard.press(allControls ? "Alt+Tab" : "Tab");
+        await phone.locator("#topics button:first-child:focus").waitFor();
+      }
+    }
+    await room.locator('main a[href="#evals"]').tap();
+    await arrived(room.locator("#evals[open]"));
+    await phone.locator('button[popovertarget="record-menu"]').tap();
+    await phone.locator('#record-menu [data-section="arrangement"]').tap();
+    await arrived(room.locator("#arrangement"));
+    assert.equal(await room.locator("#brief").inputValue(), "quiet keys");
+    await phone.close();
+
     for (const name of ["rack", "patterns"]) {
       release = true;
       await page.goto(home + "/" + name, { waitUntil: "commit" });
@@ -121,7 +162,7 @@ async function rehearse(engine) {
       body: readFileSync("rehearsals/freeplay-voices-v2.js", "utf8").replace('"snare"', '"stale"'),
     }), { times: 1 });
     await mix.locator("#play").click();
-    await mix.locator("#audio").filter({ hasText: /try Play again/ }).waitFor();
+    await mix.locator("#audio").filter({ hasText: /Play again/ }).waitFor();
     assert.deepEqual(await mix.locator("#play").evaluate(() => window.attacks), []);
     await mix.locator("#play").click();
     await mix.locator("#play").filter({ hasText: /Pause/ }).waitFor();
@@ -156,6 +197,12 @@ async function rehearse(engine) {
     await page.locator("#origin").filter({ hasText: active.label }).waitFor();
     // A linked refrain shares the edit until the musician detaches its return.
     await page.locator("#song-tapes").getByText("Lead sounds").click();
+    const bars = page.locator("#song-bars");
+    const saved = await bars.inputValue();
+    await bars.fill("17");
+    await bars.blur();
+    assert.equal(await bars.inputValue(), saved);
+    assert.match(await page.locator("#song-status").innerText(), /1 to 16 bars/);
     await page.locator("#song-repeat").click();
     await page.locator("#song-voice").selectOption("hollow");
     await page.locator("#song-detach").click();

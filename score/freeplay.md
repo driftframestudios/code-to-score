@@ -39,7 +39,7 @@ Open **Loop mixer → Open an instrument** or choose **All instruments** on Home
 
 - **Original, then reply** plays the original stereo audio at its own speed before the eight-bar reply. The pads guide the answer. Turn on **Double guide** to hear the guide as well.
 - **Rhythm only** uses the eight pads to play a fresh call at 120 BPM. Pick a guide source when available or choose **Tap by ear** to write your own.
-- **Rhythm into Transitions** starts two sections in [Transitions](#transitions) from the same guide. Try a drop between them.
+- **Add a transition** starts two sections in [Transitions](#transitions) from the same guide. Try a drop between them.
 
 Choose **Open in Free Play**. The first reply uses rules on your device. The original recording stays in this tab. Songs and mix links carry the musical settings of the new loop.
 
@@ -61,9 +61,9 @@ For a sharper cut, try **Fake-out**. The band drops away and a single kick and r
 
 ## Choose the arranger
 
-**Use rules** reads your brief on this device. Try “space” for one reply over a half-time beat or “drive” for a busier answer over a house beat.
+Type a few words under **Describe the music**. **Use rules** reads them on this device. Try “space” for one reply over a half-time beat or “drive” for a busier answer over a house beat.
 
-**Ask local AI** uses the [model you selected](../docs/local-models.md). **Ask Cloudflare AI** uses the hosted service. The model chooses harmony, answer path, groove and reply rhythm. The studio turns those choices into notes. **Restore arrangement** brings back the previous choices.
+**Ask local AI** uses the [model you selected](../docs/local-models.md). **Ask Cloudflare AI** uses your description and musical settings to suggest a backing track and a reply. Press **Play** to hear them together. **Restore arrangement** brings back the previous choices.
 
 The request includes your brief, sound family and eight-step call. The studio shows extra context about your key and playing styles when it fits alongside your brief. Silk, Hollow, Ember and Sweep share the Acid family in the request. Your selected voices play in the browser. Cancel the request or edit a step to keep working on your current loop.
 

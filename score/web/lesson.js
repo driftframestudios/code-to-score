@@ -128,7 +128,7 @@ play.onclick = async () => {
     await player.play();
   } catch (error) {
     if (error.name !== "AbortError")
-      byId("status").textContent = "Check audio playback or step through the score below.";
+      byId("status").textContent = "Check your browser’s sound settings and press Play again, or use the arrows to follow the score.";
   }
 };
 byId("mute").onclick = () => {

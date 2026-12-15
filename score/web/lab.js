@@ -42,7 +42,7 @@ function mountEvals(desk) {
     add(get("pads"), String(i + 1), () => {
       const { call } = desk.read();
       const taps = call.includes(i) ? call.filter((t) => t !== i) : [...call, i];
-      if (!desk.setCall(taps)) get("count").textContent = "Leave at least one step for each part.";
+      if (!desk.setCall(taps)) get("count").textContent = "Keep at least one pad on for your call and one open for the answer.";
     }),
   );
   get("one").onclick = () => desk.setCall(slots.slice(0, 7));
@@ -125,9 +125,8 @@ function mountEvals(desk) {
       take.author +
       " · " +
       take.reply +
-      " · first written step " +
-      (a.answer.findIndex((n) => n !== null) + 1) +
-      " · Compare in Evals Lab";
+      " · first answer on step " +
+      (a.answer.findIndex((n) => n !== null) + 1);
     get("a-notes").textContent = "A · " + take.reply + " · " + notes(a);
     get("b-notes").textContent = "B · " + choice.source + " · " + choice.plan.reply + " · " + notes(b);
     const first = a.answer.findIndex((note, i) => note !== b.answer[i]);
@@ -213,7 +212,7 @@ function mountEvals(desk) {
       paint();
       get("listen").textContent = "Playing " + side + " · bar 1";
     } catch {
-      if (id === playback) get("listen").textContent = "Check the instrument bank and try again.";
+      if (id === playback) get("listen").textContent = "Allow audio, then press A or B again.";
     }
   }
   get("a").onclick = () => void listen("A");
@@ -237,20 +236,20 @@ function mountEvals(desk) {
     const feasible = names.some((name) => matches(song.replies[name][bits - 1]));
     get("possible").textContent = feasible
       ? ""
-      : "None of the three rules can meet that check. Change the call or the check first.";
+      : "Change your call or choose another check. All three rules miss this goal with the current rhythm.";
     get("run").toggleAttribute("disabled", !feasible);
     get("data").textContent =
-      "Sends “" +
+      "Each trial asks for “" +
       brief +
       "” with " +
       palette +
       " and steps " +
       call.map((i) => i + 1).join(", ") +
-      ". Audio stays in your browser.";
+      ".";
     get("run").textContent = "Ask " + proposals.provider + " × " + n;
     get("scope").textContent =
       (proposals.hosted
-        ? "Each request uses the shared Cloudflare allowance."
+        ? "Each trial counts toward the studio’s daily limit for Cloudflare AI."
         : "Uses the selected model on this computer.") + " Times cover the full request and validation.";
   }
   function busy(/** @type {boolean} */ active) {
@@ -288,7 +287,7 @@ function mountEvals(desk) {
       request.brief.length > 180 ||
       /[\p{C}\p{Z}]/u.test(request.brief.replaceAll(" ", ""))
     ) {
-      get("progress").textContent = "Add a short brief above with plain spaces and visible characters.";
+      get("progress").textContent = "Describe the music at the top of Free Play. Use regular spaces between words.";
       return;
     }
     document.dispatchEvent(new Event("score-request"));
@@ -327,10 +326,11 @@ function mountEvals(desk) {
           if (owner !== running) return;
           const elapsed = Math.round(performance.now() - start);
           get("progress").textContent =
+            "Playable replies · " +
             passed +
             " of " +
             total +
-            " planned trials passed. Trial " +
+            ". Trial " +
             i +
             " stopped after " +
             elapsed +
@@ -378,17 +378,18 @@ function mountEvals(desk) {
         passed++;
       }
       get("progress").textContent =
+        "Playable replies · " +
         passed +
         " of " +
         total +
-        " requests returned playable choices. " +
+        ". Matches · " +
         matched +
         " of " +
         passed +
-        " matched your check. " +
+        ". " +
         signatures.size +
         (signatures.size === 1 ? " distinct arrangement." : " distinct arrangements.") +
-        " Bar length shows request time relative to the slowest trial.";
+        " The longest bar marks the slowest reply.";
     } catch (error) {
       if (owner === running) get("progress").textContent = proposals.recovery(error);
     } finally {
@@ -440,12 +441,5 @@ function mountEvals(desk) {
     if (!root.open) leave();
     else scope();
   };
-  function jump() {
-    if (location.hash === "#evals") root.open = true;
-  }
-  window.addEventListener("hashchange", jump);
-  queueMicrotask(() => {
-    clear();
-    jump();
-  });
+  queueMicrotask(clear);
 }

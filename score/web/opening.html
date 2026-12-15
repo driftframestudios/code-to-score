@@ -81,7 +81,9 @@
       label.textContent = message;
     }
     panel.addEventListener("bank-error", () =>
-      failed("Check that the sounds folder is beside this player. Open it in a recent browser and try again.")
+      failed(location.protocol === "file:"
+        ? "Keep the sounds folder beside this player, then choose Try again."
+        : "The sounds didn’t load. Check your connection, then choose Try again.")
     );
     // Release the controls immediately. Only the artwork follows the animation.
     function reveal() {
@@ -110,8 +112,8 @@
       function waiting() {
         panel.classList.remove("failed");
         retry.hidden = true;
-        label.textContent = "Opening the workbench…";
-        return setTimeout(() => failed("Free Play is taking longer than usual. Wait or try again."), 5000);
+        label.textContent = "Opening Free Play…";
+        return setTimeout(() => failed("Free Play is still loading. You can wait or try again."), 5000);
       }
       let reminder = waiting();
       retry.onclick = () => {
@@ -129,7 +131,7 @@
     window.addEventListener("load", () => {
       document.removeEventListener("load", received, true);
       if (panel.id && !panel.dataset.loading && retry.hidden)
-        failed("The player stopped during startup. Try again or rebuild the score.");
+        failed("The player stopped loading. Choose Try again to reload the page.");
     }, {once: true});
   })();
 </script>
