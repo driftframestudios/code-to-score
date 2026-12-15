@@ -134,15 +134,19 @@
     });
   });
 
-  function close() {
+  function close(keyboard = false) {
     move = false;
-    if (deck.contains(document.activeElement)) launch?.focus({ preventScroll: true });
+    const restore = deck.contains(document.activeElement);
     frame.hidden = deck.hidden = true;
+    if (restore && launch) {
+      launch.focus({ preventScroll: true });
+      // Keyboard users need a visible focus ring. A tap leaves the score in place.
+      if (keyboard) launch.scrollIntoView({ block: "center", behavior: "instant" });
+    }
     launch = undefined;
   }
   /** @param {number} index */
   function show(index) {
-    if (index >= cues.length) return close();
     step = index;
     const [, name, caption] = cues[step];
     at("cue-count").textContent = title + " · " + (step + 1) + "/" + cues.length;
@@ -180,11 +184,11 @@
     }
   });
   back.onclick = () => show(step - 1);
-  next.onclick = () => show(step + 1);
-  at("cue-close").onclick = close;
+  next.onclick = (event) => step + 1 === cues.length ? close(event.detail === 0) : show(step + 1);
+  at("cue-close").onclick = (event) => close(event.detail === 0);
   at("cue-show").onclick = () => locate(true);
   window.addEventListener("keydown", (event) => {
-    if (!deck.hidden && event.key === "Escape" && !document.querySelector(":popover-open")) close();
+    if (!deck.hidden && event.key === "Escape" && !document.querySelector(":popover-open")) close(true);
   });
   document.querySelector("header nav")?.addEventListener("click", () => {
     if (!deck.hidden) close();
