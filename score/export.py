@@ -107,6 +107,9 @@ def page(name, data):
     if name in ("home", "freeplay"):
         script = (WEB / "links.js").read_text(encoding="utf8") + "\n" + script
         script += "\n" + (WEB / "jumps.js").read_text(encoding="utf8")
+    if name == "home":
+        for module in ("room-art", "pilot-art"):
+            script = (WEB / f"{module}.js").read_text(encoding="utf8") + "\n" + script
     if name == "tour":
         for module in ("tour-art.js", "tour-score.js"):
             script = (WEB / module).read_text(encoding="utf8") + "\n" + script
@@ -120,6 +123,7 @@ def page(name, data):
             "samples",
             "pilot-art",
             "gallery",
+            "discoveries",
             "tapes-bank",
             "song-score",
             "song-colors",

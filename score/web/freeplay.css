@@ -78,7 +78,7 @@ section input[type="checkbox"] { margin: 0; width: 20px; height: 20px; }
 .steps .playing { outline: 3px solid white; outline-offset: 1px; }
 #chords button { background: var(--paper); font-size: clamp(15px, 1.45vw, 19px); }
 #chords button[aria-current="true"] { background: var(--gold); text-decoration: underline 3px; }
-.selects { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.selects { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .selects label { display: grid; min-width: 0; }
 select { width: 100%; }
 .tracks { gap: 8px 18px; flex-wrap: wrap; }
@@ -173,3 +173,23 @@ select { width: 100%; }
 }
 /* WebKit includes the long film titles in scroll overflow at small widths. */
 .view-picker select,.instrument-controls select,.selects select {overflow:hidden}
+
+#ideas { display: none; flex: 1 0 100%; flex-wrap: wrap; gap: 8px; order: 1; }
+#ideas:not([hidden]) { display: flex; }
+#ideas button { color: var(--ink); border: 1px solid var(--ink); font-size: 15px; background: var(--paper); min-height: 44px; }
+.brief-help { margin: 4px 0; font-size: 15px; }
+.brief-help a { color: inherit; font-weight: 700; }
+#reply-taps { background: var(--ink); border-radius: 6px; gap: 0; }
+#reply-taps span {
+  background: transparent; color: var(--paper); box-shadow: none; border: 0;
+  border-radius: 0; cursor: default; font: 700 20px var(--mono);
+}
+#reply-taps .on { color: var(--mint); }
+#reply-taps .playing { outline: none; box-shadow: inset 0 -5px var(--gold); }
+#discoveries { background:var(--ink); color:var(--paper); padding:14px; border-radius:14px; scroll-margin-top:var(--jump-inset,8rem); }
+#discoveries summary { cursor:pointer; font-weight:800; padding:10px; }
+#discoveries label { display:flex; align-items:center; gap:10px; min-height:44px; }
+#badge-count { color:var(--mint); }
+#badge-list { display:flex; gap:10px; flex-wrap:wrap; }
+#badge-list button { background:var(--gold); color:var(--ink); border-radius:40px; border:3px double var(--ink); }
+#badge-list button:nth-child(even) { background:var(--mint); }

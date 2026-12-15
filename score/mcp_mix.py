@@ -135,6 +135,30 @@ def change(original, plan):
     return proposed
 
 
+def reply_options(original):
+    """Keep only different attack patterns. One free step has one answer.
+
+    >>> def options(call):
+    ...     return [item["answer_slots"] for item in reply_options(describe(parse_mix("call=" + call)))]
+    >>> options("036")
+    [[7], [1, 2, 4, 5, 7]]
+    >>> options("0123456")
+    []
+    """
+    mix = original["mix"]
+    if mix["mute"][4] == "1":
+        return []
+    plan = {key: mix[key] for key in CHOICES}
+    seen = {tuple(original["answer_slots"])}
+    proposals = []
+    for rhythm in CHOICES["reply"]:
+        slots = answer(tuple(map(int, mix["call"])), rhythm)
+        if slots not in seen:
+            proposals.append(change(original, plan | {"reply": rhythm}))
+            seen.add(slots)
+    return proposals
+
+
 def mix_server(query):
     """Create a read-only server with a fixed mix and local comparison links."""
     from mcp import types
@@ -148,6 +172,12 @@ def mix_server(query):
         types.Tool(
             name="read_mix",
             description="Read the shared mix, choices and zero-based answer slots.",
+            annotations=annotations,
+            inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
+        ),
+        types.Tool(
+            name="compare_replies",
+            description="Return up to two new answer rhythms with the same band. A muted reply or a single gap gives none.",
             annotations=annotations,
             inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
         ),
@@ -168,11 +198,13 @@ def mix_server(query):
         try:
             if params.name == "read_mix" and not args:
                 result = {**original, "choices": CHOICES}
+            elif params.name == "compare_replies" and not args:
+                result = {"alternatives": reply_options(original)}
             elif params.name == "try_arrangement":
                 result = change(original, args)
             else:
                 raise ValueError(
-                    "Choose read_mix or try_arrangement with its listed inputs."
+                    "Choose read_mix, compare_replies or try_arrangement with its listed inputs."
                 )
         except ValueError as error:
             failed = True

@@ -1,5 +1,7 @@
 # Rehearse with a coding agent
 
+[Agent quick start](../LLMS.md) · [Evaluation examples](../EVALS.md)
+
 Start in the project root. Use a fresh directory for a second arrangement. [Set up Python and uv](../docs/setup.md) if the first command needs them.
 
 ```sh

@@ -43,3 +43,7 @@ For a launcher change, simulate a declined desktop request and verify that the c
 Use the nearest check that could expose the mistake. Cross into the browser when a control, an audio buffer or a stale tab owns the effect. Run the suite before submitting shared gateway changes. Report fixture and live evidence separately. Preserve only the commands, public model names where appropriate, limits and musical results. Keep raw responses, private briefs, machine paths and recordings outside Git.
 
 Follow [the local model runbook](../../../runbooks/local-models.md) for a live comparison. Use [Review a proposal](../review-a-proposal/SKILL.md) for score changes and [Rehearse a change](../rehearse-a-change/SKILL.md) for an audible timing difference.
+
+## Check variation at the speakers
+
+Use [the fixed call](../../../EVALS.md) before adding model requests. Ask a second reviewer to predict which attack changes when only one gap remains. Compare answer slots, then pitch, voice and timing. A different setting can yield the same rhythm. Keep the same bass assignment for both takes. Record the model decision separately from the takes built in the browser. Offer the musician the original and the alternative in either order.

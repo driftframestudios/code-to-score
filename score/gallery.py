@@ -22,6 +22,34 @@ SCALES = {
 }
 
 
+def spellings(mode, tonic):
+    """Spell each degree once. Keep the borrowed flat seventh in Original.
+
+    >>> spellings("Ionian", "Fs")[5], spellings("Dorian", "C")[3]
+    ('E♯', 'E♭')
+    """
+    root = TONICS.index(tonic)
+    steps = SCALES["Ionian" if mode == "Original" else mode]
+    naturals = (0, 2, 4, 5, 7, 9, 11)
+
+    def candidate(start):
+        names = [""] * 12
+        weight = 0
+        degrees = list(enumerate(steps))
+        if mode == "Original":
+            degrees.append((6, 10))
+        for degree, step in degrees:
+            i = (start + degree) % 7
+            pitch = (root + step) % 12
+            delta = (pitch - naturals[i] + 6) % 12 - 6
+            if step in steps:
+                weight += delta**2
+            names[pitch] = "CDEFGAB"[i] + ("♯" if delta > 0 else "♭") * abs(delta)
+        return weight, names
+
+    return min(map(candidate, range(7)), key=lambda pair: pair[0])[1]
+
+
 def seventh(scale, degree):
     """Build a seventh on a zero-based scale degree, wrapping into the next octave.
 

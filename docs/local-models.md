@@ -10,14 +10,14 @@ The command builds the players, starts the local web server and requests a brows
 
 With Ollama selected, the launcher reuses the service on port 11434 or starts an installed copy with cloud access disabled. It keeps your model directory and stops its own child on exit. Check the settings of an existing service yourself. Use `--no-runner` to manage the process yourself. For other providers, start the runner you want before choosing **Find models**.
 
-For the [Qwen3 8B reference](../score/gateway.md#check-your-machine), you can download the model once in a second terminal with `ollama pull qwen3:8b` while the service runs. You can also use an installed model or play with **Use rules**.
+For the [Qwen3 8B reference](../score/gateway.md#check-your-machine), you can download the model once in a second terminal with `ollama pull qwen3:8b` while the service runs. You can also use an installed model or play with **Quick mix**.
 
 ## Hear a model before sending a brief
 
 1. In **Free Play**, expand **Local AI studio**. Choose the runner and **Find models**. This reads the local catalog. The studio leaves downloads and server access settings to you.
 2. Choose an installed chat model you trust. **Test and use** asks for a rising Glass answer to steps 1, 4 and 7. Python checks four decisions against the score. A valid answer saves the selection and the displayed time includes checking the model.
 3. Press **Play test bar**. Gold marks your example call and mint marks the reply. The test plays one bar alongside the loop. **Stop** ends both. Your arrangement stays intact.
-4. Enter your own brief. **Ask local AI** sends your words, palette, steps and permitted replies to the selected runner. **Use rules** runs in your browser. You choose when to ask a model again.
+4. Enter your own brief. **Ask local AI** sends your words, palette, steps and permitted replies to the selected runner. **Quick mix** runs in your browser. You choose when to ask a model again.
 
 A valid response can still sound wrong. Listen for a note in the gap you wanted. Try the same request twice to see whether the choice changes. A cold start may take longer. Duet and Voicing allow eight seconds. Free Play allows fifteen per model. A single short test measures that request alone.
 

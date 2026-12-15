@@ -4,7 +4,7 @@ Code to Score is a local music studio for learning Python by making music. Chang
 
 Build a song around a rhythm you tap, start with a written arrangement or ask a model for a new direction. Python builds the studio from the scores. Your browser plays the music and handles edits.
 
-![Free Play showing a Velvet keyboard rhythm on the left and the local AI’s rising arpeggio on the right](docs/free-play.png)
+![Free Play with four editable music examples, numbered call pads and a separate answer display](docs/free-play.png)
 
 [Play online](https://infratone.org/) · [Run locally](#run-the-studio-locally) · [Explore the instruments](#find-your-way-around) · [Work with a coding agent](AGENTS.md)
 
@@ -20,7 +20,7 @@ cd code-to-score
 uv run --locked --extra local python -m score.live
 ```
 
-Keep the terminal open while you play. The command builds the studio and starts a local server. When **Free Play** opens, tap a rhythm, choose **Use rules** and press **Play** to hear an answer. Press Ctrl+C in the terminal to stop.
+Keep the terminal open while you play. The command builds the studio and starts a local server. When **Free Play** opens, tap a rhythm, choose **Quick mix** and press **Play** to hear an answer. Press Ctrl+C in the terminal to stop.
 
 **If the browser stays closed**, open [the local studio](http://127.0.0.1:8765/) or copy the address printed in the terminal. Add `--no-browser` to choose the tab yourself, or `--port 8766` if another app uses port 8765.
 
@@ -28,9 +28,9 @@ For a folder you can play offline, run `uv run --locked python -m score.home` an
 
 ### Build a song in Free Play
 
-1. Choose **Arpeggio** under **Your view**. Switch the play style from **Cycle up** to **Cycle down**. The same pads now play the chord in a different order.
-2. Give the answer a voice of its own. Try **Hollow** over a **Silk** lead. Use **Loop mixer** to change the key or hear the two parts alone.
-3. Open **Arrangement** and choose **Add current loop**. Repeat a section, try a transition and choose **Save song** to continue later.
+Write a call on the pads and hear a second part in the gaps. **Quick mix** uses keywords on this device. A connected model can suggest a different backing and answer. Open **Developer docs → Music words** for examples.
+
+The floating record takes you to the drums, bass and section controls in your current mix. **Arrangement** lets you build a song around a loop, compare entrances and keep the take you like. The pink **Lead sounds** tape puts four voices over a repeating band.
 
 To exchange a song, open **Developer docs → Song files**. Download a [16-bar example](planning/example-song.json), compare mixes and check the [JSON Schema](planning/song.schema.json).
 
@@ -65,6 +65,10 @@ To build just the song below, run `uv run --locked python -m score window-seat` 
 The rings show where the guitar and plucks enter. Move an entrance and listen on the next pass. **Keep** saves the edit in this tab. **Undo** brings back the previous take. Reloading opens the version in the file.
 
 ## Find your way around
+
+![Instrument cards with pictures drawn from the same musical patterns as the players](docs/instruments.png)
+
+[Make music with an agent](LLMS.md) · [Evaluate a reply](EVALS.md) · [Design and listening trials](planning/playing-by-ear.md)
 
 | Area | What you can do | Where to start |
 | --- | --- | --- |

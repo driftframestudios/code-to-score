@@ -65,6 +65,8 @@ function mountSong(source) {
         dragging = false;
       };
   let cursor = -1;
+  const flight = get("flight");
+  const countLabel = flight.querySelector("b");
   const orb = get("cue");
   const pulse = /** @type {HTMLElement} */ (orb.firstElementChild);
   /** @param {number} at @param {number} index @param {number} [until] @param {number} [next] */
@@ -94,6 +96,12 @@ function mountSong(source) {
     }
     const cue = until <= 4 && next === selected && until > 0 ? String(Math.ceil(until)) : "✦";
     if (pulse.textContent !== cue) pulse.textContent = cue;
+    const visible = !!returning && plans.length > 0 && drop && (cue !== "✦" || index === selected);
+    if (flight.hidden === visible) flight.hidden = !visible;
+    if (visible && countLabel && countLabel.textContent !== cue) {
+      countLabel.textContent = cue;
+      flight.classList.toggle("arrival", cue === "✦");
+    }
   }
   function rest() {
     position = Math.max(0, Math.min(total() - 0.001, position));
@@ -107,6 +115,7 @@ function mountSong(source) {
     },
     notice,
     done: (ended) => {
+      flight.hidden = true;
       shelf.classList.remove("running");
       const before = returning;
       returning = undefined;
@@ -225,6 +234,7 @@ function mountSong(source) {
     imports.cancel();
     stopRequest();
     plans = [];
+    flight.hidden = true;
     get("offers").replaceChildren();
     get("actions").hidden = true;
     get("trace").textContent = "";
@@ -631,7 +641,8 @@ function mountSong(source) {
     const targets = all ? Object.values(work.clips) : [book.at(work, selected)];
     for (const part of targets) {
       const scope = menu("scope").value;
-      book.layer(part, { ...p, scope }, call);
+      const plan = { ...p, scope };
+      book.layer(part, menu("fit").value === "band" ? book.matchBand(part, plan) : plan, call);
       if (scope === "All") {
         part.pickupSeed = p.seed;
         part.transition = p.transition;
@@ -696,8 +707,15 @@ function mountSong(source) {
       project = work;
     }, "Kept the change. Use Undo to compare with the original.");
   };
-  for (const key of ["scope", "span"])
+  function fitControl() {
+    const reply = menu("scope").value === "Reply";
+    get("fit-wrap").hidden = !reply;
+    get("fit-note").hidden = !reply || menu("fit").value !== "band";
+  }
+  fitControl();
+  for (const key of ["scope", "span", "fit"])
     menu(key).onchange = () => {
+      fitControl();
       if (returning) back();
       stopRequest();
       if (plans.length) {
@@ -725,7 +743,7 @@ function mountSong(source) {
     edit(() => {
       const targets = menu("span").selectedIndex ? Object.values(project.clips) : [part];
       for (const c of targets) {
-        book.layer(c, plan, source.read().call);
+        book.layer(c, menu("fit").value === "band" ? book.matchBand(c, plan) : plan, source.read().call);
       }
     }, "Updated the selected parts. The hook keeps its notes.");
   };
@@ -777,7 +795,7 @@ function mountSong(source) {
       const timeout = setTimeout(() => {
         if (pending === run) {
           stopRequest();
-          trace("Time limit · Try again or use rules.");
+          trace("Time limit · Try again or choose Shuffle parts.");
         }
       }, 45000);
       try {
@@ -786,7 +804,7 @@ function mountSong(source) {
         if (!book.validDecision(value, directions)) throw Error();
         result = value;
       } catch (error) {
-        if (pending === run) trace(proposals.recovery(error) + " Try the same section with rules.");
+        if (pending === run) trace(proposals.recovery(error) + " Choose Shuffle parts to try this section offline.");
         return;
       } finally {
         clearTimeout(timeout);
@@ -829,7 +847,7 @@ function mountSong(source) {
     ? (proposals.hosted ? "Cloudflare AI" : "Your local model") +
       " uses your description, rhythm, sound and section settings to suggest a change. " +
       "The studio adds two variations. Listen to all three before you choose."
-    : "Use rules offline. Open a studio with AI connected to ask for a direction or drop.";
+    : "Choose Shuffle parts for three offline variations. Open a studio with AI connected to ask for a direction or drop.";
   document.addEventListener("score-request", stopRequest);
   document.addEventListener("score-edit", invalidate);
   window.addEventListener("pagehide", stopRequest);

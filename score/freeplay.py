@@ -11,7 +11,7 @@ from .band import event, kit
 from .compact import bundle
 from .compose import distinct
 from .export import page, pcm, publish
-from .gallery import GALLERY, GESTURES, LEADS, TONICS, lead, voicings
+from .gallery import GALLERY, GESTURES, LEADS, TONICS, lead, spellings, voicings
 from .inference.replies import choice_schema, read_choices
 from .reference.instruments import glass
 from .reference.lesson import RATE, STEP_SAMPLES
@@ -185,6 +185,7 @@ def desk(local=False, *, tapes=None, samples=None):
     if samples is None:
         samples = bank()
     # An eight-bit key indexes all playable calls. Each has at least one note and one gap.
+    modes = voicings(CHORDS)
     calls = [tuple(i for i in range(8) if mask & (1 << i)) for mask in range(1, 255)]
     return page(
         "freeplay",
@@ -203,7 +204,11 @@ def desk(local=False, *, tapes=None, samples=None):
             "palettes": LEADS,
             "families": {lead: lead if lead in PALETTES else "Acid" for lead in LEADS},
             "tonics": TONICS,
-            "modes": voicings(CHORDS),
+            "spelling": {
+                mode: [spellings(mode, key) for key in TONICS]
+                for mode in modes
+            },
+            "modes": modes,
             "gestures": GESTURES,
             "gallery": GALLERY,
             "rooms": {k: v[0] for k, v in ROOMS.items() if k != "freeplay"},

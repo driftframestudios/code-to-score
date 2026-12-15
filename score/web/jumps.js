@@ -105,7 +105,21 @@
 
   // Only named destinations travel between the page and the mounted player.
   // The brief, arrangement and playback stay in the same document.
-  const shortcuts = ["call-panel", "request", "arrangement", "transitions"];
+  const shortcuts = ["call-panel", "request", "arrangement", "transitions", "loop-mixer", "directions", "evals", "discoveries"];
+  // Offer edits in place only where the workbench is mounted.
+  const anchor = menu?.querySelector('[data-section="arrangement"]');
+  for (const [id, label] of [
+    ["loop-mixer", "Change drums and bass"],
+    ["directions", "Remix a section or add a drop"],
+    ["evals", "Compare replies in Evals Lab"],
+    ["discoveries", "Sound badges · hear your finds"],
+  ]) {
+    const link = document.createElement("a");
+    link.href = "freeplay.html#" + id;
+    link.dataset.section = id;
+    link.textContent = label;
+    anchor?.before(link);
+  }
   const origin = location.protocol === "file:" ? "*" : location.origin;
   let mounted = false;
   studio?.addEventListener("workbench-ready", () => {

@@ -19,6 +19,8 @@
     <h1>Free Play</h1>
     <p>Tap the numbered pads, then press Play to hear a reply between your notes.</p>
     <a class="song-jump" href="#arrangement">Arrangement ↓</a>
+    <a class="song-jump" href="#song-tapes">Backing bands ↓</a>
+    <a class="song-jump" href="#directions">Remix &amp; drops ↓</a>
     <a class="song-jump" href="#evals">Evals Lab ↓</a>
     <a id="setup" href="developer.html#local-ai" target="_top">Set up local AI</a>
   </div>
@@ -36,11 +38,18 @@
     <form id="request">
       <label for="brief">Describe the music</label>
       <input id="brief" maxlength="180" type="text" pattern=".*\S.*" autocomplete="off" required>
-      <button id="rule" type="submit">Use rules</button>
+      <div id="ideas" hidden role="group" aria-label="Editable examples">
+        <button type="button">Soft jazz rising</button>
+        <button type="button">Driving house down</button>
+        <button type="button">Quiet minor</button>
+        <button type="button">Jazz falling</button>
+      </div>
+      <button id="rule" type="submit">Quick mix</button>
       <button id="ask" type="button" hidden>Ask local AI</button>
       <button id="cancel" type="button" hidden>Cancel</button>
       <button id="restore" type="button" hidden>Restore arrangement</button>
     </form>
+    <p class="brief-help">Quick mix uses keywords on this device. <a href="developer.html#words" target="_blank" rel="noopener">Music word guide ↗</a></p>
     <p id="model-context" hidden></p>
     <div id="ai-wait" hidden></div>
     <div class="feedback">
@@ -78,7 +87,7 @@
       <div id="follow"></div>
     </section>
   </div>
-  <section class="mix ink" aria-labelledby="track">
+  <section id="loop-mixer" class="mix ink" aria-labelledby="track">
     <h2 id="track">Loop mixer <span>8 bars · 120 BPM · 4/4</span></h2>
     <div id="chords" role="group" aria-label="Start at a chord"></div>
     <div class="selects">
@@ -86,7 +95,8 @@
       <label>Mode<select id="mode"></select></label>
       <label>Harmony<select id="harmony"></select></label>
       <label>Answer path<select id="direction"></select></label>
-      <label>Groove<select id="groove"></select></label>
+      <label>Drums<select id="groove"></select></label>
+      <label>Bass rhythm<select id="bass-pattern"><option value="">Follow drums</option></select></label>
       <label>Reply rhythm<select id="reply"></select></label>
     </div>
     <div class="tracks">
@@ -97,6 +107,13 @@
     <p id="credit"></p>
     <a id="mix-link" target="_top" href="freeplay.html">Open this mix in Free Play</a>
   </section>
+  <details id="discoveries">
+    <summary>Sound badges <span id="badge-count"></span></summary>
+    <p>Small discoveries from this session. Tap a badge to play its sound.</p>
+    <label><input id="chimes" type="checkbox"> Play a sound when I find a badge</label>
+    <p id="badge-note" role="status">Try a different mode to find a sound.</p>
+    <div id="badge-list"></div>
+  </details>
   <!-- song -->
   <!-- evals -->
 </main>

@@ -21,7 +21,7 @@ function registerTake(read, pause) {
       <label>Part<select id="take-source"></select></label>
       <p id="take-info"></p>
       <svg id="take-wave" viewBox="0 0 320 56" aria-hidden="true"></svg>
-      <label>Use<select id="take-mode"><option value="original">Original, then reply</option><option value="rhythm">Rhythm only</option><option value="transitions">Add a transition</option></select></label>
+      <label>Use<select id="take-mode"><option value="original">Original, then reply</option><option value="rhythm">Rhythm only</option><option value="loop-mixer">Build a beat from this rhythm</option><option value="transitions">Add a transition</option></select></label>
       <label id="guide-picker">Rhythm source<select id="take-guide"></select></label>
       <div class="guide-title"><b>Reply guide</b><button type="button" id="reset-guide">Reset</button></div>
       <div role="group" aria-label="Edit the reply guide" id="take-steps"></div>
@@ -94,7 +94,9 @@ function registerTake(read, pause) {
       ? "Hear the original at its own speed. The eight pads guide the new arrangement."
       : mode.value === "transitions"
         ? "Try a transition between two sections built from this guide. The recording stays in the instrument."
-        : "Free Play sets the pitches and plays your rhythm at 120 BPM.";
+        : mode.value === "loop-mixer"
+          ? "Your pad pattern goes to the loop mixer. Choose drums and bass there. The original audio stays here."
+          : "Free Play sets the pitches and plays your rhythm at 120 BPM.";
     drafts.delete(key);
     drafts.set(key, { steps: [...steps], reply: response.value, mode: mode.value });
     if (drafts.size > 32) drafts.delete(drafts.keys().next().value ?? "");
@@ -212,7 +214,7 @@ function registerTake(read, pause) {
   launch.onclick = () => {
     const part = selected();
     transfer = mode.value === "original" ? part : undefined;
-    const destination = mode.value === "transitions" ? "#transitions" : "";
+    const destination = ["transitions", "loop-mixer"].includes(mode.value) ? "#" + mode.value : "";
     const query = new URLSearchParams({
       room: "1",
       call: slots.filter((i) => steps.has(i)).join(""),

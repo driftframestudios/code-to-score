@@ -16,7 +16,7 @@ Open a mix in Free Play. Copy the musical settings after the question mark in it
 uv run --locked --extra mcp python -B -m score.mcp --mix 'call=036&palette=Velvet&camera=duet&display=auto&harmony=Turnaround&direction=bounce&groove=Two-step&reply=Offbeats'
 ```
 
-Ask the client to call `read_mix()` and use the returned choices. Then try this request.
+Ask the client to call `read_mix()` and use the returned choices. Call `compare_replies()` to hear other rhythms against that band. Open each returned link to listen. The tool skips repeated rhythms and respects the reply mute. For a change to the band, try this request.
 
 > Give the last answer room to ring. Keep the keys, chords and drums. Show me the new mix link and the steps that changed.
 

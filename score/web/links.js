@@ -26,3 +26,13 @@ const studioLink = (() => {
   }
   return { music, replace };
 })();
+
+/** @param {number} tone */
+function recordTone(tone) {
+  const colors = ["", "#95cfff", "#ffca48", "#b59aff", "#c8ec61", "#ff714b", "#ffb690", "#95cfff", "#ffaabe", "#fff"];
+  const record = /** @type {HTMLElement|null} */ (document.querySelector(".quick-record > button"));
+  if (!record) return;
+  if (colors[tone]) record.style.setProperty("--tone", colors[tone]);
+  else record.style.removeProperty("--tone");
+  record.classList.toggle("sounding", !!colors[tone]);
+}

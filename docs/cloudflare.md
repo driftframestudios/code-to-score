@@ -2,7 +2,7 @@
 
 Tap a rhythm and describe the sound you want. Choose **Ask Cloudflare AI** to hear backing chords, a beat and a reply to your notes. You can edit the result or choose **Restore arrangement**. In **Write a piece**, select the AI option and choose **Preview with Cloudflare AI** to try a new rhythm before keeping it.
 
-Cloudflare uses the settings for the action you choose. If you describe the music, it uses those words too. Try “Add a rising melody over a slow beat.” **Use rules** in Free Play works in the browser, even after the studio uses its daily AI allowance.
+Cloudflare uses the settings for the action you choose. If you describe the music, it uses those words too. Try “Add a rising melody over a slow beat.” **Quick mix** in Free Play works in the browser, even after the studio uses its daily AI allowance.
 
 | Room | What the studio sends for this choice | What the model can choose |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ uv run --locked python -m score.delivery --release --node-with-cloudflare --orig
 
 3. In your ignored Wrangler config, set `routes` to an array containing the exact pattern in `worker-route.txt`. Preserve other routes you manage. For a dedicated API Worker omit `assets` and set `workers_dev` and `preview_urls` to false. For a transition from a full-site Worker, keep its assets and existing address through verification. Preserve the same Worker, Durable Object and daily allowance. Review the bindings in a dry run before publishing.
 4. Check the route before uploading. A GET to `/api/compose` should return 405 with a JSON error. A GET to `/release.json` should still show the Node host's revision. Upload **studio-node-ai.zip** using the [Node instructions](delivery.md#upload-one-reviewed-build-to-godaddy). Node needs only the platform port. All inference and budgeting run on Cloudflare.
-5. Check the new revision. In Free Play, ask for a short arrangement and check that the POST to `/api/compose` returns a musical answer. Listen and restore. The other rooms use `/api/duet`, `/api/arrange`, `/api/voicing` and `/api/compare`. Choose **Use rules** to keep playing if the API is unavailable.
+5. Check the new revision. In Free Play, ask for a short arrangement and check that the POST to `/api/compose` returns a musical answer. Listen and restore. The other rooms use `/api/duet`, `/api/arrange`, `/api/voicing` and `/api/compare`. Choose **Quick mix** to keep playing if the API is unavailable.
 
 For a verified direct route with no relay, retire the old site by removing the assets binding and setting [`workers_dev` to false](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) in the same config. Redeploy and repeat the checks. For rollback, upload the prior Node ZIP and restore the matching Worker version and route settings. Keep the quota store.
 

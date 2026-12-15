@@ -14,7 +14,7 @@ The arrival starts one beat before the change. Harbor plays a short brass pickup
 
 ## Keep the return you like
 
-Select **Refrain**, choose **Repeat linked** and move the repeat later in the piece. Choose **Detach** on the return, then **Drums** and **Use rules**. Play two versions and keep one. Add a separate **Reply**. The drums keep their rhythm while the new instrument answers your call. **Original parts** restores the written backing and reply.
+Select **Refrain**, choose **Repeat linked** and move the repeat later in the piece. Choose **Detach** on the return, then **Drums** and **Shuffle parts**. Play two versions and keep one. Add a separate **Reply**. The drums keep their rhythm while the new instrument answers your call. **Original parts** restores the written backing and reply.
 
 While the song plays, change the tempo or lead, move a section or undo an edit. Playback follows the same occurrence, even when two choruses share their notes. If you shorten a section past the current bar, the player returns to its first bar. Removing the part you hear moves playback to the next section, or the last remaining section at the end. Choose **Loop → Selection** to hear one part while you work on it.
 

@@ -16,6 +16,18 @@ def load_tests(loader, tests, pattern):
 
 
 class Gallery(unittest.TestCase):
+    def test_chord_names_match_transposed_roots(self):
+        for mode, shapes in gallery.voicings(freeplay.CHORDS).items():
+            for root, tonic in enumerate(gallery.TONICS):
+                labels = gallery.spellings(mode, tonic)
+                for shape in shapes.values():
+                    pitch = (shape["root"] + root - 6) % 12
+                    label = labels[pitch]
+                    natural = "C D EF G A B".index(label[0])
+                    self.assertEqual((natural + label.count("♯") - label.count("♭")) % 12, pitch)
+                if mode != "Original":
+                    self.assertEqual({n[0] for n in labels if n}, set("ABCDEFG"))
+
     def test_the_root_and_all_four_notes_follow_the_mode(self):
         modes = gallery.voicings(freeplay.CHORDS)
         for name, scale in gallery.SCALES.items():

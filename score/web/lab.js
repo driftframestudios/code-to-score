@@ -119,7 +119,7 @@ function mountEvals(desk) {
       choice = { plan: { ...take, reply: names[i] }, source: "Rules", button: rules[i] };
     }
     const a = take.parts[0],
-      b = desk.preview(choice.plan, choice.source === "Rules" ? desk.read().bassline : "");
+      b = desk.preview(choice.plan, desk.read().bassline);
     rings(a, b);
     get("cue").textContent =
       take.author +
@@ -173,7 +173,7 @@ function mountEvals(desk) {
       const part =
         side === "A"
           ? desk.read().parts[0]
-          : desk.preview(choice.plan, choice.source === "Rules" ? desk.read().bassline : "");
+          : desk.preview(choice.plan, desk.read().bassline);
       if (!part.hits.length) {
         get("listen").textContent = "Turn on a track above to hear this mix.";
         return;
@@ -406,7 +406,7 @@ function mountEvals(desk) {
     desk.apply(
       plan,
       source === "Rules" ? "Your edit · " + plan.reply : source,
-      source === "Rules" ? desk.read().bassline : "",
+      desk.read().bassline,
     );
     get("listen").textContent = "B is now in Free Play. Use Restore arrangement to undo.";
   };

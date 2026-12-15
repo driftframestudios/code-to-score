@@ -139,3 +139,13 @@ test("Only the latest file can open or report a problem. An edit retires a pendi
   assert.equal(d.opened.length, 2);
   assert.deepEqual(d.errors, []);
 });
+
+test("matching a reply follows the edited harmony through later kit changes", () => {
+  const part = saved().clips[0];
+  const reply = { scope: "Reply", color: "minor" };
+  assert.equal(book.matchBand(part, reply), reply);
+  book.layer(part, { scope: "Backing", color: "major" }, []);
+  book.layer(part, { scope: "Drums", color: "suspended" }, []);
+  assert.equal(book.matchBand(part, reply).color, "major");
+  assert.equal(reply.color, "minor");
+});

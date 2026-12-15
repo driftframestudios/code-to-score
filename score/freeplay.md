@@ -2,6 +2,8 @@
 
 Tap a rhythm on the left and hear a second part answer on the right. Keep the loop playing while you change the sound. When you like a phrase, [build a song around it](#arrangement).
 
+The floating record opens the mixer, section changes, Evals Lab and **Sound badges**. Tap a badge to play its short tune. The shelf lasts for this session. Turn on discovery sounds if you want to hear them as you play.
+
 [Open the studio](../README.md#run-the-studio-locally) for all 26 instruments. For the offline version, run `uv run --locked python -m score.home` at the repository root and open **rehearsals/index.html**. Keep the files together. **Play** loads the instrument sounds on its first press.
 
 ## Hear the gaps
@@ -45,7 +47,11 @@ Choose **Open in Free Play**. The first reply uses rules on your device. The ori
 
 **Back to instrument** pauses Free Play. Open the record again and choose **Return to my mix** to continue. **Replace mix in Free Play** starts a new mix. Each instrument remembers up to 32 guide drafts until you reload the page.
 
+Choose **Build a beat from this rhythm** on the floating record to open the mixer with your pad pattern. Pick **Bass rhythm** to keep the bass steady while you change **Drums**. **Follow drums** pairs them again.
+
 ## Arrangement
+
+**Backing bands** takes you to five tapes. **Lead sounds** puts four leads over the same 140 BPM band. Choose **Reply** under **Change**, then **Match edited band** to use the chord color of the most recent backing edit in each section. **Explore** leaves room for a contrasting harmony.
 
 Choose **Add current loop** to turn the eight bars into a section. Name it, repeat it and listen to the join. Each saved loop keeps its own call. When you edit a written tape, the pads above guide a new reply. A linked repeat shares edits with its source. Detach the repeat before changing just the return. Try bringing the drums back with the answer on that last section.
 
@@ -63,7 +69,7 @@ For a sharper cut, try **Fake-out**. The band drops away and a single kick and r
 
 ## Choose the arranger
 
-Type a few words under **Describe the music**. **Use rules** reads them on this device. Try “space” for one reply over a half-time beat or “drive” for a busier answer over a house beat.
+Type a few words under **Describe the music**. **Quick mix** reads them on this device. Try “space” for one reply over a half-time beat or “drive” for a busier answer over a house beat.
 
 **Ask local AI** uses the [model you selected](../docs/local-models.md). **Ask Cloudflare AI** uses your description and musical settings to suggest a backing track and a reply. Press **Play** to hear them together. **Restore arrangement** brings back the previous choices.
 

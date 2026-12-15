@@ -84,6 +84,12 @@ const songBook = (() => {
       });
     part.changes = [...prior.reverse(), { ...plan }];
   }
+  // Resolve on each clip before saving. Reopening uses the same explicit chord color.
+  /** @param {SongClip} part @param {ColorPlan} plan */
+  function matchBand(part, plan) {
+    const band = part.changes.findLast((change) => lanes(change.scope).includes(1));
+    return plan.scope === "Reply" && band ? { ...plan, color: band.color } : plan;
+  }
   /** @param {SongProject} project @param {number} index @param {SongClip} next */
   function insert(project, index, next) {
     let id = 0;
@@ -244,6 +250,7 @@ const songBook = (() => {
   /** @param {number} bpm @param {number} seconds */
   const fits = (bpm, seconds) => seconds >= 60 / bpm + guard;
   return {
+    matchBand,
     lanes,
     layer,
     tracks,
