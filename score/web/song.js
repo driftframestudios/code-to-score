@@ -591,7 +591,6 @@ function mountSong(source) {
   function fill(p) {
     for (const key of manual) menu(key).value = p[key];
     input("echo").value = String(p.echo);
-    menu("scope").value = p.scope;
   }
   function timing() {
     const value = Number(input("late").value);
@@ -644,9 +643,12 @@ function mountSong(source) {
     button("undo").disabled = !past.length;
     button("redo").disabled = !future.length;
     const last = c.changes.at(-1);
-    if (last) fill(last);
+    if (last) {
+      menu("scope").value = last.scope;
+      fill(last);
+    }
     // Legacy takes play as written, including on a manual reapply after Open or Undo.
-    const reply = c.changes.findLast((p) => book.lanes(p.scope).includes(4));
+    const reply = book.writer(c, "Reply");
     menu("fit").value = reply ? reply.fit?.style ?? "free" : "passing";
     fitControl();
     marker.max = String(total() - 0.001);
@@ -670,7 +672,7 @@ function mountSong(source) {
     for (const part of targets) {
       const fitted = book.harmony(part, plan, menu("fit").value);
       // A manual edit to a saved reply keeps the rhythm that produced it.
-      const saved = part.changes.some((p) => book.lanes(p.scope).includes(4));
+      const saved = book.writer(part, "Reply");
       book.layer(part, fitted, proposal || !saved ? pads : part.call);
       if (proposal && plan.scope === "All") {
         part.pickupSeed = plan.seed;
@@ -762,6 +764,10 @@ function mountSong(source) {
   fitControl();
   for (const key of ["scope", "span", "fit"])
     menu(key).onchange = () => {
+      if (key === "scope") {
+        const current = book.writer(clip(), menu("scope").value);
+        if (current) fill(current);
+      }
       fitControl();
       // Pitch is local. Retain the same seed, selected variation and in-flight request.
       const compare = key === "fit" && plans.length && returning;
@@ -783,7 +789,7 @@ function mountSong(source) {
     if (!field.reportValidity() || !Number.isInteger(field.valueAsNumber)) return;
     const part = clip();
     // The section entrance can change independently of a kept proposal.
-    const previous = part.changes.at(-1);
+    const previous = book.writer(part, menu("scope").value);
     const plan = {
       groove: menu("groove").value,
       lead: menu("lead").value,

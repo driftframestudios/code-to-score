@@ -309,6 +309,23 @@ async function rehearse(engine) {
     await song("stop").click();
     await song("undo").click();
     assert.equal(await song("play").textContent(), "▶ Play song");
+    // A newer kit has a separate groove and seed. Retune the saved reply.
+    const choose = (name) => page.getByRole("radio", { name, exact: true }).check();
+    await song("manual").locator("summary").click();
+    await choose("Reply");
+    await song("groove").selectOption("Breakbeat");
+    await song("lead").selectOption("Ember");
+    await song("apply").click();
+    await choose("Drums");
+    await song("groove").selectOption("Bossa");
+    await song("apply").click();
+    await choose("Reply");
+    await choose("Stay close");
+    assert.equal(await song("groove").inputValue(), "Breakbeat");
+    await song("apply").click();
+    await song("undo").click();
+    await song("undo").click();
+    await song("undo").click();
     // A malformed file keeps the mix and Undo history. The next file may
     // replace it, but only until the musician makes a newer edit.
     const download = page.waitForEvent("download");

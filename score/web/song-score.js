@@ -84,13 +84,20 @@ const songBook = (() => {
       });
     part.changes = [...prior.reverse(), { ...plan }];
   }
+  // Pick the latest writer of the track being edited. A newer drum take
+  // can have its own seed and lead settings while an older reply still plays.
+  /** @param {SongClip} part @param {string} scope */
+  function writer(part, scope) {
+    const track = scope === "Drums" ? 3 : scope === "Backing" ? 1 : 4;
+    return part.changes.findLast((change) => lanes(change.scope).includes(track));
+  }
   // Resolve each clip before layering. Later backing edits leave a kept reply intact.
   // The provider's color stays on the plan so Explore can use its original pitches.
   /** @param {SongClip} part @param {ColorPlan} plan @param {string} style @returns {ColorPlan} */
   function harmony(part, plan, style) {
     const { fit, ...original } = plan;
     if ((style !== "close" && style !== "passing") || !lanes(plan.scope).includes(4)) return original;
-    const band = part.changes.findLast((change) => lanes(change.scope).includes(1));
+    const band = writer(part, "Backing");
     const target = plan.scope === "Reply" && band && !band.fit ? band.color : "written";
     return { ...original, fit: { style, target } };
   }
@@ -265,6 +272,7 @@ const songBook = (() => {
   const fits = (bpm, seconds) => seconds >= 60 / bpm + guard;
   return {
     harmony,
+    writer,
     lanes,
     layer,
     tracks,
