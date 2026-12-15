@@ -233,6 +233,10 @@ body select:not([multiple]):not([size]) {
 body select:not([multiple]):not([size]):dir(rtl) {
   background-position: left 12px center, left 18px center;
 }
+/* Keep the picker readable at the current zoom when a phone opens it. */
+@media (any-pointer: coarse) {
+  body select:not([multiple]):not([size]) {font-size: max(16px, 1em)}
+}
 @media (forced-colors: active) {
   body select:not([multiple]):not([size]) {
     appearance: auto;
@@ -328,6 +332,7 @@ header .bar a.brand:is(:hover, :focus-visible) {
     repeating-radial-gradient(circle,var(--ink) 0 3px,#343c57 3px 4px);
 }
 #record-menu {
+  overscroll-behavior-y: contain;
   position:fixed; inset:auto 14px calc(80px + env(safe-area-inset-bottom)) auto;
   width:min(315px,calc(100vw - 28px)); max-height:calc(95dvh - 86px); overflow:auto;
   padding:14px; margin:0; border:3px solid var(--ink); background:var(--paper);

@@ -56,6 +56,11 @@ async function rehearse(engine) {
     await room.locator("#taps .playing").first().waitFor();
     assert.equal(await phonePlay.evaluate(() => navigator.audioSession.type), "playback");
     await room.locator("#stop").tap();
+    const brand = await phone.locator("header .brand").boundingBox();
+    const docs = await phone.locator("header .docs").boundingBox();
+    const record = await phone.locator(".quick-record > button").boundingBox();
+    assert(Math.abs(docs.y - brand.y) < 4 && docs.x >= brand.x + brand.width);
+    assert(docs.x - brand.x - brand.width < record.x - docs.x - docs.width);
     // A changed hash alone can hide a cancelled scroll. Check where the heading actually lands.
     async function arrived(target) {
       const header = await phone.locator("header").boundingBox();
