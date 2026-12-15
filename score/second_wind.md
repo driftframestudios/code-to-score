@@ -22,6 +22,12 @@ The original film scores keep their short endings. The tapes carry the phrases i
 
 The arrival starts one beat before the change. Harbor plays a short brass pickup. Glass swells into the downbeat. Wood divides the pickup into thirds. If the pickup has started or is less than 90 ms away, a tempo change takes effect at the next section. The player tunes the arrival to the incoming bass note. Higher notes release sooner.
 
+## Give the band a groove
+
+In **Describe the music**, start with “Use Drift phonk. Bell lead, minor, falling.” Then ask for a drop in Arrangement. The first take keeps Drift phonk. The model writes the phrase and chooses the other parts. The studio makes two more takes for comparison.
+
+“Dark R&B groove, electric piano” works too. For a surprise, describe the feeling or name two styles. The model can choose the groove. These cues apply to both local and Cloudflare proposals.
+
 ## Keep the return you like
 
 Select **Refrain**, choose **Repeat linked** and move the repeat later in the piece. Choose **Detach** on the return, then **Drums** and **Shuffle parts**. Play two versions and keep one. Add a separate **Reply**. The drums keep their rhythm while the new instrument answers your call. **Original parts** restores the written backing and reply.

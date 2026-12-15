@@ -73,6 +73,7 @@ def catalog():
                     "allowed": directions.CLASSIC_ALLOWED,
                 },
                 "profiles": directions.PROFILES,
+                "grooveRules": directions.GROOVE_RULES,
                 "figure": directions.FIGURE,
                 "figureInstruction": directions.FIGURE_INSTRUCTION,
                 "styles": directions.TAPE_STYLES,

@@ -22,7 +22,9 @@ class FreePlay(unittest.IsolatedAsyncioTestCase):
         step = freeplay.STEP_SAMPLES
         frames = [hit[0] for hit in freeplay.FILLS["Triplet"]]
         self.assertEqual(frames[0], 6 * step)
-        self.assertEqual(set(b - a for a, b in zip(frames, frames[1:] + [8 * step])), {2 * step // 3})
+        self.assertEqual(
+            {b - a for a, b in zip(frames, frames[1:] + [8 * step])}, {2 * step // 3}
+        )
 
     async def test_reply_can_fill_the_gaps_but_cannot_replace_the_palette(self):
         call = {"brief": "A rising answer", "palette": "Halo", "call": [0, 2, 4, 6, 7]}
@@ -93,6 +95,38 @@ class FreePlay(unittest.IsolatedAsyncioTestCase):
         response.content = json.dumps(dict(plan, transition="Unexpected"))
         with self.assertRaises(ValueError):
             await propose(lane, json.dumps(request))
+
+    async def test_arrangement_keeps_the_named_groove_and_asks_for_the_other_parts(self):
+        song = {
+            "intent": "transition",
+            "tape": "slipstream",
+            "style": "Original",
+            "bars": 4,
+            "bpm": 120,
+            "meter": "4/4",
+            "seed": 4055,
+        }
+        request = {
+            "brief": "Use Drift phonk. Bell lead.",
+            "palette": "Velvet",
+            "call": [0, 3],
+            "song": song,
+        }
+        plan = {k: v[0] for k, v in directions.FIGURE.items() if k != "groove"}
+        answer = SimpleNamespace(content=json.dumps(plan))
+        lane = SimpleNamespace(run=AsyncMock(return_value=answer))
+        propose = directions.composer(freeplay.propose)
+        self.assertEqual(
+            await propose(lane, json.dumps(request)), dict(plan, groove="Drift phonk")
+        )
+        self.assertEqual(
+            lane.run.call_args.kwargs["temperature"], directions.DROP_TEMPERATURE
+        )
+        answer.content = json.dumps(dict(plan, groove="Cloud rap"))
+        with self.assertRaises(ValueError):
+            await propose(lane, json.dumps(request))
+        request["brief"] = "Blend Drift phonk and Cloud rap."
+        self.assertEqual((await propose(lane, json.dumps(request)))["groove"], "Cloud rap")
 
     async def test_drop_follows_the_call_and_excludes_muted_drums(self):
         song = {

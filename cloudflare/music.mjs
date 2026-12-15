@@ -23,6 +23,23 @@ function brief(text) {
   return typeof text === "string" && text.trim().length > 0 && [...text].length <= 180;
 }
 
+// The score compiler supplies the same groove names and cues as the local runner.
+const rules = music.compose.song.grooveRules;
+const token = new RegExp(rules.token, "g");
+const exclude = new RegExp(rules.exclude);
+const cue = new RegExp(rules.cue);
+const after = new RegExp(rules.after);
+
+function requestedGroove(brief) {
+  const text = brief.toLowerCase().replaceAll("-", " ").trim().replace(/\s+/g, " ");
+  const matches = [...text.matchAll(token)];
+  if (matches.length !== 1 || exclude.test(text)) return;
+  const [hit] = matches;
+  if (cue.test(text.slice(0, hit.index)) && after.test(text.slice(hit.index + hit[0].length))) {
+    return rules.names[hit[0]];
+  }
+}
+
 function direction(data, replies) {
   const { song } = data;
   const section = music.compose.song;
@@ -35,10 +52,17 @@ function direction(data, replies) {
   for (const [key, [min, max]] of Object.entries(bounds)) requireInput(integer(song[key], min, max));
   if (!drop) {
     const band = studio ? " " + section.studioInstruction + " Tape style: " + section.styles[song.tape] : "";
-    if (studio && song.intent === "transition") {
-      return (choose) => choose(section.figureInstruction + band, data, section.figure, music.compose.drop.temperature);
-    }
-    return (choose) => choose(section.tasks[song.intent] + " " + instruction + band, data, choices);
+    const figure = studio && song.intent === "transition";
+    const prompt = (figure ? section.figureInstruction : section.tasks[song.intent] + " " + instruction) + band;
+    const temperature = figure ? music.compose.drop.temperature : 0;
+    const offered = figure ? section.figure : choices;
+    const groove = studio && requestedGroove(data.brief);
+    if (!groove) return (choose) => choose(prompt, data, offered, temperature);
+
+    // The musician owns this field. Only validated model choices fill the others.
+    const { groove: _, ...remaining } = offered;
+    const fixed = prompt + " The player sets the groove to " + groove + ". Return only the remaining fields.";
+    return async (choose) => ({ groove, ...(await choose(fixed, data, remaining, temperature)) });
   }
 
   // Use the player's written voicings and the actual free eighths. A musician
