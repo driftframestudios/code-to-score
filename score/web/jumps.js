@@ -1,10 +1,13 @@
-// Keep section links usable before JavaScript, then account for the wrapping header.
+// The home page owns the scroll when Free Play expands to its natural height.
 (() => {
   const header = document.querySelector("header");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let frame = 0,
-    expected = 0,
-    goal = 0;
+  const embedded = document.body.classList.contains("embedded");
+  const desktop = matchMedia(
+    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+  );
+  const studio = document.getElementById("instrument");
+  const menu = document.getElementById("record-menu");
+  let frame = 0;
   /** @type {HTMLElement | null} */
   let target = null;
 
@@ -15,7 +18,7 @@
   }
 
   function inset() {
-    return (header?.offsetHeight ?? 0) + Math.min(20, Math.max(10, innerHeight * 0.022));
+    return header?.offsetHeight ? header.offsetHeight + 12 : 0;
   }
 
   /** @param {HTMLElement} section */
@@ -24,10 +27,9 @@
     return Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
   }
 
-  /** @param {number} y */
-  function move(y) {
-    scrollTo(0, y);
-    expected = scrollY;
+  /** @param {number} top */
+  function move(top) {
+    scrollTo({ top, behavior: "instant" });
   }
 
   /** @param {number} t */
@@ -38,29 +40,44 @@
   /** @param {HTMLElement} section @param {boolean} animate */
   function jump(section, animate) {
     release();
+    if (section instanceof HTMLDetailsElement) section.open = true;
+    const focus =
+      section instanceof HTMLDetailsElement
+        ? section.querySelector(":scope > summary") || section
+        : section.querySelector("h1, h2") || section;
+    if (focus instanceof HTMLElement) {
+      if (focus.tabIndex < 0) focus.tabIndex = -1;
+      focus.focus({ preventScroll: true });
+    }
+    if (embedded) {
+      // Send the expanded height and offset together, even on a repeat tap.
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        parent.postMessage(
+          {
+            kind: "studio-height",
+            height: document.body.offsetHeight,
+            sectionTop: Math.round(section.getBoundingClientRect().top + scrollY),
+          },
+          location.protocol === "file:" ? "*" : location.origin,
+        );
+      });
+      return;
+    }
     target = section;
-    // WebKit can finish native fragment positioning after the first layout.
-    section.style.scrollMarginTop = inset() + "px";
     const from = scrollY;
     const start = performance.now();
-    goal = destination(section);
-    const distance = Math.abs(goal - from);
+    const distance = Math.abs(destination(section) - from);
     const duration = Math.min(690, 320 + 135 * Math.sqrt(distance / innerHeight));
     /** @param {number} now */
     function step(now) {
-      const next = destination(section);
-      // Re-aim from the current view if a player expands partway through the flight.
-      if (animate && Math.abs(next - goal) > 12) return jump(section, true);
-      goal = next;
+      const goal = destination(section);
       const t = Math.max(0, (now - start) / duration);
-      if (!animate || reduced.matches || t >= 1 || distance < 12) {
+      if (!animate || !desktop.matches || t >= 1 || distance < 12) {
         frame = 0;
         move(goal);
-        if (section.tabIndex < 0) section.tabIndex = -1;
-        section.focus({ preventScroll: true });
         return;
       }
-      // Coast a few pixels past the mark, even on a long jump, then ease back.
       const delta = goal - from;
       const extra = Math.sign(delta) * Math.min(9, Math.abs(delta) * 0.03);
       const travel = ease(Math.min(1, t / 0.76));
@@ -76,34 +93,91 @@
     const section = document.getElementById(location.hash.slice(1));
     if (section) frame = requestAnimationFrame(() => jump(section, false));
   }
+
+  // Only named destinations travel between the page and the mounted player.
+  // The brief, arrangement and playback stay in the same document.
+  const shortcuts = ["call-panel", "request", "arrangement", "transitions"];
+  const origin = location.protocol === "file:" ? "*" : location.origin;
+  let mounted = false;
+  studio?.addEventListener("workbench-ready", () => {
+    mounted = true;
+  });
+  if (embedded) {
+    window.addEventListener("message", (event) => {
+      if (event.source !== parent || (origin !== "*" && event.origin !== origin)) return;
+      if (event.data?.kind !== "studio-open" || !shortcuts.includes(event.data.id)) return;
+      const section = document.getElementById(event.data.id);
+      if (section) jump(section, false);
+    });
+  }
+  for (const link of menu?.querySelectorAll("a[data-section]") ?? []) {
+    const id = link.getAttribute("data-section");
+    if (!id || !shortcuts.includes(id)) continue;
+    if (!studio) link.setAttribute("href", "#" + id);
+    else
+      link.addEventListener("click", (event) => {
+        if (!(event instanceof MouseEvent) || !plainClick(event) || !mounted) return;
+        if (!(studio instanceof HTMLIFrameElement) || !studio.contentWindow) return;
+        event.preventDefault();
+        menu?.hidePopover();
+        release();
+        studio.contentWindow.postMessage({ kind: "studio-open", id }, origin);
+      });
+  }
+
+  /** @param {MouseEvent} event */
+  function plainClick(event) {
+    return !(
+      event.defaultPrevented ||
+      event.button ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    );
+  }
+
   document.addEventListener("click", (event) => {
-    if (event.defaultPrevented || event.button) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!plainClick(event)) return;
     const link = event.target instanceof Element && event.target.closest('a[href^="#"]');
     if (!(link instanceof HTMLAnchorElement) || link.target || link.hasAttribute("download")) return;
     const section = document.getElementById(link.hash.slice(1));
     if (!section) return;
-    if (link.hash !== location.hash) history.pushState(history.state, "", link.hash);
+    if (menu?.contains(link)) menu.hidePopover();
+    if (!embedded && !desktop.matches) {
+      // Let touch browsers navigate normally. Also align repeat taps, which
+      // produce no hashchange, after the browser has positioned the fragment.
+      release();
+      frame = requestAnimationFrame(() => jump(section, false));
+      return;
+    }
+    if (link.hash !== location.hash) {
+      try {
+        history.pushState(history.state, "", link.hash);
+      } catch {
+        // File previews and throttled history can still follow native links.
+        return;
+      }
+    }
     event.preventDefault();
     jump(section, true);
   });
 
-  // A delayed instrument can move later sections. Yield on the first sign of user input.
+  // Re-align when a slow instrument moves the catalog. Explicit user input
+  // interrupts the animation. Inertial scroll events alone never cancel it.
   const layout = new ResizeObserver(() => {
-    if (target && !frame) {
-      goal = destination(target);
-      move(goal);
-    }
+    document.documentElement.style.setProperty("--jump-inset", inset() + "px");
+    if (target && !frame) move(destination(target));
   });
   layout.observe(document.body);
   if (header) layout.observe(header);
-  // Wheel and touch input inside the instrument can scroll the parent without bubbling.
-  window.addEventListener("scroll", () => {
-    if (target && Math.abs(scrollY - expected) > 1 && Math.abs(destination(target) - goal) < 1) release();
-  });
   for (const type of ["pointerdown", "touchstart", "wheel", "keydown", "blur", "pagehide"])
     window.addEventListener(type, release, { passive: true });
-  window.addEventListener("popstate", restore);
+  studio?.addEventListener("studio-section", (event) => {
+    release();
+    const offset = /** @type {CustomEvent<number>} */ (event).detail;
+    move(studio.getBoundingClientRect().top + scrollY + offset - inset());
+  });
   window.addEventListener("hashchange", restore);
   restore();
 })();

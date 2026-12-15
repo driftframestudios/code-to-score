@@ -84,7 +84,7 @@
       }
       function fail() {
         release();
-        reject(Error("Open the two patchbay files together, or choose Reed keys."));
+        reject(Error("Choose Reed keys or reload to retry Cloud organ. Offline, keep patchbay-cloud.js beside patchbay.html."));
       }
       const timer = setTimeout(fail, 12000);
       script.onerror = fail;
@@ -107,7 +107,7 @@
         }
         clearTimeout(timer);
         write("sample", "Sample delivered. Waiting to decode.");
-        status("Cloud organ is waiting. Decode it or close the rack.");
+        status("Choose Decode samples to load Cloud organ, or close the rack.");
         button("release").hidden = false;
         button("release").onclick = collect;
       };
@@ -295,7 +295,7 @@
     } else nodes.push(...connect(ctx, output, at, tape.voices));
     if (ctx.currentTime >= at) {
       for (const source of nodes) source.stop();
-      throw Error("The live entrance was late. Try Offline mix.");
+      throw Error("The notes missed their cue. Choose Offline mix and press Audition again.");
     }
     output.connect(ctx.destination);
     return { nodes, start: at, end: at + tape.span, output, tape };

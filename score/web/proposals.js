@@ -61,17 +61,17 @@ const proposals = (() => {
     ["reply", "The answer didn’t match the musical choices. Ask for a fresh take."],
     ["busy", "Wait for the current request or cancel it before asking again."],
     ["stale", "Review the current selection and source access before asking again."],
-    ["cooling", "The studio paused requests after repeated failures."],
+    ["cooling", "The studio paused AI requests after several failed attempts."],
   ]);
   const service = hosted
     ? new Map([
         ["access", "Open this studio on its own site to ask Cloudflare AI."],
-        ["rate", "The studio reached its AI limit for this minute."],
-        ["capacity", "The studio used today’s AI allowance."],
+        ["rate", "Too many AI requests at once. Please try again in a minute."],
+        ["capacity", "The studio used today’s AI allowance. Try again tomorrow."],
         ["deadline", "Cloudflare AI took too long. Try another take later."],
       ])
     : new Map([
-        ["access", "Open this room at the loopback address printed by the studio."],
+        ["access", "Open the local address shown in your terminal when you started the studio."],
         ["offline", "Start the selected local runner and check its port."],
         ["changed", "The model changed in another tab. Reopen this room to use it."],
         ["storage", "Check write access to your local model preferences."],

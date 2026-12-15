@@ -11,7 +11,7 @@ uv run --locked python -m score window-seat -o rehearsals/window-seat.wav
 
 Open the printed HTML address in a browser. The WAV command renders the original 3:12 arrangement. The instrument holds your edits in this open page.
 
-In the full studio, open the floating record to [bring the selected part into Free Play](freeplay.md#bring-a-part-from-an-instrument). **Original, then reply** keeps the guitar and plucks at their original timing. **Rhythm into Transitions** uses the eight-step guide to [build a new arrangement](freeplay.md#arrangement).
+In the full studio, open the floating record to [bring the selected part into Free Play](freeplay.md#bring-a-part-from-an-instrument). **Original, then reply** keeps the guitar and plucks at their original timing. **Add a transition** uses the eight-step guide to [build a new arrangement](freeplay.md#arrangement).
 
 ## Put both parts on the downbeat
 

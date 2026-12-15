@@ -259,6 +259,7 @@ input[type="range"] {
   .settings {
     gap: 10px;
   }
+  .sliders span {display: block}
   .mapping,
   .settings {
     grid-template-columns: minmax(0, 1fr);

@@ -30,7 +30,7 @@
       if (message) el("status").textContent = message;
       if (running)
         el("status").textContent =
-          "The offer uses a recorded source choice. Python prepared each variation offline.";
+          "A uses the arranger’s recorded choice of rhythm. Python prepared the variations before playback.";
       if (running) player.draw(paint);
     },
   );

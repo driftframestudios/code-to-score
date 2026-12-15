@@ -324,7 +324,7 @@
       refresh();
       write("message", "Opened " + tape.title + " from the saved take.");
     } catch {
-      if (ticket === generation) write("message", "Choose an edits file saved from this tape and edition.");
+      if (ticket === generation) write("message", "Open an edits file saved from this version of the tape. Your current notes are unchanged.");
     }
   };
 

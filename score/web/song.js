@@ -17,8 +17,9 @@ function mountSong(source) {
     none: "Band only",
   });
   const book = songBook;
-  let project = book.start(tapes[0], source.read().call),
-    selected = 4,
+  const startWithDrop = location.hash === "#transitions";
+  let project = startWithDrop ? myLoop() : book.start(tapes[0], source.read().call),
+    selected = startWithDrop ? 1 : 4,
     position = 0,
     solo = -1;
   const tape = () => /** @type {SongTape} */ (tapes.find((t) => project.tape === t.key));
@@ -311,13 +312,13 @@ function mountSong(source) {
       const id = project.order[selected];
       project.order.splice(++selected, 0, id);
       appearances.splice(selected, 0, fresh());
-    }, "Edits now follow both sections.");
+    }, "Changes to either section now apply to both.");
   get("detach").onclick = () =>
     edit(() => {
       const next = structuredClone(clip());
       project.order.splice(selected, 1);
       book.insert(project, selected, next);
-    }, "This section has its own edits.");
+    }, "Edits to this section now leave the others unchanged.");
   for (const [i, key] of ["left", "right"].entries())
     get(key).onclick = () =>
       edit(() => {
@@ -338,6 +339,7 @@ function mountSong(source) {
     const name = input("name").value.trim();
     if (!name || name.length > 36 || /[\p{C}]/u.test(name)) {
       input("name").value = clip().name;
+      notice("Enter a section name with 1 to 36 visible characters.");
       return;
     }
     if (name === clip().name) return;
@@ -355,6 +357,8 @@ function mountSong(source) {
       const n = field.valueAsNumber;
       if (!Number.isInteger(n) || !field.validity.valid) {
         field.value = String(key === "bpm" ? project.bpm : clip().bars);
+        const unit = key === "bpm" ? "BPM" : "bars";
+        notice("Enter a whole number from " + field.min + " to " + field.max + " " + unit + ".");
         return;
       }
       if (n === (key === "bpm" ? project.bpm : clip().bars)) return;
@@ -372,22 +376,30 @@ function mountSong(source) {
   get("voice").onchange = () =>
     edit(() => {
       clip().voice = menu("voice").value;
-    }, "The band keeps its original part.");
+    }, "Riff sound changed. The backing stays the same.");
   get("exit").onchange = () =>
-    edit(() => {
-      clip().transition = menu("exit").value;
-    }, "Exit set on the preceding bar.");
+    edit(
+      () => {
+        clip().transition = menu("exit").value;
+      },
+      menu("exit").value === "Straight" ? "The band plays straight through." : "The exit starts in the previous bar.",
+    );
   get("signal").onchange = () =>
-    edit(() => {
-      clip().accent = menu("signal").value;
-    }, "The pickup starts one beat before this section.");
+    edit(
+      () => {
+        clip().accent = menu("signal").value;
+      },
+      menu("signal").value === "none"
+        ? "The band plays this entrance alone."
+        : "The pickup starts one beat before this section.",
+    );
   get("save").onclick = () => {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([JSON.stringify(project)], { type: "application/json" }));
     link.download = "second-wind.json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 2000);
-    notice("Saved the order, sounds and mix. Keep the file to reopen this song.");
+    notice("Keep the downloaded file. Choose “Open song” to load it again.");
   };
   get("open").onclick = () => input("file").click();
   input("file").onchange = async () => {
@@ -401,7 +413,7 @@ function mountSong(source) {
       if (id === revision) openSong(song, 0);
     } catch {
       if (id === revision)
-        notice("Song file · Choose a complete song JSON under 256 KiB. Your previous song is still here.");
+        notice("Your song is unchanged. Choose a JSON file from “Save song”, up to 256 KiB.");
     }
   };
   const tracks = get("levels");
@@ -804,8 +816,11 @@ function mountSong(source) {
     if (!heard()) return;
     present();
     trace(
-      (ai ? "1 · " + proposals.provider + " choice. 2 and 3 · local variations." : "Three local variations.") +
-        " Choose a take to hear it. A and B start at the same place. Keep applies to linked appearances.",
+      (ai ? "1 · " + proposals.provider + " suggestion. 2 and 3 · local variations." : "Three local variations.") +
+        " Choose a take to compare it with the current song. " +
+        (menu("span").selectedIndex
+          ? "Choose “Keep change” to update the whole song."
+          : "Choose “Keep change” to update this section and its linked repeats."),
     );
   }
   get("vary").onclick = () => void request(false, false);
@@ -816,7 +831,7 @@ function mountSong(source) {
   get("info").textContent = source.song.local
     ? "Each AI button sends your brief, palette family, rhythm and section settings to " +
       (proposals.hosted ? "Cloudflare AI" : "your local model") +
-      " once. Your saved loop supplies its own rhythm. Written tapes use the pads above."
+      " once. Loops use their saved rhythm. Tapes use the pads above."
     : "Use rules offline. Open a studio with AI connected to ask for a direction or drop.";
   document.addEventListener("score-request", stopRequest);
   document.addEventListener("score-edit", invalidate);
@@ -824,19 +839,7 @@ function mountSong(source) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopRequest();
   });
-  for (const link of document.querySelectorAll("#record-menu a")) {
-    const a = /** @type {HTMLAnchorElement} */ (link);
-    if (["#arrangement", "#transitions"].includes(a.hash)) {
-      a.setAttribute("href", a.hash);
-      a.onclick = () => document.getElementById("record-menu")?.hidePopover();
-    }
-  }
-  document
-    .querySelector('a[href="#evals"]')
-    ?.addEventListener("click", () => document.getElementById("evals")?.setAttribute("open", ""));
-  if (location.hash === "#transitions") {
-    project = myLoop();
-    selected = 1;
+  if (startWithDrop) {
     clip().transition = "Roll";
     clip().accent = "harbor";
   }

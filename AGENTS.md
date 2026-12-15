@@ -24,7 +24,7 @@ Use [the local model runbook](runbooks/local-models.md) and [Soundcheck a model]
 
 ## Coordinate one change
 
-Use [the branch guide](docs/branches.md). Iterate on `dev` and push a checked fast-forward to `main` when the user authorizes that route. When they request independent review, submit the exact revision and merge after the checks and review pass. Give parallel agents separate files and tell one integrator which score, entry point and commit to combine. Use `stg` for broad rehearsals. Keep `snapshot` fixed for comparison. Publishing code and accepting a musician’s take are separate decisions.
+Use [the branch guide](docs/branches.md). Iterate on `dev` and push a checked fast-forward to `main` when the user authorizes that route. When they request independent review, submit the exact revision and merge after the checks and review pass. Give parallel agents separate files and tell one integrator which score, entry point and commit to combine. Use `stg` for broad rehearsals. Keep `snapshot` at the last reviewed comparison point. Advance it only when the owner requests a new baseline. Publishing code and accepting a musician’s take are separate decisions.
 
 When a tool, grant, timing rule or model route changes, follow it through the [service blueprint](planning/ai-systems-service-blueprint.html). Update the affected handoff and evidence. Check the corresponding [listening example](score/home.py) against the same score and limits. Keep simulated timing separate from measured runs.
 

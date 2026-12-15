@@ -321,7 +321,7 @@
     button("recorded").disabled = !eligible().some((row) => row.id === "turn");
     rule(
       pending
-        ? "Request retired. The local rule uses the current chord and sources."
+        ? "Request cancelled. The local rule now uses your current chord and sources."
         : "Local rule ready. Press Play to hear both bars.",
     );
   }
@@ -402,7 +402,7 @@
   button("model").onclick = () => void ask(true);
   function leave() {
     release();
-    if (pending) keepPlaying("Request retired.");
+    if (pending) keepPlaying("Request cancelled.");
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) leave();

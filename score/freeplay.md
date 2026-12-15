@@ -39,7 +39,7 @@ Open **Loop mixer → Open an instrument** or choose **All instruments** on Home
 
 - **Original, then reply** plays the original stereo audio at its own speed before the eight-bar reply. The pads guide the answer. Turn on **Double guide** to hear the guide as well.
 - **Rhythm only** uses the eight pads to play a fresh call at 120 BPM. Pick a guide source when available or choose **Tap by ear** to write your own.
-- **Rhythm into Transitions** starts two sections in [Transitions](#transitions) from the same guide. Try a drop between them.
+- **Add a transition** starts two sections in [Transitions](#transitions) from the same guide. Try a drop between them.
 
 Choose **Open in Free Play**. The first reply uses rules on your device. The original recording stays in this tab. Songs and mix links carry the musical settings of the new loop.
 

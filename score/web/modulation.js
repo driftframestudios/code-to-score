@@ -599,5 +599,5 @@
     ];
   }, stop);
   redraw();
-  write("status", "Press Play. Add an item and listen for a brighter chord.");
+  write("status", "Press Play, then Add. Listen for the chord to brighten as the queue grows.");
 })();

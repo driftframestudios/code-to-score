@@ -154,8 +154,8 @@
       ? `r${accepted.revision} · Guitar + keys`
       : `r${run.revision} · Guitar`;
     el("edit").textContent = accepted
-      ? "This page now holds the four notes together. Play to hear the accepted track."
-      : "Keep a complete preview to add four notes in one edit for this page.";
+      ? "Phrase kept in this tab. Press Play to hear all four notes."
+      : "After all four notes play, choose Keep phrase to add them to the track in this tab.";
     keep.hidden = !!accepted;
     button("restore").hidden = !accepted;
     showCode();
@@ -288,11 +288,11 @@
         tick(duration);
         keep.disabled = !!accepted || cutoff !== Infinity || run[player].length !== run.notes.length;
         el("status").textContent = accepted
-          ? "Accepted track finished."
+          ? "Your phrase finished playing."
           : cutoff !== Infinity
-            ? "Preview cancelled. Guitar kept on r1."
+            ? "Preview cancelled. The original guitar part stays in place."
             : keep.disabled
-              ? "Deadline missed. Guitar kept on r1."
+              ? "The phrase missed its deadline. Choose another response trace to hear all four notes."
               : "All four notes played. Keep the phrase or try another take.";
       };
       origin = ctx.currentTime + 0.08;

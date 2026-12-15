@@ -250,7 +250,7 @@
     player.seek(0);
     recording = empty(16);
     update();
-    tell("Recording the call in bars 1 and 2. Each new tap takes its eighth.");
+    tell("Recording bars 1 and 2. If you tap twice in one step, the last tap counts.");
     void player.start();
   };
   button("cancel-take").onclick = () => {
@@ -288,7 +288,7 @@
     const leadMs = Math.round((at - ctx.currentTime - lead) * 1000);
     const cue = "Bar " + start() + " · written +" + Math.round((first * 1000) / song.rate) + " ms";
     if (ctx.currentTime + lead >= at) {
-      tell("The answer missed its entrance. Audition it on a later pass.");
+      tell("The answer arrived after its cue. Press Audition to hear it on the next pass.");
       write("cue", cue + " · missed the cutoff by " + Math.abs(leadMs) + " ms");
       return;
     }

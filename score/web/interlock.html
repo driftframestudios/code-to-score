@@ -16,9 +16,9 @@
 <main>
   <!-- instruments -->
   <h1>Who gets the downbeat?</h1>
-  <p class="lede">The guitar climbs as the bell descends. Switch schedules and listen for G5, the first guitar request in bar two.</p>
+  <p class="lede">Switch schedules and listen for the first guitar note in bar two. G5 marks the fifth guitar request.</p>
   <div id="policies" role="group" aria-label="Choose a schedule"></div>
-  <p class="caption">Both schedules use the same simulated arrivals. Wait averages time in the queue for dispatched requests. Longest rest includes missed steps across the loop boundary.</p>
+  <p class="caption">Both schedules use the same simulated arrivals. Wait shows the average time a request spent in the queue before dispatch. Longest rest counts missed steps even when the loop starts over.</p>
   <div class="bench">
     <div class="music">
       <section class="ink">
@@ -50,7 +50,7 @@
           <label>Release<select id="join"></select></label>
           <label>Interruption<select id="fault"></select></label>
         </div>
-        <p>Each pair shares the guitar’s deadline. A barrier needs both replies. Deadline ties affect the earliest deadline schedule. Each step lasts 250 ms. Negative steps fall before the first beat.</p>
+        <p>Each pair shares the guitar’s deadline. Pair barrier waits for both replies. If two requests share the earliest deadline, Deadline ties decides which one goes first. Each step lasts 250 ms. Negative steps come before the first beat.</p>
       </section>
       <section class="ink">
         <h2>Python</h2>

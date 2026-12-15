@@ -1,12 +1,12 @@
 <section id="arrangement" aria-labelledby="song-title">
   <div class="song-row">
     <h2 id="song-title">Arrangement</h2>
-    <span class="song-stamp">Second Wind · 05</span>
+    <span class="song-stamp">Second Wind · 5 tapes</span>
     <button id="song-new">Start with my loop</button>
     <button id="song-add">Add current loop</button>
     <a href="#transitions">Try a drop ↓</a>
   </div>
-  <p>Choose a tape or use the loop above. Select a section to edit it. Use the playhead to move through the song.</p>
+  <p>Choose a tape or start a song with your loop. To insert eight bars after a section, select it and choose “Add current loop”.</p>
   <div id="song-tapes" role="group" aria-label="Second Wind tapes"></div>
   <div class="song-console ink">
     <div class="song-row">
@@ -42,14 +42,14 @@
       <button id="song-remove">Remove</button><b id="song-links"></b>
     </div>
     <details><summary>Mix tracks · level, pan, solo and mute</summary>
-      <p>Level, pan and mute follow the whole song. Use “Rest here” to leave a part out of this section. Solo lasts for this listening session.</p>
+      <p>Level, pan and mute affect the whole song. Choose “Rest here” to skip a part in this section. Solo lasts for this session.</p>
       <div id="song-levels"></div>
     </details>
   </div>
   <div id="transitions">
     <div id="song-cue" aria-hidden="true"><strong>✦</strong></div>
     <h2>Into <span id="song-entry"></span></h2>
-    <p>Shape the last bar before the selected section. Hear up to two bars on either side.</p>
+    <p>Choose how the previous section ends under “Exit”. Use “Arrival” to add a pickup on the last beat. Preview up to two bars on each side.</p>
     <div class="song-row">
       <label>Exit <select id="song-exit"></select></label>
       <label>Arrival <select id="song-signal"></select></label>
@@ -89,7 +89,7 @@
         <label>Echo % <input type="number" required id="song-echo" min="0" max="100" value="24"></label>
         <button id="song-apply">Apply to selection</button><button id="song-clear">Original parts</button>
       </div>
-      <p>Use Change above to choose the parts. The riff stays in place. Keep a drum edit and add a separate reply. Original parts restores the written band and reply.</p>
+      <p>Choose tracks under “Change”. Pick “Original parts” to reset the band and reply for the selected range. Your hook and transitions stay in place.</p>
     </details>
   </div>
 </section>

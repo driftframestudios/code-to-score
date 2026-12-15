@@ -1,12 +1,15 @@
+.intro a, #arrangement .song-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .song-jump {
   font-weight: 800;
   color: var(--mint);
   padding-block: 10px;
 }
-#arrangement,
-#transitions,
-#evals {
-  scroll-margin-top: 104px;
+#arrangement, #transitions, #call-panel, #request, details#evals {
+  scroll-margin-top: var(--jump-inset, 8rem);
 }
 #arrangement {
   display: grid;
@@ -280,10 +283,6 @@
   }
   .song-console #song-status:empty {
     display: none;
-  }
-  #transitions,
-  #evals {
-    scroll-margin-top: 76px;
   }
 }
 #song-position,

@@ -13,7 +13,18 @@
 <!-- preview -->
 <!-- /preview -->
 <style>/* style */</style>
-<header><div class="bar"><div class="brand"><i></i>Code to Score</div><nav><a href="#free-play">Free Play</a><a id="all" href="#rooms">All instruments</a><a href="#compare">AI Lab</a><a href="developer.html">Developer docs</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a></nav></div></header>
+<header>
+  <div class="bar">
+    <div class="brand"><i></i>Code to Score</div>
+    <nav aria-label="Studio sections">
+      <a href="#free-play">Free Play</a>
+      <a id="all" href="#rooms">All instruments</a>
+      <a href="#compare">AI Lab</a>
+    </nav>
+    <a class="docs" aria-label="Developer docs" href="developer.html"><span>Developer </span>docs</a>
+    <a class="blueprint" href="planning/ai-systems-service-blueprint.html">AI service blueprint</a>
+  </div>
+</header>
 <main>
 <div id="free-play">
   <div class="session-heading">
@@ -21,10 +32,10 @@
     <p id="agency"><!-- agency --></p>
     <a id="full-play" href="freeplay.html">Full view</a>
   </div>
-  <div id="studio-window"><!-- workbench --><iframe id="instrument" title="Free Play · your call and the arranger’s answer" height="930"></iframe></div>
+  <div id="studio-window"><!-- workbench --><iframe id="instrument" title="Free Play · your rhythm and the reply" height="930"></iframe></div>
 </div>
 <div class="welcome"><h2>Play and write music</h2><a href="tour.html">▶ Take the studio tour</a></div>
-<p class="intro">Edit a song, follow the Python or hear how an AI decision changes the music.</p>
+<p class="intro">Compare two recordings, explore the Python code or try an instrument.</p>
 <noscript>
   <style>
     #free-play, a[href="#free-play"], .quick-record, #preparing, #preparing + noscript, .bench, .note, #rooms, #filters, #players,
@@ -69,13 +80,14 @@
 <div class="flex"><a id="guide">Read the Python guide</a><a id="practice"></a></div>
 </section>
 </div>
-<p class="note">Hear both takes in order with Compare A/B. Turn on Loop to keep them alternating. <a id="eval-link" href="freeplay.html#evals">Test your own rhythm in Free Play →</a></p>
-<h2 id="rooms">Choose your instrument</h2>
+<p class="note">Choose Compare A/B to hear both takes. Loop repeats the pair. <a id="eval-link" href="freeplay.html#evals">Compare your own rhythm in Evals Lab →</a></p>
+<h2 id="rooms">All instruments</h2>
 <div id="filters" role="group" aria-label="Filter instruments"></div>
 <nav id="players" aria-label="Studio players"></nav>
 <!-- recordings -->
 </main>
 <footer class="credits">
+  <a class="blueprint" href="planning/ai-systems-service-blueprint.html">AI service blueprint</a>
   <span>Created by Vikrant Varun Kudesia</span>
   <span>Developed with Codex</span>
   <span>© 2026 Driftframe Studios, LLC</span>

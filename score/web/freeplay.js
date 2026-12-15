@@ -323,7 +323,7 @@
     const explain = credit(origin);
     const p = mix.plan;
     el("credit").textContent =
-      `${explain} ${p.harmony}, ${p.direction}, ${p.groove} and ${p.reply}.${bassline ? " Bass rhythm · " + bassline + "." : ""} Python supplies the chords, the available gaps and the ${palette} sounds.`;
+      `${explain} ${p.harmony}, ${p.direction}, ${p.groove} and ${p.reply}.${bassline ? " Bass rhythm · " + bassline + "." : ""} Your pads set the gaps for the answer.`;
     for (const button of el("palettes").children)
       button.setAttribute("aria-pressed", String(button.textContent === palette));
     for (const i of slots) {
@@ -379,7 +379,7 @@
       [...taps].some((i) => !slots.includes(i)) ||
       new Set(taps).size !== taps.length
     ) {
-      if (!pending) status("Leave at least one beat for each part.");
+      if (!pending) status("Keep at least one pad on for your call and one open for the answer.");
       return false;
     }
     call = [...taps].sort((a, b) => a - b);
@@ -428,13 +428,13 @@
     if (!song.local || !brief.reportValidity()) return;
     retireComparison();
     if (proposals.hosted && /[\p{C}\p{Z}]/u.test(brief.value.trim().replaceAll(" ", ""))) {
-      status("Use plain spaces and visible characters in the brief.");
+      status("Retype your brief using regular spaces between words.");
       return;
     }
     document.dispatchEvent(new Event("score-request"));
     const token = new AbortController();
     pending = token;
-    status("Keep playing or edit a step to cancel the request.", true);
+    status("Keep playing while you wait. Editing a step cancels the request.", true);
     const timeout = setTimeout(() => token.abort(), 20000);
     try {
       const result = await proposals.send("/compose", JSON.stringify(modelRequest()), token.signal);
@@ -516,7 +516,9 @@
       if (starting === gesture) {
         pause();
         el("audio").textContent =
-          "Check audio access and freeplay-voices-v2.js beside the player, then try Play again.";
+          location.protocol === "file:"
+            ? "Allow audio and keep freeplay-voices-v2.js next to the player. Then press Play again."
+            : "Allow audio on this site, check your connection and press Play again.";
       }
     }
   }
@@ -730,7 +732,7 @@
         el("take-settings").textContent =
           part.settings + " · " + (part.left.length / part.rate).toFixed(2) + " s";
         el("take-help").textContent =
-          "Your original plays first. Use the pads to guide the eight-bar reply. Changing the guide keeps the original intact.";
+          "Your part plays first. The pads change only the eight-bar reply.";
         el("take-replay").hidden = false;
         el("take-replay").onclick = () => {
           deck.seek(0);
@@ -847,9 +849,9 @@
       ? "Reopened the musical settings. Press Play to hear them."
       : song.local
         ? proposals.hosted
-          ? "Try the rules or ask Cloudflare AI for an answer."
-          : "Use rules or send your brief and beat to local AI."
-        : "Offline. Try space, jazz or drive in your brief.",
+          ? "Try “space” or “drive” with Use rules, or ask Cloudflare AI for a take."
+          : "Try “space” or “drive” with Use rules, or ask local AI for a take."
+        : "Try “space”, “jazz” or “drive” in your brief, then choose Use rules.",
   );
   mountSong(freePlaySource());
   mountEvals(freePlaySource());

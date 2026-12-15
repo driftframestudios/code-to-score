@@ -194,7 +194,11 @@ function songPlayer(source, display) {
     const fail = () => {
       if (active !== run) return;
       stop();
-      display.notice("Audio · Check the tape and Free Play files beside the player. Press Play to retry.");
+      display.notice(
+        location.protocol === "file:"
+          ? "Keep the tape and Free Play files beside the player. Allow audio and press Play song again."
+          : "Allow audio on this site, check your connection and press Play song again.",
+      );
     };
     try {
       const context = source.audio();

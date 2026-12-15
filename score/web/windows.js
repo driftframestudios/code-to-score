@@ -194,7 +194,7 @@
     }
     const step = song.shorter[target][stride];
     if (step === null) {
-      advice.textContent = "No smaller search keeps " + query + " at " + target + ".";
+      advice.textContent = "A shorter search would skip " + query + " at " + target + ".";
       return;
     }
     const before = Object.keys(song.windows[stride]).join(", ");

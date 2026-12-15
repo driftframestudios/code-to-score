@@ -197,7 +197,7 @@
   if (data.local) proposals.disclose("ask", "your choice to include or skip bar 57");
   button("cancel").onclick = () => {
     retire();
-    status("Cancelled. Your last comparison is ready.");
+    status("Request cancelled. You can still play your last comparison.");
   };
   /** @param {Pass} result */
   function complete(result) {

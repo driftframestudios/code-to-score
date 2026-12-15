@@ -45,7 +45,7 @@
   if (proposals.hosted) {
     el("instructions").textContent = "Instructions for Cloudflare AI";
     button("write").setAttribute("aria-describedby", "ai-scope");
-    el("notice").textContent = "Try a direction or tap a bar to write by hand.";
+    el("notice").textContent = "Choose a direction and press Write preview, or tap a bar to add your own notes.";
   }
   words.value = select("intent").value;
 

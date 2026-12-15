@@ -85,7 +85,7 @@
       case "Old take":
         return "Rest. The player discarded a reply from take 1.";
       case "Cancelled":
-        return "Rest. The second bar’s bell line was cancelled before admission.";
+        return "Rest. The bell part for bar two was cancelled before it entered the queue.";
       case "Barrier":
         return (
           "Rest. Ready at " + sent + ". The barrier needed " + song.attacks[selected ^ 1].id + " as well."
@@ -186,7 +186,7 @@
     el("idea").textContent =
       policy === 0
         ? "Give the next turn to the other line if it has work ready."
-        : "The lowest deadline wins. " +
+        : "The earliest deadline wins. " +
           select("first").value +
           " wins a tie, then arrival and slot settle the order.";
     el("code").textContent = song.code[policy === 0 ? "alternate" : "earliest"];
