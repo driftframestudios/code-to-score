@@ -92,11 +92,11 @@
       frame.hidden = true;
       return;
     }
-    frame.hidden = false;
     Object.assign(frame.style, {
       left: rect.left + "px", top: rect.top + scrollY + "px",
       width: rect.width + "px", height: rect.height + "px",
     });
+    frame.hidden = false;
     if (!travel) return;
     const inset = (document.querySelector("header")?.offsetHeight || 0) + 16;
     const available = deck.getBoundingClientRect().top - inset - 16;
@@ -197,6 +197,9 @@
   let width = innerWidth;
   window.addEventListener("resize", () => {
     if (width === innerWidth) return;
+    // A landscape frame can widen the mobile viewport during a portrait turn.
+    // Keep it hidden until the new bounds are in place.
+    frame.hidden = true;
     width = innerWidth;
     locate(true);
   });
