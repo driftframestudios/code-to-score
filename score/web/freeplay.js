@@ -683,14 +683,9 @@
   }
   if (embedded) {
     document.body.classList.add("embedded");
-    function sizeFrame() {
+    observeStudioLayout(() => {
       parent.postMessage({ kind: "studio-height", height: document.body.offsetHeight }, "*");
-    }
-    const observer = new ResizeObserver(sizeFrame);
-    window.addEventListener("pageshow", sizeFrame);
-    requestAnimationFrame(sizeFrame);
-    observer.observe(el("play").closest("header") || document.body);
-    observer.observe(document.querySelector("main") || document.body);
+    }, document.querySelector("header"), document.querySelector("main"));
     window.addEventListener("message", (event) => {
       if (
         event.source === parent &&

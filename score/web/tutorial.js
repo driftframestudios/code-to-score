@@ -200,8 +200,5 @@
     width = innerWidth;
     locate(true);
   });
-  window.addEventListener("pageshow", () => locate());
-  const layout = new ResizeObserver(() => locate());
-  layout.observe(document.body);
-  layout.observe(studio);
+  observeStudioLayout(() => locate(), document.body, studio);
 })();
