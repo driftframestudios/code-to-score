@@ -1,5 +1,6 @@
 """Publish only the studio readings named here. Leave local notes in the checkout."""
 
+import json
 import re
 from html import escape
 from pathlib import Path
@@ -7,6 +8,9 @@ from pathlib import Path
 from .export import WEB, publish
 
 ROOT = WEB.parents[1]
+SONG_GUIDE = "planning/song-guide.html"
+SONG_EXAMPLE = "planning/example-song.json"
+SONG_SCHEMA = "planning/song.schema.json"
 READINGS = {
     "score": [
         "arpeggio",
@@ -84,6 +88,14 @@ def guides(site: Path):
         site / blueprint,
         re.sub(rb'href="([^"]+\.md)"', rb'href="\1.html"', approved(blueprint)),
     )
+    sample = approved(SONG_EXAMPLE)
+    publish(site / SONG_EXAMPLE, sample)
+    publish(site / SONG_SCHEMA, approved(SONG_SCHEMA))
+    # The guide must also open from a file URL, where fetch may be unavailable.
+    data = json.dumps(json.loads(sample), ensure_ascii=True).replace("<", r"\u003c")
+    tag = f'<script id="sample" type="application/json">{data}</script>'
+    guide = approved(SONG_GUIDE).replace(b"<!-- example-song -->", tag.encode())
+    publish(site / SONG_GUIDE, guide)
     publish(site / "developer.html", approved("score/web/developer.html"))
     for name in ("LICENSE", "score/reference/LICENSE"):
         publish(site / name, approved(name))

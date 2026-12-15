@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "tape": "static-bloom",
+  "bpm": 120,
+  "order": [
+    0,
+    1,
+    0
+  ],
+  "clips": {
+    "0": {
+      "name": "Chimes",
+      "section": 0,
+      "bars": 4,
+      "call": [
+        0,
+        3,
+        6
+      ],
+      "loop": "",
+      "muted": "00000",
+      "voice": "silk",
+      "changes": [],
+      "pickupSeed": 0,
+      "transition": "Straight",
+      "accent": "none"
+    },
+    "1": {
+      "name": "Verse",
+      "section": 1,
+      "bars": 8,
+      "call": [
+        0,
+        3,
+        6
+      ],
+      "loop": "",
+      "muted": "00000",
+      "voice": "silk",
+      "changes": [],
+      "pickupSeed": 0,
+      "transition": "Straight",
+      "accent": "none"
+    }
+  },
+  "levels": [
+    {
+      "gain": 100,
+      "pan": 0,
+      "mute": false
+    },
+    {
+      "gain": 100,
+      "pan": 0,
+      "mute": false
+    },
+    {
+      "gain": 100,
+      "pan": 0,
+      "mute": false
+    },
+    {
+      "gain": 100,
+      "pan": 0,
+      "mute": false
+    },
+    {
+      "gain": 100,
+      "pan": 0,
+      "mute": false
+    }
+  ]
+}

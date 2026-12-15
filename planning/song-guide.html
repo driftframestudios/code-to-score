@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Song files · Code to Score</title>
+<style>
+:root{--ink:#11192e;--blue:#2541c8;--mint:#5fe1c6;--gold:#ffcb4b;--paper:#fff6df;--line:#b7bac5;--coral:#ff7758;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#faf6ea;color:var(--ink);font:16px/1.48 "Avenir Next",system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:var(--ink);color:var(--paper);border-bottom:7px solid var(--mint)}
+.wrap,main,footer{max-width:1440px;padding:1.5rem clamp(16px,4vw,64px);margin:auto}
+nav,.row{display:flex;gap:.5rem 1rem;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between;font-weight:700}
+a{color:#1734ad;font-weight:700;text-underline-offset:.2em}
+header a{color:var(--mint)}
+nav a,.row a{display:inline-flex;align-items:center;min-height:44px}
+h1,h2,h3,p,figure,pre,dl,dd{margin:0}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.25rem,4.8vw,4.5rem);margin:.35em 0}
+h2{font-size:clamp(1.7rem,3vw,2.6rem);margin:.3em 0}
+h3{font-size:1.3rem;margin:.5em 0}
+p{max-width:72ch;margin:.55em 0}
+header p{font-size:1.12rem}
+section+section{margin-top:2rem;padding-top:1.7rem;border-top:2px solid var(--ink)}
+section{scroll-margin-top:12px}
+code,pre,.tag,.legend{font-family:var(--mono)}
+code{font-size:.93em;font-weight:650}
+.tag,.legend{font-weight:700;font-size:.85rem;letter-spacing:.035em}
+.tag{color:var(--blue);text-transform:uppercase}
+header .tag{color:var(--gold)}
+.split{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(1rem,3vw,3rem);align-items:center;margin-block:1rem}
+.cover{display:flex;gap:.4rem;padding:1rem;border-radius:16px;background:#243153;transform:rotate(-2deg)}
+.cover span{flex:1;padding:.7rem .45rem;color:var(--ink);font-weight:750;border-radius:8px;background:var(--mint);text-align:center}
+.cover span:nth-child(2){flex:2;background:var(--gold)}
+.cover b{display:block;font:700 2rem/1.4 var(--mono)}
+.cover span:before{content:"";height:2.7rem;margin:.4rem 0 .6rem;display:block;background:repeating-linear-gradient(to right,var(--ink) 0 5px,transparent 5px 13px);clip-path:polygon(0 40%,20% 20%,36% 36%,60% 0,80% 32%,100% 22%,100% 78%,80% 68%,60% 100%,36% 64%,20% 80%,0 60%)}
+button,.action{font:inherit;font-weight:700;border:2px solid var(--ink);border-radius:10px;padding:.56rem .9rem;min-height:44px;background:white;color:var(--ink);cursor:pointer;text-decoration:none}
+button:disabled{color:#686d79;border-color:#999;cursor:default}
+.action{background:var(--gold)}
+button[aria-pressed=true]{color:white;background:var(--blue)}
+button[aria-pressed=true]::before{content:"✓ "}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+header :focus-visible,.plot :focus-visible{outline-color:var(--gold)}
+button:enabled:hover,.action:hover{box-shadow:0 3px var(--ink)}
+.actions{margin-block:1rem;gap:.65rem}
+.sheet{background:white;border:2px solid var(--ink);border-radius:16px;overflow:hidden;min-width:0}
+.plot{background:var(--ink);color:white;padding:1rem}
+.plot .row{justify-content:space-between}
+.legend{color:var(--mint)}.legend span{color:var(--gold)}
+svg{display:block;width:100%;height:clamp(145px,20vw,235px);overflow:visible}
+.axis{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin:.65rem -12.5% 0;font-size:clamp(.73rem,1.6vw,1rem)}
+.axis b{display:block;color:var(--mint);font-family:var(--mono)}
+.profile{margin-inline:10%;padding:1rem 0 0}
+.edit,.read{padding:clamp(.8rem,2vw,1.4rem)}
+.edit label{display:grid;grid-template-columns:4.6rem minmax(0,1fr) 2.5rem;align-items:center;gap:1rem;min-height:44px;font-weight:700}
+input{width:100%;min-width:0;min-height:44px;accent-color:var(--blue);margin:0}
+output{font:700 1rem var(--mono);text-align:right}
+.edit .row{margin-top:.6rem;gap:.4rem}
+.work{align-items:start;gap:1rem}
+.read{background:#ffe4d9}
+.read .tag{color:var(--ink)}
+pre{border-radius:10px;background:var(--ink);color:var(--mint);padding:1rem;font-size:.9rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:700;min-height:44px;padding-block:.6rem}
+details{margin-top:.7rem;border-top:1px solid var(--line)}
+#excerpt{margin-block:.8rem}
+.scroll{--axis:clamp(9rem,15vw,13rem);--col:max(15rem,calc((100% - var(--axis)) / 3));overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline-start:var(--axis);border:2px solid var(--ink);border-radius:14px;background:white;margin-top:1rem}
+table{table-layout:fixed;border-spacing:0;width:calc(var(--axis) + 3 * var(--col))}
+th,td{text-align:left;padding:.82rem;vertical-align:top;border-right:1px solid var(--line);border-bottom:1px solid var(--line);scroll-snap-align:none start}
+thead th{background:var(--ink);color:white;position:relative;z-index:2;transform:translateY(var(--lift,0));vertical-align:middle}
+thead span{display:block;color:var(--gold);font:700 .85rem var(--mono)}
+tr th:first-child{width:var(--axis);position:sticky;left:0;border-right:2px solid var(--ink);scroll-snap-align:none;z-index:1}
+thead tr th:first-child{z-index:3}
+tbody th{background:#ebeef6}
+tbody td:nth-child(2){background:#dbfaf1}
+tbody td:nth-child(3){background:#fff1c6}
+tbody td:nth-child(4){background:#ffe4d9}
+tbody tr:first-child>*{border-top:2px solid var(--ink)}
+tbody th small{display:block;color:var(--blue)}
+footer{border-top:2px solid var(--ink);font-size:.94rem}
+[hidden]{display:none}
+@media(max-width:820px){
+ .split{grid-template-columns:minmax(0,1fr);gap:.65rem}
+ .cover{max-width:29rem;transform:none;padding:.55rem}
+ .cover span:before{height:1.3rem;margin:0 0 .2rem}
+ .cover b{font-size:1.1rem}
+ .cover span{padding:.4rem .12rem;font-size:.86rem;min-width:4.35rem}
+}
+@media(max-width:580px){
+ .wrap,main,footer{padding:1rem}
+ .plot{padding:.8rem}
+ .edit label{gap:.4rem}
+ .scroll{--axis:clamp(6.5rem,32vw,8rem);--col:calc(100% - var(--axis));scroll-snap-type:x mandatory}
+ th,td{padding:.65rem .45rem;font-size:.93rem}
+ .actions button,.actions .action{flex-grow:1;justify-content:center}
+ .edit button{padding-inline:.65rem}
+}
+@media(forced-colors:active){button[aria-pressed=true]{outline:2px solid Highlight}svg{forced-color-adjust:none;background:var(--ink)}}
+@media print{
+ button,.edit,.actions,nav,.cover,.screen{display:none}
+ .split{display:block}
+ .scroll{overflow:visible}
+ table{width:100%;table-layout:auto}
+ th,td,tr th:first-child,thead th{position:static;width:auto;font-size:9pt;transform:none;padding:4px}
+ header,thead th,thead span,header .tag{color:black;background:white}
+ tr,.sheet{break-inside:avoid}
+ .plot{print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav aria-label="Studio"><a href="../developer.html#song-files">← Developer docs</a><a href="../freeplay.html#arrangement">Free Play · Arrangement →</a></nav>
+<div class="split">
+<div><div class="tag">Code to Score · JSON version 1</div>
+<h1>Inside a song file</h1>
+<p>Save a song and send it to a friend. They can turn down the drums, bring the opening back twice and send you their version.</p></div>
+<div class="cover" aria-label="Chimes, Verse, Chimes" role="img"><span>Chimes<b>0</b></span><span>Verse<b>1</b></span><span>Chimes<b>0</b></span></div>
+</div>
+<nav aria-label="Read the guide"><a href="#start">Open a song</a><a href="#canvas">Compare mixes</a><a href="#fields">Read the fields</a><a href="#share">Share an edit</a></nav>
+</div></header>
+<main>
+<section id="start">
+<div class="tag">01 · Static Bloom</div>
+<h2>Two clips make three sections</h2>
+<p>JSON is a text format for saving named values. In this file, <code>"order": [0, 1, 0]</code> tells the player to play four bars of Chimes, eight bars of Verse, then the same four bars of Chimes. At 120 beats per minute in 4/4, the song runs for 32 seconds.</p>
+<div class="row actions"><a class="action" download="example-song.json" href="example-song.json">Download the example song</a><a href="../freeplay.html#arrangement">Go to Arrangement →</a></div>
+<p>Save your current song first. Choose <strong>Open song</strong>, select <code>example-song.json</code>, then press <strong>Play song</strong>. Listen for the bass and drums at bar 5. The chimes return at bar 13.</p>
+<p>Select Chimes and set Bars to 2. Both appearances change because they share clip 0. To shorten just the ending, start with the example again, select the last Chimes and choose <strong>Detach</strong> before changing <strong>Bars</strong>.</p>
+</section>
+<section id="canvas">
+<div class="tag">02 · Strategy Canvas</div>
+<h2>Which part comes forward?</h2>
+<p>Compare the five mixer settings with the original song. A gain of 100 passes the track through at its original level. A gain of 50 halves its signal amplitude. How loud it sounds also depends on the notes and the other parts.</p>
+<div class="row actions" id="presets" hidden>
+<button type="button" aria-pressed="true">Bring out the hook</button>
+<button type="button" aria-pressed="false">Feature the drums</button>
+<button type="button" aria-pressed="false">Add a reply</button>
+</div>
+<div class="split work">
+<div class="sheet">
+<figure class="plot">
+<figcaption class="row"><strong>Track gain · 0 to 125</strong><span class="legend"><span>– – Original 100</span> &nbsp; ● Edit</span></figcaption>
+<div class="profile">
+<svg viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 0H400M0 90H400M0 150H400M100 0V150M200 0V150M300 0V150" fill="none" stroke="#526182"/>
+<path d="M0 30H400" stroke="#ffcb4b" stroke-width="3" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>
+<polyline id="curve" points="0,6 100,66 200,48 300,72 400,30" fill="none" stroke="#5fe1c6" stroke-width="4" vector-effect="non-scaling-stroke"/>
+<g fill="#5fe1c6" stroke="#11192e" stroke-width="2" id="points"><circle cx="0" cy="6" r="6"/><circle cx="100" cy="66" r="6"/><circle cx="200" cy="48" r="6"/><circle cx="300" cy="72" r="6"/><circle cx="400" cy="30" r="6"/></g>
+</svg>
+<div class="axis"><span>Hook<b>120</b></span><span>Chords<b>70</b></span><span>Bass<b>85</b></span><span>Drums<b>65</b></span><span>Reply<b>100</b></span></div>
+</div>
+</figure>
+<div class="edit" hidden>
+<div id="faders"></div>
+<div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Original mix</button></div>
+</div>
+</div>
+<div class="sheet read">
+<span class="tag">What changes in the file</span>
+<h3 id="title">Bring out the hook</h3>
+<p id="listen">The hook rises to 120. The chords drop to 70 and the drums to 65. Listen for the melody above the snare in the verse.</p>
+<pre id="excerpt">"levels": [
+  {"gain":120,"pan":0,"mute":false},
+  {"gain":70,"pan":0,"mute":false},
+  {"gain":85,"pan":0,"mute":false},
+  {"gain":65,"pan":0,"mute":false},
+  {"gain":100,"pan":0,"mute":false}
+]</pre>
+<p id="tip">The Reply track starts empty. Raising its gain alone leaves it silent.</p>
+<div id="export" hidden>
+<div class="row actions"><button class="action" id="save">Download this song</button></div>
+<p>Open the downloaded file in Arrangement to hear the edit. The sliders here change this example only.</p>
+<details><summary>Inspect the complete JSON</summary><pre id="json"></pre></details>
+</div>
+<noscript><p>To try this mix, change the five levels in Arrangement to match the chart and choose <strong>Save song</strong>.</p></noscript>
+</div>
+</div>
+</section>
+<section id="fields">
+<div class="tag">03 · Field guide</div>
+<h2>What does each value do?</h2>
+<p>A JSON schema lists the fields a song needs and the values each field accepts. For example, <code>"bars": 4</code> gives the player a number. Adding quotes around the 4 turns it into text. The player also checks how the pieces fit, including whether every number in <code>order</code> points to a clip.</p>
+<div class="row"><a href="song.schema.json">Read the JSON schema</a><a href="example-song.json">Read the example file</a></div>
+<p>Braces <code>{ }</code> group named fields. Brackets <code>[ ]</code> hold a list in order. Count from zero when you look inside a list. For example, <code>levels[3].gain</code> means the gain of the fourth track, Drums.</p>
+<div id="filters" class="row actions" role="group" aria-label="Show fields for" hidden>
+<button aria-pressed="true">All fields</button><button aria-pressed="false">Song</button><button aria-pressed="false">Clip</button><button aria-pressed="false">Change</button><button aria-pressed="false">Mixer</button>
+</div>
+<p class="screen" id="hint">On a small screen, swipe the table sideways or focus it and use the arrow keys. The field names stay in view.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Song fields" aria-describedby="hint">
+<table aria-label="Song file fields, sample values and listening checks">
+<thead><tr><th scope="col">Field</th><th scope="col"><span>01</span>Example value</th><th scope="col"><span>02</span>What it controls</th><th scope="col"><span>03</span>Try it</th></tr></thead>
+<tbody>
+<tr><th scope="row"><small>Song</small><code>version</code></th><td>1</td><td>The set of rules the player uses to read the file.</td><td>Start with version 1 and keep the field names exactly as written.</td></tr>
+<tr><th scope="row"><small>Song</small><code>tape</code></th><td>"static-bloom"</td><td>The source for the meter, sections and instruments.</td><td>Save a different tape to see its key and its own section numbers.</td></tr>
+<tr><th scope="row"><small>Song</small><code>bpm</code></th><td>120</td><td>Beats per minute, in whole numbers. The range depends on the tape. Static Bloom allows 56 to 200.</td><td>At 96 BPM the same 16 bars last 40 seconds.</td></tr>
+<tr><th scope="row"><small>Song</small><code>order</code></th><td>[0, 1, 0]</td><td>Play 1 to 32 sections. Each entry points to a clip by its ID, a whole number from 0 to 65535.</td><td>Try <code>[0, 1, 1, 0]</code> to play Verse twice.</td></tr>
+<tr><th scope="row"><small>Song</small><code>clips</code></th><td>An object with keys <code>"0"</code> and <code>"1"</code></td><td>One definition for each distinct ID in the order. JSON object keys use quotes.</td><td>Select Verse and choose Repeat linked. Look for the number 1 twice in the list.</td></tr>
+<tr><th scope="row"><small>Song</small><code>levels</code></th><td>Five mixer entries</td><td>Always Hook, Chords, Bass, Drums, Reply, in that order.</td><td>Mute Drums and look at the fourth entry.</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><small>Clip</small><code>name</code></th><td>"Verse"</td><td>The section label. Use visible text up to 36 UTF-16 units. Most letters take one unit.</td><td>Rename Verse to “First light”. Its notes stay the same.</td></tr>
+<tr><th scope="row"><small>Clip</small><code>section</code></th><td>1</td><td>The position on the original tape, starting at 0. The clip ID identifies your edit separately.</td><td>Detach the last Chimes. It gets a fresh ID and still draws from section 0.</td></tr>
+<tr><th scope="row"><small>Clip</small><code>bars</code></th><td>8</td><td>Whole bars to play, from 1 to 16. Short clips cut the source early. Longer clips repeat it.</td><td>Set Verse to 4. The final Chimes now starts at bar 9.</td></tr>
+<tr><th scope="row"><small>Clip</small><code>loop</code></th><td>""</td><td>An empty string uses the tape. A saved Free Play loop carries the rhythm, sounds and views as one encoded string.</td><td>Choose Add current loop and save. Keep the player’s spelling and order of settings together.</td></tr>
+<tr><th scope="row"><small>Clip</small><code>call</code></th><td>[0, 3, 6]</td><td>One to seven distinct pad positions in increasing order from 0 to 7. A generated reply can use the gaps.</td><td>These are pads 1, 4 and 7. In a saved loop the same positions appear as <code>call=036</code>.</td></tr>
+<tr><th scope="row"><small>Clip</small><code>muted</code></th><td>"00010"</td><td>Five digits in mixer order. A 1 rests that track in this clip, a 0 allows playback.</td><td>Choose Rest here for Drums in Verse. The mixer still lets drums play in other clips.</td></tr>
+<tr><th scope="row"><small>Clip</small><code>voice</code></th><td>"silk"</td><td>The riff sound for the <code>lead-sounds</code> tape. Other tapes keep their own instruments.</td><td>Compare <code>silk</code>, <code>hollow</code>, <code>ember</code> and <code>acid</code> (Sweep).</td></tr>
+<tr><th scope="row"><small>Clip</small><code>changes</code></th><td>[]</td><td>Up to three changes applied in list order. Each writes to the tracks in its scope.</td><td>Compare the original Verse with Add a reply above. Open the JSON and find <code>clips["1"].changes</code>.</td></tr>
+<tr><th scope="row"><small>Clip</small><code>transition</code></th><td>"Straight"</td><td>How the previous clip ends on the way into this one.</td><td>Choose Roll for Verse. Listen at the end of bar 4, just before Verse starts.</td></tr>
+<tr><th scope="row"><small>Clip</small><code>accent</code></th><td>"none"</td><td>A short arrival cue that begins one beat before the section.</td><td>Try <code>harbor</code> for brass, <code>wood</code> for wooden keys or <code>glass</code> for reverse glass.</td></tr>
+<tr><th scope="row"><small>Clip</small><code>pickupSeed</code></th><td>0</td><td>A whole number from 0 to 65535 for variations in the transition.</td><td>Try 0 and 1 with Echo. The repeats land at different intervals.</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><small>Change</small><code>scope</code></th><td>"Reply"</td><td>Reply, Drums, Backing (chords, bass and drums), or All (backing and reply). The hook stays in place.</td><td>Use Drums to put a different beat under the same chords.</td></tr>
+<tr><th scope="row"><small>Change</small><code>groove</code></th><td>"Dub"</td><td>The rhythmic style. It also helps set the number and timing of reply notes.</td><td>Compare Dub with House. Keep the call fixed.</td></tr>
+<tr><th scope="row"><small>Change</small><code>lead</code></th><td>"Glass"</td><td>The instrument for generated replies.</td><td>Switch to Velvet with the same seed and contour to compare sounds.</td></tr>
+<tr><th scope="row"><small>Change</small><code>contour</code></th><td>"fall"</td><td>How the reply moves through pitches.</td><td>Compare <code>rise</code>, <code>fall</code> and <code>bounce</code> over four bars.</td></tr>
+<tr><th scope="row"><small>Change</small><code>color</code></th><td>"suspended"</td><td>How the change builds chords around a root.</td><td>Compare <code>major</code> and <code>minor</code> with Backing selected.</td></tr>
+<tr><th scope="row"><small>Change</small><code>seed</code></th><td>17</td><td>A whole number from 0 to 65535 that lets the player repeat a variation.</td><td>Keep the seed fixed while you compare two lead sounds.</td></tr>
+<tr><th scope="row"><small>Change</small><code>echo</code></th><td>36</td><td>Echo amount from 0 to 100. The player applies it to the reply or chord part when available.</td><td>Try 0 for a dry reply, then 36 to hear the repeats.</td></tr>
+<tr><th scope="row"><small>Change</small><code>transition</code></th><td>"Straight"</td><td>The proposed exit. Applying All copies it to the clip.</td><td>Compare this value with the clip’s own transition after changing Exit.</td></tr>
+<tr><th scope="row"><small>Change</small><code>accent</code></th><td>"none"</td><td>The proposed arrival sound. Applying All copies it to the clip.</td><td>Choose Reply alone to keep the existing arrival.</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><small>Mixer</small><code>gain</code></th><td>100</td><td>Signal level from 0 to 125 across the song.</td><td>Set the fourth gain to 65 to pull the drums back.</td></tr>
+<tr><th scope="row"><small>Mixer</small><code>pan</code></th><td>0</td><td>Stereo position from −100 (left) through 0 (center) to 100 (right).</td><td>With headphones, try −40 on the Hook.</td></tr>
+<tr><th scope="row"><small>Mixer</small><code>mute</code></th><td>false</td><td>A switch for the whole track. Use <code>true</code> for silence or <code>false</code> to let it play.</td><td>Turn mute off and check Rest here if one section stays quiet.</td></tr>
+</tbody>
+</table>
+</div>
+<details><summary>What travels inside a saved loop?</summary>
+<p>The player packs up to 512 characters into the loop string. It stores <code>palette</code> and <code>call</code>, the call and reply views (<code>camera</code> and <code>display</code>), plus <code>direction</code>, <code>harmony</code>, <code>groove</code> and <code>reply</code> for the music.</p>
+<p>Optional settings cover a separate <code>bassline</code>, instrument overrides (<code>callLead</code>, <code>answerLead</code>), gestures (<code>callFx</code>, <code>answerFx</code>), key (<code>tonic</code>) and <code>mode</code>. The loop’s <code>mute</code> digits follow the Free Play controls in order of Chords, Bass, Drums, Call and Answer. The clip’s <code>muted</code> digits follow the Arrangement mixer instead.</p>
+</details>
+</section>
+<section id="share">
+<div class="tag">04 · Work together</div>
+<h2>Send a version someone can play</h2>
+<p>Choose <strong>Save song</strong> in Arrangement. Give the file a name like <code>chimes-take-2.json</code>. Check the section names before sharing. The file contains musical settings and labels. The studio builds the audio when you play it. Your written AI request, solo selection and undo history stay in the current session.</p>
+<p>Give a collaborator or an AI one change to make and one thing to listen for.</p>
+<blockquote>“Keep the opening and tempo. Add a falling Glass reply to the verse. Keep the hook clear. Send the full song file and tell me which values you changed.”</blockquote>
+<details><summary>If a file fails to open</summary>
+<p>Start with a copy of a working song. Use UTF-8 JSON up to 256 KiB. Use whole numbers written as digits, such as <code>4</code>. Use a minus sign for left pan. Check for repeated keys, missing clips, extra fields or a setting with the wrong spelling. Save the complete object, including its outer braces. When an AI supplies a song, copy just the JSON into a plain text file with the <code>.json</code> extension.</p>
+<p>Open the copy and listen before replacing your saved version. Use <strong>Undo</strong> to return to the prior arrangement after opening a different song.</p>
+</details>
+</section>
+</main>
+<footer>
+<p>The chart adapts W. Chan Kim and Renée Mauborgne’s <a href="https://www.blueoceanstrategy.com/tools/strategy-canvas/">Strategy Canvas</a>. Each point compares a track setting with the same track in the original mix.</p>
+<div class="row"><a href="../developer.html#song-files">Developer docs</a><a href="ai-systems-service-blueprint.html">AI service blueprint</a><a href="../freeplay.html#arrangement">Open Arrangement →</a></div>
+</footer>
+<!-- example-song -->
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const table = document.querySelector(".scroll");
+  const head = table.querySelector("thead");
+  let previousLift = -1;
+  function pin() {
+    const bounds = table.getBoundingClientRect();
+    const lift = Math.max(0, Math.min(-bounds.top, bounds.height - head.offsetHeight - 4));
+    if (lift !== previousLift) head.style.setProperty("--lift", lift + "px");
+    previousLift = lift;
+  }
+  window.addEventListener("scroll", pin, { passive:true });
+  window.addEventListener("resize", pin);
+  document.addEventListener("toggle", pin, true);
+  const filters = [...byId("filters").children];
+  filters.forEach((button, i) => button.onclick = () => {
+    filters.forEach(item => item.setAttribute("aria-pressed", item === button));
+    table.querySelectorAll("tbody").forEach((body, j) => body.hidden = i !== 0 && j + 1 !== i);
+    table.scrollLeft = 0;
+    pin();
+  });
+  byId("filters").hidden = false;
+  pin();
+
+  // The packaged page carries the same file the musician downloads, even offline.
+  const sample = byId("sample");
+  if (!sample) return;
+  const song = JSON.parse(sample.textContent);
+  const original = song.levels.map(level => level.gain);
+  const presets = [
+    { gains:[120,70,85,65,100], note:byId("listen").textContent },
+    { gains:[65,55,95,115,100], note:"The drums rise to 115. Listen for the kick against the bass when the verse starts." },
+    { gains:[85,65,75,80,110], note:"The Verse gets a falling Glass reply in the gaps between pads 1, 4 and 7.", reply:true },
+    { gains:original, note:"All five gains are back at 100. The opening and the verse use the original parts." }
+  ];
+  const answer = {scope:"Reply", groove:"Dub", lead:"Glass", contour:"fall", color:"suspended",
+    transition:"Straight", accent:"none", seed:17, echo:36};
+  const buttons = [...byId("presets").children, byId("reset")];
+  const names = ["Hook", "Chords", "Bass", "Drums", "Reply"];
+  const points = [...byId("points").children];
+  const numbers = document.querySelectorAll(".axis b");
+  const tip = byId("tip").textContent;
+  // A slider drag is one edit. Paint its live values, then commit on change.
+  const history = [{ index:3, gains:original }, { index:0, gains:presets[0].gains }];
+  let position = 1;
+  const sliders = names.map((name,i) => {
+    const label = document.createElement("label");
+    const slider = document.createElement("input");
+    const reading = document.createElement("output");
+    slider.type = "range";
+    slider.min = "0";
+    slider.max = "125";
+    slider.setAttribute("aria-label", name + " gain");
+    label.append(name, slider, reading);
+    byId("faders").append(label);
+    function next() {
+      const { index, gains } = history[position];
+      return { index, gains:gains.map((gain,j) => i === j ? slider.valueAsNumber : gain) };
+    }
+    slider.oninput = () => paint(next());
+    slider.onchange = () => commit(next());
+    return {slider,reading};
+  });
+  function commit(entry) {
+    const last = history[position];
+    if (entry.index === last.index && entry.gains.every((g,i) => g === last.gains[i])) return;
+    history.splice(position + 1, Infinity, entry);
+    if (history.length > 33) history.shift();
+    position = history.length - 1;
+    paint(entry);
+  }
+  function paint({index,gains}) {
+    const preset = presets[index];
+    const custom = gains.some((gain,i) => gain !== preset.gains[i]);
+    buttons.forEach((b,i) => b.setAttribute("aria-pressed", !custom && i === index));
+    const title = custom ? "Your mix" : buttons[index].textContent;
+    if (byId("title").textContent !== title) byId("title").textContent = title;
+    byId("listen").textContent = custom
+      ? "Your five levels apply to the whole song. Read the rows from Hook to Reply."
+      : preset.note;
+    song.clips[1].changes = preset.reply ? [answer] : [];
+    byId("tip").textContent = preset.reply
+      ? "The new notes belong to clip 1. The Reply gain applies across the song."
+      : tip;
+    byId("curve").setAttribute("points", gains.map((gain,i) => {
+      const y = 150 - gain * 1.2;
+      points[i].setAttribute("cy", y);
+      numbers[i].textContent = gain;
+      sliders[i].slider.value = gain;
+      sliders[i].reading.value = gain;
+      song.levels[i].gain = gain;
+      return (100*i) + "," + y;
+    }).join(" "));
+    byId("excerpt").textContent = '"levels": [\n  ' + song.levels.map(row => JSON.stringify(row)).join(",\n  ") + "\n]";
+    byId("json").textContent = JSON.stringify(song,null,2);
+    byId("undo").disabled = position === 0;
+    byId("redo").disabled = position === history.length - 1;
+    pin();
+  }
+  buttons.forEach((button,index) => button.onclick = () => commit({index, gains:presets[index].gains}));
+  byId("undo").onclick = () => paint(history[--position]);
+  byId("redo").onclick = () => paint(history[++position]);
+  byId("save").onclick = () => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([byId("json").textContent], {type:"application/json"}));
+    link.download = "static-bloom-mix.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  };
+  byId("title").setAttribute("aria-live","polite");
+  document.querySelector(".edit").hidden = byId("presets").hidden = byId("export").hidden = false;
+  paint(history[position]);
+})();
+</script>
+</body>
+</html>

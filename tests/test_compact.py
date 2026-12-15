@@ -62,17 +62,24 @@ class PortableStudio(unittest.TestCase):
                 "score/reference/LICENSE",
                 "LICENSE",
                 "planning/ai-systems-service-blueprint.html",
+                reading.SONG_GUIDE,
+                reading.SONG_SCHEMA,
                 "score/draft.md",
                 "score/guide.md",
             ):
                 source = root / name
                 source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_text(name, encoding="utf8")
+            (root / reading.SONG_EXAMPLE).write_text('{"name":"</script>"}')
+            (root / reading.SONG_GUIDE).write_text("<!-- example-song -->")
             with (
                 patch.object(reading, "ROOT", root),
                 patch.object(reading, "READINGS", {"score": ["guide"]}),
             ):
                 reading.guides(site)
+            guide = (site / reading.SONG_GUIDE).read_text()
+            self.assertEqual(guide.count("</script>"), 1)
+            self.assertIn(r"\u003c/script>", guide)
             self.assertIn("score/guide.md", (site / "score/guide.md.html").read_text())
             for output in site.rglob("*"):
                 if output.is_file():

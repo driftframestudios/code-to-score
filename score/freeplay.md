@@ -51,6 +51,8 @@ Choose **Add current loop** to turn the eight bars into a section. Name it, repe
 
 The mixer separates hook, chords, bass, drums and reply. In a loop you wrote, your call plays the hook. Solo one part to check its timing, then listen to the full arrangement. **Undo** takes you back one edit. **Save song** writes the arrangement to a file. Use **Open song** to continue on another visit.
 
+To exchange a song with another musician or an AI, start with the [example file](../planning/example-song.json) and [JSON Schema](../planning/song.schema.json). In Developer docs, open **Song files** to compare mixes. Open song reads UTF-8 JSON locally, up to 256 KiB. A linked section keeps its clip ID wherever it plays. A saved song carries musical settings. The studio supplies the instruments when you play it.
+
 To start with a complete piece, choose a [Second Wind tape](second_wind.md). Try **Low Orbit**. The band leaves a short silence just before bar 25. Listen again with a different transition.
 
 ### Transitions
