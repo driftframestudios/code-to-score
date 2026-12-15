@@ -260,7 +260,7 @@
     el("status").textContent = "Preparing playback…";
     try {
       if (!context || context.state === "closed") {
-        context = new AudioContext();
+        context = studioAudioContext();
         context.onstatechange = () => {
           if (bed && context?.state !== "running") leave();
         };

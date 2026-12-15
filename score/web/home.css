@@ -114,6 +114,7 @@ h1 {
   margin: 18px 0 8px;
 }
 .lab-caption {
+  margin-bottom: 16px;
   font: 700 0.92rem var(--mono);
   text-transform: uppercase;
   letter-spacing: .05em;
@@ -486,11 +487,6 @@ header .bar {gap: clamp(12px, 1.5vw, 22px); padding-block: 8px}
 .bar nav {column-gap: clamp(12px, 1.5vw, 22px)}
 .bar a, .credits a {display: inline-flex; align-items: center; min-height: 44px}
 .bar .docs span {white-space: pre}
-.credits .blueprint {display: none}
-@media (max-width: 1000px) {
-  header .bar > .blueprint {display: none}
-  .credits .blueprint {display: inline-flex}
-}
 @media (max-width: 740px) {
   header .bar {gap: 0 10px; padding-block: 4px 0; font-size: 14px}
   .bar .docs {text-transform: capitalize; margin-left: auto; min-width: 44px; justify-content: center}

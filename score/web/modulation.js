@@ -382,7 +382,7 @@
     pending = true;
     try {
       if (!context || context.state === "closed") {
-        context = new AudioContext();
+        context = studioAudioContext();
         context.onstatechange = () => {
           if (live && context?.state !== "running") stop();
         };

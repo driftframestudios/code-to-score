@@ -5,6 +5,7 @@ on:
       # Check navigation, embedded Free Play and the first instrument edit.
       - "score/home.py"
       - "score/web/home.*"
+      - "score/web/playback.js"
       - "score/web/links.js"
       - "score/web/jumps.js"
       - "score/web/record.html"

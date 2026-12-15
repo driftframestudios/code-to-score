@@ -256,7 +256,7 @@
   }
   /** @param {number} ticket */
   async function prepare(ticket) {
-    const ctx = (device ??= new AudioContext({ sampleRate: book.rate }));
+    const ctx = (device ??= studioAudioContext({ sampleRate: book.rate }));
     await ctx.resume();
     if (ticket !== revision) return;
     if (cloud() && !organ) {

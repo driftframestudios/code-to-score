@@ -125,7 +125,7 @@
     const run = ticket;
     el("stop").toggleAttribute("disabled", false);
     try {
-      const ctx = (context ??= new AudioContext({ sampleRate: book.rate }));
+      const ctx = (context ??= studioAudioContext({ sampleRate: book.rate }));
       ctx.onstatechange = () => {
         if (run === ticket && sources.size && ctx.state !== "running") stop();
       };

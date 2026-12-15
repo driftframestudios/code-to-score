@@ -59,7 +59,7 @@
     active = true;
     button("play").textContent = "■ Stop";
     try {
-      ctx ??= new AudioContext();
+      ctx ??= studioAudioContext();
       const context = ctx;
       await context.resume();
       if (turn !== ticket) return;

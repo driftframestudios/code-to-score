@@ -328,7 +328,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
   // A live pad uses the same device clock as scheduled playback.
   function audio() {
     if (disposed) throw Error("Reopen the player to hear the instruments.");
-    return (context ??= new AudioContext({ sampleRate: song.rate }));
+    return (context ??= studioAudioContext({ sampleRate: song.rate }));
   }
 
   function timeline() {

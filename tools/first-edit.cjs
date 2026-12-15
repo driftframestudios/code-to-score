@@ -42,9 +42,20 @@ async function rehearse(engine) {
     const phone = await browser.newPage({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true });
     phone.on("pageerror", (error) => errors.push(error.message));
     phone.setDefaultTimeout(6500);
+    // A desktop mixer can receive samples while a phone mutes ambient audio.
+    await phone.addInitScript(() => {
+      Object.defineProperty(navigator, "audioSession", { value: { type: "auto" } });
+    });
     await phone.goto(home);
     const room = phone.frameLocator("#instrument");
     await room.locator("#brief").fill("quiet keys");
+    assert.equal(await room.locator("#gallery-rooms").count(), 0);
+    const phonePlay = room.locator("#play");
+    assert.equal(await phonePlay.evaluate(() => navigator.audioSession.type), "auto");
+    await phonePlay.tap();
+    await room.locator("#taps .playing").first().waitFor();
+    assert.equal(await phonePlay.evaluate(() => navigator.audioSession.type), "playback");
+    await room.locator("#stop").tap();
     // A changed hash alone can hide a cancelled scroll. Check where the heading actually lands.
     async function arrived(target) {
       const header = await phone.locator("header").boundingBox();
@@ -65,6 +76,9 @@ async function rehearse(engine) {
       await arrived(phone.locator("#" + id));
       if (id === "compare") {
         await phone.locator("#compare h2:focus").waitFor();
+        const caption = await phone.locator(".lab-caption").boundingBox();
+        const topics = await phone.locator("#topics").boundingBox();
+        assert(topics.y >= caption.y + caption.height + 8);
         // macOS WebKit uses Option-Tab to include buttons in keyboard traversal.
         const allControls = engine === webkit && process.platform === "darwin";
         await phone.keyboard.press(allControls ? "Alt+Tab" : "Tab");

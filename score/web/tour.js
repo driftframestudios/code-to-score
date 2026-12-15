@@ -245,7 +245,7 @@
   function start() {
     get("status").textContent = "";
     try {
-      const clock = (context ??= new AudioContext());
+      const clock = (context ??= studioAudioContext());
       recording ??= assemble(clock);
       const player = clock.createBufferSource();
       const begin = cues[cue].start;

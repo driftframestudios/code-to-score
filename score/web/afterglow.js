@@ -158,7 +158,7 @@
     notes = new Set();
   function audio() {
     if (!graph) {
-      const ctx = new AudioContext({ sampleRate: reel.rate });
+      const ctx = studioAudioContext({ sampleRate: reel.rate });
       const dry = ctx.createGain(),
         wet = ctx.createGain(),
         master = ctx.createGain();
