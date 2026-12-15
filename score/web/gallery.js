@@ -26,19 +26,6 @@ function galleryControls(song) {
   const field = (/** @type {string} */ id) => /** @type {HTMLSelectElement} */ (element(id));
   for (const key of song.tonics) field("tonic").add(new Option(key.replace("s", "♯"), key));
   for (const mode of Object.keys(song.modes)) field("mode").add(new Option(mode, mode));
-  if (full) {
-    const rooms = element("gallery-rooms");
-    rooms.hidden = false;
-    rooms.querySelector("summary")?.append(" · " + Object.keys(song.rooms).length);
-    for (const [id, title] of Object.entries(song.rooms)) {
-      const link = document.createElement("a");
-      link.textContent = title;
-      link.href = studioPage(id + ".html");
-      link.target = "_blank";
-      link.rel = "noopener";
-      element("room-list").append(link);
-    }
-  }
   /** @param {string} role @param {()=>void} change */
   function panel(role, change) {
     const label = role === "call" ? "Call" : "Answer";

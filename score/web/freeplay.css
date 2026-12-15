@@ -147,9 +147,6 @@ select { width: 100%; }
 .instrument-controls label {display:grid;gap:4px;min-width:0}
 .instrument-controls select {min-width:0}
 .instrument-controls a {grid-column:1/-1;color:var(--ink);font-weight:700;min-height:36px;display:flex;align-items:center}
-#gallery-rooms summary {color:var(--gold)}
-#room-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:6px;margin-block:12px}
-#room-list a {background:#263565;color:var(--paper);border-radius:9px;padding:10px;min-height:44px;font-weight:700}
 #model-context {color:var(--deep);font-size:15px}
 #track {flex-wrap:wrap}
 #chords button {overflow-wrap:anywhere}
