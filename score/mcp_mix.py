@@ -183,7 +183,7 @@ def mix_server(query):
         ),
         types.Tool(
             name="compare_replies",
-            description="Return up to two new answer rhythms with the same band. A muted reply or a single gap gives none.",
+            description="Compare once per mix. Offer the returned links to the musician, or stop if no other rhythm fits.",
             annotations=annotations,
             inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
         ),
@@ -205,7 +205,18 @@ def mix_server(query):
             if params.name == "read_mix" and not args:
                 result = {**original, "choices": CHOICES}
             elif params.name == "compare_replies" and not args:
-                result = {"alternatives": reply_options(original)}
+                alternatives = reply_options(original)
+                if alternatives:
+                    hint = "Play the options for the musician."
+                elif original["mix"]["mute"][4] == "1":
+                    hint = "Ask the musician to unmute the answer."
+                else:
+                    hint = "Ask the musician to free another step or change the contour."
+                result = {
+                    "alternatives": alternatives,
+                    "next": "audition" if alternatives else "ask_musician",
+                    "message": hint,
+                }
             elif params.name == "try_arrangement":
                 result = change(original, args)
             else:

@@ -46,9 +46,48 @@ def assign(choices, owners):
     }
 
 
+class TurnRunner:
+    """Share a finite number of generations across one request's workers.
+
+    >>> turn = TurnRunner(None, comparison=True)
+    >>> turn.remaining
+    2
+    >>> turn.reserve()
+    >>> turn.reserve()
+    >>> turn.remaining
+    0
+    >>> try:
+    ...     turn.reserve()
+    ... except Unavailable as stop:
+    ...     print(stop.code)
+    exhausted
+    """
+
+    def __init__(self, lane, *, comparison=False):
+        self._lane = lane
+        self.remaining = 2 if comparison else 1
+
+    @property
+    def model(self):
+        return self._lane.model
+
+    def stats(self):
+        return self._lane.stats()
+
+    def reserve(self):
+        if self.remaining == 0:
+            raise Unavailable(Problem.EXHAUSTED)
+        self.remaining -= 1
+
+    async def run(self, *args, **kwargs):
+        # Sibling tasks share this turn on one event loop. Reserve before yielding.
+        self.reserve()
+        return await self._lane.run(*args, **kwargs)
+
+
 async def timed(lane, request):
     started = monotonic()
-    plan = await freeplay.propose(lane, json.dumps(request))
+    plan = await freeplay.propose(TurnRunner(lane), json.dumps(request))
     return dict(plan=plan, ms=round(1000 * (monotonic() - started)), **public(lane.model))
 
 

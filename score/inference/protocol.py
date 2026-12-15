@@ -11,6 +11,7 @@ class Problem(StrEnum):
     CAPACITY = "Check the model size, context window and resident models."
     REPLY = "Request one complete answer within the response budget."
     BUSY = "Finish or cancel a pending preview before requesting another."
+    EXHAUSTED = "The model already had its turn. Keep the current take or choose another."
     DEADLINE = "The local review window ended. Try the recorded preview."
     AUTH = "Check local access and start with OLLAMA_API_KEY unset."
     STALE = "Review access and the current selection before asking again."

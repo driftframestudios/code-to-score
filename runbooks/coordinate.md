@@ -32,6 +32,23 @@ uv run --locked python -m score.session status
 
 Compare bars 9 and 10. At 17.75 seconds check whether the glass enters. Trace the [choice of source](../score/trace.md) if you expected another answer. Check both names against the same accepted revision. Give the editor the two previews and the original. Only the editor can choose to [keep a named take](../score/session.md#keep-a-reviewed-take).
 
+## Stop at a decision
+
+Decide what counts as done before sending the phrase. Play the first valid preview. For a requested comparison, give the musician the original and the promised alternatives. Keep the outcome separate from the musical loop, which can keep playing on its own.
+
+| Path | Work allowed | Return control |
+| --- | --- | --- |
+| Free Play, Arrangement, drop, Duet, Voicing or soundcheck | One local generation per request. The hosted studio also budgets one per ordinary request. | Present the answer or the manual controls. A drop plays for one bar. |
+| Listening | Two roles on one request | Return the two takes together. One failed role ends the comparison. |
+| Local model desk | Compare uses two distinct models. Assign each part calls each distinct model once, up to five. Each model gets 15 seconds and the group shares 30. | Keep the previous take if the group runs out of time. Quick reply and backing are separate requests, one per role. |
+| Evals Lab | One, two or three trials chosen by the musician | Stop at the requested count, cancellation or a failed trial. Count repeated successes as evidence. |
+| Window Seat coordinator | Up to five work steps in 45 seconds. A search, each proposal, the render and the handoff each cost one step. | Allow one repair for a rejected candidate. Stop on a repeat, second rejection, changed access, cancellation or an expired budget. |
+| Free Play MCP client | For a rhythm, call `read_mix` and `compare_replies` once each. A requested band change can use one `try_arrangement`. | On `audition` return links. On `ask_musician` ask which constraint can change. The client owns this limit. |
+
+A controller outside the studio can start new requests. Give the whole task one shared allowance. Charge a step **before** starting a model, tool, retry or delegated worker. Use the same remaining time and counts after a handoff. Reserve time for cleanup. When parallel work starts, reserve its calls together or serialize admission.
+
+For a host that plans its own steps, track the revision, operation, selected parts and normalized choices together. If a state recurs before any new evidence, stop. This catches A → B → A as well as a direct repeat. Leave the last accepted take in place. Ask one specific question, such as “Can I move the guitar off beat four?” Record the stop reason and counts. Start a new turn on the musician’s next request.
+
 ## Recover a turn
 
 - A new request on one [coordinator](../score/orchestrator.md) supersedes the earlier request in that lane. Use separate lanes for independent proposals. Keep the accepted backing on the player’s own clock.

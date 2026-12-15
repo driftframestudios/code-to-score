@@ -38,6 +38,12 @@ A browser launch, a page load and a model reply each have a different check. Sta
 
 For a launcher change, simulate a declined desktop request and verify that the correct address remains available. On a second port, try the player with the runner idle. Keep the model check for work that reaches the runner.
 
+## Prove the last allowed call
+
+Name the requested outcome and the last useful step. In the `TurnRunner` example in [session.py](../../../score/inference/session.py), change only `comparison=True` to `False` in a scratch copy. Predict which reservation will stop. Run `uv run --locked --extra local python -B -m unittest discover -s tests -p test_inference.py -v`, inspect the first difference and restore the example.
+
+Then count real dispatches against a fake transport. Force a second send before the deadline, including a lost response. Check that only one chat reaches the runner, the musician keeps the current take and a fresh request works. A fixed comparison or an explicit evaluation may repeat a phrase on purpose. For an autonomous host, stop on a repeated state or an exhausted shared allowance. See [Stop at a decision](../../../runbooks/coordinate.md#stop-at-a-decision).
+
 ## Finish the rehearsal
 
 Use the nearest check that could expose the mistake. Cross into the browser when a control, an audio buffer or a stale tab owns the effect. Run the suite before submitting shared gateway changes. Report fixture and live evidence separately. Preserve only the commands, public model names where appropriate, limits and musical results. Keep raw responses, private briefs, machine paths and recordings outside Git.

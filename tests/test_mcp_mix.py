@@ -58,6 +58,7 @@ class MixServer(unittest.IsolatedAsyncioTestCase):
             current = (await client.call_tool("read_mix")).structured_content
             self.assertEqual(current["answer_slots"], [1, 5, 7])
             trial = await client.call_tool("compare_replies")
+            self.assertEqual(trial.structured_content["next"], "audition")
             choices = trial.structured_content["alternatives"]
             self.assertEqual([c["answer_slots"] for c in choices], [[7], [1, 2, 4, 5, 7]])
             for choice in choices:
@@ -85,6 +86,9 @@ class MixServer(unittest.IsolatedAsyncioTestCase):
         from mcp import Client
 
         async with Client(mcp_mix.mix_server("call=0123456")) as client:
+            trial = (await client.call_tool("compare_replies")).structured_content
+            self.assertEqual(trial["alternatives"], [])
+            self.assertEqual(trial["next"], "ask_musician")
             plan = {
                 "harmony": "Turnaround",
                 "direction": "bounce",

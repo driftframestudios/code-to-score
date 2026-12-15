@@ -31,6 +31,7 @@ class _Wire(httpx.AsyncBaseTransport):
         self.transport = transport or httpx.AsyncHTTPTransport(trust_env=False, retries=0)
         self.measurements = {}
         self.content = None
+        self.sent = False
 
     async def aclose(self):
         await self.transport.aclose()
@@ -47,8 +48,14 @@ class _Wire(httpx.AsyncBaseTransport):
             raise Unavailable(Problem.CAPACITY)
         request.headers["accept-encoding"] = "identity"
         # ChatOllama yields during prompt preparation. Recheck at dispatch.
-        if path == "/api/chat" and self.check is not None:
-            self.check()
+        if path == "/api/chat":
+            if self.check is not None:
+                self.check()
+            # One wire belongs to one exchange. Spend its only generation
+            # before yielding, including when the response is lost.
+            if self.sent:
+                raise Unavailable(Problem.EXHAUSTED)
+            self.sent = True
         response = await self.transport.handle_async_request(request)
         try:
             if response.status_code in (408, 429, 500, 502, 503, 504):
