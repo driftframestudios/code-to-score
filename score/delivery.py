@@ -47,7 +47,7 @@ def build(site: Path, origin=None, *, hosted=False):
             shutil.copyfile(source / f"{room}.html", site / f"{room}.html")
         for asset in (
             "patchbay-cloud.js",
-            "freeplay-bank.js",
+            "freeplay-voices-v2.js",
             *(f"wind-{key}.js" for key in SONGS),
         ):
             shutil.copyfile(source / asset, site / asset)

@@ -460,20 +460,24 @@
     if (!loading)
       loading = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        const receive = (/** @type {Event} */ event) => {
-          song.bank = /** @type {CustomEvent} */ (event).detail;
-        };
-        document.addEventListener("freeplay-bank", receive, { once: true });
-        script.onload = script.onerror = () => {
-          document.removeEventListener("freeplay-bank", receive);
+        const failed = () => {
           script.remove();
-          if (song.bank.kick) resolve();
-          else {
-            loading = undefined;
-            reject();
+          loading = undefined;
+          reject(new Error("Check the Free Play instrument bank."));
+        };
+        script.onerror = failed;
+        script.onload = async () => {
+          script.remove();
+          try {
+            const clips = await readSamples(script.dataset.bank || "");
+            if (!clips.has("kick")) return failed();
+            song.bank = Object.fromEntries(clips);
+            resolve();
+          } catch {
+            failed();
           }
         };
-        script.src = "freeplay-bank.js";
+        script.src = "freeplay-voices-v2.js";
         document.head.append(script);
       });
     return loading;
@@ -507,7 +511,7 @@
       if (starting === gesture) {
         pause();
         el("audio").textContent =
-          "Check audio access and freeplay-bank.js beside the player, then try Play again.";
+          "Check audio access and freeplay-voices-v2.js beside the player, then try Play again.";
       }
     }
   }

@@ -18,7 +18,7 @@ async function rehearse(engine) {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     if (req.url === "/local-room") return res.end(readFileSync("rehearsals/local-room.html"));
     if (req.url === "/linked-rack") return res.end(readFileSync("rehearsals/linked-rack.html"));
-    if (req.url === "/freeplay-bank.js" || req.url === "/wind-lead-sounds.js") {
+    if (req.url === "/freeplay-voices-v2.js" || req.url === "/wind-lead-sounds.js") {
       res.setHeader("Content-Type", "application/javascript");
       return res.end(readFileSync("rehearsals" + req.url));
     }

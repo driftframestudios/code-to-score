@@ -91,6 +91,8 @@ def page(name, data):
         encoding="utf8"
     )
     style += "\n" + (WEB / "opening.css").read_text(encoding="utf8")
+    if name in ("freeplay", "soundscapes"):
+        style += "\n" + (WEB / "cassette.css").read_text(encoding="utf8")
     script = (WEB / f"{name}.js").read_text(encoding="utf8")
     if name in ("freeplay", "sketch", "duet", "listening", "voicing"):
         style += "\n" + (WEB / "ai-wait.css").read_text(encoding="utf8")
@@ -114,6 +116,7 @@ def page(name, data):
             )
             style += "\n" + (WEB / f"{panel}.css").read_text(encoding="utf8")
         modules = (
+            "samples",
             "pilot-art",
             "gallery",
             "tapes-bank",

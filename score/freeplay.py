@@ -1,5 +1,6 @@
 """Play an eight-bar exchange. The musician owns the call and both lead sounds."""
 
+import base64
 import json
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import numpy as np
 from .afterglow_voices import voice as afterglow
 from .arpeggio import indices
 from .band import event, kit
+from .compact import bundle
 from .compose import distinct
 from .export import encode, page, pcm, publish
 from .gallery import GALLERY, GESTURES, LEADS, TONICS, lead, voicings
@@ -223,11 +225,8 @@ def desk(local=False, *, tapes=None):
 def publish_desk(local=False):
     """Keep the sample bank beside the player so file URLs work offline."""
     path = Path("rehearsals/freeplay.html")
-    payload = json.dumps(bank(), separators=(",", ":"))
-    script = (
-        f'document.dispatchEvent(new CustomEvent("freeplay-bank",{{detail:{payload}}}));'
-    )
-    publish(path.with_name("freeplay-bank.js"), script.encode())
+    sounds = bundle((key, 1, base64.b64decode(value)) for key, value in bank().items())
+    publish(path.with_name("freeplay-voices-v2.js"), sounds)
     from .second_wind import publish as publish_tapes
 
     publish(path, desk(local=local, tapes=publish_tapes(path.parent)))

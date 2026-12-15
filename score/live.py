@@ -22,7 +22,7 @@ EXPORTS = {
     "LICENSE",
     "score/reference/LICENSE",
     "patchbay-cloud.js",
-    "freeplay-bank.js",
+    "freeplay-voices-v2.js",
     *(f"wind-{key}.js" for key in SONGS),
     "planning/ai-systems-service-blueprint.html",
     *(f"{room}.html" for room in (*ROOMS, "tour", "index", "developer")),
