@@ -645,6 +645,9 @@ function mountSong(source) {
     button("redo").disabled = !future.length;
     const last = c.changes.at(-1);
     if (last) fill(last);
+    // Legacy takes play as written, including on a manual reapply after Open or Undo.
+    const reply = c.changes.findLast((p) => book.lanes(p.scope).includes(4));
+    menu("fit").value = reply ? reply.fit?.style ?? "free" : "passing";
     fitControl();
     marker.max = String(total() - 0.001);
     get("clock").textContent = "";
@@ -660,25 +663,25 @@ function mountSong(source) {
   function seed() {
     return crypto.getRandomValues(new Uint16Array(1))[0];
   }
-  /** @param {SongProject} work @param {ColorPlan} p */
-  function apply(work, p) {
-    const call = source.read().call,
-      all = menu("span").selectedIndex === 1;
-    const targets = all ? Object.values(work.clips) : [book.at(work, selected)];
+  /** @param {SongProject} work @param {ColorPlan} plan @param {boolean} proposal */
+  function apply(work, plan, proposal) {
+    const pads = source.read().call;
+    const targets = menu("span").selectedIndex ? Object.values(work.clips) : [book.at(work, selected)];
     for (const part of targets) {
-      const scope = menu("scope").value;
-      const plan = { ...p, scope };
-      book.layer(part, menu("fit").value === "band" ? book.matchBand(part, plan) : plan, call);
-      if (scope === "All") {
-        part.pickupSeed = p.seed;
-        part.transition = p.transition;
-        part.accent = p.accent;
+      const fitted = book.harmony(part, plan, menu("fit").value);
+      // A manual edit to a saved reply keeps the rhythm that produced it.
+      const saved = part.changes.some((p) => book.lanes(p.scope).includes(4));
+      book.layer(part, fitted, proposal || !saved ? pads : part.call);
+      if (proposal && plan.scope === "All") {
+        part.pickupSeed = plan.seed;
+        part.transition = plan.transition;
+        part.accent = plan.accent;
       }
     }
   }
   function candidate() {
     const work = structuredClone(project);
-    apply(work, plans[chosen]);
+    apply(work, { ...plans[chosen], scope: menu("scope").value }, true);
     return work;
   }
   function heard() {
@@ -702,11 +705,13 @@ function mountSong(source) {
       return;
     }
     const scope = menu("scope").value;
+    const mode = menu("fit").selectedOptions[0].text;
     plans.forEach((p, i) => {
       const b = document.createElement("button");
       const sound = [
         ...(scope !== "Reply" ? [p.groove] : []),
-        ...(["All", "Backing"].includes(scope) ? [p.color] : []),
+        ...(scope === "Backing" ? [p.color] : []),
+        ...(["All", "Reply"].includes(scope) ? [p.color + " idea · " + mode] : []),
         ...(["All", "Reply"].includes(scope) ? [p.lead + " · " + p.contour + " · " + p.echo + "% echo"] : []),
         ...(scope === "All" ? [p.transition + " → " + cues[p.accent]] : []),
       ];
@@ -734,24 +739,42 @@ function mountSong(source) {
     }, "Kept the change. Use Undo to compare with the original.");
   };
   const syncScope = choicePads(menu("scope"));
+  const syncFit = choicePads(menu("fit"));
   choicePads(menu("span"));
   choicePads(menu("range"));
   function fitControl() {
     syncScope();
-    const reply = menu("scope").value === "Reply";
-    get("fit-wrap").hidden = !reply;
-    get("drop").hidden = !source.song.local || menu("scope").value !== "All";
-    get("fit-note").hidden = !reply || menu("fit").value !== "band";
+    syncFit();
+    const scope = menu("scope").value;
+    const reply = book.lanes(scope).includes(4);
+    const note = get("fit-note");
+    get("fit-wrap").hidden = note.hidden = !reply;
+    get("drop").hidden = !source.song.local || scope !== "All";
+    const chords = scope === "All" ? "the song’s written chords" : "each section’s backing chords";
+    const style = menu("fit").value;
+    const rule = style === "close"
+      ? "The reply plays only chord tones."
+      : "Up to one offbeat note per bar can step back to a chord tone.";
+    note.textContent = style === "free"
+      ? "Explore plays the original harmony. Switch styles to compare the same take."
+      : "Follow " + chords + ". " + rule + " Choose Explore to hear the original harmony.";
   }
   fitControl();
   for (const key of ["scope", "span", "fit"])
     menu(key).onchange = () => {
       fitControl();
-      if (returning) back();
-      stopRequest();
+      // Pitch is local. Retain the same seed, selected variation and in-flight request.
+      const compare = key === "fit" && plans.length && returning;
+      if (returning && !compare) back();
+      if (key !== "fit") stopRequest();
       if (plans.length) {
         present();
-        if (!get("actions").hidden) trace("Preview the new selection before keeping it.");
+        if (!get("actions").hidden) {
+          if (compare) audition(candidate(), drop);
+          trace(compare
+            ? "Previewing the same take with your new setting."
+            : "Preview the new selection before keeping it.");
+        }
       }
       get("apply").textContent = menu("span").selectedIndex ? "Apply to whole song" : "Apply to selection";
     };
@@ -759,6 +782,8 @@ function mountSong(source) {
     const field = input("echo");
     if (!field.reportValidity() || !Number.isInteger(field.valueAsNumber)) return;
     const part = clip();
+    // The section entrance can change independently of a kept proposal.
+    const previous = part.changes.at(-1);
     const plan = {
       groove: menu("groove").value,
       lead: menu("lead").value,
@@ -766,17 +791,12 @@ function mountSong(source) {
       color: menu("color").value,
       echo: field.valueAsNumber,
       scope: menu("scope").value,
-      seed: part.changes.at(-1)?.seed ?? seed(),
-      transition: part.transition,
-      accent: part.accent,
+      seed: previous?.seed ?? seed(),
+      transition: previous?.transition ?? part.transition,
+      accent: previous?.accent ?? part.accent,
     };
 
-    edit(() => {
-      const targets = menu("span").selectedIndex ? Object.values(project.clips) : [part];
-      for (const c of targets) {
-        book.layer(c, menu("fit").value === "band" ? book.matchBand(c, plan) : plan, source.read().call);
-      }
-    }, "Updated the selected parts. The hook keeps its notes.");
+    edit(() => apply(project, plan, false), "Updated the selected parts. The hook keeps its notes.");
   };
   get("clear").onclick = () =>
     edit(() => {

@@ -121,6 +121,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <details><summary>Play the examples and follow a request</summary>
 <p>Choose <b>AI Lab</b> on the home page to compare five <a href="learning.md">engineering decisions</a>. Compare A/B plays both recordings. The latency example uses simulated arrival times. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
 <p><b>Compare a reply locally.</b> The producer reads one Free Play mix through MCP, then compares the gaps in the answer. You can keep the original, take the reply or ask for a new groove. Only the groove adds a third tool call. Listening and up to two model generations share 30 seconds. A repeat, a changed model or a timeout ends the turn with your original mix intact.</p>
+<p><b>Keep the rhythm.</b> In Arrangement, compare one direction under Reply notes. The browser fits the same phrase to each bar. Switching styles costs zero extra model calls. <a href="fitting-a-reply.md">Compare the notes and the measurements</a>.</p>
 <p><b>Hear the difference.</b> In Evals Lab, open <b>Which transition fits?</b> Your browser plays two recorded decisions on the same bar. Both work offline. <a href="listen-before-routing.md">See why search stays local and how the choices compared</a>.</p>
 <p>In Free Play, open <b>Inside this take</b>. Choose <b>Leave one gap</b> under <b>Why do different rules sound alike?</b> The three rules place the written answer on step 8. Now choose <b>Leave five gaps</b> and compare Space with Ripple. Evals Lab checks these rhythms offline. Live trials repeat one request with the provider you select.</p>
 <p>Try the <a href="../docs/cloudflare.md">hosted arranger</a>. Compare two takes when one place remains in the daily allowance. The studio keeps that place available for a single reply.</p>
@@ -403,7 +404,7 @@ const freePlay=[
  "c Rate and capacity identify different limits. Count reservations separately from successful replies.",
  "c A comparison reserves two places together. A repeated signature spends at most one reservation."
  ]},
- {id:"validate",name:"Check the reply",owner:"Model adapter and browser",issues:[146,154,161,214],
+ {id:"validate",name:"Check the reply",owner:"Model adapter and browser",issues:[146,154,161,214,219],
  handoff:"For a loop reply the model chooses harmony, direction, groove and reply. The host checks all four fields and returns the requested palette family. The browser checks the plan before playback. Looping audio uses the accepted notes. Repeating the sound takes zero extra model calls.",
  check:"Try a repeated key in a local fixture. Count reply.duplicate. Then try an unavailable groove. Count reply.choice. A valid arrangement should clear the earlier reason.",
  cells:[

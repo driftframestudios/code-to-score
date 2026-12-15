@@ -250,6 +250,16 @@
             "suspended"
           ]
         },
+        "fit": {
+          "type": "object",
+          "description": "Optional pitch rule. Band + reply follows the written chords. A reply alone can follow an edited backing. Omit for Explore.",
+          "required": ["style", "target"],
+          "properties": {
+            "style": { "enum": ["passing", "close"] },
+            "target": { "enum": ["written", "major", "minor", "suspended"] }
+          },
+          "additionalProperties": false
+        },
         "scope": {
           "enum": [
             "All",
@@ -267,6 +277,17 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
+        }
+      },
+      "dependentSchemas": {
+        "fit": {
+          "if": { "properties": { "scope": { "const": "Reply" } } },
+          "else": {
+            "properties": {
+              "scope": { "const": "All" },
+              "fit": { "properties": { "target": { "const": "written" } } }
+            }
+          }
         }
       },
       "additionalProperties": false

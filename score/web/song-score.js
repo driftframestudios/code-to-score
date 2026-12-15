@@ -84,11 +84,15 @@ const songBook = (() => {
       });
     part.changes = [...prior.reverse(), { ...plan }];
   }
-  // Resolve on each clip before saving. Reopening uses the same explicit chord color.
-  /** @param {SongClip} part @param {ColorPlan} plan */
-  function matchBand(part, plan) {
+  // Resolve each clip before layering. Later backing edits leave a kept reply intact.
+  // The provider's color stays on the plan so Explore can use its original pitches.
+  /** @param {SongClip} part @param {ColorPlan} plan @param {string} style @returns {ColorPlan} */
+  function harmony(part, plan, style) {
+    const { fit, ...original } = plan;
+    if ((style !== "close" && style !== "passing") || !lanes(plan.scope).includes(4)) return original;
     const band = part.changes.findLast((change) => lanes(change.scope).includes(1));
-    return plan.scope === "Reply" && band ? { ...plan, color: band.color } : plan;
+    const target = plan.scope === "Reply" && band && !band.fit ? band.color : "written";
+    return { ...original, fit: { style, target } };
   }
   /** @param {SongProject} project @param {number} index @param {SongClip} next */
   function insert(project, index, next) {
@@ -117,8 +121,8 @@ const songBook = (() => {
     const tokens = /"(?:[^"\\]|\\.)*"(\s*:)?|[{}]|-?[0-9][0-9.eE+-]*/g;
     for (const [token, colon] of text.matchAll(tokens)) {
       if (token === "{") {
-        // The deepest object path is song → clips → clip → change.
-        if (objects.length === 4) throw new SongFileError("Check the layout in the song guide.");
+        // The deepest object path is song → clips → clip → change → fit.
+        if (objects.length === 5) throw new SongFileError("Check the layout in the song guide.");
         objects.push(new Set());
       } else if (token === "}") objects.pop();
       else if (colon) {
@@ -158,6 +162,8 @@ const songBook = (() => {
       )
     )
       throw invalid();
+    const fields = [...Object.keys(choices), "scope", "seed", "echo"];
+    const fitted = [...fields, "fit"];
     for (const part of Object.values(song.clips)) {
       if (
         !exact(part, Object.keys(clip("", 0, 0, []))) ||
@@ -183,8 +189,16 @@ const songBook = (() => {
       if (part.loop && new URLSearchParams(part.loop).get("call") !== part.call.join("")) throw invalid();
       if (!Array.isArray(part.changes) || part.changes.length > 3) throw invalid();
       for (const change of part.changes) {
-        if (!exact(change, [...Object.keys(choices), "scope", "seed", "echo"])) throw invalid();
-        const { scope, seed, echo, ...pick } = change;
+        if (!exact(change, fields) && !exact(change, fitted)) throw invalid();
+        const { scope, seed, echo, fit, ...pick } = change;
+        if (
+          fit !== undefined &&
+          (!exact(fit, ["style", "target"]) ||
+            !["passing", "close"].includes(fit.style) ||
+            !["All", "Reply"].includes(scope) ||
+            (fit.target !== "written" && (scope !== "Reply" || !choices.color.includes(fit.target))))
+        )
+          throw invalid();
         if (
           !validDecision(
             pick.transition === "Straight" ? { ...pick, transition: choices.transition[0] } : pick,
@@ -250,7 +264,7 @@ const songBook = (() => {
   /** @param {number} bpm @param {number} seconds */
   const fits = (bpm, seconds) => seconds >= 60 / bpm + guard;
   return {
-    matchBand,
+    harmony,
     lanes,
     layer,
     tracks,

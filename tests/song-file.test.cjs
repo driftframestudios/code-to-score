@@ -19,7 +19,7 @@ const choices = {
   contour: ["rise"],
   transition: ["Roll"],
   accent: ["none"],
-  color: ["major"],
+  color: ["major", "minor", "suspended"],
 };
 const loop = "call=03&palette=Silk";
 function saved() {
@@ -140,12 +140,75 @@ test("Only the latest file can open or report a problem. An edit retires a pendi
   assert.deepEqual(d.errors, []);
 });
 
-test("matching a reply follows the edited harmony through later kit changes", () => {
-  const part = saved().clips[0];
-  const reply = { scope: "Reply", color: "minor" };
-  assert.equal(book.matchBand(part, reply), reply);
-  book.layer(part, { scope: "Backing", color: "major" }, []);
-  book.layer(part, { scope: "Drums", color: "suspended" }, []);
-  assert.equal(book.matchBand(part, reply).color, "major");
+const take = {
+  groove: "House", lead: "Silk", contour: "rise", color: "minor",
+  transition: "Roll", accent: "none", seed: 17, echo: 24, scope: "Reply",
+};
+
+test("a kept reply follows the sounding band at the time of the edit, even after another backing edit", async () => {
+  const song = saved(), part = song.clips[0], call = part.call;
+  const original = book.harmony(part, { ...take, scope: "All" }, "passing");
+  assert.equal(original.fit.target, "written");
+  book.layer(part, original, call);
+  assert.equal(book.harmony(part, take, "close").fit.target, "written");
+  for (const scope of ["Backing", "Drums"]) {
+    const plan = book.harmony(part, { ...take, scope, color: scope === "Backing" ? "major" : "suspended" }, "close");
+    assert.equal(Object.hasOwn(plan, "fit"), false);
+    book.layer(part, plan, call);
+  }
+  const reply = book.harmony(part, take, "close");
+  assert.equal(reply.fit.target, "major");
   assert.equal(reply.color, "minor");
+  assert.deepEqual({ ...book.harmony(part, reply, "free") }, take);
+  book.layer(part, reply, call);
+  book.layer(part, { ...take, scope: "Backing" }, call);
+  assert.equal(part.changes[0].fit.target, "major");
+  assert.equal(book.harmony(part, take, "close").fit.target, "minor");
+  const d = desk();
+  await d.load(file(song));
+  assert.equal(JSON.stringify(d.opened[0]), JSON.stringify(song));
+});
+
+test("the song owns the pitch rule and rejects invalid, repeated or misplaced fields", async () => {
+  const d = desk(), song = saved(), fit = { style: "passing", target: "written" };
+  const change = { ...take, scope: "All", fit };
+  for (const invalid of [
+    { fit: null }, { fit: { style: "passing" } }, { fit: { ...fit, extra: 1 } },
+    { fit: { ...fit, style: "free" } }, { fit: { ...fit, target: "minor" } },
+    { scope: "Reply", fit: { ...fit, target: "unknown" } },
+    { scope: "Drums" }, { scope: "Backing" },
+  ]) {
+    song.clips[0].changes = [{ ...change, ...invalid }];
+    await d.load(file(song));
+    assert.equal(d.opened.length, 0, JSON.stringify(invalid));
+  }
+  song.clips[0].changes = [change];
+  const duplicate = JSON.stringify(song).replace('"style":', '"style":"close","style":');
+  await d.load(new Blob([duplicate]));
+  assert.equal(d.opened.length, 0);
+  await d.load(file(song));
+  assert.equal(d.opened.length, 1);
+  const { seed, echo, scope, ...decision } = take;
+  assert.equal(book.validDecision(decision, choices), true);
+  assert.equal(book.validDecision({ ...decision, fit }, choices), false);
+});
+
+const harmony = runInNewContext(
+  readFileSync(require.resolve("../score/web/song-harmony.js"), "utf8") + "\nsongHarmony",
+);
+
+test("Velvet Hours keeps the approach to the last note only when it resolves", () => {
+  const source = [58, 62, 65, 69, 70];
+  const chord = [34, 53, 56, 61, 65, 70];
+  const fit = (style, slots = [1, 2, 4, 5, 7]) => Array.from(harmony.line(source, slots, chord, style));
+  assert.deepEqual(fit("close"), [58, 61, 65, 68, 70]);
+  assert.deepEqual(fit("passing"), [58, 61, 65, 69, 70]);
+  assert.deepEqual(fit("passing", [0, 1, 3, 4, 7]), fit("close"));
+  assert.deepEqual(source, [58, 62, 65, 69, 70]);
+});
+
+test("two nearby pitches stay distinct through a turn, even when both round to C", () => {
+  const chord = [60, 64, 67];
+  assert.deepEqual([59, 61].map((n) => harmony.nearest(n, chord)), [60, 60]);
+  assert.deepEqual(Array.from(harmony.line([59, 61, 59], [1, 3, 5], chord, "close")), [60, 64, 60]);
 });
