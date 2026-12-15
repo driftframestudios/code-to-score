@@ -34,6 +34,26 @@
       </details>
     </div>
   </div>
+  <section id="lab-turns" hidden aria-labelledby="lab-turn-title">
+    <div>
+      <h3 id="lab-turn-title">Which transition fits?</h3>
+      <p>Llama and Clef Flash picked different transitions for these prompts. Hear both choices on the first bar of your mix. These recorded choices play offline.</p>
+      <div class="lab-row" id="lab-prompts" role="group" aria-label="Choose a prompt"></div>
+      <b id="lab-prompt"></b>
+    </div>
+    <div>
+      <div class="lab-row">
+        <button id="lab-first"></button>
+        <button id="lab-second"></button>
+        <button id="lab-cut">Stop</button>
+      </div>
+      <p id="lab-progress-turn" role="status"></p>
+      <div id="lab-preference" hidden>
+        <p><b id="lab-selected" role="status"></b> Your pick stays with this prompt until you edit the mix or reload.</p>
+        <div class="lab-row" id="lab-picks" role="group" aria-label="Your pick"></div>
+      </div>
+    </div>
+  </section>
   <div id="lab-trials" hidden>
     <h3>Try a model</h3>
     <p>Repeat a request to see how often the model makes the same choices. The studio turns its harmony, groove, direction and reply rule into notes.</p>
@@ -56,5 +76,5 @@
     <p id="lab-progress" role="status"></p>
     <div id="lab-log"></div>
   </div>
-  <p id="lab-offline">For model comparisons, <a href="developer.html#local-ai" target="_top">start the studio with local AI</a>.</p>
+  <p id="lab-offline">To try a new prompt with a model, <a href="developer.html#local-ai" target="_top">start the studio with local AI</a>.</p>
 </details>

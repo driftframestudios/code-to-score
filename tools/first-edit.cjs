@@ -98,6 +98,11 @@ async function rehearse(engine) {
     }
     await room.locator('main a[href="#evals"]').tap();
     await arrived(room.locator("#evals[open]"));
+    // These recorded options work even when this rehearsal has no AI connection.
+    await room.locator("#lab-turns").waitFor({ state: "visible" });
+    assert.equal(await room.locator("#lab-preference").isHidden(), true);
+    await room.locator("#lab-prompts button").nth(1).tap();
+    assert.match(await room.locator("#lab-second").textContent(), /Half-time/);
     await phone.locator('button[popovertarget="record-menu"]').tap();
     await phone.locator('#record-menu [data-section="arrangement"]').tap();
     await arrived(room.locator("#arrangement"));

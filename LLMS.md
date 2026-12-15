@@ -22,6 +22,8 @@ Compare and Ensemble ask each distinct local model once in sequence. Budget 15 s
 
 ## End the turn
 
+[The local producer](runbooks/coordinate.md#try-a-different-reply-in-free-play) holds one mix fixed. It shares two generations, three tool calls and 30 seconds across the reply, the listening pause and an optional groove. Choose a new groove only on the musician’s request. Enter returns the original. A fresh link starts a new comparison.
+
 Give the musician the first valid preview. A fixed A/B comparison ends after both choices. A muted answer or one remaining gap can leave `compare_replies` empty. Follow `next` and ask which change the musician wants. End on cancellation, stale access, a repeated state, `exhausted` or a deadline. Keep the current take available. The [host limits](runbooks/coordinate.md#stop-at-a-decision) include calls made by other agents on this request.
 
 ## Check a musical choice
@@ -30,4 +32,4 @@ Use the [five recorded briefs](planning/five-takes.json) with `uv run --locked p
 
 `read_mix` and the comparison tools expose `written.notes` for two bars before effects. A step is zero-based. Kick and snare times repeat per bar and can fall between steps. Confirm rendered effects in the player. A lead, mute, fill or delay can change what reaches the listener. Keep shared settings ahead of opening presets. Low tide applies to a fresh studio. Original restores the earlier two-step.
 
-The active hosted route uses Workers AI. Clef ranking, Vectorize retrieval and resumable LangGraph edits are [proposed experiments](planning/listen-before-routing.md). Run the local comparison first. Ask the owner before provisioning resources, sending new music or changing a public model.
+The active hosted route uses Workers AI. [Clef and Vectorize results](planning/listen-before-routing.md#what-the-trials-changed) explain why the player uses recorded transition choices and local search. A longer session could persist a checkpoint across visits. The producer keeps its state in memory for one turn. Run the local comparison first. Ask the owner before provisioning resources, sending new music or changing a public model.

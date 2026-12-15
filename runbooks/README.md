@@ -26,6 +26,8 @@ Before an edit, name the track and bars you can change, what should stay fixed a
 
 ## Compare replies in Free Play
 
+[Review a reply in the terminal](coordinate.md#try-a-different-reply-in-free-play) to keep the original, take a sparser rhythm or try the rhythm with a new groove. [Compare recorded transition choices](../EVALS.md#hear-a-transition-on-your-own-mix) to hear both versions offline.
+
 1. Open **Inside this take**. Set the call to steps 1, 4 and 7 and choose **Offbeats** for the current reply. The written answer lands on steps 2, 6 and 8. Choose **Ripple** for B. The first new note lands on step 3. Listen to A and B from the start of bar one.
 2. Open **Why do different rules sound alike?** Choose **Leave one gap**. All three rules now use step 8. The browser checks 254 calls using the Python score. Eight calls give a single rhythm. **Leave five gaps** restores the three starting taps.
 3. For a live trial, review the exact input, provider and count with the musician first. Use an approved synthetic brief. Choose one to three requests. The **Check the answer** field grades the written notes locally. Include the goal in the brief to ask the model for it. Each hosted request draws on the shared allowance.

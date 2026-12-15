@@ -55,3 +55,32 @@ Run `uv run --locked python -m tools.five_takes`. This reads [twenty recorded ch
 The hosted Worker, MLX Qwen3-8B, Ollama Qwen3-8B and Ollama Gemma 3 4B returned five valid plans each. Their median request times were 1,774, 1,587, 1,063 and 1,144 ms respectively. The longest Gemma call took 8,258 ms. These single trials mix network, model loading and inference costs. The MLX harness loaded weights before timing, included the schema in the prompt and parsed the response in Python. The other paths requested structured JSON. The two local Qwen builds differ in format and runtime. Treat timing as a scheduling observation for this session.
 
 The musician and mix tools can choose seven progressions. The model still chooses among three. A one-bar request plays just the transition field of an Arrangement decision, so seven effects reach the player. A seed can change the sound inside one effect. Count distinct attacks, pitches and drum placements, then check the recording. Read [the design and listening notes](planning/listen-before-routing.md).
+
+## Hear a transition on your own mix
+
+Open **Free Play → Inside this take → Which transition fits?** Llama and Clef Flash chose different effects on three prompts. The player uses each recorded choice on the first bar of your current mix. The notes, tempo and random seed stay fixed. Turn on Drums to hear both versions. Listen all the way through, then choose a model or **Either**. Your picks stay in this tab until you change the mix or reload. A stopped preview leaves that side available to finish.
+
+Llama chose a fake entrance where the brief asked for fading drums. Clef Flash chose Air. Someone writing a breakdown might prefer the fake entrance. Count request matches, audible differences and listener choices separately. For a blind comparison, have a second person play the takes in both orders with the labels out of view.
+
+[Read the measured choices, timings and retrieval comparison](planning/listen-before-routing.md#what-the-trials-changed).
+
+## Repeat a study
+
+Use Python 3.12 with the locked environment and Node 24. These commands build the public catalog, print the synthetic requests, check the study harness and run local search. Keep the generated catalog in your checkout.
+
+```sh
+uv run --locked python -m score.cloud_music
+node tools/turn-study.mjs
+node --test cloudflare/study.test.mjs
+uv run --locked python -m score.retrieval_trial
+```
+
+### Optional Cloudflare measurements
+
+Each command below spends the operator’s quota outside the visitor budget. Get approval for the specific run first. Supply `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through the process environment. Grant Workers AI access for inference and Vectorize edit access only for the index trial. Keep credentials and output files outside the checkout.
+
+- `node tools/turn-study.mjs --synthetic` runs the Worker handler locally against live inference, then Clef Flash. Clef 2 runs only on disagreement. The silent case skips inference. The limit is 27 requests. Compare each result with the expected effect where one is given.
+- `node tools/listen-study.mjs --published /path/to/films` verifies all five published editions by SHA-256 before ffmpeg extracts the two four-second clips per film. It expects `code-to-score-<title>/v1.0.0/movie.mp4` below that directory. It sends five pairs to Clef Omni. Check the answer against the score.
+- `uv run --locked node tools/vector-study.mjs --temporary-index` embeds reviewed descriptions and fixed queries, then queries a fresh, randomly named index. Save standard output to a file outside Git. Run `uv run --locked python -m score.retrieval_trial --results /path/to/results.json` to check the IDs locally and score the same search again. Setup can take several minutes. The script reports the index name on standard error and requests deletion on exit. If interrupted, check that specific trial index in the dashboard and remove it if still present.
+
+Keep the public routing decision separate. Compare at least one new set of briefs, the musical result on a phone and the time left before the next bar. Record how often people actually choose the alternative.

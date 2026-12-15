@@ -263,6 +263,8 @@ def desk(local=False, *, tapes=None, samples=None):
         {
             "local": local,
             "openings": OPENINGS,
+            "turnTrials": directions.TURN_TRIALS,
+            "drumTurns": directions.DRUM_TURNS,
             "tapes": tapes or catalog(),
             "directions": directions.CHOICES,
             "rate": RATE,

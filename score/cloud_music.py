@@ -67,6 +67,7 @@ def catalog():
             "choices": freeplay.CHOICES,
             "song": {
                 "choices": directions.CHOICES,
+                "drumTurns": directions.DRUM_TURNS,
                 "allowed": directions.ALLOWED,
                 "bounds": directions.BOUNDS,
                 "tasks": directions.TASKS,

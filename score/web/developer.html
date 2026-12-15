@@ -23,7 +23,7 @@ code,pre{overflow-wrap:anywhere;font-size:.94em}footer{padding:2rem 0}.beat{disp
 <a href="index.html">← Code to Score</a>
 <h1>Developer docs</h1>
 <p>Follow one note from a Python tuple to the speakers. See how the studio checks an AI suggestion before you hear it.</p>
-<nav aria-label="Developer topics"><a href="#start">Get started</a><a href="#song-files">Song files</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#words">Music words</a><a href="#turns">Drops and replies</a><a href="#local-ai">Local AI</a><a href="#ai">AI engineering</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#tests">Tests</a><a href="#share">Share</a></nav>
+<nav aria-label="Developer topics"><a href="#start">Get started</a><a href="#song-files">Song files</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#words">Music words</a><a href="#turns">Drops and replies</a><a href="#local-ai">Local AI</a><a href="#ai">AI engineering</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#producer">Local producer</a><a href="#tests">Tests</a><a href="#share">Share</a></nav>
 </header>
 <main>
 <section id="start"><h2>Open the studio</h2>
@@ -85,7 +85,7 @@ print([step * 250 for step in plucks])</pre>
 <article><h3>Play a one-bar change</h3>
 <p>Under the answer, <strong>Drops &amp; flourishes</strong> lets you try a roll before the next phrase, cut the sound with Fake-out or pull it backwards with Rewind. Mute the call or the answer to hear the other part. Repeat plays the same variation.</p>
 <p>With AI connected, you can ask for a drop. The model chooses from the same seven moves. Your browser plays the chosen effect over your parts, then returns to the loop. If the music has stopped, press the named button to hear the choice.</p>
-<p>Try <a href="freeplay.html#evals">Evals Lab</a> to compare two answers. A sparse reply can leave space for a singer. A busier one can carry a chorus.</p></article></div></section>
+<p>Try <a href="freeplay.html#evals">Evals Lab</a> to compare two answers. Under <b>Which transition fits?</b>, hear how Llama and Clef Flash would end the same bar. The models picked the effects in an earlier trial. Your browser plays them on your instruments, even offline. Let both bars finish to choose a favorite.</p></article></div></section>
 <section id="local-ai"><h2>Ask a local model to write an answer</h2>
 <p>Run the studio from your checkout. It builds the players and starts the web server. If the browser stays closed, open the address in the terminal. The studio can start Ollama if it’s installed. Start other model servers yourself. Choose <strong>Local AI studio</strong> in Free Play.</p>
 <pre>uv run --locked --extra local python -m score.live</pre>
@@ -111,6 +111,10 @@ print([step * 250 for step in plucks])</pre>
 <article><h3>4. Review the result</h3>
 <p>The editor keeps a proposal against the version it came from. Try replacing the score while a reply is pending. Confirm the new revision survives. Reopen the session and retry an accepted command to check its receipt.</p>
 <a href="score/session.md.html">Session storage</a> · <a href="score/trace.md.html">Decision trace</a> · <a href="duet.html">Play a duet</a></article></div></section>
+<section id="producer"><h2>Compare a reply before changing the band</h2>
+<p>With a local checkout, run <code>uv run --locked --extra mcp python -m score.producer --mix 'call=036&amp;reply=Ripple&amp;bassline=Two-step' --goal space --review</code>. You’ll get two mix links. Open them with your local studio to hear the original and a sparser answer.</p>
+<p>Press Enter for the original, <b>r</b> for the answer or <b>g</b> to try the new answer with different drums. The review lasts up to 30 seconds. The links still work afterward. This version uses musical rules. The optional local model can choose between several fitting patterns after a soundcheck.</p>
+<p><a href="planning/ai-systems-service-blueprint.html">Follow the decisions in the service blueprint</a> · <a href="planning/listen-before-routing.md.html">Read the listening and search results</a></p></section>
 <section id="tests"><h2>Try one change before the full suite</h2>
 <p>In a scratch copy of <code>score/stream.py</code>, change the first 400 in the <code>slot</code> example to 401. With 100 milliseconds reserved for setup, the first attack moves from 500 to 1,000 milliseconds. Predict the output, run the check, restore the input and rerun it.</p>
 <pre>uv run --locked python -B -m unittest discover -s tests -p test_stream.py -v</pre>

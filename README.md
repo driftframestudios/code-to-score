@@ -79,7 +79,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Tutorials | Build a song, compare replies or explore the instruments. Follow a phrase from Python to playback. | [Walkthroughs and films](score/tour.md) |
 | Free Play | Tap a rhythm, choose voices and turn a loop into a song. | [Play the drawings](score/freeplay.md#play-the-drawings) · [Arrangement](score/freeplay.md#arrangement) |
 | Second Wind | Follow a five-note phrase through four songs and compare lead sounds over the same beat. | [Songs and lead sounds](score/second_wind.md) |
-| Inside this take | Compare your first bar with a second version. Test how often a model reaches the same step. | [Evals Lab](score/freeplay.md#inside-this-take) |
+| Inside this take | Hear how two models change the same bar. Compare rhythms and pick a transition offline. | [Evals Lab](score/freeplay.md#inside-this-take) |
 | AI Lab | Compare how retrieval, prompt budgets, deadlines, worker costs and tool permissions change the music. | [Listening guide](planning/learning.md) · [AI systems service blueprint](planning/ai-systems-service-blueprint.html) |
 | Afterglow | Follow the arpeggio into the second drop or blend in wobble, shoegaze and glitch. | [Score and sound palette](score/afterglow.md) |
 | Double Take | Reorder a gate and delay, patch an instrument and hear how long its echoes last. | [Structural patterns](score/patchbay.md) |
@@ -117,7 +117,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Listening comparisons | Compare takes in both orders. Follow a missing note back to the choice that changed it. | [Compare two takes](score/compare.md) · [Trace a note](score/trace.md) |
 | Blind listening | Compare a written rule, one arranger and two workers on the same phrase. Check whether the extra request changed the music. | [Compare the routes](score/workers.md) |
 | Local model | Audition a rhythm from another part of the song. Try a fixed example first, then use LangChain and a locally installed model. | [Saved take](score/gateway.md) · [Browser preview](planning/local-reply.md) · [Model timings](planning/local-model-trial.md) |
-| Local MCP server | Try another arrangement of your Free Play mix or let a client prepare a Window Seat preview. | [Connect a client](score/stdio.md) |
+| Local MCP server | Try another arrangement of your Free Play mix or let a client prepare a Window Seat preview. | [Compare a reply and a groove](runbooks/coordinate.md#try-a-different-reply-in-free-play) · [Connect a client](score/stdio.md) |
 | Studio development | Follow a Python event into browser playback, audio export and testing. | [Code map and checks](docs/development.md) |
 | Design and research | Explore plans for more instruments and agent coordination. | [Studio roadmap](planning/README.md) · [Engineering findings](planning/engineering-evidence.md) |
 

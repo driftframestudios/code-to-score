@@ -22,6 +22,7 @@ on:
       - "score/compact.py"
       - "score/web/gallery.js"
       - "score/web/lab.*"
+      - "score/web/performance.js"
       - "score/second_wind*.py"
       - "score/directions.py"
       - "score/gallery.py"
