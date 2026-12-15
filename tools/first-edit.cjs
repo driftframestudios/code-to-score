@@ -12,7 +12,13 @@ async function rehearse(engine) {
   const page = await browser.newPage();
   page.setDefaultTimeout(10000);
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  // Keep every error. Identify the active page without logging a visitor query.
+  function traceErrors(tab, device) {
+    tab.on("pageerror", (error) => {
+      errors.push({ engine: engine.name(), device, page: new URL(tab.url()).pathname, message: error.message });
+    });
+  }
+  traceErrors(page, "desktop");
   let release;
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -40,7 +46,7 @@ async function rehearse(engine) {
   const home = "http://127.0.0.1:" + server.address().port;
   try {
     const phone = await browser.newPage({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true });
-    phone.on("pageerror", (error) => errors.push(error.message));
+    traceErrors(phone, "phone");
     phone.setDefaultTimeout(6500);
     // A desktop mixer can receive samples while a phone mutes ambient audio.
     await phone.addInitScript(() => {

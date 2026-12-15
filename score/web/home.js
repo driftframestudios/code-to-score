@@ -364,7 +364,7 @@
       detail.height > 200 &&
       detail.height < 20000
     ) {
-      studio.height = String(detail.height);
+      if (studio.height !== String(detail.height)) studio.height = String(detail.height);
       const top = detail.sectionTop;
       if (Number.isInteger(top) && top >= 0 && top < detail.height)
         studio.dispatchEvent(
