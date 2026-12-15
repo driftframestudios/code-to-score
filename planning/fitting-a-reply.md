@@ -32,6 +32,10 @@ All three play the same five slots. Compare them on the same take in **Arrangeme
 4. **Resolve by step** can retain one original interior note per bar. It must sit one semitone from the chord, fall on an odd slot of the eight-slot reply grid and lead to a chord tone one or two semitones away within two slots. Keep both adjacent directions. The grid divides each bar into eight, including on a 6/8 tape.
 5. Keep the fit on the saved change. Legacy files and Explore omit it. The strict v0.4.0 reader accepts the original format. Open fitted files in a player with Reply notes. The provider receives the same request either way.
 
+## Hear the pickup land
+
+Switchback starts its Verse on D♯ minor. Shifting a major brass call down three semitones puts its third on G. The incoming band needs F♯. A fitted band moves that note one more semitone and keeps the root, fifth and beat. The reverse glass swell still ends at its anchor. A change to Reply or Drums alone keeps the band’s tuning. Explore and legacy bands keep the original transposition.
+
 ## Measure before adding a service
 
 Run these at the repository root. The optional comparison reads the v0.4.0 tag. Omit `--compare` in a shallow clone without that tag.

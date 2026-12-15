@@ -212,3 +212,34 @@ test("two nearby pitches stay distinct through a turn, even when both round to C
   assert.deepEqual([59, 61].map((n) => harmony.nearest(n, chord)), [60, 60]);
   assert.deepEqual(Array.from(harmony.line([59, 61, 59], [1, 3, 5], chord, "close")), [60, 64, 60]);
 });
+
+test("the arrival follows the incoming band's third while a separate reply leaves the pickup intact", () => {
+  const renderer = runInNewContext(
+    readFileSync(require.resolve("../score/web/song-audio.js"), "utf8") + "\nsongRenderer",
+    { songBook: book, songHarmony: harmony, samplesFor: () => () => {} },
+  );
+  const major = { root: 42, notes: [54, 61, 65, 70] };
+  const minor = { root: 39, notes: [54, 58, 61, 65] };
+  // A two-section tape anchors the signal on the second section.
+  function arrival(from, to, midi) {
+    const sections = [0, 1].map((bar) => ({ bar, name: "Beat", n: 1 }));
+    const score = { ...tape, sections, bar: 2, chords: [to, from] };
+    const song = book.start(score, [0, 3]);
+    const destination = song.clips[0];
+    destination.accent = "harbor";
+    const bank = {
+      section: () => [],
+      signal: (kind, shift, speed, fit) => fit ? fit(midi + shift) : midi + shift,
+    };
+    const player = renderer({}, score, song, bank);
+    const read = () => player.render({ index: 1, next: 0, from: 0, to: 1 }).cue;
+    const original = read();
+    book.layer(destination, book.harmony(destination, { ...take, scope: "All" }, "close"), [0, 3]);
+    const tuned = read();
+    book.layer(destination, { ...take, scope: "Drums" }, [0, 3]);
+    book.layer(destination, { ...take, scope: "Reply" }, [0, 3]);
+    return [original, tuned, read()];
+  }
+  assert.deepEqual(arrival(major, minor, 70), [67, 66, 66]);
+  assert.deepEqual(arrival(minor, major, 66), [69, 70, 70]);
+});

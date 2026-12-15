@@ -82,10 +82,19 @@ function songRenderer(source, tape, project, bank) {
       parts = songExit(parts, shape, entrance.transition, entrance.pickupSeed, sample);
     let cue = null;
     if (entrance && entrance.accent !== "none" && segment.to === part.bars) {
-      const root = shapeAt(entrance).chords[0].root;
+      const first = shapeAt(entrance).chords[0];
+      // A pickup belongs to the incoming band. A later reply or drum change
+      // leaves the entrance alone, even when the two parts use different fits.
+      const fit = songBook.writer(entrance, "Backing")?.fit;
+      const notes = fit && songHarmony.anchors(first, fit);
       const anchor = tape.chords[(tape.sections[4] || tape.sections[1]).bar].root;
       if (!bank) throw Error("Missing arrival");
-      cue = bank.signal(entrance.accent, ((root - anchor + 66) % 12) - 6, speed);
+      cue = bank.signal(
+        entrance.accent,
+        ((first.root - anchor + 66) % 12) - 6,
+        speed,
+        notes && ((midi) => songHarmony.nearest(midi, notes)),
+      );
     }
     return { parts: parts.map((b, i) => (part.muted[i] === "1" ? null : b)), cue };
   }

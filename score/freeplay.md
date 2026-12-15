@@ -69,7 +69,7 @@ Choose **Build a beat from this rhythm** on the floating record to open the mixe
 
 ## Arrangement
 
-**Backing bands** takes you to five tapes. **Lead sounds** puts four leads over the same 140 BPM band. Choose **Reply** under **Change** to keep the band. Choose **Band + reply** to fit both parts around your hook.
+**Backing bands** takes you to five tapes. **Lead sounds** puts four leads over the same 140 BPM band. Choose **Reply** under **Change** to keep the band. Choose **Band + reply** to fit both parts around your hook. Harbor brass, Reverse glass and Wooden keys follow the first chord of a fitted band. A reply or drum edit keeps that entrance in place.
 
 Under **Reply notes**, **Resolve by step** can keep one offbeat note per bar that steps back into the chord. **Stay close** uses only chord tones. **Explore** plays the suggestion as proposed. Switch while previewing to hear the same rhythm and voice with different pitches. The browser handles each comparison locally. **Keep change** saves the choice. **Undo** restores the previous take. Open fitted songs in a player with Reply notes. [See how the notes are chosen](../planning/fitting-a-reply.md).
 
