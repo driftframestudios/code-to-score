@@ -115,6 +115,14 @@ async function rehearse(engine) {
         return start.apply(this, args);
       };
     });
+    // A mismatched kit must release the failed request so Play can retry.
+    await page.route(home + "/freeplay-voices-v2.js", (route) => route.fulfill({
+      contentType: "application/javascript",
+      body: readFileSync("rehearsals/freeplay-voices-v2.js", "utf8").replace('"snare"', '"stale"'),
+    }), { times: 1 });
+    await mix.locator("#play").click();
+    await mix.locator("#audio").filter({ hasText: /try Play again/ }).waitFor();
+    assert.deepEqual(await mix.locator("#play").evaluate(() => window.attacks), []);
     await mix.locator("#play").click();
     await mix.locator("#play").filter({ hasText: /Pause/ }).waitFor();
     const [original, answer] = await mix.locator("#play").evaluate(() => window.attacks);

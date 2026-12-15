@@ -7,7 +7,7 @@
   /** @typedef {Patch & {parts: LoopPart[], plan:Arrangement, author:string}} Mix */
   /** @typedef {{
    * pictures:Record<string,{title:string,steps:number[],take:string}>,
-   * local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
+   * sampleBytes:Record<string,number>, local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
    * chords:Record<string,number[]>,progressions:Record<string,string[]>,
    * paths:Record<string,number[]>, replies:Record<string,number[][]>,
    * rhythms:Record<string,{bass:Hit[],drums:Hit[]}>,fill:Hit[]
@@ -393,8 +393,7 @@
 
   /** @param {unknown} result @returns {result is Arrangement} */
   function valid(result) {
-    if (!result || typeof result !== "object" || Object.keys(result).length !== fields.length + 1)
-      return false;
+    if (!result || typeof result !== "object" || Object.keys(result).length !== fields.length + 1) return false;
     const plan = /** @type {Arrangement} */ (result);
     return plan.palette === song.families[palette] && fields.every((k) => song.choices[k].includes(plan[k]));
   }
@@ -460,17 +459,23 @@
     if (!loading)
       loading = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        const failed = () => {
+        const finish = () => {
+          clearTimeout(timeout);
+          script.onload = script.onerror = null;
           script.remove();
+        };
+        const failed = () => {
+          finish();
           loading = undefined;
           reject(new Error("Check the Free Play instrument bank."));
         };
+        const timeout = setTimeout(failed, 30000);
         script.onerror = failed;
         script.onload = async () => {
-          script.remove();
+          finish();
           try {
-            const clips = await readSamples(script.dataset.bank || "");
-            if (!clips.has("kick")) return failed();
+            // Publish only a complete kit. Retry can replace a stale or partial file.
+            const clips = await readSamples(script.dataset.bank || "", song.sampleBytes);
             song.bank = Object.fromEntries(clips);
             resolve();
           } catch {

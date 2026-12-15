@@ -1,9 +1,11 @@
 /** Reverse the three differences from compact.planes separately for each channel.
  * @param {string} data
+ * @param {Record<string, number>} [monoBytes] Expected PCM lengths for a Free Play kit.
  * @returns {Promise<Map<string,string>>}
  */
-async function readSamples(data) {
+async function readSamples(data, monoBytes) {
   const [index, body] = JSON.parse(data);
+  if (monoBytes && index.length !== Object.keys(monoBytes).length) throw new Error("Incomplete kit");
   const sounds = new Map();
   const raw = atob(body);
   const compressed = new Uint8Array(raw.length);
@@ -14,6 +16,7 @@ async function readSamples(data) {
   for (const [key, channels, length] of index) {
     if (
       (channels !== 1 && channels !== 2) ||
+      (monoBytes && (channels !== 1 || monoBytes[key] !== length)) ||
       !Number.isSafeInteger(length) ||
       length <= 0 ||
       length % (2 * channels) ||
