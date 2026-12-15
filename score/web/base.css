@@ -235,7 +235,8 @@ body select:not([multiple]):not([size]):dir(rtl) {
 }
 /* Keep the picker readable at the current zoom when a phone opens it. */
 @media (any-pointer: coarse) {
-  body select:not([multiple]):not([size]) {font-size: max(16px, 1em)}
+  body select:not([multiple]):not([size]),
+  body input:is([type="number"], [type="text"], :not([type])) {font-size: max(16px, 1em)}
 }
 @media (forced-colors: active) {
   body select:not([multiple]):not([size]) {
