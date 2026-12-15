@@ -1,6 +1,5 @@
 #record-menu:has(#bring) {
   width: min(378px, calc(100vw - 16px));
-  overscroll-behavior: contain;
 }
 #bring {
   display: grid;

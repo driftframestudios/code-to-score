@@ -11,7 +11,10 @@
   /** @type {HTMLElement | null} */
   let target = null;
 
+  let followingPlayer = false;
+
   function release() {
+    followingPlayer = false;
     cancelAnimationFrame(frame);
     frame = 0;
     target = null;
@@ -37,6 +40,20 @@
     return t * t * (3 - 2 * t);
   }
 
+  // The embedded player measures its own layout, including on file URLs.
+  /** @param {HTMLElement} section @param {boolean} reflow */
+  function report(section, reflow) {
+    parent.postMessage(
+      {
+        kind: "studio-height",
+        height: document.body.offsetHeight,
+        sectionTop: Math.round(section.getBoundingClientRect().top + scrollY),
+        reflow,
+      },
+      origin,
+    );
+  }
+
   /** @param {HTMLElement} section @param {boolean} animate */
   function jump(section, animate) {
     release();
@@ -49,22 +66,14 @@
       if (focus.tabIndex < 0) focus.tabIndex = -1;
       focus.focus({ preventScroll: true });
     }
+    target = section;
     if (embedded) {
-      // Send the expanded height and offset together, even on a repeat tap.
       frame = requestAnimationFrame(() => {
         frame = 0;
-        parent.postMessage(
-          {
-            kind: "studio-height",
-            height: document.body.offsetHeight,
-            sectionTop: Math.round(section.getBoundingClientRect().top + scrollY),
-          },
-          location.protocol === "file:" ? "*" : location.origin,
-        );
+        report(section, false);
       });
       return;
     }
-    target = section;
     const from = scrollY;
     const start = performance.now();
     const distance = Math.abs(destination(section) - from);
@@ -167,15 +176,20 @@
   // interrupts the animation. Inertial scroll events alone never cancel it.
   const layout = new ResizeObserver(() => {
     document.documentElement.style.setProperty("--jump-inset", inset() + "px");
-    if (target && !frame) move(destination(target));
+    if (!target || frame) return;
+    if (embedded) report(target, true);
+    else move(destination(target));
   });
   layout.observe(document.body);
   if (header) layout.observe(header);
   for (const type of ["pointerdown", "touchstart", "wheel", "keydown", "blur", "pagehide"])
     window.addEventListener(type, release, { passive: true });
   studio?.addEventListener("studio-section", (event) => {
+    // A queued resize after a new tap or scroll must not reclaim the page.
+    const { offset, reflow } = /** @type {CustomEvent<{offset:number,reflow:boolean}>} */ (event).detail;
+    if (reflow && !followingPlayer) return;
     release();
-    const offset = /** @type {CustomEvent<number>} */ (event).detail;
+    followingPlayer = true;
     move(studio.getBoundingClientRect().top + scrollY + offset - inset());
   });
   window.addEventListener("hashchange", restore);

@@ -120,6 +120,7 @@ select { width: 100%; }
 #answer-title {font:inherit;color:inherit;letter-spacing:inherit}
 .pair h2 {flex-wrap:wrap;gap:6px}
 @media(max-width:540px){.pair h2 {font-size:20px}.pair h2 label{font-size:14px}}
+.pair > section {container-type:inline-size}
 .view-picker {
   display:grid; align-items:center; grid-template-columns:auto 44px minmax(0,1fr) 44px;
   gap:6px; margin:12px 0 8px;
@@ -131,6 +132,11 @@ select { width: 100%; }
 @media(max-width:1040px){
  .view-picker {grid-template-columns:44px minmax(0,1fr) 44px}
  .view-picker label {grid-column:1/-1;min-height:20px}
+}
+@container (max-width: 390px) {
+  .view-picker {grid-template-columns:minmax(0,1fr) 44px 44px}
+  .view-picker label {grid-column:1}
+  .view-picker select {grid-column:1/-1;grid-row:2}
 }
 #mix-link {color:var(--mint);min-height:38px;display:flex;align-items:center;font-weight:700}
 .embedded #mix-link {display:none}
@@ -157,6 +163,9 @@ select { width: 100%; }
 @media(max-width:850px) {
   #palettes {grid-template-columns:repeat(3,minmax(0,1fr))}
   .selects {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 355px) {
+  .selects {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:420px) {
   .instrument-controls {grid-template-columns:minmax(0,1fr)}
