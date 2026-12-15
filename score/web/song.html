@@ -1,0 +1,95 @@
+<section id="arrangement" aria-labelledby="song-title">
+  <div class="song-row">
+    <h2 id="song-title">Arrangement</h2>
+    <span class="song-stamp">Second Wind · 05</span>
+    <button id="song-new">Start with my loop</button>
+    <button id="song-add">Add current loop</button>
+    <a href="#transitions">Try a drop ↓</a>
+  </div>
+  <p>Choose a tape or use the loop above. Select a section to edit it. Use the playhead to move through the song.</p>
+  <div id="song-tapes" role="group" aria-label="Second Wind tapes"></div>
+  <div class="song-console ink">
+    <div class="song-row">
+      <button id="song-play" class="primary">▶ Play song</button>
+      <button id="song-stop">Stop</button>
+      <button id="song-here">From selection</button>
+      <label>Loop <select id="song-range"><option>Off</option><option>Song</option><option>Selection</option></select></label>
+      <output id="song-clock" aria-live="off"></output>
+    </div>
+    <div id="song-map" aria-label="Song sections" role="group"></div>
+    <input id="song-seek" aria-label="Song position in bars" type="range" min="0" step=".001" value="0">
+    <div class="song-row"><b id="song-position"></b><span id="song-status" role="status"></span></div>
+  </div>
+  <div class="song-row">
+    <label>BPM <input id="song-bpm" type="number"></label>
+    <button id="song-undo">Undo</button><button id="song-redo">Redo</button>
+    <button id="song-save">Save song</button><button id="song-open">Open song</button>
+    <input hidden id="song-file" type="file" accept=".json,application/json">
+  </div>
+  <div class="song-edit">
+    <div class="song-row">
+      <label>Section <select id="song-select"></select></label>
+      <label>Name <input id="song-name" maxlength="36"></label>
+      <label>Bars <input id="song-bars" type="number" min="1" max="16"></label>
+      <label id="song-voicing">Riff <select id="song-voice">
+        <option value="silk">Silk</option><option value="hollow">Hollow</option><option value="ember">Ember</option><option value="acid">Sweep · original</option>
+      </select></label>
+    </div>
+    <p id="song-tip"></p>
+    <div class="song-row">
+      <button id="song-repeat">Repeat linked</button><button id="song-detach">Detach</button>
+      <button id="song-left">← Earlier</button><button id="song-right">Later →</button>
+      <button id="song-remove">Remove</button><b id="song-links"></b>
+    </div>
+    <details><summary>Mix tracks · level, pan, solo and mute</summary>
+      <p>Level, pan and mute follow the whole song. Use “Rest here” to leave a part out of this section. Solo lasts for this listening session.</p>
+      <div id="song-levels"></div>
+    </details>
+  </div>
+  <div id="transitions">
+    <div id="song-cue" aria-hidden="true"><strong>✦</strong></div>
+    <h2>Into <span id="song-entry"></span></h2>
+    <p>Shape the last bar before the selected section. Hear up to two bars on either side.</p>
+    <div class="song-row">
+      <label>Exit <select id="song-exit"></select></label>
+      <label>Arrival <select id="song-signal"></select></label>
+      <button id="song-try">▶ Try the turn</button>
+      <label><input type="checkbox" id="song-cycle"> Loop the turn</label>
+      <button id="song-return">Return</button>
+    </div>
+    <p id="song-now" role="status"></p>
+    <details><summary>When can the pickup still land?</summary>
+      <label>Time to downbeat <input type="range" min="250" max="1500" step="10" value="560" id="song-late"></label>
+      <p id="song-window"></p>
+    </details>
+  </div>
+  <div class="song-direct">
+    <h2>Three directions</h2>
+    <p>Keep your hook. Change the band, trade replies or try a new entrance. A preview plays the lead-in and the selected section.</p>
+    <p id="song-guide"></p>
+    <div class="song-row">
+      <label>Change <select id="song-scope"><option value="All">Band + reply</option><option>Backing</option><option>Drums</option><option>Reply</option></select></label>
+      <label>Apply to <select id="song-span"><option>Selected section</option><option>Whole song</option></select></label>
+      <button id="song-vary">Use rules</button>
+      <button id="song-ask">Ask AI for directions</button><button id="song-drop">Ask AI for a drop</button>
+      <button id="song-cancel" hidden>Cancel request</button>
+    </div>
+    <p id="song-info"></p><p id="song-trace" role="status"></p>
+    <div id="song-offers"></div>
+    <div class="song-row" id="song-actions" hidden>
+      <button id="song-a">▶ A · Current</button><button id="song-b">▶ B · Proposal</button>
+      <button id="song-keep" class="primary">Keep change</button><button id="song-discard">Dismiss</button>
+    </div>
+    <details id="song-manual"><summary>Edit the band and reply</summary>
+      <div class="song-row">
+        <label>Groove <select id="song-groove"></select></label>
+        <label>Voice <select id="song-lead"></select></label>
+        <label>Phrase <select id="song-contour"></select></label>
+        <label>Harmony <select id="song-color"></select></label>
+        <label>Echo % <input type="number" required id="song-echo" min="0" max="100" value="24"></label>
+        <button id="song-apply">Apply to selection</button><button id="song-clear">Original parts</button>
+      </div>
+      <p>Use Change above to choose the parts. The riff stays in place. Keep a drum edit and add a separate reply. Original parts restores the written band and reply.</p>
+    </details>
+  </div>
+</section>

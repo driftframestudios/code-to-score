@@ -6,6 +6,8 @@ Driftframe Studios wrote these Python files for [Audible Patterns](https://githu
 
 [The index](pins.json) lists each revision’s files and SHA-256 digests. Identical files share a copy. The earlier guitar, artwork and sliding bass have separate files in `earlier/`. The renderer reconstructs one revision at a time in a temporary directory. Change the [study](../score/tape_parts.py) to try a new musical idea while keeping the recording available for comparison.
 
+To play a film’s visual with your own rhythm, open the [Free Play gallery](../score/freeplay.md#play-the-drawings). The drawings follow your notes in the browser. Film rendering is optional.
+
 ## Refresh a film
 
 Use a trusted local repository with the relevant Git objects for this maintainer step. Check the upstream license, notices and imports at the proposed commit. Update the [catalog](../score/catalog.py) or [historical take](../score/tape_references.py). Build into a fresh directory.

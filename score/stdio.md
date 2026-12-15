@@ -20,7 +20,7 @@ Ask the client to call `read_mix()` and use the returned choices. Then try this 
 
 > Give the last answer room to ring. Keep the keys, chords and drums. Show me the new mix link and the steps that changed.
 
-With `try_arrangement(harmony="Turnaround", direction="bounce", groove="Two-step", reply="Space")` the reply moves from eighths 1, 5 and 7 to just 7. The player numbers those pads 2, 6 and 8. The proposed link starts with `freeplay.html?`. Open it relative to your local studio folder, beside `freeplay-bank.js`. Build that folder with `uv run --locked python -m score.home` if needed. In a running studio, put the new query after the question mark on the Free Play page.
+With `try_arrangement(harmony="Turnaround", direction="bounce", groove="Two-step", reply="Space")` the reply moves from eighths 1, 5 and 7 to just 7. The player numbers those pads 2, 6 and 8. The proposed link starts with `freeplay.html?`. Open it relative to your local studio folder, beside `freeplay-voices-v2.js`. Build that folder with `uv run --locked python -m score.home` if needed. In a running studio, put the new query after the question mark on the Free Play page.
 
 Each comparison starts from the mix you shared. The client receives the eight-step guide and settings. The original recording, browser edits and playback stay with you. Start another connection with a different query to work from a new take.
 

@@ -4,14 +4,18 @@ import json
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from .catalog import TAPES
-from .freeplay import CHOICES, PALETTES, answer
+from .freeplay import CHOICES, answer
+from .gallery import GALLERY, LEADS, SCALES, TONICS
 from .inference.replies import choice_schema
 
-VIEWS = (*TAPES, "arpeggio", "curve")
+VIEWS = tuple(GALLERY)
 OPTIONS = {
     **CHOICES,
-    "palette": PALETTES,
+    "palette": LEADS,
+    "callLead": LEADS,
+    "answerLead": LEADS,
+    "tonic": TONICS,
+    "mode": ("Original", *SCALES),
     "camera": VIEWS,
     "display": (*VIEWS, "auto"),
     "bassline": CHOICES["groove"],
@@ -38,7 +42,9 @@ def _query(text):
         ):
             raise ValueError(BAD_LINK)
         text = url.query
-    pairs = parse_qsl(text, strict_parsing=True, max_num_fields=10, keep_blank_values=True)
+    pairs = parse_qsl(
+        text, strict_parsing=True, max_num_fields=len(OPTIONS) + 4, keep_blank_values=True
+    )
     values = dict(pairs)
     if len(values) != len(pairs):
         raise ValueError(BAD_LINK)
@@ -55,13 +61,28 @@ def parse_mix(text):
         values = _query(text)
     except ValueError:
         raise ValueError(BAD_LINK) from None
+    if values.get("palette") == "Acid":
+        values["palette"] = "Sweep"
+    for part, key, default in (
+        ("callFx", "camera", "duet"),
+        ("answerFx", "display", "auto"),
+    ):
+        if (
+            part in values
+            and values[part] not in GALLERY.get(values.get(key, default), ())[2:]
+        ):
+            raise ValueError(BAD_LINK)
     call = values.pop("call", "")
     mute = values.pop("mute", "00000")
     if (
         not re.fullmatch("[0-7]{1,7}", call)
         or sorted(set(call)) != list(call)
         or not re.fullmatch("[01]{5}", mute)
-        or any(value not in OPTIONS.get(key, ()) for key, value in values.items())
+        or any(
+            value not in OPTIONS.get(key, ())
+            for key, value in values.items()
+            if key not in ("callFx", "answerFx")
+        )
     ):
         raise ValueError(BAD_LINK)
     return {

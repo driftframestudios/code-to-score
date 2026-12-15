@@ -1,0 +1,202 @@
+// A song is an ordered list of references. A clip contains musical values only.
+// Keep selections, request tokens, private briefs and decoded audio outside snapshots.
+/**
+ * @typedef {{key:string,title:string,style:string,accent:string,bpm:number,meter:string,bar:number,bars:number,
+ *   sections:{name:string,bar:number,n:number,tip:string}[],chords:ColorShape["chords"],instruments:string[],waveform?:number[][]}} SongTape
+ * @typedef {Pick<ColorPlan,"groove"|"lead"|"contour"|"transition"|"accent"|"color">} SongDecision
+ * @typedef {{[k in keyof SongDecision]:string[]}} SongOptions
+ * @typedef {{name:string,section:number,bars:number,loop:string,call:number[],muted:string,voice:string,
+ *   changes:ColorPlan[],pickupSeed:number,transition:string,accent:string}} SongClip
+ * @typedef {{gain:number,pan:number,mute:boolean}} SongLevel
+ * @typedef {{version:1,tape:string,bpm:number,order:number[],clips:Record<number,SongClip>,levels:SongLevel[]}} SongProject
+ */
+const songBook = (() => {
+  const tracks = ["Hook", "Chords", "Bass", "Drums", "Reply"];
+  const scopes = ["All", "Backing", "Drums", "Reply"];
+  const voices = ["silk", "hollow", "ember", "acid"];
+  const limit = 32;
+  /** @param {number} n @param {number} min @param {number} max */
+  const between = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+  /** @param {unknown} obj @param {string[]} names */
+  const exact = (obj, names) =>
+    !!obj &&
+    typeof obj === "object" &&
+    !Array.isArray(obj) &&
+    Object.keys(obj).length === names.length &&
+    names.every((n) => Object.hasOwn(obj, n));
+  /** @param {unknown} value @param {SongOptions} choices @returns {value is SongDecision} */
+  function validDecision(value, choices) {
+    const keys = /** @type {(keyof SongDecision)[]} */ (Object.keys(choices));
+    return exact(value, keys) && keys.every((k) => choices[k].includes(/** @type {SongDecision} */ (value)[k]));
+  }
+  /** @param {string} name @param {number} section @param {number} bars @param {number[]} call @param {string} [loop] @returns {SongClip} */
+  function clip(name, section, bars, call, loop = "") {
+    return {
+      name,
+      section,
+      bars,
+      call: [...call],
+      loop,
+      muted: "00000",
+      voice: "silk",
+      changes: [],
+      pickupSeed: 0,
+      transition: "Straight",
+      accent: "none",
+    };
+  }
+  /** @param {SongTape} tape @param {number[]} call @param {string} [loop] @returns {SongProject} */
+  function start(tape, call, loop) {
+    const clips = loop
+      ? [clip("Call", 0, 4, call, loop), clip("Return", 0, 8, call, loop)]
+      : tape.sections.map((s, i) => clip(s.name, i, s.n, call));
+    return {
+      version: 1,
+      tape: tape.key,
+      bpm: loop ? 120 : tape.bpm,
+      order: clips.map((_, i) => i),
+      clips: Object.fromEntries(clips.entries()),
+      levels: tracks.map(() => ({ gain: 100, pan: 0, mute: false })),
+    };
+  }
+  const groups = /** @type {Record<string,number[]>} */ ({
+    All: [1, 2, 3, 4],
+    Backing: [1, 2, 3],
+    Drums: [3],
+    Reply: [4],
+  });
+  const lanes = (/** @type {string} */ scope) => groups[scope];
+  // Keep at most one active writer for each lane. A new kit can replace the
+  // drums under a kept harmony while an earlier reply retains its own seed.
+  /** @param {SongClip} part @param {ColorPlan} plan @param {number[]} call */
+  function layer(part, plan, call) {
+    const { scope } = plan;
+    if (!part.loop && (scope === "All" || scope === "Reply")) part.call = [...call];
+    const occupied = new Set(lanes(scope));
+    const prior = part.changes
+      .slice()
+      .reverse()
+      .filter((p) => {
+        const written = lanes(p.scope);
+        const keep = written.some((lane) => !occupied.has(lane));
+        written.forEach((lane) => occupied.add(lane));
+        return keep;
+      });
+    part.changes = [...prior.reverse(), { ...plan }];
+  }
+  /** @param {SongProject} project @param {number} index @param {SongClip} next */
+  function insert(project, index, next) {
+    let id = 0;
+    while (Object.hasOwn(project.clips, id)) id++;
+    project.order.splice(index, 0, id);
+    project.clips[id] = next;
+  }
+  /** @param {SongProject} project @param {number} index */
+  const at = (project, index) => project.clips[project.order[index]];
+  /** @param {SongProject} project @param {number} end */
+  const edge = (project, end) =>
+    project.order.slice(0, end).reduce((sum, id) => sum + project.clips[id].bars, 0);
+  /** @param {SongTape} tape */
+  const range = (tape) => [Math.max(50, Math.ceil(tape.bpm / 2)), Math.min(200, tape.bpm * 2)];
+  /** @param {string} text @param {SongTape[]} tapes @param {SongOptions} choices @param {FreePlaySource} source */
+  function parse(text, tapes, choices, source) {
+    function invalid() {
+      return Error("Choose a complete Code to Score song file.");
+    }
+    const song = /** @type {SongProject} */ (JSON.parse(text));
+    if (!exact(song, ["version", "tape", "bpm", "order", "clips", "levels"]) || song.version !== 1)
+      throw invalid();
+    const tape = tapes.find((t) => t.key === song.tape);
+    if (
+      !tape ||
+      !between(song.bpm, range(tape)[0], range(tape)[1]) ||
+      !Array.isArray(song.order) ||
+      !between(song.order.length, 1, limit) ||
+      song.order.some((n) => !between(n, 0, 65535)) ||
+      !exact(song.clips, [...new Set(song.order.map(String))]) ||
+      !Array.isArray(song.levels) ||
+      song.levels.length !== tracks.length ||
+      song.levels.some(
+        (l) =>
+          !exact(l, ["gain", "pan", "mute"]) ||
+          !between(l.gain, 0, 125) ||
+          !between(l.pan, -100, 100) ||
+          typeof l.mute !== "boolean",
+      )
+    )
+      throw invalid();
+    for (const part of Object.values(song.clips)) {
+      if (
+        !exact(part, Object.keys(clip("", 0, 0, []))) ||
+        typeof part.name !== "string" ||
+        !part.name.trim() ||
+        part.name.length > 36 ||
+        /[\p{C}]/u.test(part.name) ||
+        !between(part.section, 0, tape.sections.length - 1) ||
+        !between(part.bars, 1, 16) ||
+        typeof part.loop !== "string" ||
+        (part.loop && !source.validate(part.loop)) ||
+        typeof part.muted !== "string" ||
+        !/^[01]{5}$/.test(part.muted) ||
+        !between(part.pickupSeed, 0, 65535) ||
+        !voices.includes(part.voice) ||
+        !["Straight", ...choices.transition].includes(part.transition) ||
+        !choices.accent.includes(part.accent) ||
+        !Array.isArray(part.call) ||
+        !between(part.call.length, 1, 7) ||
+        part.call.some((n, i, a) => !between(n, 0, 7) || (i > 0 && n <= a[i - 1]))
+      )
+        throw invalid();
+      if (part.loop && new URLSearchParams(part.loop).get("call") !== part.call.join("")) throw invalid();
+      if (!Array.isArray(part.changes) || part.changes.length > 3) throw invalid();
+      for (const change of part.changes) {
+        if (!exact(change, [...Object.keys(choices), "scope", "seed", "echo"])) throw invalid();
+        const { scope, seed, echo, ...pick } = change;
+        if (
+          !validDecision(
+            pick.transition === "Straight" ? { ...pick, transition: choices.transition[0] } : pick,
+            choices,
+          ) ||
+          !scopes.includes(scope) ||
+          !between(seed, 0, 65535) ||
+          !between(echo, 0, 100)
+        )
+          throw invalid();
+      }
+    }
+    return song;
+  }
+  /** @param {SongDecision} decision @param {SongOptions} choices @param {number} seed */
+  function variations(decision, choices, seed) {
+    return [0, 1, 2].map((i) => {
+      const pick = { ...decision };
+      for (const key of /** @type {(keyof SongDecision)[]} */ (Object.keys(pick))) {
+        const list = choices[key];
+        const stride = key === "groove" ? 4 : key === "transition" ? 3 : 1;
+        pick[key] = list[(list.indexOf(pick[key]) + stride * i) % list.length];
+      }
+      return { ...pick, seed: (seed + 193 * i) % 65536, scope: "All", echo: [24, 6, 55][i] };
+    });
+  }
+  // The pickup begins one conducting beat before the entrance.
+  /** @param {number} bpm @param {number} seconds */
+  const fits = (bpm, seconds) => seconds >= 60 / bpm + 0.09;
+  return {
+    lanes,
+    layer,
+    tracks,
+    scopes,
+    voices,
+    limit,
+    start,
+    clip,
+    insert,
+    at,
+    edge,
+    parse,
+    range,
+    variations,
+    validDecision,
+    fits,
+  };
+})();

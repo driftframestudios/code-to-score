@@ -56,6 +56,7 @@
     el("model-results").replaceChildren();
     el("model-credit").textContent = "";
   }
+  document.addEventListener("score-request", stopJob);
   retireComparison = () => {
     stopJob();
     clearTakes();
@@ -137,6 +138,7 @@
     el("model-build").textContent = mode.value === "compare" ? "Ask for takes" : "Arrange parts";
   }
   function setup(state) {
+    document.dispatchEvent(new Event("score-edit"));
     saved = state.saved;
     el("model-name").textContent = state.active.label + (saved.length ? "" : " · reference");
     ports = state.providers;
@@ -176,7 +178,7 @@
     }
   }
   async function run(data, note, done) {
-    cancel();
+    document.dispatchEvent(new Event("score-request"));
     stopJob();
     stopTest();
     const token = (job = new AbortController());
@@ -251,14 +253,24 @@
     panel.open = false;
     el("rule").focus();
   };
+  document.addEventListener("score-play", stopTest);
+  window.addEventListener("message", event=>{
+    if(event.source===parent && (location.protocol==="file:" || event.origin===location.origin) &&
+      ["studio-pause","leave-mix"].includes(event.data?.kind)) stopTest();
+  });
   el("model-demo").onclick = async () => {
-    stopTest();
+    document.dispatchEvent(new CustomEvent("score-play", {detail:"demo"}));
+    if (parent !== window) parent.postMessage({kind:"studio-audio"},"*");
     const next = audition;
     const audio = deck.audio();
     try {
       await Promise.all([audio.resume(), bank()]);
       if (audition !== next || document.hidden) return;
-      const bar = arrange("Soundcheck", demo, [0, 3, 6], "");
+      const bar = arrange("Soundcheck", {
+        ...settings(), ...demo, palette: demo.palette === "Acid" ? "Sweep" : demo.palette,
+        call:[0,3,6],mute:"00000",bassline:"",callFx:"",answerFx:"",callLead:"",answerLead:"",
+        tonic:"Fs",mode:"Original",
+      });
       const sample = samplesFor(song);
       const buffer = audio.createBuffer(2, song.rate * 2, song.rate);
       for (const [offset, key, left, right] of bar.parts[0].hits) {
@@ -287,7 +299,7 @@
       return;
     }
     clearTakes();
-    const request = { brief: brief.value.trim(), palette, call };
+    const request = modelRequest();
     const buttons = el("model-results");
     const before = { plan: mix.plan, origin: mix.author, bass: bassline };
     function listen(plan, label, low = "") {

@@ -5,7 +5,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
-from . import duet, ensemble, freeplay, listening, sketch, voicing
+from . import directions, duet, ensemble, freeplay, listening, sketch, voicing
 from .export import publish
 from .session_store import ORIGINAL, change
 from .window_seat import rhythm
@@ -65,6 +65,13 @@ def catalog():
         "compose": {
             "palettes": freeplay.PALETTES,
             "choices": freeplay.CHOICES,
+            "song": {
+                "choices": directions.CHOICES,
+                "allowed": directions.ALLOWED,
+                "bounds": directions.BOUNDS,
+                "tasks": directions.TASKS,
+                "instruction": directions.INSTRUCTION,
+            },
             "replies": [replies(mask) for mask in range(1, 255)],
         },
         "duet": {"keys": duet.KEYS, "pads": len(duet.DEGREES), "shapes": duet.SHAPES},

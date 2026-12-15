@@ -9,6 +9,8 @@ uv run --locked python -m score.compose scores/night-train.json
 
 Open **rehearsals/night-train.wav**. The guitar calls at the opening. The first glass pluck answers at 2.25 seconds, an eighth after bar two starts. At eight seconds the same parts play together. In the [editable score](night-train.json), `platform` plays the two parts in sequence. `duet` starts them on the same beat.
 
+For an editable song with a track mixer, use [Arrangement](../score/freeplay.md#arrangement). Open its saved JSON with **Open song**. The commands below read named phrases from the composer format.
+
 ## Change the signal order
 
 Listen at 18 seconds (bar 10) and 22 seconds (bar 12). Both bars start with the `answer` motif. In bar 10 a gate removes the echo. In bar 12 the first pluck leaves the gate and generates an echo on step four.

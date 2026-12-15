@@ -76,12 +76,18 @@ I used a clean build of the studio before compact delivery and a fresh build of 
 
 The builder checks the actual ZIP against 100,000,000 bytes and the compressed home HTML against 100,000 bytes. The HTML figure excludes the icon, later requests and browser decoding. For a fresh check, run the build in an empty folder. Use `python -m zipfile -t` on each ZIP. Compare startup in a fresh browser profile and with cached sounds before drawing conclusions about time to the first note.
 
-The home page moved seven recordings out of its HTML. The arpeggio player computes and reuses each requested pluck. Other rooms share identical PCM samples. The builder hashes each sample with its channel count, groups sounds by exactly which rooms use them, then stores low and high bytes of each channel’s changes separately before compression. The reader reconstructs the original samples before enabling controls. This trades work and memory at room entry for a smaller download. Work grows with sample bytes and references. The builder holds the full input in memory. A browser opens only the banks for the chosen room.
+## Where the audio comes from
+
+Python generates the studio sounds from scores and instrument definitions. The home page loads seven short WAV examples on demand. Free Play waits for the first Play gesture to load its shared kit and leads. The five [Second Wind tapes](../score/second_wind.md) each carry an event list, synthesis settings and a smaller set of reusable sounds. The player fetches the tape it needs and builds the stereo mix in the browser. Track settings and section edits change how the player mixes those parts.
+
+A ZIP contains the ingredients for every room so it can play offline. To compare builds, use the compressed sizes of matching entries in each ZIP. Count the `sounds/` folder, `freeplay-voices-v2.js`, `wind-*.js` and `home-audio/` separately. The browser requests a subset on each visit.
+
+The arpeggio player computes and reuses each requested pluck. Other rooms share identical PCM samples. The builder hashes each sample with its channel count, groups sounds by exactly which rooms use them, then takes three successive differences within each channel. It stores low and high bytes separately before compression. The reader reconstructs the original samples before enabling controls. This trades work and memory at room entry for a smaller download. Work grows with sample bytes and references. The builder holds the full input in memory. A browser opens only the banks for the chosen room.
 
 ## Check a release
 
 1. Generate from reviewed sources. Keep unpublished material out of the named guides, score definitions and artwork. The builder reads an explicit set of guides and starts with an empty rehearsal folder.
-2. Open the offline copy with networking off. In Free Play, change the rhythm and press Play. The first play loads `freeplay-bank.js`. Check that the rule-based reply plays and the floating record opens. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
+2. Open the offline copy with networking off. In Free Play, change the rhythm and press Play. The first play loads `freeplay-voices-v2.js`. Check that the rule-based reply plays and the floating record opens. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
 3. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
 4. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.
 

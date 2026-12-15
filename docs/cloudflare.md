@@ -6,7 +6,9 @@ Each request sends a small set of musical choices to Cloudflare. Use a musical d
 
 | Room | What leaves the browser | What the model can choose |
 | --- | --- | --- |
-| Free Play | Brief, lead palette and occupied steps | Harmony, direction, groove and a reply rhythm |
+| Free Play | Brief with optional key, style and voice hints, palette family and occupied steps | Harmony, direction, groove and a reply rhythm |
+| Arrangement | Free Play inputs plus intent, style, section length, tempo, meter and variation seed | Groove, lead, melodic contour, transition, arrival and chord color |
+| Evals Lab | The same Free Play inputs for each trial | One Free Play reply per trial |
 | Duet | Instructions, pad positions, timing and reply settings | Repeat, mirror, rise or fall |
 | Write a piece | Brief, section limits, chords, parts, locks and optional reference | One rhythm per section |
 | Voicing | Chord, register, revision and approved source identifiers and digests | A single available arpeggio |
@@ -85,7 +87,7 @@ Node forwards the brief and musical settings once. Browser cookies and credentia
 
 ## Control the allowance
 
-The default budget admits 100 model calls per UTC day across the studio. One [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) stores the day and count. One transaction reserves both comparison calls together. If one place remains, a musician can still ask for a single reply. Failed or cancelled requests after reservation count toward the limit. A provider may finish an already dispatched call. Set `DAILY_CALLS` to `"0"` and redeploy to pause new inference while keeping the players available.
+The default budget admits 100 model calls per UTC day across the studio. One [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) stores the day and count. One transaction reserves both calls for a two-arranger comparison. Asking for song directions or a drop uses one call. The browser derives two variations from that choice. Evals Lab asks for one to three trials and reserves each call separately. If one place remains, a musician can still ask for a single reply. Failed or cancelled requests after reservation count toward the limit. A provider may finish an already dispatched call. Set `DAILY_CALLS` to `"0"` and redeploy to pause new inference while keeping the players available.
 
 An additional [rate limit](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) allows roughly six requests per minute per IP at each Cloudflare location. People on shared connections share that allowance. The origin check limits browser use to this site. Anyone can use the public studio and could use up its allowance. For a private class, restrict the entire host with access controls.
 

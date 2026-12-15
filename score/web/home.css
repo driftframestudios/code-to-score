@@ -6,7 +6,6 @@ body {
   color: var(--paper);
 }
 .bar nav,
-#pins,
 .flex,
 #options {
   display: flex;
@@ -101,21 +100,31 @@ h1 {
   line-height: 1.48;
   margin: 14px 0;
 }
-#pin {
+#alternate {
   background: transparent;
   color: var(--ink);
   border: 2px solid;
 }
-#pin[aria-pressed="true"] {
+#alternate[aria-pressed="true"] {
   background: var(--mint);
 }
 .note {
   margin: 18px 0 8px;
 }
-#pins button {
-  color: var(--ink);
+.lab-caption {
+  font: 700 0.92rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.lab-caption strong {
+  font-size: 1.15rem;
   background: var(--mint);
-  border-radius: 30px;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+#eval-link {
+  color: var(--mint);
+  font-weight: 700;
 }
 #rooms {
   margin: 22px 0 16px;

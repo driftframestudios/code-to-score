@@ -16,20 +16,21 @@ MODULE = '<script type="module">'
 
 
 def planes(pcm: bytes, channels: int) -> bytes:
-    """Write low bytes then high bytes of changes within each channel.
+    """Pack third differences per channel, low bytes first.
 
-    At frame two the left channel rises by one and the right falls by one.
-    Interpreting interleaved stereo as mono would compare different instruments.
+    A rising sequence 1, 3, 6, 10 has constant second differences. One
+    more pass turns that run into zeros that DEFLATE can store cheaply.
+    The browser integrates three times and restores the exact 16-bit words.
 
-    >>> samples = bytes([1, 0, 9, 0, 2, 0, 8, 0])
-    >>> list(planes(samples, 2))
-    [1, 9, 1, 255, 0, 0, 0, 255]
+    >>> samples = bytes([1, 0, 3, 0, 6, 0, 10, 0])
+    >>> list(planes(samples, 1))
+    [1, 0, 0, 0, 0, 0, 0, 0]
     """
     if channels not in (1, 2) or len(pcm) % (2 * channels):
         raise ValueError("Use complete mono or stereo frames.")
-    words = np.frombuffer(pcm, dtype="<u2")
-    delta = words.copy()
-    delta[channels:] -= words[:-channels]
+    delta = np.frombuffer(pcm, dtype="<u2").copy()
+    for _ in range(3):
+        delta[channels:] -= delta[:-channels]
     return delta.view("u1").reshape(-1, 2).T.tobytes()
 
 
@@ -96,7 +97,9 @@ def compact(folder: Path):
         for room in rooms:
             scripts[room].append(f'<script data-bank src="sounds/{name}"></script>')
 
-    loader = (WEB / "unpack.js").read_text(encoding="utf8")
+    loader = "\n".join(
+        (WEB / name).read_text(encoding="utf8") for name in ("samples.js", "unpack.js")
+    )
     for room, tags in scripts.items():
         head, tail = pages[room]
         head = head.replace('data-banks="0"', f'data-banks="{len(tags)}"', 1)

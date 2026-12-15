@@ -8,13 +8,25 @@ Open a complete song, play a section and change a part. A musician can reach the
 
 ![Window Seat with two selected bars, a Python operation and controls for auditioning the answer](studio.svg)
 
+## From a loop to a song
+
+Start with [Free Play](../score/freeplay.md). Change the **Voice** and **Play style** on the answer side. Keep the pads fixed while you listen for the extra notes. Then open **Inside this take** to compare two written replies to the same call.
+
+| Goal | What to inspect | What to bring back |
+| --- | --- | --- |
+| Change the sound | [Gallery](../score/gallery.py) and [player](../score/web/freeplay.js) | Which notes moved, which attacks the play style added and which settings survived reopening the link |
+| Plan a section | [Song design](free-play.md) and [direction choices](../score/directions.py) | The requested style, section length, tempo, meter and seed. Separate the model’s six choices from the variations the browser builds. |
+| Compare replies | [Evals Lab](../score/web/lab.js) and [listening check](../runbooks/README.md#compare-replies-in-free-play) | The first different step, trial count and time for each measured request. Record the musician’s preference separately. |
+
+The [service blueprint](ai-systems-service-blueprint.html) follows the same decisions through the local and hosted paths. A song request uses one model call. Three live trials in Evals Lab can use three. The browser can compare the three rhythm rules offline.
+
 ## The first rehearsal
 
 Start with [One note early](../score/reference/README.md#repeat-the-comparison). [#3](https://github.com/driftframestudios/code-to-score/issues/3) defines the editor's handoff and a second person's replay. Record the accepted source and the heard and visible cue. [#4](https://github.com/driftframestudios/code-to-score/issues/4) then brings that exact comparison to a local command. The [film inventory](pilots.md) gives later transfers the same starting point.
 
 For the first interactive session, load **Window Seat**. Loop bars 9–10. Move the plucks one eighth earlier on the record and watch the source change from `(1, 4, 7)` to `(0, 3, 6)`. Both parts now strike together. Switch the second `if` to `elif` on a copy. The guitar takes the shared slots and the plucks disappear. Restore both parts. [Play the full arrangement](../score/README.md) or restore the original rhythm and try a different ending.
 
-Run the [local reply](local-reply.md) to vary only the plucks in the written arrangement. Audition the candidate, undo the edit and keep playing. The future live agent will use the current browser selection and its revision. The [service blueprint](ai-systems-service-blueprint.html) marks those decisions separately.
+Run the [local reply](local-reply.md) to vary only the plucks in the written arrangement. Audition the candidate, undo the edit and keep playing. Free Play sends a selected call and brief on request. The saved Window Seat session also checks the revision before accepting a change.
 
 ## Where to work
 

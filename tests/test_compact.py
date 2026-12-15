@@ -46,8 +46,8 @@ class PortableStudio(unittest.TestCase):
         self.assertEqual(rooms["keys"]["bank"]["lead"], rooms["pluck"]["bank"]["reply"])
         self.assertNotEqual(take["audio"], rooms["keys"]["bank"]["lead"])
         for readers, expected in (
-            (("keys", "pluck"), [1, 8, 249, 6, 0, 0, 255, 0]),
-            (("tour",), [1, 9, 1, 255, 0, 0, 0, 255]),
+            (("keys", "pluck"), [1, 6, 234, 28, 0, 0, 255, 0]),
+            (("tour",), [1, 9, 255, 237, 0, 0, 255, 255]),
         ):
             script = compact.bundle(groups[readers])
             _, body = json.loads(script.split(b"'")[1])

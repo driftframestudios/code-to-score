@@ -21,7 +21,7 @@ function registerTake(read, pause) {
       <label>Part<select id="take-source"></select></label>
       <p id="take-info"></p>
       <svg id="take-wave" viewBox="0 0 320 56" aria-hidden="true"></svg>
-      <label>Use<select id="take-mode"><option value="original">Original, then reply</option><option value="rhythm">Rhythm only</option></select></label>
+      <label>Use<select id="take-mode"><option value="original">Original, then reply</option><option value="rhythm">Rhythm only</option><option value="transitions">Rhythm into Transitions</option></select></label>
       <label id="guide-picker">Guide source<select id="take-guide"></select></label>
       <div class="guide-title"><b>Reply guide</b><button type="button" id="reset-guide">Reset</button></div>
       <div role="group" aria-label="Edit the reply guide" id="take-steps"></div>
@@ -92,7 +92,9 @@ function registerTake(read, pause) {
         : "● Call · ◆ Reply · Tap to change the guide.";
     get("take-detail").textContent = original
       ? "Hear the original at its own speed. The eight pads guide the new arrangement."
-      : "Free Play sets the pitches and plays your rhythm at 120 BPM.";
+      : mode.value === "transitions"
+        ? "Try a transition between two sections built from this guide. The recording stays in the instrument."
+        : "Free Play sets the pitches and plays your rhythm at 120 BPM.";
     drafts.delete(key);
     drafts.set(key, { steps: [...steps], reply: response.value, mode: mode.value });
     if (drafts.size > 32) drafts.delete(drafts.keys().next().value ?? "");
@@ -116,7 +118,7 @@ function registerTake(read, pause) {
     const dense = new Set(rhythm).size === 8;
     steps = new Set(earlier?.steps ?? (dense ? [0, 2, 4, 6] : rhythm));
     response.value = earlier?.reply ?? "Space";
-    mode.disabled = manual;
+    mode.options[0].disabled = manual;
     mode.value = earlier?.mode ?? (manual ? "rhythm" : "original");
     get("take-info").textContent = manual
       ? "Listen and tap your own rhythm."
@@ -210,6 +212,7 @@ function registerTake(read, pause) {
   launch.onclick = () => {
     const part = selected();
     transfer = mode.value === "original" ? part : undefined;
+    const destination = mode.value === "transitions" ? "#transitions" : "";
     const query = new URLSearchParams({
       room: "1",
       call: slots.filter((i) => steps.has(i)).join(""),
@@ -231,7 +234,7 @@ function registerTake(read, pause) {
         message.textContent = "Free Play is taking longer than usual. Wait or try again.";
         retry.hidden = false;
       }, 5000);
-      frame.src = studioPage("freeplay.html") + "?" + query;
+      frame.src = studioPage("freeplay.html") + "?" + query + destination;
       stage.append(frame);
     }
     retry.onclick = connect;

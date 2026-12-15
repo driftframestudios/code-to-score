@@ -167,3 +167,21 @@ test("Only a signed take can spend the allowance at the relay host, once", async
   assert.equal(await play(key), 200);
   assert.equal(counters.calls, 2);
 });
+
+test("A song transition spends one place after validating the full section", async () => {
+  const { env, counters } = studio(2);
+  const song = { intent: "transition", style: "Dub", bars: 16, bpm: 50, meter: "6/8", seed: 65535 };
+  const ask = (section) => respond(request("/api/compose", { ...part, song: section }), env);
+  for (const fields of [{ bars: 17 }, { seed: true }, { meter: "3/4" }, { track: "extra" }]) {
+    assert.equal((await ask({ ...song, ...fields })).status, 400);
+  }
+  assert.equal(counters.calls, 0);
+  const result = await ask(song);
+  assert.equal(result.status, 200);
+  const plan = await result.json();
+  assert.deepEqual(Object.keys(plan).sort(), ["accent", "color", "contour", "groove", "lead", "transition"]);
+  assert.equal(counters.calls, 1);
+  env.AI.run = async () => ({ response: { ...plan, transition: "Unknown" } });
+  assert.equal((await ask(song)).status, 502);
+  assert.equal((await ask(song)).status, 429);
+});

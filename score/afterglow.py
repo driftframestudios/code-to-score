@@ -233,7 +233,7 @@ def render(score: Arrangement, edition: str) -> np.ndarray:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Play the Super Reel arrangements and their instruments."
+        description="Play the Afterglow arrangements and their instruments."
     )
     parser.add_argument("--wav", choices=EDITS, help="Render one original stereo edition.")
     args = parser.parse_args()

@@ -8,8 +8,10 @@ import numpy as np
 from .afterglow_voices import voice as afterglow
 from .arpeggio import indices
 from .band import event, kit
+from .compact import bundle
 from .compose import distinct
-from .export import encode, page, pcm, publish
+from .export import page, pcm, publish
+from .gallery import GALLERY, GESTURES, LEADS, TONICS, lead, voicings
 from .inference.replies import choice_schema, read_choices
 from .reference.instruments import glass
 from .reference.lesson import RATE, STEP_SAMPLES
@@ -111,10 +113,11 @@ async def propose(lane, raw):
 def sample(wave):
     """Level-match the opening eighth, with headroom for sharp attacks."""
     rms = np.sqrt(np.mean(wave[:STEP_SAMPLES] ** 2))
-    return encode(pcm(wave * min(0.24 / rms, 0.97 / np.max(np.abs(wave)))))
+    return pcm(wave * min(0.24 / rms, 0.97 / np.max(np.abs(wave))))
 
 
-def bank():
+def bank() -> dict[str, bytes]:
+    """Render one PCM clip per voice and pitch for the portable desk."""
     sounds = {name: sample(wave) for name, wave in kit().items()}
     for chord, (root, notes) in CHORDS.items():
         sounds["bass-" + chord] = sample(afterglow("bass", root, 0.37))
@@ -122,8 +125,12 @@ def bank():
             sum(afterglow("pad", midi - 12, 2.25) for midi in notes)
         )
     for midi in sorted({note for _, notes in CHORDS.values() for note in notes}):
-        for name in PALETTES:
+        for name in LEADS:
             match name:
+                case "Silk" | "Hollow" | "Ember":
+                    wave = lead(name, midi)
+                case "Sweep":
+                    wave = voice("acid", midi)
                 case "Glass":
                     wave = glass(midi, False)
                 case "Afterglow":
@@ -170,13 +177,21 @@ def pictures():
     return result
 
 
-def desk(local=False):
+def desk(local=False, *, tapes=None, samples=None):
+    from . import directions
+    from .home import ROOMS
+    from .second_wind_score import catalog
+
+    if samples is None:
+        samples = bank()
     # An eight-bit key indexes all playable calls. Each has at least one note and one gap.
     calls = [tuple(i for i in range(8) if mask & (1 << i)) for mask in range(1, 255)]
     return page(
         "freeplay",
         {
             "local": local,
+            "tapes": tapes or catalog(),
+            "directions": directions.CHOICES,
             "rate": RATE,
             "drive": 1.22,
             "bars": [
@@ -184,7 +199,14 @@ def desk(local=False):
             ]
             * 8,
             "bank": {},
-            "palettes": PALETTES,
+            "sampleBytes": {key: len(raw) for key, raw in samples.items()},
+            "palettes": LEADS,
+            "families": {lead: lead if lead in PALETTES else "Acid" for lead in LEADS},
+            "tonics": TONICS,
+            "modes": voicings(CHORDS),
+            "gestures": GESTURES,
+            "gallery": GALLERY,
+            "rooms": {k: v[0] for k, v in ROOMS.items() if k != "freeplay"},
             "choices": CHOICES,
             "pictures": pictures(),
             "chords": {name: notes for name, (_, notes) in CHORDS.items()},
@@ -206,12 +228,12 @@ def desk(local=False):
 def publish_desk(local=False):
     """Keep the sample bank beside the player so file URLs work offline."""
     path = Path("rehearsals/freeplay.html")
-    payload = json.dumps(bank(), separators=(",", ":"))
-    script = (
-        f'document.dispatchEvent(new CustomEvent("freeplay-bank",{{detail:{payload}}}));'
-    )
-    publish(path.with_name("freeplay-bank.js"), script.encode())
-    publish(path, desk(local=local))
+    samples = bank()
+    sounds = bundle((key, 1, value) for key, value in samples.items())
+    publish(path.with_name("freeplay-voices-v2.js"), sounds)
+    from .second_wind import publish as publish_tapes
+
+    publish(path, desk(local=local, tapes=publish_tapes(path.parent), samples=samples))
     return path
 
 

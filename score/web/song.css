@@ -1,0 +1,364 @@
+.song-jump {
+  font-weight: 800;
+  color: var(--mint);
+  padding-block: 10px;
+}
+#arrangement,
+#transitions,
+#evals {
+  scroll-margin-top: 104px;
+}
+#arrangement {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#arrangement a {
+  color: var(--deep);
+  font-weight: 800;
+}
+#arrangement .song-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+#arrangement .song-row h2 {
+  font-size: clamp(26px, 3vw, 42px);
+}
+.song-stamp {
+  font: 800 14px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: auto;
+}
+#song-tapes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(8px, 1.3vw, 20px);
+  align-items: center;
+}
+#song-tapes .cassette[aria-pressed="true"] {
+  outline-color: var(--blue);
+  outline-offset: 2px;
+}
+#song-tapes .cassette span {
+  font: 700 clamp(11px, 6.4cqi, 16px) / 1.1 var(--mono);
+}
+#song-tapes .cassette b {
+  font-size: clamp(13px, 9.5cqi, 26px);
+}
+.song-console,
+.song-edit,
+#transitions,
+.song-direct {
+  border-radius: 14px;
+  padding: clamp(10px, 1.5vw, 18px);
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.song-edit {
+  background: #f5dfb1;
+}
+.song-console button:not(.primary) {
+  background: var(--paper);
+  color: var(--ink);
+}
+#song-map {
+  display: flex;
+  gap: 4px;
+  overflow: auto;
+  padding: 5px 4px 10px;
+  scrollbar-color: var(--lilac) transparent;
+}
+#song-map button {
+  min-width: 100px;
+  flex-basis: 0;
+  padding: 9px 6px 6px;
+  overflow: hidden;
+  text-align: left;
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+  background: var(--shell);
+  border-radius: 9px;
+  position: relative;
+}
+#song-map button[aria-pressed="true"] {
+  outline: 3px solid white;
+  outline-offset: 1px;
+}
+#song-map b {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#song-map span {
+  font: 700 13px var(--mono);
+}
+#song-map svg {
+  width: 100%;
+  height: 72px;
+  background: var(--ink);
+  border-radius: 4px;
+}
+#song-map button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: white;
+  box-shadow: 0 0 0 1px var(--ink);
+  left: var(--cursor, -8px);
+}
+#song-position {
+  color: var(--gold);
+}
+#song-seek {
+  width: 100%;
+  accent-color: var(--mint);
+  margin: 0;
+  height: 28px;
+}
+#arrangement label {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+#arrangement input:not([type="checkbox"]),
+#arrangement select {
+  min-width: 0;
+  max-width: 100%;
+}
+#arrangement input[type="number"],
+#song-name {
+  width: 5.5em;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 8px;
+  min-height: 44px;
+  color: var(--ink);
+}
+#song-name {
+  width: 11em;
+}
+#song-levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+#song-levels > div {
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+}
+#song-levels input[type="range"] {
+  width: 100%;
+}
+#song-levels button[aria-pressed="true"],
+#song-offers button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--ink);
+}
+#transitions {
+  background: var(--mint);
+  position: relative;
+}
+#transitions h2,
+#transitions > p:first-of-type {
+  padding-right: 100px;
+  overflow-wrap: anywhere;
+}
+#song-cue {
+  background: repeating-conic-gradient(var(--gold) 0 5deg, var(--coral) 5deg 12deg, var(--ink) 12deg 18deg);
+  border-radius: 50%;
+  width: 82px;
+  height: 82px;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+}
+#song-cue strong {
+  background: var(--ink);
+  color: var(--gold);
+  width: 65%;
+  height: 65%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 24px var(--mono);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #song-cue.land {
+    animation: song-land 0.55s ease-out;
+  }
+  @keyframes song-land {
+    40% {
+      transform: scale(1.19) rotate(65deg);
+      box-shadow:
+        0 0 0 7px #fff8,
+        0 0 0 15px #fff4;
+    }
+  }
+  #song-trace[aria-busy="true"]::before {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: conic-gradient(var(--ink) 65%, var(--mint) 65%);
+    animation: song-spin 1s linear infinite;
+  }
+  @keyframes song-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+.song-direct {
+  background: var(--lilac);
+}
+#song-offers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+#song-offers button {
+  text-align: left;
+  white-space: pre-line;
+  line-height: 1.55;
+}
+#song-trace,
+#song-now {
+  font-weight: 700;
+}
+#song-trace:empty,
+#song-now:empty,
+#song-offers:empty {
+  display: none;
+}
+@media (max-width: 840px) {
+  #song-levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #song-tapes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  #song-tapes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #song-offers {
+    grid-template-columns: 1fr;
+  }
+  #arrangement button:not(.cassette) {
+    font-size: 14px;
+    padding: 8px 11px;
+  }
+  #arrangement label {
+    font-size: 14px;
+  }
+
+  #song-map button {
+    min-width: 90px;
+  }
+  #song-map svg {
+    height: 38px;
+  }
+  #song-clock {
+    font-size: 12px;
+  }
+  .song-console #song-status:empty {
+    display: none;
+  }
+  #transitions,
+  #evals {
+    scroll-margin-top: 76px;
+  }
+}
+#song-position,
+#song-status,
+#song-now,
+#song-tip,
+#song-entry {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#song-map {
+  position: relative;
+}
+#song-map span {
+  white-space: nowrap;
+}
+#song-map button {
+  min-width: 110px;
+}
+#arrangement .song-console label {
+  flex-wrap: nowrap;
+}
+#song-select {
+  overflow: hidden;
+}
+
+/* Stack names over fields. Checkboxes keep their adjacent text and hit area. */
+#arrangement .song-row:has(label > :is(select, input:not([type="checkbox"]))),
+#evals #lab-trials .lab-row {
+  align-items: flex-end;
+}
+#arrangement label:has(> :is(select, input:not([type="checkbox"]))),
+#evals #lab-trials label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  font-weight: 700;
+  min-width: 0;
+  max-width: 100%;
+}
+#arrangement label:has(> select),
+#evals #lab-trials label {
+  width: fit-content;
+}
+#arrangement select,
+#evals #lab-trials select {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+#arrangement #song-select {
+  width: min(17em, 100%);
+}
+#arrangement .song-row > label:has(> input[type="checkbox"]) {
+  min-height: 44px;
+}
+#song-late {
+  width: min(26em, 100%);
+}
+#song-clock {
+  align-self: center;
+}
+@media (max-width: 600px) {
+  #arrangement .song-edit .song-row:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.5em;
+  }
+  #arrangement .song-edit label:has(#song-select),
+  #arrangement #song-voicing {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  #arrangement #song-select,
+  #arrangement #song-name {
+    width: 100%;
+  }
+}

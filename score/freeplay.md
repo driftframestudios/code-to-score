@@ -1,57 +1,88 @@
 # Free Play
 
-Build a call and hear a second part answer it over eight bars of chords, bass and drums.
+Tap a rhythm on the left and hear a second part answer on the right. Keep the loop playing while you change the sound. When you like a phrase, [build a song around it](#arrangement).
 
-From the [repository root](../README.md), run `python -m score.freeplay` and open the printed address. Keep `freeplay-bank.js` beside `freeplay.html`. **Play** loads the instruments on the first press. **Pause** holds the position, **Stop** returns to bar one and **Loop** repeats the 16-second arrangement.
-
-For a live model, start [the local studio](../docs/local-models.md). Open **Local AI studio** to test one reply. With two saved models you can compare the same brief, try a quick reply while the second model arranges the backing, or choose separate parts.
-
-To compare ideas with an external client, [share the musical settings in your Free Play link](stdio.md#try-another-free-play-arrangement). Open the proposed link in a second tab to keep the original handy.
-
-## Bring a part from an instrument
-
-Open the studio and choose an instrument. Make a change you can hear, then open the floating record. The part label names the passage you’ll bring. A long tape supplies the selected passage, up to 30 seconds. If you start with a blank score, add a note first.
-
-- **Original, then reply** plays the selected passage at its own speed before the eight-bar arrangement. Both channels keep the note order, chords, effects and instrument settings. Edit the original in its instrument.
-- **Rhythm only** uses the guide at 120 BPM. The new arrangement supplies the pitches and instruments. **Tap by ear** lets you start with an empty guide.
-- The eight pads mark where the reply can play. Choose a guide source where available. Otherwise the guide groups attacks into eight equal intervals. If all eight sound, it starts with alternate steps so the reply has room.
-
-Choose **Open in Free Play**, then **Play**. The first reply uses rules. You choose whether to ask AI for a different arrangement. The original audio stays in this tab.
-
-**Back to instrument** pauses Free Play. Open the record again and choose **Return to my mix** to continue, or **Replace mix in Free Play** to bring a fresh take. Each instrument remembers the last 32 guide drafts while the page stays open. Reloading clears the takes and drafts. A shared arrangement link carries settings for the new music only.
+[Open the studio](../README.md#run-the-studio-locally) for all 26 instruments. For the offline version, run `uv run --locked python -m score.home` at the repository root and open **rehearsals/index.html**. Keep the files together. **Play** loads the instrument sounds on its first press.
 
 ## Hear the gaps
 
-1. Turn off **Chords**, **Bass** and **Drums**. Tap the numbered steps to write your call. Each step lasts an eighth note. Leave at least one step for the answer.
-2. Choose **Ripple** for a reply in every gap. Switch off **Hear call** to isolate the answer. Listen for its first attack to move when you add a note to the call.
-3. Keep the notes and switch from **Halo** to **Velvet**. The fingerpicked string gives way to a soft electric key. Glass, Acid, Afterglow and Plain play the same pitches with different attacks and releases.
+1. Tap the numbered pads until only 1, 4 and 7 are on. Each pad marks an eighth note. Keep at least one pad on and one open.
+2. Press **Play**. In **Loop mixer**, choose **Offbeats** for the reply. Listen for the answer on 2, 6 and 8.
+3. Choose **Space**. Now the answer waits until 8. Choose **Ripple** and it fills all five gaps.
 
-The controls show your next edit. The two displays follow the sounding bar. **Queued** means the edit will enter on the next available downbeat.
+The loop lasts eight bars at 120 BPM. **Pause** holds your place. **Stop** returns to the start. Clear **Loop** to finish the current pass. **Queued** means a change will enter on the next available downbeat. The drawings follow the sounding part.
+
+## Play the drawings
+
+Use the arrows beside **Your view** and **Answer view** to try the 23 film drawings, **Arpeggio** and **Pitch curve**. Each side has its own **Voice** and **Play style**. Try these changes with the same chord and rhythm.
+
+| Choose a view | Try a style | Listen for |
+| --- | --- | --- |
+| Arpeggio | Cycle up, then Cycle down | Each pad starts four notes 62.5 ms apart. Their order reverses around the starting note. |
+| Does the order matter? · Drum cut | Snare roll | Three snare hits get louder after each lead note. Try Hollow for the lead. |
+| Whose echo is it? | Tape echo | The repeat arrives 375 ms after the note. The second repeat crosses the bar line when you play pad 8. |
+| Which notes belong together? | Chord stack, then Strum | Four notes strike together, then spread over 80 ms. |
+
+**Single notes** gives you the original attacks. **Use this rhythm** copies the film’s first audible variation onto your call pads. A chord takes one pad. When a film fills all eight pads, the studio reserves the last one for the answer. **Follow the reply** lets the reply rule, groove and lead select the drawing.
+
+The numbered pads show where each phrase starts. A snare roll or echo can continue through another pad. To hear just one part, turn off the other part and clear **Chords**, **Bass** and **Drums** in the mixer.
+
+### Choose a sound and key
+
+**Lead sound** sets both voices together. Then choose a separate voice on either side. Silk softens the high harmonics as the note fades. Hollow uses odd harmonics. Ember has a stronger attack. Older Acid links reopen with the same sound under **Sweep**. [Second Wind](second_wind.md) puts the sounds over the same backing for comparison.
+
+**Key** moves the two parts, chords and bass together. **Mode** changes which notes form each chord. Try C with **Sunrise** and switch from Ionian to Dorian. The first chord changes from Cmaj7 to Cm7. C and G stay put while E and B move down a semitone. **Original** restores the written chord shapes, including the borrowed chord in Undertow.
+
+## Bring a part from an instrument
+
+Open **Loop mixer → Open an instrument** or choose **All instruments** on Home. Edit a part, open the floating record and check the selected passage. For long pieces, choose a passage of up to 30 seconds.
+
+- **Original, then reply** plays the original stereo audio at its own speed before the eight-bar reply. The pads guide the answer. Turn on **Double guide** to hear the guide as well.
+- **Rhythm only** uses the eight pads to play a fresh call at 120 BPM. Pick a guide source when available or choose **Tap by ear** to write your own.
+- **Rhythm into Transitions** starts two sections in [Transitions](#transitions) from the same guide. Try a drop between them.
+
+Choose **Open in Free Play**. The first reply uses rules on your device. The original recording stays in this tab. Songs and mix links carry the musical settings of the new loop.
+
+**Back to instrument** pauses Free Play. Open the record again and choose **Return to my mix** to continue. **Replace mix in Free Play** starts a new mix. Each instrument remembers up to 32 guide drafts until you reload the page.
+
+## Arrangement
+
+Choose **Add current loop** to turn the eight bars into a section. Name it, repeat it and listen to the join. Each saved loop keeps its own call. When you edit a written tape, the pads above guide a new reply. A linked repeat shares edits with its source. Detach the repeat before changing just the return. Try bringing the drums back with the answer on that last section.
+
+The mixer separates hook, chords, bass, drums and reply. In a loop you wrote, your call plays the hook. Solo one part to check its timing, then listen to the full arrangement. **Undo** takes you back one edit. **Save song** writes the arrangement to a file. Use **Open song** to continue on another visit.
+
+To start with a complete piece, choose a [Second Wind tape](second_wind.md). Try **Low Orbit**. The band leaves a short silence just before bar 25. Listen again with a different transition.
+
+### Transitions
+
+Compare the last bar of a section and the first beat of the next one. Try **Roll** and **Air** with the same return. Roll doubles the speed of the snare halfway through the bar. Air fades the bass and drums early. Listen for how the space changes the impact of the first kick.
+
+For a sharper cut, try **Fake-out**. The band drops away and a single kick and rim hit suggest an early return. **Rewind** plays the first half of the bar backwards during the second half.
 
 ## Choose the arranger
 
-**Use rules** reads keywords in your brief on this device. Try “space” for a half-time groove with a single reply or “drive” for a house beat with a busier answer. Change the harmony, arpeggio, groove or reply rhythm directly to hear another combination.
+**Use rules** reads your brief on this device. Try “space” for one reply over a half-time beat or “drive” for a busier answer over a house beat.
 
-In the [local studio](../README.md), **Ask local AI** sends your brief, palette and call to the local arranger. Python supplies the chord voicings, available replies and instruments. The model picks four settings from the same menus you can edit. You keep the lead sound and the rhythm you played.
+**Ask local AI** uses the [model you selected](../docs/local-models.md). **Ask Cloudflare AI** uses the hosted service. The model chooses harmony, answer path, groove and reply rhythm. The studio turns those choices into notes. **Restore arrangement** brings back the previous choices.
 
-In the [Cloudflare studio](../docs/cloudflare.md), **Ask Cloudflare AI** sends your brief, palette and call to Workers AI. A part from another instrument supplies its eight-step guide. The original recording stays in the browser.
+The request includes your brief, sound family and eight-step call. The studio shows extra context about your key and playing styles when it fits alongside your brief. Silk, Hollow, Ember and Sweep share the Acid family in the request. Your selected voices play in the browser. Cancel the request or edit a step to keep working on your current loop.
 
-Keep listening while the request runs. Cancel it, change a step or start a new request to withdraw the old one. A timeout or invalid reply leaves the loop intact. **Restore arrangement** brings back the preceding settings until your next manual edit.
+When you ask for three directions for a song, one request supplies the model’s choices. The studio builds two more variations locally. Compare them before you change the song.
+
+## Inside this take
+
+Open **Inside this take** to compare the first bar in **Evals Lab**. A is your current arrangement. Choose a rule for B, listen to both, then choose **Use B in Free Play** if you prefer it. Try leaving just one gap. All three reply rules now reach the same pad.
+
+With a model connected, choose a target and run one to three requests. Each request uses the selected provider. The check scores the written answer. Include the target in the brief if you want the model to see it. Listen separately for how the answer works with the band.
+
+## Send a mix
+
+Copy the browser address after an edit. **Full view** on Home opens the same mix on its own. A link carries the call, lead sounds, playing styles, views, key, mode, arrangement choices and mutes. The link leaves out your brief and the original recording. Use **Save song** for a sequence of sections.
+
+With an offline copy, share the portion beginning with `freeplay.html?`. A collaborator can open it relative to their own studio folder. For example, `freeplay.html?palette=Silk&call=036&camera=arpeggio&callFx=up&answerLead=Hollow` puts a Silk arpeggio on pads 1, 4 and 7. Links count from zero.
+
+[Connect an external client](stdio.md#try-another-free-play-arrangement) to compare another arrangement of the shared loop.
 
 ## How the call sets the rhythm
 
-[Python](freeplay.py) represents an eight-step call with one bit per step. For each playable call, it prepares three replies. Space takes the last gap. Offbeats uses free offbeats, falling back to the first gap when you already play them all. Ripple uses every gap.
-
-[The player](web/freeplay.js) looks up that rhythm and plays it through the chord positions from [Turnaround](arpeggio.py). The arpeggio carries across bar lines, so even a single reply per bar can climb or descend. The [shared transport](web/transport.js) schedules both parts and the band on one audio clock. A note can ring across the next attack.
-## Play the drawings
-
-Use the arrows beside **Your view** to see a different picture with your current rhythm. **Use this rhythm** takes the first audible variation of that film study and maps its onsets onto eight equal steps. Simultaneous attacks share a step. A full grid leaves its final step for the reply. Your harmony and lead sound supply the pitches.
-
-**Follow the reply** switches the answer drawing at the downbeat. Ripple traces an arpeggio. Space brings up the cassette. Offbeats selects a drum, speaker, chord or instrument view from the groove and palette. You can choose either display independently. Each drawing follows the written part, including during a solo. A drum drawing can show a melodic rhythm.
-## Send a mix
-
-Copy the studio address after an edit. **Full view** on Home opens the same mix on its own. A file-based studio can use the link in the player. Send the part starting with `freeplay.html?` to a collaborator with a separate copy. They can open that path on their local server.
-
-For example, `freeplay.html?palette=Halo&call=036&reply=Ripple&camera=duet&display=auto` places the call on pads 1, 4 and 7. The link uses zero-based steps. The player reads the musical choices and mutes, then waits for Play. A link never submits a brief or runs inference.
-
-Home accepts `#free-play`, `#compare` and `#rooms`. For the second retrieval example, open `index.html?lesson=ranking&take=1#compare`. The address updates as you change the comparison or filter the instrument list. Back and Forward move between sections and keep your current musical edits.
+[Python](freeplay.py) uses one bit for each pad. It prepares three replies for each of the 254 playable calls. Offbeats uses the first gap when every offbeat is taken. [The gallery](gallery.py) supplies the chord tones and the extra attacks for each playing style. [The player](web/freeplay.js) looks up the reply and moves through the chord across bar lines. [The transport](web/transport.js) schedules both parts and the backing on one audio clock.
