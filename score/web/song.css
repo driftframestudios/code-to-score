@@ -38,46 +38,15 @@
   gap: clamp(8px, 1.3vw, 20px);
   align-items: center;
 }
-#song-tapes button {
-  box-shadow: 0 4px var(--ink);
-  border: 2px solid var(--ink);
-  color: var(--ink);
-  background: var(--shell);
-  font: 800 9cqi/1 var(--mono);
+#song-tapes .cassette[aria-pressed="true"] {
+  outline-color: var(--blue);
+  outline-offset: 2px;
 }
-#song-tapes button[aria-pressed="true"] {
-  outline: 3px solid var(--blue);
-  outline-offset: 3px;
+#song-tapes .cassette span {
+  font: 700 clamp(11px, 6.4cqi, 16px) / 1.1 var(--mono);
 }
-#song-tapes b {
-  font: 900 9.3cqi/1 system-ui;
-  letter-spacing: -0.05em;
-}
-#song-tapes em {
-  font: 700 6.4cqi/1 var(--mono);
-}
-#song-tapes i {
-  width: 80%;
-  height: 100%;
-  justify-self: center;
-  border-radius: 7cqi;
-  background:
-    radial-gradient(
-      circle at 15% 50%,
-      var(--ink) 3%,
-      var(--paper) 3.4% 10%,
-      var(--ink) 10.5% 13.6%,
-      transparent 14%
-    ),
-    radial-gradient(
-      circle at 85% 50%,
-      var(--ink) 3%,
-      var(--paper) 3.4% 10%,
-      var(--ink) 10.5% 13.6%,
-      transparent 14%
-    ),
-    repeating-linear-gradient(120deg, var(--paper) 0 1cqi, var(--ink) 1cqi 3cqi);
-  border: 4px solid var(--ink);
+#song-tapes .cassette b {
+  font-size: clamp(13px, 9.5cqi, 26px);
 }
 .song-console,
 .song-edit,

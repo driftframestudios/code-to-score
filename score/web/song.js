@@ -92,11 +92,13 @@ function mountSong(source) {
   }
   const player = songPlayer(source, {
     show: (clock) => {
+      if (!shelf.classList.contains("running")) shelf.classList.add("running");
       if (!returning) position = clock.position;
       point(clock.position, clock.index, clock.until);
     },
     notice,
     done: (ended) => {
+      shelf.classList.remove("running");
       const before = returning;
       returning = undefined;
       if (before) position = before.position;
@@ -248,10 +250,10 @@ function mountSong(source) {
   for (const t of tapes) {
     const b = document.createElement("button");
     b.className = "cassette";
-    b.style.setProperty("--shell", t.key === "lead-sounds" ? "#fc9fd3" : t.accent);
-    b.innerHTML = "<b></b><i aria-hidden='true'></i><em></em>";
+    b.style.setProperty("--label", t.key === "lead-sounds" ? "#fc9fd3" : t.accent);
+    b.innerHTML = "<b></b><i aria-hidden='true'></i><span></span>";
     b.children[0].textContent = t.title;
-    b.children[2].textContent = t.bpm + " · " + t.meter + " · " + t.bars + " bars";
+    b.children[2].textContent = t.bpm + " BPM · " + t.meter;
     b.onclick = () => openSong(book.start(t, source.read().call), Math.min(t.sections.length - 1, 4));
     shelf.append(b);
   }

@@ -1,0 +1,75 @@
+button.cassette {
+  --label: var(--mint);
+  color: var(--ink);
+  background: linear-gradient(var(--ink) 8%, var(--label) 8% 92%, var(--ink) 92%);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  text-align: left;
+  box-shadow: 0 5px #0c103c;
+  position: relative;
+  transition: transform 0.22s;
+}
+button.cassette > * {
+  margin-inline: 5%;
+}
+button.cassette b {
+  align-self: end;
+  margin-bottom: 2%;
+  font-size: clamp(15px, 9.5cqi, 26px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+button.cassette span {
+  align-self: start;
+  margin-top: 2%;
+  font-size: clamp(12px, 6.8cqi, 16px);
+}
+button.cassette[aria-pressed="true"] {
+  outline: 4px solid var(--paper);
+  transform: rotate(-1.8deg);
+}
+button.cassette[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 70%;
+  right: 5%;
+  font-size: clamp(13px, 8cqi, 21px);
+  line-height: 1.1;
+}
+button.cassette i {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background:
+    repeating-linear-gradient(to right, #fff5da66 0 1px, transparent 1px 12px) center / 46% 18px no-repeat,
+    linear-gradient(var(--ink) 48%, var(--paper) 48% 52%, var(--ink) 52%);
+  border-radius: 10px;
+  padding: 1.5% 2%;
+}
+button.cassette i::before,
+button.cassette i::after {
+  content: "";
+  border-radius: 50%;
+  width: 20%;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(
+      var(--ink) 0 23%,
+      transparent 24% 50%,
+      var(--label) 51% 61%,
+      var(--ink) 62% 64%,
+      var(--paper) 65%
+    ),
+    repeating-conic-gradient(var(--paper) 0 22deg, var(--ink) 22deg 60deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes wind {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  .running .cassette[aria-pressed="true"] i::before,
+  .running .cassette[aria-pressed="true"] i::after {
+    animation: wind 4s linear infinite;
+  }
+}
