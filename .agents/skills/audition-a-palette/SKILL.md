@@ -1,37 +1,68 @@
 ---
 name: audition-a-palette
-description: Prepare a local listening comparison when a contributor changes voicings, instrumentation, dynamics or effects in a programming lesson. Use it to check whether the code change remains audible across arrangements.
+description: Compares voicings, dynamics and effects against a plain take. Applies when a new sound could mask a programming example, change the apparent rhythm or become the default.
 ---
 
 # Audition a palette
 
-Start with the programming decision. Ask the listener to predict a specific event, such as whether a note will land before or after the click. Keep a simple take with the same melody and pulse within reach.
+## Contract
 
-## Make two comparisons
+- **What** — Prepare a pair of takes that let a listener judge both tone and the clarity of a particular event.
+- **When** — A contributor changes a voice, envelope, effect or backing, or needs to explain why two arrangements sound alike.
+- **Boundaries** — Use original synthesis or material cleared for the session. The score defines the event. A listener judges clarity and preference. The editor chooses what to keep.
+- **Result** — A reproducible comparison with one predicted cue, a plain fallback and a record of which judgments still need a listener.
 
-1. **Change the code.** Render or replay a pair from the film pilot. Keep the starting phrase, meter, instruments, accompaniment, seed and output gain fixed. Name the event that should move and one neighbor that should stay put.
-2. **Change the sound.** Keep the same events and compare a simple voice with the proposed palette. Listen at a similar perceived level. A change of melody or meter deserves its own pair and its own plain reference. A listener can prefer one arrangement and still find the other easier to follow.
+## Rule: Separate the change in the code from the change in sound
 
-Use the available pilot or supplied takes. A written comparison plan is appropriate when audio is pending. State which results someone actually heard and which ones follow from the score.
+Ask what the listener should be able to identify. Use one phrase with a nearby event that stays fixed. Note the source revision, meter, tempo unit, key, chord, seed and listening position.
 
-## Describe a repeatable take
+1. **Check the operation.** Compare the written and edited phrase in the same plain voice. Hold the backing, timing grid and gain fixed. If the event itself moved unexpectedly, [trace the change](../rehearse-a-change/SKILL.md) before adjusting the mix.
+2. **Change the voice.** Compare the same events with and without the proposed effect. When the lesson depends on hearing a difference between two operations, replay both operations with that effect.
+3. **Return to the mix.** Listen at comparable levels, then quietly and in mono. A louder result can dominate the choice. Keep any listening gain adjustment separate from the rendered samples used for measurement.
 
-Keep the source revision, relative replay command, meter, tempo unit, motif, chord tones, edited event and plain fallback together. Describe one physical change behind each sound adjective. For a softer lead, try reducing the upper partials first. For a wider chord, try detuning just the backing. Listen again in mono for a disappearing cue.
+For a timbre change alone, start at step 2. A new melody or meter needs its own plain take. When audio is pending, give the editor a prediction and a replay route.
 
-A local example uses a 250 ms grid. First round 460 ms to the nearest mark, then add 100 ms. Reverse the operations in the second take. The starts should be 600 and 500 ms. A reverb tail from the preceding phrase can hide the gap even with correct timestamps. Mute the tail and repeat before changing the operation.
+## Turn a sound request into one edit
 
-## Compare a chord with its arpeggio
+| Listener request | First comparison | Listen for |
+| --- | --- | --- |
+| Softer lead | Lower the upper partials before changing the attack. | Can the listener still place the first note against the click? |
+| Wider chord | Detune the sides of the backing slightly. Keep the lead centered. | Does the cue survive a mono mix? |
+| More space | Vary the delayed copies with the original attack held fixed. | Does a tail cover the next rest? |
+| A stronger pulse | Repeat the first sixteenth with the same pitch and onset. | Can the listener distinguish the repeat from a new note? |
 
-Hold the harmony, bass and tempo fixed. First play the chord together. Then spread its notes over an explicit grid. Record the chord indices in order, including repeats, the phase at the chord change and the last release. A set of pitches loses the order that makes the figure recognizable.
+[The Afterglow player](../../../score/afterglow.md#fade-between-sounds) offers **Original** and **Shaped**. Begin with all three effects at zero. Raise one amount at a time. Compare after the fade completes. Switch back to **Original** to check the reference.
 
-Use [the Encore rehearsal](../../../runbooks/arrange.md) for a two-take comparison. The fourth pluck enters 375 ms after the dance kit. Its echo follows 188 ms later. Identify both in the mix before treating a second attack as a duplicate. For a streamed suggestion record when a complete valid note arrived separately from when it sounded. Replay a late reply against the same backing and check the accepted take after cancellation.
+## Verify a repeat before changing the rhythm
 
-## Hand the decision back
+In [the Python voice generator](../../../score/afterglow_voices.py), Glitch repeats part of the waveform within the same note. At 120 quarter notes per minute, the first sixteenth lasts 125 ms. Predict which interval changes, then run this from the repository root.
 
-Record the listener’s preference beside the local take IDs. Keep the editor’s choice separate. A sample listening note might read “I like the softer lead in B. I heard the 100 ms gap more clearly in A. The editor kept A for the lesson and saved B for the outro.”
+```sh
+uv run --locked python -B - <<'PY'
+import numpy as np
+from score.afterglow import RATE, voice
 
-- Give the editor the two cue positions, the plain recovery route and a question they can answer by ear. Keep the current take available until the editor chooses another.
-- Use [rehearse-a-change](../rehearse-a-change/SKILL.md) when the event itself moved unexpectedly. Use [review-a-proposal](../review-a-proposal/SKILL.md) when an agent suggests an edit.
-- Share a small synthetic example with reproducible settings. Keep recordings, local paths, prompts and model output in the local session.
+dry = voice("pluck", 78, 0.7)
+repeat = voice("pluck", 78, 0.7, glitch=1)
+n = RATE // 8
+print(np.allclose(dry[:n], repeat[:n]))
+print(np.linalg.norm(repeat[n:2*n]) > np.linalg.norm(dry[n:2*n]))
+print(np.array_equal(dry, voice("pluck", 78, 0.7)))
+PY
+```
 
-Finish when a collaborator can recreate the comparison and distinguish an audible preference from a change in program behavior.
+Expect three true results. The opening samples agree within numerical tolerance. The second interval has more energy in the shaped note. Rendering the dry voice again reproduces the original samples exactly. A listener can now decide whether the repeated attack obscures the next note.
+
+## Rule: Preserve the order and the clock of a phrase
+
+For an arpeggio, write the chord indices in order, including repeats, the starting position at a chord change and the last release. Hold the harmony, bass and tempo fixed. A set of pitches drops the repeats.
+
+- **A repeated pitch.** In [the two-take rehearsal](../../../runbooks/arrange.md), the fourth pluck begins 375 ms after the kit returns. The fifth starts at 500 ms. The fourth note’s echo arrives at 563 ms, after the fifth attack. [The generator](../../../score/afterglow_cues.py) yields each note and its echo together. Compare cue times before removing an apparent duplicate.
+- **A moved attack.** In [the film tape player](../../../score/tapes.md), snapping 460 ms to a 250 ms grid and then adding 100 ms gives 600 ms. Reversing the operations gives 500 ms. Transferring the Velvet example into a longer bar also stretches both positions. Return to the study loop for the original clock.
+- **A late suggestion.** Record when a valid reply arrived and when the player scheduled it. [Review the proposal](../review-a-proposal/SKILL.md) if a cancelled or expired reply appears in the mix.
+
+## Completion
+
+Hand over the take IDs, relative replay command or player controls, changed parameter, cue times and the switch back to the reference. Ask which take makes the event easier to identify and which one the listener prefers. Record the editor’s choice separately. Keep recordings and private session details local.
+
+When the cue disappears, isolate the lead, then bring back the preceding tail, backing and effects one at a time. Reopen the comparison at the first layer that hides the cue. Keep the current take available throughout.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review a Proposal"
+  short_description: "Check permissions and revision before accepting an edit"
+  default_prompt: "Use $review-a-proposal to check that a proposal still fits its approved scope and report whether the preview is safe to offer."

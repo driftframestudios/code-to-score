@@ -74,7 +74,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 
 ![Instrument cards with pictures drawn from the same musical patterns as the players](docs/instruments.png)
 
-[Make music with an agent](LLMS.md) · [Evaluate a reply](EVALS.md) · [Design and listening trials](planning/playing-by-ear.md)
+[Make music with an agent](LLMS.md) · [Five agent skills](LLMS.md#choose-a-skill-for-the-decision) · [Evaluate a reply](EVALS.md) · [Design and listening trials](planning/playing-by-ear.md)
 
 | Area | What you can do | Where to start |
 | --- | --- | --- |

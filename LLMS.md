@@ -12,6 +12,18 @@ Start with the rhythm, the part the musician wants to keep and the kind of chang
 | Audit a decision | [Evaluation guide](EVALS.md#trace-a-tool-decision) | Allowed tools, retrieved bars, chosen source, stop reason and any disagreement with the judge |
 | Modify the player | [Agent instructions](AGENTS.md) and [runbooks](runbooks/README.md) | A focused change with a reproducible check |
 
+## Choose a skill for the decision
+
+Start with the question you need to answer. Each skill includes a check you can repeat and a way to recover if the result changes.
+
+| Question | Skill | Evidence for the next person |
+| --- | --- | --- |
+| What does this Python expression do? | [Teach a Python decision](.agents/skills/teach-a-python-decision/SKILL.md) | A prediction, a one-input change and the test that distinguishes the two results |
+| Did the edit change anything else? | [Rehearse a change](.agents/skills/rehearse-a-change/SKILL.md) | The first changed event and a neighboring event that stayed put |
+| Did the new sound change the timing? | [Audition a palette](.agents/skills/audition-a-palette/SKILL.md) | The same passage through both voices, with timing and level checked |
+| Did the model make the requested change? | [Soundcheck a model](.agents/skills/soundcheck-a-model/SKILL.md) | Which route ran, what it selected and what the player received |
+| Can the editor still accept this proposal? | [Review a proposal](.agents/skills/review-a-proposal/SKILL.md) | The base revision, permitted changes and current preview or reason to start again |
+
 ## Choose the smallest intervention
 
 For a drop, start with [the two chords around the change](score/stdio.md#find-a-landing-for-a-drop). When the musician shares a mix, one read-only `read_drop` call gives the current and following voicings. Include `approach` for a landing pitch. Return the move in semitones. This lookup completes the request to inspect a chord. In Free Play, the musician sets the style, length and optional rest. One model response supplies the motif. The browser develops it across one, two or four bars. Repeat reuses that take locally. [Check the notes and the return](EVALS.md#check-a-composed-drop).
