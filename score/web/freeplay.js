@@ -573,10 +573,12 @@
     }
     return [...names];
   }
+  /** @param {readonly string[]} names */
+  const ready = (names) => names.every(name => loaded.has(name));
   /** @param {Mix} edit */
   async function revise(edit) {
     const names = instruments(edit.parts);
-    if (names.some(name => !loaded.has(name))) {
+    if (!ready(names)) {
       el("audio").textContent = "Loading instruments…";
       try {
         await bank(names);
@@ -976,6 +978,7 @@
       song,
       bank,
       instruments,
+      ready,
       pause,
       audio: deck.audio,
       request: modelRequest,

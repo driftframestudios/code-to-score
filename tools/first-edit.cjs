@@ -268,10 +268,40 @@ async function rehearse(engine) {
     await page.goto(home + "/local-room");
     // A tape with its own instruments plays without the Free Play kit.
     await page.locator("#song-tapes").getByText("Lead sounds").click();
+    await page.getByRole("radio", {name: "Selection", exact: true}).check();
+    await page.locator("#song-bars").fill("1");
+    await page.locator("#song-bars").blur();
+    await page.locator("#song-manual summary").click();
+    await page.getByRole("radio", {name: "Reply", exact: true}).check();
+    await page.locator("#song-lead").selectOption("Sweep");
+    await page.evaluate(() => {
+      const start = AudioBufferSourceNode.prototype.start;
+      window.downbeats = new Map();
+      AudioBufferSourceNode.prototype.start = function (at, ...args) {
+        window.downbeats.set(at, (window.downbeats.get(at) || 0) + 1);
+        return start.call(this, at, ...args);
+      };
+    });
     await page.locator("#song-here").click();
     await page.locator("#song-tapes.running").waitFor();
     assert.deepEqual(voices, []);
+    // A slow first edit should leave the band playing through the next seam.
+    const held = page.waitForEvent("request", req => req.url().includes("voices-sweep"));
+    let releaseEdit;
+    const edit = new Promise(resolve => { releaseEdit = resolve; });
+    await page.route("**/freeplay-voices-sweep.js**", async route => {
+      await edit;
+      await route.continue();
+    }, { times: 1 });
+    await page.locator("#song-apply").click();
+    await held;
+    await page.waitForFunction(() => window.downbeats.size >= 3);
+    const [a, b, c] = await page.evaluate(() => [...window.downbeats.keys()]);
+    assert.ok(Math.abs((c - b) - (b - a)) < 1 / 48000);
+    releaseEdit();
+    await page.waitForFunction(() => [...window.downbeats.values()].includes(5));
     await page.locator("#song-stop").click();
+    voices.length = 0;
     await page.goto(home + "/local-room");
     await page.locator("#soundcheck summary").click();
     await page.locator("#model-scan").click();

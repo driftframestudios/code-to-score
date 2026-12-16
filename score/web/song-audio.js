@@ -2,7 +2,7 @@
  * @typedef {Awaited<ReturnType<typeof tapesBank.load>>} SongBank
  * @typedef {{index:number,from:number,to:number,next:number}} SongWindow
  * @typedef {{position:number,index:number,next:number,until:number,bar:number}} SongClock
- * @typedef {{show:(clock:SongClock)=>void,notice:(text:string)=>void,done:(ended:boolean)=>void}} SongDisplay
+ * @typedef {{show:(clock:SongClock)=>void,notice:(text:string)=>void,done:(ended:boolean)=>void,resume:()=>void}} SongDisplay
  */
 
 /** @param {FreePlaySource} source @param {SongTape} tape @param {SongProject} project @param {SongBank|undefined} bank */
@@ -220,6 +220,9 @@ function songPlayer(source, display) {
   let cache;
   /** @type {AbortController|undefined} */
   let active;
+  /** @type {SongProject|undefined} */
+  let sounding;
+  let revision = 0;
   /** @type {Map<AudioBufferSourceNode, {gain: AudioParam, start:number, end:number, landing:number, releaseAt:number, retiring:boolean}>} */
   const live = new Map();
   // The displayed position belongs to this instant on the audio clock.
@@ -286,6 +289,7 @@ function songPlayer(source, display) {
     clearTimeout(timer);
     cancelAnimationFrame(frame);
     active = undefined;
+    sounding = undefined;
   }
   function stop(ended = false) {
     if (!active) return;
@@ -305,8 +309,26 @@ function songPlayer(source, display) {
   }
   /** @param {SongProject} project @param {SongTape} tape @param {SongWindow[]} windows @param {number} repeat @param {()=>void} refreshMix @param {boolean} follow */
   async function play(project, tape, windows, repeat, refreshMix, follow) {
-    // A newer plan owns future scheduling. Already queued sources stay audible
-    // until we have a replacement, including during a tape load.
+    const ticket = ++revision;
+    const { original, needsTape, families } = songInstruments(source, project, windows);
+    const title = original ? tape.title : "My loop";
+    // Keep the old player scheduling across seams while an edit downloads.
+    // Its clock can still drive the page if both scores share a timeline.
+    const prior = sounding;
+    if (follow && prior && prior.tape === project.tape && !source.ready(families) &&
+        prior.order.length === project.order.length &&
+        prior.order.every((id, i) => prior.clips[id].bars === songBook.at(project, i).bars)) {
+      try {
+        await source.bank(families);
+      } catch {
+        if (ticket === revision && sounding === prior)
+          display.notice("The previous mix is playing. Pause and press Play song to retry this edit.");
+        return;
+      }
+      // Rebuild the play range from the current beat, never the click time.
+      if (ticket === revision && sounding === prior) display.resume();
+      return;
+    }
     unschedule();
     if (!master) {
       document.dispatchEvent(new CustomEvent("score-play", { detail: "arrangement" }));
@@ -317,8 +339,6 @@ function songPlayer(source, display) {
       cache.bank.dispose();
       cache = undefined;
     }
-    const { original, needsTape, families } = songInstruments(source, project, windows);
-    const title = original ? tape.title : "My loop";
     if (!master || (needsTape && cache?.key !== tape.key)) display.notice("Preparing " + title + "…");
     const fail = () => {
       if (active !== run) return;
@@ -478,6 +498,7 @@ function songPlayer(source, display) {
       }
       await schedule(0);
       if (active === run) {
+        sounding = project;
         if (!follow) display.notice(title + " · " + project.bpm + " BPM · " + tape.meter);
         tick();
       }

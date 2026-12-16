@@ -108,6 +108,7 @@ function mountSong(source) {
     point(position, Math.max(0, locate(position)));
   }
   const player = songPlayer(source, {
+    resume: () => run(true),
     show: (clock) => {
       if (!shelf.classList.contains("running")) shelf.classList.add("running");
       if (!returning) position = clock.position;
