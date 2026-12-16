@@ -152,10 +152,15 @@ def save(presets, path=None):
         name.unlink(missing_ok=True)
 
 
+def configured() -> Model:
+    """Resolve the saved model or the default for a first run."""
+    presets = load()
+    return presets.find(presets.active) if presets.active else Model()
+
+
 def selected():
     try:
-        presets = load()
-        return presets.find(presets.active) if presets.active else Model()
+        return configured()
     except (OSError, ValueError):
         raise SystemExit(
             "Check ~/.code-to-score/models.json before asking a local model."

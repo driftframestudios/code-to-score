@@ -218,7 +218,7 @@ const windowSeat=[
  "c Choose a repeatable example or a new model decision.",
  "c The studio identifies a recorded choice, a rule or a live model response.",
  "c When a duet reply arrives late, the musician can audition it on a later pass.",
- "c In answer.py a LangChain runnable connects retrieval, prompting and validation. The saved session uses the local coordinator.",
+ "c In answer.py, async callers await asuggest for retrieval, a model choice and validation. Scripts use suggest. The saved session uses the local coordinator.",
  "c Bind each request to a revision, reviewed operation and permitted sources.",
  "o Splitting rhythm and contour used 484 input tokens against 244 for one arranger. Both routes chose the same notes in this trial.",
  "c Both arrangers work within one 45-second deadline. The musician reviews the finished clips.",
@@ -226,7 +226,7 @@ const windowSeat=[
  "c The coordinator drops late results and cleans up staged files. The player can keep sounding while a worker finishes."
  ]},
  {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34,103,133,210,242],
- handoff:"Before inference, the retriever ranks permitted phrases. In the local rehearsal the sparse query returned bars 93 and 89. The arranger chose 89 for its two attacks. The harmony player checks source versions and scope before replaying a cached choice.",
+ handoff:"Before inference, the retriever ranks permitted phrases. In the HTML audition, the sparse query returns bars 89 and 93. The recorded example uses bar 89 for its two attacks. The harmony player checks source versions and scope before replaying a cached choice.",
  check:"Revoke a source and repeat a warm query. Check the selected bar, candidate list, cache and prompt.",
  cells:[
  "c Borrow a rhythm from the same tape.",
@@ -235,7 +235,7 @@ const windowSeat=[
  "c The saved session starts with lexical search. Optional hybrid search merges BM25 and TF-IDF ranks and checks note timing.",
  "c Each result carries its bar number, tags and the actual pluck tuple.",
  "c Window Seat retrieves whole bars. A separate motif search uses eight notes per chunk and shares three notes across each cut.",
- "c The HTML audition looks up at most two matching bars for a fixed topic. The session filters by grants and source version.",
+ "c The HTML audition reuses up to two ranked bars per topic until the catalog changes. The saved session checks grants and source versions before ranking.",
  "o Checking pickup positions raised 57 above 49. In a separate four-note search, increasing overlap from two to three notes recovered the missing ending. Both cuts returned a hit for every query.",
  "o Across ten target queries, exact search followed by local text search recovered 90% at five. Vectorize recovered 35% after local checks. Both missed the lone pluck."
  ]},

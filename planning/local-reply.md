@@ -38,19 +38,34 @@ The uv flag uses cached Python packages. The server controls its own connections
 
 The source label names the rhythm. The target chords still supply the pitches. An agent works from the written arrangement. Changes in an open browser stay in that page. Reloading a proposal starts a new audition.
 
+## Use a notebook or async service
+
+Use Python 3.12 with the `local` extra. Run this cell from the repository root to check the recorded choice on the notebook’s event loop.
+
+```python
+from answer import asuggest
+
+take = await asuggest("sparse", local=False)
+print(take["source"], take["slots"])  # 89 (1, 4)
+```
+
+For a live request, [check the local model](#ask-the-local-model), then use `await asuggest("sparse", local=True)`. To check just the model identity, import `aidentity` from `answer` and use `await aidentity()`. Synchronous scripts can keep using `suggest` and `identity`.
+
 ## Follow the request
 
-1. [Phrases](../answer.py) implements LangChain's retriever interface. An in-memory SQLite FTS5 table contains the approved bar references. The query is a fixed topic. The retriever reads the actual tuples from [the score](../score/window_seat.py) and returns documents with source bars.
+1. [Phrases](../answer.py) uses SQLite FTS5 to rank six approved bars for three topics. The first lookup collects the top two rows per topic before closing the database. Later lookups in the same process reuse those rows until the source list, tags or topics change. Each caller gets fresh LangChain documents with plucks from [the score](../score/window_seat.py). The [project search](../score/search.py) ranks the phrases each project can currently use.
 2. A LangChain runnable passes only those matches and the selected brief to a chat prompt. The example uses a recorded choice. The local path uses ChatOllama with a JSON schema. The model can choose a bar, gain and attack ramp. The host owns the destination, original score, instrument and output path.
-3. The receiver checks the finish reason and original JSON, validates types, ranges and membership, and verifies the named rhythm against the score. The installed model digest must agree before and after the call. The command discards a result arriving after its 45-second review window. The HTTP timeout applies to network operations. Use the separate [recorded arranger](../score/orchestrator.md) to rehearse cancellation across workers.
+3. The receiver checks the finish reason and original JSON, validates types, ranges and membership, and verifies the selected rhythm against the score. The installed model digest must agree before and after the call. The command discards a result arriving after its 45-second review window. The HTTP timeout applies to network operations. Use the separate [recorded arranger](../score/orchestrator.md) to rehearse cancellation across workers.
 4. [The instrument](../score/web/studio.js) installs the validated data as a draft. The player reads the same Python outcomes as a hand edit. Changing the second condition or deleting a step remains a musical choice. The browser has no model connection.
 
 ## Check the receiver
 
 ```sh
-uv run --locked --with langchain-core==1.9.4 --with langchain-ollama==1.2.0 python -m unittest discover -s tests
+uv run --locked --extra local python -B -m unittest discover -s tests -p test_reply.py -v
 ```
 
-The [reply checks](../tests/test_reply.py) use synthetic data. Try a valid bar from a different search and an incomplete response. Both should stop before playback. Compare a local proposal separately. A successful model call establishes a candidate. Listen to the end of the phrase before deciding whether it leaves enough room.
+The [reply checks](../tests/test_reply.py) use synthetic data. In the `Phrases` docstring, change the first query from `push` to `sparse`. Both return two bars. The changed query returns 89 and 93 instead of 57 and 49. Restore `push` and run the checks again.
+
+Try a valid bar from a different search and an incomplete response. Both should stop before playback. Compare a local proposal separately. A successful model call establishes a candidate. Listen to the end of the phrase before deciding whether it leaves enough room.
 
 [Agent architecture](agent.md) · [Studio plan](README.md)
