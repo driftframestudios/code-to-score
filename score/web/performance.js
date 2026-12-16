@@ -221,7 +221,7 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     const pressed = performance.now();
     const { generation, sequence, startAt, endAt, now, reserved, guard, finalBar } = deck.cueWindow();
     if (finalBar || startAt === undefined || endAt === undefined) return;
-    return { pressed, generation, sequence, pin: proposals.pin,
+    return { pressed, generation, sequence, selection: proposals.selection,
       remaining: reserved ? 0 : Math.max(0, endAt - now - guard) };
   }
   /** @typedef {{show:(line:string)=>void, window:NonNullable<ReturnType<typeof requestWindow>>}} Timing */
@@ -231,21 +231,21 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
   const receipts = new WeakMap();
   /** @type {{bars:number,ready:number}[]} */
   const waits = [];
-  let source = "";
+  let selection = proposals.selection;
   /** @param {object} effect @param {number} startAt @param {number} sequence @param {number} generation */
   function downbeat(effect, startAt, sequence, generation) {
     const receipt = receipts.get(effect);
     if (!receipt) return;
     receipts.delete(effect);
-    if (receipt.window.generation !== generation || receipt.window.pin !== proposals.pin) return;
+    if (receipt.window.generation !== generation || receipt.window.selection !== proposals.selection) return;
     const { queued, window: timing, ready, show } = receipt;
     const bars = sequence - timing.sequence;
     const lines = ["Press to cue " + ready + " ms",
       "Queued to downbeat " + Math.round((startAt - queued) * 1000) + " ms",
       bars === 1 ? "Next bar" : "Bar " + bars + " after press"];
     if (timing.remaining > 0) {
-      if (source !== proposals.pin) {
-        source = proposals.pin;
+      if (selection !== timing.selection) {
+        selection = timing.selection;
         waits.length = 0;
       }
       waits.push({bars, ready});

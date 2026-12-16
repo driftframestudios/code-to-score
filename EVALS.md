@@ -134,7 +134,7 @@ At 120 BPM in 4/4 a bar lasts 2,000 ms. The player protects the final 90 ms for 
 
 While Free Play runs, **Press to cue** includes the model request, browser checks, any instrument preparation and the scheduling attempt. **Queued to downbeat** starts when the player submits the phrase to the scheduler. The two intervals overlap during that attempt. The first uses elapsed time, the second uses scheduled audio time. The available window comes from the audio clock when you ask.
 
-The panel counts the last 32 completed drops that had time left to replace the next bar. It excludes reserved bars, imported originals that must play intact, interrupted playback and manual repeats. An original counts as one scheduled passage even when its duration differs from a reply bar. After ten eligible drops it shows the 90th percentile by nearest rank. The **trial target** is under 800 ms from press to cue. Report failed requests and cancellations separately. Reload between hosted routes. A local model change starts a fresh count.
+The panel counts the last 32 completed drops that had time left to replace the next bar. It excludes reserved bars, imported originals that must play intact, interrupted playback and manual repeats. An original counts as one scheduled passage even when its duration differs from a reply bar. After ten eligible drops it shows the 90th percentile by nearest rank. The **trial target** is under 800 ms from press to cue. Report failed requests and cancellations separately. Reload between hosted routes. Each successful **Test and use** starts a fresh count, even if you select the same model again. Scanning, canceling or failing a soundcheck preserves the current count.
 
 ### Compare request size separately
 
@@ -146,3 +146,9 @@ The owner can set `DROP_ROUTE` to `compact` on a private staging Worker to try t
 | Arrangement | 3,039–3,523 B | 1,999–2,276 B | 1,668–2,118 B |
 
 These ranges measure serialized inference inputs using the offline study. All 24 fixture plans passed validation. Measure tokens and elapsed time with the authorized live study, then repeat in a browser for the complete trip. The fixture sizes alone cannot predict how quickly a musician will hear the result.
+
+### How many different melodies can those choices produce?
+
+Run `uv run --locked python -m score.freeplay` after building the catalog, then `node tools/phrase-study.mjs`. The study takes the first two chords of Orbit in F Dorian and the Echo call on steps 0, 3 and 6. It runs the player’s pitch adjustment for a syncopated slide. Keep that setup fixed to isolate what happens to the four notes and the pickup into the second chord.
+
+Across 65,536 seeds, 4,096 written patterns produced 837 pitch sequences. In 64,872 cases the eight options led to eight different sequences. In 664 cases two options landed on the same notes. The study counts pitches. A listening comparison can also take account of phrasing, instrument and stereo placement. Choosing the first option every time tests the interface. It tells us little about a model’s musical range.
