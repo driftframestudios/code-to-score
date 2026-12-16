@@ -40,6 +40,8 @@ Turn up **Attack ramp** to soften the start of the plucks. The dial adds a linea
 
 ## Review a change
 
+For a Window Seat suggestion, [follow the source bar through four tools](../runbooks/trajectory.md) and [compare the judge with the access rules](../runbooks/judge.md). The rehearsal uses a separate copy of the written score.
+
 Run `uv run --locked python -m unittest discover -s tests`. For the instrument, run `npx --package typescript@5.9.3 tsc -p score/web` and try the table in Chromium and WebKit. Keep a change, undo it and resize with an unfinished tuple. Inspect the selected pair, the sounding voices and the neighboring drums. Browser audio timing and speaker latency need separate listening checks.
 
 The [independent conditions](reference/duet.py) and [instrument excerpts](reference/instruments.py) come from Driftframe Studios' [Two parts, one downbeat](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/66c659122313516f1e2eeba712c43409f60e1ced/audible-patterns/duet.py), [guitar, glass and bass](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/66c659122313516f1e2eeba712c43409f60e1ced/audible-patterns/duet_music.py) and [saw voice](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/66c659122313516f1e2eeba712c43409f60e1ced/audible-patterns/verse_music.py). They retain the [Apache 2.0 license](reference/LICENSE). The excerpts use local imports and a seconds-based saw gate. Window Seat supplies its own arrangement and controls.

@@ -95,9 +95,10 @@ The arpeggio player computes and reuses each requested pluck. Other rooms share 
 ## Check a release
 
 1. Generate from reviewed sources. Keep unpublished material out of the named guides, score definitions and artwork. The builder reads an explicit set of guides and starts with an empty rehearsal folder.
-2. Open the offline copy with networking off. In Free Play, change the rhythm and press Play. The first play loads just the selected families from `sounds/`. Check that the rule-based reply plays and the floating record opens. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
-3. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
-4. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.
+2. Check the ZIP contents against the [list of guides](../score/reading.py). The player includes Evals Lab and its recorded comparisons. Keep the evaluation scripts, optional Python packages, judge prompts, saved votes and listening kit in the development environment.
+3. Open the offline copy with networking off. In Free Play, change the rhythm and press Play. The first play loads just the selected families from `sounds/`. Check that the rule-based reply plays and the floating record opens. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
+4. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
+5. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.
 
 ## Check a shared link
 

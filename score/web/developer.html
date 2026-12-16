@@ -24,7 +24,7 @@ code,pre{overflow-wrap:anywhere;font-size:.94em}footer{padding:2rem 0}.beat{disp
 <a href="https://github.com/driftframestudios/code-to-score">Code to Score on GitHub ↗</a></nav>
 <h1>Developer docs</h1>
 <p>Follow one note from a Python tuple to the speakers. See how the studio checks an AI suggestion before you hear it.</p>
-<nav aria-label="Developer topics"><a href="#start">Get started</a><a href="#song-files">Song files</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#words">Music words</a><a href="#turns">Drops and replies</a><a href="#local-ai">Local AI</a><a href="#ai">AI engineering</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#producer">Local producer</a><a href="#tests">Tests</a><a href="#share">Share</a></nav>
+<nav aria-label="Developer topics"><a href="#start">Get started</a><a href="#song-files">Song files</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#words">Music words</a><a href="#turns">Drops and replies</a><a href="#local-ai">Local AI</a><a href="#ai">AI engineering</a><a href="#evaluation">Evaluate a reply</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#producer">Local producer</a><a href="#tests">Tests</a><a href="#share">Share</a></nav>
 </header>
 <main>
 <section id="start"><h2>Open the studio</h2>
@@ -117,6 +117,15 @@ print([step * 250 for step in plucks])</pre>
 <article><h3>4. Review the result</h3>
 <p>The editor keeps a proposal against the version it came from. Try replacing the score while a reply is pending. Confirm the new revision survives. Reopen the session and retry an accepted command to check its receipt.</p>
 <a href="score/session.md.html">Session storage</a> · <a href="score/trace.md.html">Decision trace</a> · <a href="duet.html">Play a duet</a></article></div></section>
+<section id="evaluation"><h2>Evaluate a reply</h2>
+<div class="columns"><article><h3>Did it play what you asked for?</h3>
+<p>In <a href="freeplay.html#evals">Evals Lab</a>, compare two endings on the same loop. Listen through the next downbeat. Which version leaves more room for the beat to come back?</p>
+<p>In a separate study, two models chose Glass cascade for Cirrus. One started on the second note of the scale and the other on the third. Both matched the request. A listener can still prefer one. <a href="https://github.com/driftframestudios/code-to-score/blob/main/planning/listen-phrases.md">Read the four-model comparison on GitHub</a>.</p></article>
+<article><h3>Did it use the right bar?</h3>
+<p>In the local project, a search for A G B D can find the ending and a copy one semitone lower. Cutting the music into short pieces can hide one of those matches. <a href="https://github.com/driftframestudios/code-to-score/blob/main/planning/chunking.md">Hear both versions from a checkout</a>.</p>
+<p>A preview also needs permission. In Window Seat, the tools stop when access changes. An AI reviewer accepted an edited copy of the record that showed the draft going ahead. <a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/judge.md">Compare the reviewer with the rules</a> using the recorded decisions from a checkout.</p></article></div>
+<pre>uv run --locked --extra evals python -m tools.judge --recorded</pre>
+<p>This command runs in the project folder. It uses synthetic music and makes zero model calls.</p></section>
 <section id="producer"><h2>Compare a reply before changing the band</h2>
 <p>With a local checkout, run <code>uv run --locked --extra mcp python -m score.producer --mix 'call=036&amp;reply=Ripple&amp;bassline=Two-step' --goal space --review</code>. You’ll get two mix links. Open them with your local studio to hear the original and a sparser answer.</p>
 <p>Press Enter for the original, <b>r</b> for the answer or <b>g</b> to try the new answer with different drums. The review lasts up to 30 seconds. The links still work afterward. This version uses musical rules. The optional local model can choose between several fitting patterns after a soundcheck.</p>

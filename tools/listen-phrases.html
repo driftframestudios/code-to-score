@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Two takes · Code to Score</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #151734;
+      color: #fff5d9;
+      margin: 0 auto;
+      padding: 1.3rem;
+      max-width: 50rem;
+      font:
+        1.05rem/1.45 system-ui,
+        sans-serif;
+    }
+    h1 {
+      font-size: clamp(2rem, 10vw, 5rem);
+      letter-spacing: -0.06em;
+      margin: 0;
+    }
+    article {
+      padding: clamp(0.8rem, 4vw, 1.6rem);
+      background: #fff4d9;
+      color: #151734;
+      margin: 1.4rem 0;
+      border-radius: 0.7rem;
+      box-shadow: 0 0.32rem #a791f5;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 0.4rem 0 1rem;
+    }
+    b {
+      font: 700 0.9rem monospace;
+      text-transform: uppercase;
+    }
+    div {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: 0.6rem;
+    }
+    div label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.7rem;
+      background: #83e5c2;
+      border: 2px solid;
+      border-radius: 1.75rem;
+      font-weight: bold;
+    }
+    div label + label {
+      background: #ffab91;
+    }
+    audio {
+      width: 100%;
+      min-width: 0;
+      height: 2.4rem;
+    }
+    fieldset { border: 0; padding: 0; margin: 1rem 0 0.5rem; min-width: 0; }
+    legend { padding: 0; font-weight: 700; }
+    fieldset label, button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      gap: 0.3rem;
+      cursor: pointer;
+      padding: 0 0.7rem;
+      margin: 0.4rem 0.3rem 0 0;
+      border: 2px solid #151734;
+      border-radius: 2rem;
+      font: inherit;
+      font-weight: 700;
+      background: #fff;
+      color: #151734;
+    }
+    fieldset label:has(:checked) { background: #151734; color: white; }
+    fieldset label:has(:focus-visible) { outline: 3px solid #5542d0; outline-offset: 2px; }
+    input { margin: 0; font: inherit; accent-color: #4b31ab; }
+    .reason input { display: block; width: 100%; border: 1px solid; border-radius: 0.3rem;
+      padding: 0.5rem; margin-top: 0.3rem; }
+    button { background: #83e5c2; padding: 0 1rem; }
+    summary {
+      cursor: pointer;
+      padding: 0.8rem 0;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+  </style>
+  <header>
+    <b>Code to Score · Listening room</b>
+    <h1>Two takes</h1>
+    <p>
+      Which change fits the music? Compare the same request at the same volume. Listen for the cue, then the
+      return. Choose A, B or either. Finish the set before revealing the models.
+    </p>
+    <p>
+      Each pair lasts 16 seconds. Some takes return with a different partner. Your choices stay in this tab. Save them before closing or refreshing.
+    </p>
+  </header>
+  <main><!--cards--></main>
+  <footer>
+    <p id="count" role="status"></p>
+    <button id="save">Save my picks</button>
+    <button id="reveal">Reveal all takes</button>
+  </footer>
+  <script>
+    const cards = Array.from(document.querySelectorAll("article"));
+    function progress() {
+      const complete = document.querySelectorAll("input:checked").length;
+      document.querySelector("#count").textContent = complete + " of " + cards.length + " pairs marked";
+    }
+    document.addEventListener("change", progress);
+    progress();
+    document.addEventListener("toggle", () => {
+      document.querySelector("#reveal").textContent = cards.every(card => card.querySelector("details").open)
+        ? "Hide all takes" : "Reveal all takes";
+    }, true);
+    document.querySelector("#reveal").onclick = () => {
+      const show = cards.some(card => !card.querySelector("details").open);
+      for (const card of cards) card.querySelector("details").open = show;
+    };
+    document.querySelector("#save").onclick = () => {
+      const results = cards.map((card, i) => ({
+        pair: i + 1,
+        request: card.querySelector("h2").textContent,
+        pick: card.querySelector(":checked")?.value ?? null,
+        reason: card.querySelector("input[type=text]").value,
+        takes: Array.from(card.querySelectorAll("details p"), p => p.textContent),
+      }));
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(results, null, 2)], {type: "application/json"}));
+      link.download = "listening-picks.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    };
+
+    document.addEventListener(
+      "play",
+      (event) => {
+        for (const player of document.querySelectorAll("audio")) if (player !== event.target) player.pause();
+      },
+      true,
+    );
+  </script>
+</html>

@@ -21,6 +21,12 @@ Start with [Free Play](../score/freeplay.md). Change the **Voice** and **Play st
 
 The [service blueprint](ai-systems-service-blueprint.html) follows the same decisions through the local and hosted paths. A song request uses one model call. Three live trials in Evals Lab can use three. The browser can compare three rhythm rules and [three recorded disagreements](listen-before-routing.md#what-the-trials-changed) offline.
 
+## Test a musical decision
+
+- [Compare four models](listen-phrases.md) on the same six requests. Listen for the return of the beat before revealing who wrote each take.
+- [Find the missing ending](chunking.md). Check whether search returns both appearances of the same phrase in different keys.
+- [Trace the tools](../runbooks/trajectory.md) and [check the judge](../runbooks/judge.md). A draft that uses the right notes still needs permission.
+
 ## The first rehearsal
 
 Start with [One note early](../score/reference/README.md#repeat-the-comparison). [#3](https://github.com/driftframestudios/code-to-score/issues/3) defines the editor's handoff and a second person's replay. Record the accepted source and the heard and visible cue. [#4](https://github.com/driftframestudios/code-to-score/issues/4) then brings that exact comparison to a local command. The [film inventory](pilots.md) gives later transfers the same starting point.

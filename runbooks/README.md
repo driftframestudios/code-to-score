@@ -18,6 +18,8 @@ Open `rehearsals/index.html`. Choose **Afterglow** to hear a full arrangement. *
 | Three directions for a song | [Review the section request](#review-a-song-request) | One validated decision, the alternatives built in the browser and the section the musician chose |
 | A different figure over the same beat | [Arrange and compare](arrange.md) | A reference, a variation and the time of the first changed attack |
 | Two possible answers to a guitar part | [Coordinate the players](coordinate.md) | Two named proposals, the accepted revision and a way to replay each answer |
+| Two versions of the same transition | [Blind listening](../planning/listen-phrases.md) | A matched pair, any stopped requests and the listener’s pick |
+| A check on tool access | [Run the graph](trajectory.md) and [review the judge](judge.md) | The selected source, the last permitted step and a verdict checked against the rule |
 | An explanation for a missing pickup | [Trace the event](../score/trace.md) | The selected source, attack position and reason an alternative differs |
 | A studio on their Cloudflare account | [Prepare a personal Worker](cloudflare.md) | A dry run, the proposed target and allowance, then a verified URL after approval |
 | A check on a timing or state change | [Teach a Python decision](../.agents/skills/teach-a-python-decision/SKILL.md) | A prediction, one changed input, the actual result and the restored behavior |

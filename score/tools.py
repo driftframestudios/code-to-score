@@ -95,6 +95,10 @@ def _check_move(move, tool):
         raise ValueError("Choose a shift within the motif's pitch range.")
 
 
+class GrantDenied(ValueError):
+    """The current project no longer allows this tool or track."""
+
+
 class Tools:
     """One host-owned selection. A worker receives immutable data, never the database."""
 
@@ -133,7 +137,7 @@ class Tools:
             or name not in access.operations
             or tool.track not in access.tracks
         ):
-            raise ValueError("Choose an operation enabled for plucks in this project.")
+            raise GrantDenied("Choose an operation enabled for plucks in this project.")
         require_current(self.db, self.request.base)
 
     def check_preview(self):

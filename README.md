@@ -120,6 +120,7 @@ The rings show where the guitar and plucks enter. Move an entrance and listen on
 | Blind listening | Compare a written rule, one arranger and two workers on the same phrase. Check whether the extra request changed the music. | [Compare the routes](score/workers.md) |
 | Local model | Audition a rhythm from another part of the song. Try a fixed example first, then use LangChain and a locally installed model. | [Saved take](score/gateway.md) · [Browser preview](planning/local-reply.md) · [Model timings](planning/local-model-trial.md) |
 | Local MCP server | Check where a drop lands, compare arrangements or prepare a Window Seat preview. | [Compare a reply and a groove](runbooks/coordinate.md#try-a-different-reply-in-free-play) · [Connect a client](score/stdio.md) |
+| AI evaluation | Find a missing phrase, trace which tools ran and check a model’s verdict against a known answer. | [Compare four models](planning/listen-phrases.md) · [Find the ending](planning/chunking.md) · [Replay the judge](runbooks/judge.md) |
 | Studio development | Follow a Python event into browser playback, audio export and testing. | [Code map and checks](docs/development.md) |
 | Design and research | Explore plans for more instruments and agent coordination. | [Studio roadmap](planning/README.md) · [Engineering findings](planning/engineering-evidence.md) |
 

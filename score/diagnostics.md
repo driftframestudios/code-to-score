@@ -7,6 +7,8 @@ Keep the current take playing. In a second tab, open `http://127.0.0.1:8765/diag
 - `last_outcome` is `answered` after a successful arrangement and `reply` after a rejected model answer. `last_reason` gives the most recent active turn’s specific refusal when available. A success, cancellation or unrelated failure clears it. A request rejected before it enters the lane leaves the last active result intact.
 - `attempts` counts turns across rooms. A two-part comparison can use two turns. Restarting the studio resets the counters. The report omits musical input, model output and scores.
 
+For a question about a tool choice, use the [Window Seat rehearsal](../runbooks/trajectory.md) from the checkout. It shows the permitted source bars, selected bar and stop reason for a synthetic request. The local service counters describe actual turns. Keep the rehearsal and the service report separate.
+
 ## Count a failure once
 
 The Window Seat audition in `answer.py` reports a stable category and reason. For example, `[reply.duplicate]` means the model returned the same key twice. An evaluation can count those failures even when the wording changes.

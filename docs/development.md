@@ -18,6 +18,8 @@ Open **Developer docs** (**Docs** on a phone) in the built studio for an offline
 | An accepted Window Seat rhythm | [Session commands](../score/session.py) → [SQLite transactions](../score/session_store.py) | Retry a keep after reopening. Check that you get the original revision. |
 | A queued edit | [Sample boundaries](../score/clock.py) → [browser transport](../score/web/transport.js) | [Pause Seven mid-bar](transport.md) with an edit queued. Resume should finish that same bar before the edit enters. |
 | A missing example | [Library](../score/library.py) → [ranking](../score/search.py) → [request](../score/context.py) | Withdraw a source. Inspect the next request and its remaining references. |
+| A melody in a different key | [Chunk boundaries](../score/chunks.py) → [motif search](../score/search.py) | Compare [both occurrences](../planning/chunking.md) across the cut and check that revoking a source removes its match. |
+| A tool choice | [LangGraph rehearsal](../tools/trajectory.py) → [reference cases](../tools/judge_cases.py) → [judge](../tools/judge.py) | [Replay the verdicts](../runbooks/judge.md). Check the source bar even when all four operations ran in order. |
 | A stopped request | [Tool permissions](../score/tools.md) → [coordinator](../score/orchestrator.py) → [note trace](../score/trace.md) | Cancel while the writer is busy. Check session status and the files that reached the listener. |
 | A saved suggestion | [Selected context](../score/context.py) → [gateway](../score/gateway.py) → [review queue](../score/orchestrator.py) | [Check the pinned model](../score/gateway.md) and replay a [cancelled request](../tests/test_gateway.py). |
 | A browser suggestion | [Retriever and receiver](../answer.py) → [instrument](../score/web/studio.js) | Compare a fixed proposal with the original. Replay the wrong-source case in the [receiver tests](../tests/test_reply.py). |
@@ -30,7 +32,13 @@ Python supplies both the displayed condition and the outcomes for each combinati
 uv run --locked python -m unittest discover -s tests
 ```
 
-The base environment runs the score checks. Run `uv run --locked --extra local python -B -m unittest discover -s tests` to include the optional local inference checks. Those tests use synthetic replies. For browser code, [type-check the JavaScript](../score/README.md#review-a-change) and try the changed interaction on a narrow screen and a wide one.
+The base environment runs the score checks. To include local inference, MCP and the evaluation tools, run the same Python suite as source review. The tests use synthetic inputs and recorded answers.
+
+```sh
+uv run --locked --extra local --extra mcp --extra evals python -B -m unittest discover -s tests
+```
+
+[Compare the graph and judge](../EVALS.md#trace-a-tool-decision) with SQLite FTS5 enabled. For browser code, [type-check the JavaScript](../score/README.md#review-a-change) and try the changed interaction on a narrow screen and a wide one.
 
 ## Local playback and recovery
 

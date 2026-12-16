@@ -1,13 +1,15 @@
-"""Find licensed score excerpts by ID, ordered pitch classes or literal words."""
+"""Find licensed score excerpts by ID, ordered notes, transposed motifs or words."""
 
 import argparse
 import re
 import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
+from heapq import nsmallest
 from itertools import islice
 from pathlib import Path
 
+from .chunks import MOTIF_CHUNKS, MOTIF_NOTES, pitch_match
 from .library import MAX_NOTES, Library, Phrase, audition, examples
 from .reference.lesson import RATE, STEP_SAMPLES, STEPS_PER_BAR
 
@@ -79,13 +81,38 @@ def _notes(phrases, query):
                 yield phrase, "Ordered pitch classes", start, stop
 
 
+def motif_hits(eligible, query, chunks=MOTIF_CHUNKS):
+    """Scan scoped phrases. Prefer the smallest shift, then source and offset."""
+    fields = query.split()
+    if len(fields) != MOTIF_NOTES or any(
+        not re.fullmatch(r"[0-9]{2,3}", n) or not 24 <= int(n) <= 108 for n in fields
+    ):
+        raise ValueError("Use four MIDI notes from 24 to 108, such as 69 73 76 78.")
+    target = tuple(map(int, fields))
+
+    def candidates():
+        for phrase in eligible:
+            for start, stop in chunks.spans(len(phrase.notes)):
+                notes = phrase.notes[start:stop]
+                if pitch_match(notes, target, transpose=True):
+                    yield phrase, start, stop
+
+    def priority(hit):
+        phrase, start, _ = hit
+        return abs(phrase.notes[start] - target[0]), phrase.id, start
+
+    for phrase, start, stop in nsmallest(MAX_HITS, candidates(), key=priority):
+        shift = phrase.notes[start] - target[0]
+        yield phrase, f"Source pitch shift {shift:+d} semitones", start, stop
+
+
 def _direct(phrases, query):
     for phrase in phrases:
         if phrase.id == query:
             yield phrase, "Exact source ID", 0, len(phrase.notes)
 
 
-ROUTES = {"text": _words, "notes": _notes, "id": _direct}
+ROUTES = {"text": _words, "notes": _notes, "motif": motif_hits, "id": _direct}
 
 
 def search(
@@ -95,7 +122,7 @@ def search(
     if type(limit) is not int or not 1 <= limit <= MAX_HITS:
         raise ValueError(f"Choose between one and {MAX_HITS} matches.")
     if mode not in ROUTES:
-        raise ValueError("Choose text, notes or id.")
+        raise ValueError("Choose text, notes, motif or id.")
     if not isinstance(query, str) or len(query) > 120 or not query.strip():
         raise ValueError("Supply a search up to 120 characters long.")
     eligible = lib.eligible(project)
