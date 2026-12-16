@@ -140,6 +140,8 @@ In the Network panel, inspect `Server-Timing` on the compose response. The relay
 
 ## Compare complete drops
 
+[Compare 360 live calls and their browser replays](planning/response-study.md). Run `python tools/response_study.py` offline. The report separates effect selection, arrival at the next bar and variation across seeds.
+
 Run `node tools/figure-study.mjs` after building the catalog. Eight fresh briefs pass through the Worker handler, each with three routes. Local fixtures pick the first available options. They check dispatch, payload bytes and the shape of a playable answer. The muted kit leaves three effects. A requested Dark R&B groove stays fixed. The old [one-effect trial](planning/listen-before-routing.md#a-drop-on-the-next-bar) measured 246 ms versus 1,301 ms at the median. A full phrase asks more of the model.
 
 With the owner's approval and the study environment above, add `--synthetic` for up to 24 live inference requests outside the visitor allowance. The handler still runs locally. Each line names the route, model, serialized input bytes and result. Live rows include duration, token counts when supplied and a match against each specific request. Count a stop as a failed request. Keep open-ended takes for listening.
