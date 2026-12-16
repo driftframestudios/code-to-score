@@ -47,6 +47,33 @@ At 120 BPM in 4/4, a two-second bar leaves 1,910 ms before the player commits th
 
 In Chromium and WebKit, a cue at 1.821 seconds reached the two-second seam. A cue at 1.944 seconds left that bar intact and played at four seconds. The seven effects produced seven distinct stereo results on Low tide with seed 11. With every part muted they all produced silence. The player waits for the next available bar.
 
+### Compare a complete phrase
+
+On December 15, 2026, the [phrase study](../tools/figure-study.mjs) sent four Free Play drops and four Arrangement transitions through the local Worker handler. Each brief went to all three routes once, rotating which went first. Full Llama chose four notes individually. Compact Llama and Clef Flash chose among eight phrases. All three picked the effect and other musical settings.
+
+These inputs isolate the handler. The browser usually adds a style hint to the Free Play text. Two briefs used Cirrus in 4/4, while the tape plays in 6/8. Repeat the comparison with the actual tape and controls before estimating a visitor’s wait.
+
+Each cell gives the effect and elapsed milliseconds, including live Cloudflare inference and local validation. The timer excludes the public relay, browser and playback. Full and compact used the same Llama 3.3 70B model. Compare the formats as well as the models.
+
+| Brief | Target effect | Full Llama | Compact Llama | Clef Flash |
+| --- | --- | --- | --- | --- |
+| echo | Echo | Echo · 2,772 | Rewind · 1,266 | Echo · 141 |
+| kit | Half-time | Fake-out · 2,327 | Echo · 1,440 | Half-time · 298 |
+| air | Air | Half-time · 1,539 | Half-time · 1,864 | Air · 151 |
+| swerve | Open | Air · 1,542 | Air · 1,580 | Roll · 360 |
+| cascade | Glass cascade | Glass cascade · 3,964 | Glass cascade · 1,734 | Glass cascade · 168 |
+| low | Undertow | Undertow · 2,028 | Undertow · 1,575 | Undertow · 216 |
+| double | Double tide | Timeout · 15,002 | Double tide · 1,534 | Double tide · 140 |
+| night | Open | Afterimage · 1,844 | Pressure wave · 2,205 | Undertow · 152 |
+
+Flash matched all six targets. Each Llama format matched three. Full Llama missed the 15-second study deadline on Double tide. That counts as a miss. The two open briefs had no target. Of the 24 requests, 23 returned valid plans. Median times for those plans were 2,028 ms for full Llama (7), 1,577.5 ms for compact Llama (8) and 160 ms for Flash (8).
+
+Compact matched all three named Arrangement transitions and missed all three named Free Play drops. Full Llama matched two transitions and one drop. With the drums muted, full Llama chose Echo and compact chose Rewind.
+
+On the seven briefs both Llama requests completed, compact used 1,970 input tokens and full used 3,536. Compact used fewer input tokens on all seven, and finished sooner on four. Flash supplied no token counts.
+
+Try Flash next in a listening comparison. Keep Llama as the default while comparing the same songs in both orders at matched levels. The target checks only the effect. Listen to the notes, rhythm and landing, then measure how often each take reaches the next available bar on a phone. One run per brief gives a starting point for that test.
+
 ### Search for the right passage
 
 [Fourteen queries](../score/retrieval_trial.py) covered sixteen approved passages. Recall averages the fraction of expected IDs recovered in the first five results on ten positive cases. The other four need an empty answer. Compare the same queries three times locally and twice through the remote index. The timer excludes index setup. Remote times include embedding the query, the network, retrieval and local checks.

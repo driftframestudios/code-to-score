@@ -145,7 +145,7 @@ The owner can set `DROP_ROUTE` to `compact` on a private staging Worker to try t
 | Free Play | 2,396–2,475 B | 1,547–1,580 B | 1,671–1,884 B |
 | Arrangement | 3,039–3,523 B | 1,999–2,276 B | 1,668–2,118 B |
 
-These ranges measure serialized inference inputs using the offline study. All 24 fixture plans passed validation. Measure tokens and elapsed time with the authorized live study, then repeat in a browser for the complete trip. The fixture sizes alone cannot predict how quickly a musician will hear the result.
+These ranges measure serialized inference inputs using the offline study. All 24 fixture plans passed validation. In the [24 live requests](planning/listen-before-routing.md#compare-a-complete-phrase), Flash matched six of six target effects and each Llama format matched three. One full Llama request timed out. Use the recorded results for comparison before spending another call. Measure the press, cue and downbeat in the browser to include instrument preparation.
 
 ### How many different melodies can those choices produce?
 
