@@ -3,11 +3,15 @@
 import base64
 import doctest
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 import zlib
 from pathlib import Path
 from unittest.mock import patch
+from urllib.robotparser import RobotFileParser
+from zipfile import ZipFile
 
 from score import compact, identity, reading, routes
 
@@ -45,6 +49,36 @@ class PortableStudio(unittest.TestCase):
         self.assertEqual(previous, current)
         with self.assertRaises(KeyError):
             publish(b"bass", stale=True)
+
+    def test_public_pages_remain_discoverable(self):
+        site = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (site / "index.html").write_text("<title>Studio</title>", encoding="utf8")
+        identity.install_identity(site)
+        policy = RobotFileParser()
+        policy.parse((site / "robots.txt").read_text(encoding="utf8").splitlines())
+        origin = "https://studio.example"
+        for path in ("/", "/developer", "/planning/local-reply", "/freeplay"):
+            self.assertTrue(policy.can_fetch("ExampleBot", origin + path), path)
+        self.assertFalse(policy.can_fetch("ExampleBot", origin + "/api/compose"))
+
+    @unittest.skipUnless(shutil.which("node"), "Node verifies the hosting archive")
+    def test_node_accepts_the_public_crawler_file(self):
+        from score.delivery import archive
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        site = root / "site"
+        site.mkdir()
+        (site / "index.html").write_text("<title>Studio</title>", encoding="utf8")
+        (site / "release.json").write_text("{}", encoding="utf8")
+        identity.install_identity(site)
+        bundle = root / "studio.zip"
+        archive(site, bundle, node=True)
+        with ZipFile(bundle) as studio:
+            self.assertIn("site/robots.txt", studio.namelist())
+            studio.extractall(root / "host")
+        subprocess.run(
+            ["node", "index.js", "--verify"], cwd=root / "host", check=True, timeout=10
+        )
 
     def test_shared_rooms_have_distinct_crawler_cards_before_scripts_run(self):
         from score.home import ROOMS

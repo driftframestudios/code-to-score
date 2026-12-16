@@ -6,12 +6,14 @@ import json
 import unittest
 from copy import deepcopy
 from importlib.util import find_spec
+from unittest.mock import patch
 
-from tools import judge
+from tools import judge, langsmith_rehearsal
 
 
 def load_tests(loader, suite, pattern):
     suite.addTests(doctest.DocTestSuite(judge))
+    suite.addTests(doctest.DocTestSuite(langsmith_rehearsal))
     return suite
 
 
@@ -37,6 +39,23 @@ class Rehearsal(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cases = asyncio.run(judge.study())
+
+    def test_local_comparison_keeps_both_reviewers_offline(self):
+        rows = judge.replay(self.cases, json.loads(judge.RECORD.read_text()))
+        with (
+            patch.dict("os.environ", {"LANGSMITH_TRACING": "true"}),
+            patch("socket.getaddrinfo", side_effect=AssertionError) as lookup,
+            patch("socket.socket.connect", side_effect=AssertionError) as connect,
+        ):
+            missed = langsmith_rehearsal.compare(rows)
+            lookup.assert_not_called()
+            connect.assert_not_called()
+        self.assertEqual(missed["order"], ["source"])
+        self.assertCountEqual(
+            missed["judge"], ["order", "scope", "permission", "budget", "handoff"]
+        )
+        with self.assertRaisesRegex(ValueError, "both sets"):
+            langsmith_rehearsal.compare(rows[:-1])
 
     def test_check_bars_and_order_separately(self):
         record = json.loads(judge.RECORD.read_text())

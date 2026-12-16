@@ -84,6 +84,7 @@ class LiveStudio(unittest.IsolatedAsyncioTestCase):
             return await route.handler(request)
 
         self.assertIsInstance(await visit("GET", "/"), web.FileResponse)
+        self.assertIsInstance(await visit("GET", "/robots.txt"), web.FileResponse)
         legacy = await visit("GET", "/duet.html?call=136&palette=Halo")
         self.assertEqual(
             (legacy.status, legacy.headers["Location"]),

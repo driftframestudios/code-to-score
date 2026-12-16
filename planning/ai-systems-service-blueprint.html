@@ -50,7 +50,7 @@ td button[aria-current=true] small::before,.steps button[aria-pressed=true]::bef
 @media(max-width:620px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #detail{scroll-margin-block-start:.75rem;display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:16px;margin:1.25rem auto;padding:1.2rem;border:2px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 5px var(--ink)}
 #detail b{color:var(--blue);font:700 14px var(--mono)}#detail h2{margin:10px 0;font-size:24px}#decision{font-size:18px;font-weight:650}#detail a{font-weight:650}#detail .line{gap:.5rem}
-details{border-top:1px solid var(--line);padding:1rem 0}summary{cursor:pointer;font-weight:700}
+details{border-top:1px solid var(--line);padding:1rem 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:700}
 footer{padding-top:0;font-size:14px}
 @media(max-width:850px){
   header>div,#detail{grid-template-columns:minmax(0,1fr)}
@@ -106,7 +106,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <header>
 <nav><span>Code to Score &nbsp; / &nbsp; Studio architecture</span><a href="engineering-evidence.md">Evidence and sources ↗</a></nav>
 <div><div><h1>AI systems service blueprint</h1>
-<p>Follow a rhythm through Free Play. Compare replies, plan a change of style and see what reaches the model. Switch to Window Seat to see how a model selects one bar and how the musician keeps the edit.</p></div>
+<p>Follow a request from search to playback. Free Play shows how the studio checks a model’s reply and schedules it. Window Seat shows how the registry checks permission and how an engineer tests the result.</p></div>
 <div class="duet" role="img" aria-label="A call and reply on an eight-step grid."><strong>Free Play · Offbeats</strong><div class="groove"></div><div class="groove"></div></div></div>
 </header>
 <main>
@@ -116,7 +116,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <button id="window-seat" aria-pressed="false">Window Seat · find a rhythm</button>
 </div>
 <p id="scenario">In Free Play, choose one path for a rhythm. Rules run in the browser. Local AI uses the runner you select. Cloudflare AI uses the hosted service. The musician chooses when to send a request.</p>
-<p>Choose a stage, then select a cell to see who handles that decision and how to check it. <a href="../score/diagnostics.md">Read the failure codes</a>.</p>
+<p>Choose a stage, then select a cell to see who handles the decision. <a href="#reviewers">Compare the reviewers</a> or <a href="../score/diagnostics.md">look up a failure code</a>.</p>
 <noscript><p>Enable JavaScript to compare stages and save the map. The notes below include the local and hosted routes.</p></noscript>
 <details><summary>Play the examples and follow a request</summary>
 <p>Choose <b>AI Lab</b> on the home page to compare five <a href="learning.md">engineering decisions</a>. Compare A/B plays both recordings. The latency example uses simulated arrival times. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
@@ -136,6 +136,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <p>Read the <a href="../score/trace.md">trace</a> to replay a missing pickup. The <a href="../score/exchange.md">Python session</a> accepts bounded note data from the musician’s own interpreter.</p></details>
 <div class="steps" aria-label="Stages" role="group" id="steps"></div>
 <section id="detail" tabindex="-1" aria-live="polite" aria-label="Selected decision">
+<noscript><p><a href="#reviewers">Read the recorded evaluation</a> and run the comparison from a checkout.</p></noscript>
 <div><b id="label"></b><h2 id="title"></h2><p id="decision"></p><button id="find">Find this cell</button></div>
 <div><b id="owner"></b><p id="handoff"></p></div>
 <div><b>Check the outcome</b><p id="check"></p><div class="line" id="routes"></div></div>
@@ -150,6 +151,11 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <div class="scroll" role="region" tabindex="0" aria-label="Service map" aria-describedby="table-help">
 <table aria-label="Free Play decisions by service layer and stage"><thead></thead><tbody></tbody></table>
 </div>
+<details open id="reviewers"><summary>How did the reviewers disagree?</summary>
+<p>The local test asks an arranger to borrow a rhythm from an approved bar. A trace records each tool call and its outcome. Six of the 12 held-out traces followed policy. The other six each contain a deliberate error.</p>
+<p><b>Tool order.</b> AgentEvals agreed with policy on 11 of 12 traces. It missed a request for bar 65 that used bar 73. Every tool ran in the expected order.</p>
+<p><b>LLM as judge.</b> The model caught the wrong bar. It accepted the other 11 traces, including one that continued after permission changed. It made seven correct decisions in all. In the actual run, the registry refused the draft.</p>
+<p><b>Reproduce the result.</b> In the project folder run <code>uv run --locked --extra evals python -m tools.langsmith_rehearsal</code>. LangSmith compares both reviewers with the policy locally. The command uses saved votes and keeps uploads off. See the <a href="../docs/development.md">development checks</a> for the individual traces.</p></details>
 <details open><summary id="evidence">Read the evidence labels</summary>
 <p><b>Observed</b> records the local rehearsal. <b>In code</b> identifies a rule the implementation owns. <b>Proposed</b> identifies a future decision. <b>Measure</b> names a result that still needs a receiving environment or listener. The issue links lead to the original engineering decisions.</p>
 <p>The full map exports every stage and layer of the selected example as JSON. The Markdown handoff keeps the selected stage, its owner and its review questions. The exports contain this synthetic example and the current focus. Personal recordings and model conversations stay outside the map.</p></details>
@@ -162,9 +168,6 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <p>A future model path would need permission to use the selected occurrence, a revision check when the reply arrives and the same bounded preview. <a href="visual-instruments.md">Follow a note through the original pictures</a>.</p></details>
 <details><summary>Read a failure code</summary>
 <p>Open the <a href="../score/diagnostics.md">local diagnostics</a> after an AI turn. A successful turn reports <code>answered</code>. If a model chooses a missing groove, the report shows <code>reply</code> with the reason <code>choice</code>. Count that pair as one failure. For <code>too_large</code>, check the UTF-8 byte count. Free Play allows 256 bytes and the chord player allows 128 for a source ID reply.</p></details>
-<details><summary>Check a reviewer’s verdict</summary>
-<p>Choose <b>Window Seat → Evaluation</b>. In the local rehearsal, LangGraph runs the studio’s tools. The report shows which bars a search found, which one the arranger chose and why the tools stopped. An engineer can then change a copy of that record to see which mistakes a reviewer catches.</p>
-<p>In one test the judge accepted a draft after the musician withdrew permission. The registry stopped the real attempt. It checks access and the chosen bar against the search results. A verdict can prompt a review. The registry decides whether a tool can run. The <a href="../docs/development.md">development guide</a> explains how to check the sequence from a checkout.</p></details>
 <details><summary>Review the local path</summary>
 <p>Start with the <a href="local-reply.md">replay instructions</a> and the <a href="engineering-evidence.md">evidence notes</a>. Follow the <a href="agent.md">orchestrator and gateway</a> or compare <a href="retrieval.md">retrieval strategies</a>. The duet offers a fixed example, a local model or a hosted answer, depending on the build. The session writer stores accepted revisions locally. Cross-device collaboration remains a design question.</p></details>
 </main>
@@ -225,7 +228,7 @@ const windowSeat=[
  "c Interlock simulates queue waits and missed notes for each line under two scheduling policies.",
  "c The coordinator drops late results and cleans up staged files. The player can keep sounding while a worker finishes."
  ]},
- {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34,103,133,210,242],
+ {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34,103,133,210,242,252],
  handoff:"Before inference, the retriever ranks permitted phrases. In the HTML audition, the sparse query returns bars 89 and 93. The recorded example uses bar 89 for its two attacks. The harmony player checks source versions and scope before replaying a cached choice.",
  check:"Revoke a source and repeat a warm query. Check the selected bar, candidate list, cache and prompt.",
  cells:[
@@ -236,7 +239,7 @@ const windowSeat=[
  "c Each result carries its bar number, tags and the actual pluck tuple.",
  "c Window Seat retrieves whole bars. A separate motif search uses eight notes per chunk and shares three notes across each cut.",
  "c The HTML audition reuses up to two ranked bars per topic until the catalog changes. The saved session checks grants and source versions before ranking.",
- "o Checking pickup positions raised 57 above 49. In a separate four-note search, increasing overlap from two to three notes recovered the missing ending. Both cuts returned a hit for every query.",
+ "o With eight notes per chunk, increasing overlap from two notes to three recovered the missing ending. Both settings found a hit for all ten positive queries. Only the second found all 13 occurrences.",
  "o Across ten target queries, exact search followed by local text search recovered 90% at five. Vectorize recovered 35% after local checks. Both missed the lone pluck."
  ]},
  {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146,161,206,208,209,210,211,217],
@@ -281,19 +284,19 @@ const windowSeat=[
  "o Browser checks exercised discard, recall, Keep and Undo.",
  "m Reopen a shared project after interruption and check competing edits."
  ]},
- {id:"evaluate",name:"Evaluation",owner:"Engineer and listener",issues:[11,32,31,241,243],
- handoff:"Follow a request from the selected bars through search, drafting and preview. An engineer checks which operations ran and why they stopped. The musician decides how the result sounds.",
- check:"Withdraw drafting access after search. The registry should refuse the next operation. Compare that trace with an edited copy where the draft went ahead. Did the reviewer catch the difference?",
+ {id:"evaluate",name:"Evaluation",owner:"Engineer and listener",issues:[241,243,256,258],
+ handoff:"The registry checks permission at each call. The engineer compares the recorded steps with the request and policy. The musician decides what to keep.",
+ check:"Compare cases 2 and 9. The registry refused the draft in case 2. Case 9 shows an edited trace that continued after withdrawal. The judge accepted both.",
  cells:[
  "m Decide whether the answer leaves enough space for the next phrase.",
- "c Select a bar and eighth on the trace command to inspect source, timing and disposition.",
+ "c The trace shows which records the search returned, which bar supplied the rhythm and why the tools stopped.",
  "c The musician chooses what to keep. The judge reports a verdict for review.",
- "c In the local study, LangGraph calls the registry. AgentEvals checks tool order. OpenEvals asks a model to judge a trace against the task.",
- "c Prompt examples, calibration and evaluation use separate bars. The same six failure types recur across the two scored groups.",
- "c The rehearsal keeps the score and preview in memory. Its report includes tool outcomes, retrieved bars, selected source and stop reason.",
- "c A rehearsal stops after at most four tool calls or 45 seconds. Replaying saved votes uses zero model requests. A fresh judge study requires owner approval for up to 24 calls.",
- "o The judge passed 11 of 12 synthetic test cases. Six followed the rules. It caught the wrong source but missed five other faults, including the permission change.",
- "o AgentEvals detected the other five faults. The wrong source left the tool order intact."
+ "c LangGraph runs five paths per set. Engineers add a valid alternative and six altered traces. AgentEvals checks order. OpenEvals sends the engineer’s rubric to the judge in a fresh review.",
+ "c Prompt examples, calibration and held-out tests use separate bars. The judge sees the task, examples, trace and rules. The evaluator keeps the reference labels.",
+ "c The local LangSmith rehearsal scores tool order and saved judge votes against the same cases. It keeps results in memory and turns uploads off.",
+ "c The host allows up to four calls with a 45-second tool deadline. Replay uses zero model calls. The owner approves each fresh batch of up to 24 model requests.",
+ "o The recorded LLM judge agreed with policy on 7 of 12 held-out cases. It accepted all six valid traces and five violations.",
+ "o The tool-order check agreed on 11 of 12. It missed the wrong source in case 6, the one violation the judge caught."
  ]}
 ];
 const freePlay=[
@@ -451,8 +454,8 @@ const freePlay=[
  "m Listen for whether the new phrase leaves enough room for the next call.",
  "c Compare the notes on the rings with the first bar in the player. Use the same key, mode and instrument settings."
  ]},
- {id:"evals",name:"Evals Lab",owner:"Musician and trial runner",issues:[184,209,230,236,240],
- handoff:"Compare two recorded transitions offline or choose a check and one to three requests with the same provider. The browser checks the written notes in bar one. Add the goal to the brief if the model should see it. Each live trial uses a separate request. A separate listening study compared six briefs across four models.",
+ {id:"evals",name:"Evals Lab",owner:"Musician and trial runner",issues:[184,209,230,236,240,248,250],
+ handoff:"Compare two saved transitions offline or run up to three fresh requests with one provider. The browser checks bar one. Include the goal in your brief if you want the model to see it.",
  check:"Leave one gap at step 8 and ask for a rest on step 8. The studio identifies an impossible check before you spend a call. Choose Just one note and try a fixture response.",
  cells:[
  "c Check whether a reply plays one note, hits step 8 or leaves step 8 open.",
@@ -463,7 +466,7 @@ const freePlay=[
  "c Each successful response goes through the same Free Play validator and arranger. Track playable replies, matches and distinct settings separately.",
  "c An impossible check blocks the run. Cancel stops further requests. A hosted request already sent can consume allowance.",
  "c For a drop, compare the checked reply, time to queue and scheduled downbeat. Each successful local soundcheck starts a new count. After ten eligible drops, the panel reports the 90th percentile for up to 32 recent drops.",
- "o In the separate study, 22 of 24 requests yielded playable takes. Clef Flash matched all five named effects. Listeners still need to compare the takes."
+ "o All 480 study replies passed format checks. On 90 specific trials per configuration with the same effect descriptions, full Llama matched 45, compact Llama 57 and Clef Flash 81."
  ]},
  {id:"restore",name:"Play and restore",owner:"Browser and musician",issues:[19,146,153,169,170,172,234,235],
  handoff:"The player schedules the new mix at the next available downbeat. Restore arrangement brings back the preceding settings until the next manual edit. The URL carries musical settings for the new mix.",
@@ -602,7 +605,7 @@ function draw(){
       const b=make(cell,"button");b.id=item.id;
       make(b,"small",item.status);make(b,"span",item.text);
       b.onclick=()=>{
-        stage=i;layer=j;detail();
+        stage=i;layer=j;detail();rememberStage();
         byId("detail").focus({preventScroll:true});
         byId("detail").scrollIntoView({block:"start"});
       };
@@ -610,12 +613,24 @@ function draw(){
   });
   detail();fit();reveal(selected());
 }
-function openExample(id){
+function rememberStage(){
+  if(location.protocol==="file:")return;
+  const url=new URL(location.href);
+  if(example==="free-play")url.searchParams.delete("example");
+  else url.searchParams.set("example",example);
+  url.searchParams.set("stage",map[stage].id);
+  url.searchParams.set("layer",layers[layer][0]);
+  history.replaceState(null,"",url);
+}
+function openExample(id,requested,requestedLayer){
   example=id;
   rhythm(id);
   const config=examples[id];
   map=buildMap(config.data);
-  stage=config.initial;
+  const match=map.findIndex(item=>item.id===requested);
+  stage=match<0?config.initial:match;
+  const row=layers.findIndex(([key])=>key===requestedLayer);
+  if(match>=0&&row>=0)layer=row;
   byId("scenario").textContent=config.guide;
   grid.querySelector("table").setAttribute("aria-label",config.title+" decisions by service layer and stage");
   for(const key of Object.keys(examples))byId(key).setAttribute("aria-pressed",String(id===key));
@@ -623,19 +638,14 @@ function openExample(id){
   byId("steps").replaceChildren();
   map.forEach(({name},i)=>{
     const b=make(byId("steps"),"button",(i+1)+"  "+name);buttons.push(b);
-    b.onclick=()=>{stage=i;draw()};
+    b.onclick=()=>{stage=i;draw();rememberStage()};
   });
   draw();
 }
 for(const key of Object.keys(examples)){
   byId(key).onclick=()=>{
     openExample(key);
-    if(location.protocol!=="file:"){
-      const url=new URL(location.href);
-      if(key==="free-play")url.searchParams.delete("example");
-      else url.searchParams.set("example",key);
-      history.replaceState(null,"",url);
-    }
+    rememberStage();
   };
 }
 byId("isolate").onclick=()=>{
@@ -644,7 +654,7 @@ byId("isolate").onclick=()=>{
   byId("isolate").setAttribute("aria-pressed",String(focused));
   draw();
 };
-byId("focus").onchange=draw;
+byId("focus").onchange=()=>{draw();rememberStage()};
 function download(name,type,contents){
   const url=URL.createObjectURL(new Blob([contents],{type}));
   const link=document.createElement("a");
@@ -662,7 +672,8 @@ byId("note").onclick=()=>{
     "","## Review","",current.check,"",...current.issues.map(n=>"[#"+n+"]("+base+n+")")];
   download(example+"-"+current.id+".md","text/markdown",lines.join("\n")+"\n");
 };
-openExample(new URLSearchParams(location.search).get("example")==="window-seat"?"window-seat":"free-play");
+const params=new URLSearchParams(location.search);
+openExample(params.get("example")==="window-seat"?"window-seat":"free-play",params.get("stage"),params.get("layer"));
 </script>
 </body>
 </html>

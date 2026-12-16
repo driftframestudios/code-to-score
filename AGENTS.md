@@ -1,16 +1,20 @@
-# Make music with Code to Score
+# Work on Code to Score
 
-[Make a take](LLMS.md) · [Compare replies](EVALS.md)
+[Evaluate an AI workflow](EVALS.md) · [Agent quick start](LLMS.md) · [Project map](README.md#find-your-way-around) · [Development checks](docs/development.md)
 
-For a portable studio, follow [delivery](docs/delivery.md). Keep edits in source. Rebuild in a fresh folder and compare the affected sounds before sharing. A local build leaves the web origin unset. Include only reviewed readings and artwork. Keep the optional film renders and model files outside Git.
+Start with the decision the user wants to verify. Identify the permitted inputs and actions, expected result and stopping point. Use a local example first. Keep credentials, private sessions and raw requests on the owner’s machine.
 
-Start with the musician’s request. Identify the piece, bar range, tracks you may change, intended audible difference and parts to preserve. For a general exploration, prepare a separate preview. The musician chooses the take to keep.
+## Review an AI decision
 
-[Project map](README.md#find-your-way-around) · [Implementation and checks](docs/development.md) · [Studio plan](planning/README.md)
+For changes to retrieval, tool access, ordering or evaluation, [run the local rehearsals](LLMS.md#evaluate-an-agent-locally) from the repository root. LangGraph exercises the registry. AgentEvals checks tool order. The LLM-as-judge replay uses saved votes. The [local LangSmith run](runbooks/langsmith.md) compares their decisions with policy.
 
-Use the [music runbooks](runbooks/README.md) for a first rehearsal, a full arrangement or a pair of independent proposals.
+Report the revision, case, expected and observed last action, and the first disagreement. Distinguish executed steps from edited examples. A model verdict can flag a trace for review. The registry checks permissions on each call. The host enforces the call budget.
+
+The owner approves each live batch separately. Before a new run, report the provider, material, maximum calls and expected cost. The [live judge](runbooks/judge.md#budget-a-fresh-run) uses up to 24 direct Cloudflare calls outside the visitor allowance. On failure, report the completed count and reason. Obtain fresh approval before retrying.
 
 ## Help someone host their own studio
+
+For a portable studio, follow [delivery](docs/delivery.md). Keep edits in source. Rebuild in a fresh folder and compare the affected sounds before sharing. A local build leaves the web origin unset. Include only reviewed readings and artwork. Keep the optional film renders and model files outside Git.
 
 Use the [Cloudflare runbook](runbooks/cloudflare.md) for a personal deployment. Start with a dry run, an ignored configuration and the account owner's chosen Worker name. The owner signs in through Wrangler. Verify the account, public address and daily call allowance before publishing. Keep credentials and raw login output local. Treat a domain change and a live model test as separate choices.
 
@@ -32,7 +36,21 @@ When a tool, grant, timing rule or model route changes, follow it through the [s
 
 Use the [bundled film sources](film-sources/README.md) to rebuild a reference. Keep the pinned originals intact and edit the study. The optional render writes several hundred megabytes under `rehearsals/`.
 
+## Choose a check
+
+Start a Python review with [one editable docstring](.agents/skills/teach-a-python-decision/SKILL.md) when the result fits a short example. Give the next reviewer the input and command first. Compare predictions, replay the failure in a scratch copy and confirm the original still passes. Move to the caller or full suite when the risk crosses that boundary.
+
+- Use [rehearse-a-change](.agents/skills/rehearse-a-change/SKILL.md) for order, shared state or timing. Preserve the [source handoff](score/reference/README.md) and leave film masters upstream.
+- Use [audition-a-palette](.agents/skills/audition-a-palette/SKILL.md) when changing instruments, envelopes or effects.
+- Use [review-a-proposal](.agents/skills/review-a-proposal/SKILL.md) for permissions, affected bars, retries and acceptance.
+
+For code changes, preserve existing work, follow [the contribution steps](CONTRIBUTING.md) and run the checks for the affected path. For a wording edit, follow the revised directions and check the linked destination.
+
 ## Start a session
+
+Start with the musician’s request. Identify the piece, bar range, tracks you may change, intended audible difference and parts to preserve. For a general exploration, prepare a separate preview. The musician chooses the take to keep.
+
+Use the [music runbooks](runbooks/README.md) for a first rehearsal, a full arrangement or a pair of independent proposals.
 
 Run these commands at the repository root. Use [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.12. Check the destination first and choose a new name when a previous rehearsal matters.
 
@@ -99,17 +117,3 @@ If the answer surprises you, [trace that eighth](score/trace.md) with `uv run --
 For a live model on the saved score, check [local readiness](score/gateway.md) first. Use the same approved selection for readiness and the request. Choose a fresh name on the current base. Return the source bar, the preview file and the specific beat to compare. If a provider stalls, keep the accepted revision and offer the recorded route explicitly. A valid response can differ from the requested rhythm. [Compare the cold and warm results](planning/local-model-trial.md) before scheduling an entry.
 
 For a Free Play mix, use [the local producer](runbooks/coordinate.md#try-a-different-reply-in-free-play) to compare a reply and, if requested, its backing. Use one turn for the whole request. Return the link at the decision point. The [evaluation guide](EVALS.md#repeat-a-study) separates offline checks from optional calls that use the owner’s account.
-
-## Choose a check
-
-For a change to search, permissions or tool order, [rehearse the decision](EVALS.md#trace-a-tool-decision) with synthetic music. Predict the last permitted action. Verify the retrieved bars, chosen source and stopping reason against the registry. Mark faults introduced into copies separately from the actions the graph ran. Report the first rule that broke. A judge’s verdict is evidence for review. Keep authorization in the registry.
-
-Start with the [recorded verdicts](runbooks/judge.md). Obtain the account owner’s approval for each live batch and state the call limit first. Keep the prompt examples, calibration cases and held-out music separate. Report a stopped trial with its completed count and reason. Get fresh approval before repeating a paid run.
-
-Start a Python review with [one editable docstring](.agents/skills/teach-a-python-decision/SKILL.md) when the result fits a short example. Give the next reviewer the input and command first. Compare predictions, replay the failure in a scratch copy and confirm the original still passes. Move to the caller or full suite when the risk crosses that boundary.
-
-- Use [rehearse-a-change](.agents/skills/rehearse-a-change/SKILL.md) for order, shared state or timing. Preserve the [source handoff](score/reference/README.md) and leave film masters upstream.
-- Use [audition-a-palette](.agents/skills/audition-a-palette/SKILL.md) when changing instruments, envelopes or effects.
-- Use [review-a-proposal](.agents/skills/review-a-proposal/SKILL.md) for permissions, affected bars, retries and acceptance.
-
-For code changes, preserve existing work, follow [the contribution steps](CONTRIBUTING.md) and run the checks for the affected path. For a wording edit, follow the revised directions and check the linked destination.
