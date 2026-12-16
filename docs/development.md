@@ -40,6 +40,10 @@ uv run --locked --extra local --extra mcp --extra evals python -B -m unittest di
 
 [Compare the graph and judge](../EVALS.md#trace-a-tool-decision) with SQLite FTS5 enabled. For browser code, [type-check the JavaScript](../score/README.md#review-a-change) and try the changed interaction on a narrow screen and a wide one.
 
+## Call the studio from an event loop
+
+Use the [notebook example](../planning/local-reply.md#use-a-notebook-or-async-service) for a rhythm suggestion. To build a listening page in memory, use `await listening.adesk()`. For the Worker’s musical choices, use `await cloud_music.acatalog()`. Import both modules with `from score import listening, cloud_music`. Synchronous builds use `listening.desk()` and `cloud_music.catalog()`.
+
 ## Local playback and recovery
 
 - **First run** — Run from the folder containing [pyproject.toml](../pyproject.toml) and [uv.lock](../uv.lock). If automatic Python downloads are disabled, install Python 3.12 and run `uv sync --locked`. With the environment prepared, add `--offline` after `uv run` to use cached packages.

@@ -1,15 +1,14 @@
 """Compile public musical choices for the Worker from the same score as the players."""
 
-import asyncio
 import json
 from hashlib import sha256
 from pathlib import Path
 
 from . import directions, duet, ensemble, freeplay, listening, sketch, voicing
 from .drop_context import SHAPES, WRITTEN, bars
+from .entry import run_sync
 from .export import publish
-from .session_store import ORIGINAL, change
-from .window_seat import rhythm
+from .session_store import ORIGINAL
 
 
 def replies(mask):
@@ -52,16 +51,19 @@ async def comparisons():
 
     # Match the listening desk's exact stereo clips, including the previous bar's tails.
     bars = sorted({b for item in passes for role in item["roles"] for b in role["sources"]})
-    scores = [change(ORIGINAL, 9, "plucks", rhythm(b).plucks) for b in bars]
-    clips = ensemble.excerpts(9, scores)
+    choices = await listening.source_clips(ORIGINAL, bars)
     sources = {
-        bar: {"slots": listening.heard(score[4]), "clip": sha256(clip).hexdigest()}
-        for bar, score, clip in zip(bars, scores, clips, strict=True)
+        bar: {"slots": listening.heard(part), "clip": sha256(clip).hexdigest()}
+        for bar, (part, clip) in choices.items()
     }
     return {"passes": passes, "sources": sources}
 
 
 def catalog():
+    return run_sync(acatalog)
+
+
+async def acatalog():
     return {
         "compose": {
             "palettes": freeplay.PALETTES,
@@ -130,7 +132,7 @@ def catalog():
                 for row in voicing.sources()
             },
         },
-        "compare": asyncio.run(comparisons()),
+        "compare": await comparisons(),
     }
 
 

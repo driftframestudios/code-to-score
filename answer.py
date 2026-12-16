@@ -17,7 +17,9 @@ import asyncio
 import sqlite3
 from collections.abc import Mapping
 from contextlib import closing
+from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 from time import monotonic
 from typing import Literal
 
@@ -30,36 +32,57 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from score.arrangement import window_seat
 from score.briefs import BRIEFS, EXAMPLES, SOURCES
+from score.entry import run_sync
 from score.export import publish
-from score.inference.models import selected
-from score.inference.protocol import Refusal, ReplyError
+from score.inference.models import configured
+from score.inference.protocol import Problem, Refusal, ReplyError
 from score.inference.replies import read_object
 from score.local_ollama import Lane, Unavailable
 from score.reference.duet import GUITAR
 from score.window_seat import rhythm
 
+REVIEW_SECONDS = 45
+
+# A cold LangChain batch can start several retrieval threads at once.
+_catalog_lock = Lock()
+
+
+@lru_cache(maxsize=1)
+def _ranked_phrases(sources, topics):
+    """Keep the ranked rows for the current six-bar catalog across retrievals."""
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE VIRTUAL TABLE phrases USING fts5(tags)")
+        db.executemany("INSERT INTO phrases(rowid,tags) VALUES (?,?)", sources)
+        query = (
+            "SELECT rowid, tags FROM phrases WHERE phrases MATCH ? "
+            "ORDER BY bm25(phrases), rowid LIMIT 2"
+        )
+        return {topic: tuple(db.execute(query, (topic,))) for topic in topics}
+
 
 class Phrases(BaseRetriever):
-    """Return approved bar references. Only a known topic can enter MATCH."""
+    """Both bars match push. BM25 ranks the shorter tag list first.
+
+    >>> phrases = Phrases()
+    >>> [doc.metadata["bar"] for doc in phrases.invoke("push")]
+    [57, 49]
+    >>> phrases.invoke("push OR sparse")
+    []
+    """
 
     def _get_relevant_documents(self, query: str) -> list[Document]:
         if query not in BRIEFS:
             return []
-        with closing(sqlite3.connect(":memory:")) as db:
-            db.execute("CREATE VIRTUAL TABLE phrases USING fts5(tags)")
-            db.executemany("INSERT INTO phrases(rowid,tags) VALUES (?,?)", SOURCES.items())
-            rows = db.execute(
-                "SELECT rowid, tags FROM phrases WHERE phrases MATCH ? "
-                "ORDER BY bm25(phrases), rowid LIMIT 2",
-                (query,),
+        # Share completed rows. Each reader owns its document metadata.
+        with _catalog_lock:
+            ranked = _ranked_phrases(tuple(SOURCES.items()), tuple(BRIEFS))
+        return [
+            Document(
+                page_content=f"Bar {bar}, {tags}, plucks {rhythm(bar).plucks}",
+                metadata={"bar": bar},
             )
-            return [
-                Document(
-                    page_content=f"Bar {bar}, {tags}, plucks {rhythm(bar).plucks}",
-                    metadata={"bar": bar},
-                )
-                for bar, tags in rows
-            ]
+            for bar, tags in ranked[query]
+        ]
 
 
 class Reply(BaseModel):
@@ -92,8 +115,21 @@ def validate(brief: str, matches: list[Document], proposal: Reply) -> dict:
     }
 
 
-def identity():
-    return asyncio.run(Lane(selected()).run(seconds=5))
+async def _lane() -> Lane:
+    try:
+        return Lane(await asyncio.to_thread(configured))
+    except (OSError, ValueError):
+        raise Unavailable(Problem.IDENTITY) from None
+
+
+async def aidentity() -> str:
+    """Check the local model on the caller’s event loop."""
+    lane = await _lane()
+    return await lane.run(seconds=5)
+
+
+def identity() -> str:
+    return run_sync(aidentity)
 
 
 def read_reply(result) -> Reply:
@@ -111,8 +147,7 @@ def read_reply(result) -> Reply:
         raise Refusal.SOUND.error() from None
 
 
-def suggest(brief, local):
-    retriever = Phrases()
+async def _choose(brief: str, docs: list[Document]) -> Reply:
     prompt = ChatPromptTemplate.from_messages(
         [
             (
@@ -126,35 +161,57 @@ def suggest(brief, local):
             ("human", "{request}\nAvailable sources:\n{passages}"),
         ]
     )
-    started = monotonic()
+    schema = Reply.model_json_schema()
+    schema["properties"]["source_bar"]["enum"] = [doc.metadata["bar"] for doc in docs]
+    lane = await _lane()
 
-    def arrange(docs):
-        if not docs:
-            raise Refusal.SELECTION.error()
+    async def generate(formatted):
+        message = await lane.run(formatted, schema)
+        return read_reply({"raw": message})
 
-        def choose(formatted):
-            if not local:
-                return Reply(source_bar=EXAMPLES[brief], level_db=-2, attack_ms=8)
-            schema = Reply.model_json_schema()
-            schema["properties"]["source_bar"]["enum"] = [
-                doc.metadata["bar"] for doc in docs
-            ]
-            message = asyncio.run(Lane(selected()).run(formatted, schema))
-            return read_reply({"raw": message})
+    return await (prompt | RunnableLambda(generate)).ainvoke(
+        {
+            "request": BRIEFS[brief],
+            "passages": "\n".join(d.page_content for d in docs),
+        }
+    )
 
-        pick = (prompt | RunnableLambda(choose)).invoke(
-            {
-                "request": BRIEFS[brief],
-                "passages": "\n".join(d.page_content for d in docs),
-            }
-        )
-        return validate(brief, docs, pick)
 
-    with tracing_context(enabled=False):
-        answer = (retriever | RunnableLambda(arrange)).invoke(brief)
-    if monotonic() - started > 45:
+def _preview(brief, docs, pick, origin, started):
+    answer = validate(brief, docs, pick)
+    # A synchronous validator can finish after the loop's last cancellation point.
+    if monotonic() - started >= REVIEW_SECONDS:
         raise TimeoutError("The review window ended.")
-    return {**answer, "origin": "Local model" if local else "Example"}
+    return {**answer, "origin": origin}
+
+
+async def asuggest(brief: str, local: bool) -> dict:
+    """Await a proposal on the caller’s loop. Cancellation reaches the local client."""
+    if not local:
+        return await asyncio.to_thread(_example, brief)
+    started = monotonic()
+    async with asyncio.timeout(REVIEW_SECONDS):
+        with tracing_context(enabled=False):
+            docs = await Phrases().ainvoke(brief)
+            if not docs:
+                raise Refusal.SELECTION.error()
+            pick = await _choose(brief, docs)
+            return _preview(brief, docs, pick, "Local model", started)
+
+
+def _example(brief: str) -> dict:
+    started = monotonic()
+    with tracing_context(enabled=False):
+        docs = Phrases().invoke(brief)
+    if not docs:
+        raise Refusal.SELECTION.error()
+    pick = Reply(source_bar=EXAMPLES[brief], level_db=-2, attack_ms=8)
+    return _preview(brief, docs, pick, "Example", started)
+
+
+def suggest(brief: str, local: bool) -> dict:
+    """Use asuggest in a notebook. The recorded choice also works synchronously."""
+    return run_sync(asuggest, brief, local) if local else _example(brief)
 
 
 def main():

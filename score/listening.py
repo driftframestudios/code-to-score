@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+from collections.abc import Iterable
 from hashlib import sha256
 from pathlib import Path
 
@@ -10,9 +11,10 @@ from .compare import TARGETS
 from .compose import distinct
 from .context import Selection
 from .ensemble import Comparison, Ensemble, excerpts
+from .entry import run_sync
 from .export import encode, page, publish
 from .library import Library, examples
-from .session_store import change, session
+from .session_store import Score, change, session
 from .window_seat import RULES, Rhythm, rhythm
 
 
@@ -86,13 +88,30 @@ async def propose(lane, raw: bytes):
     return {**audition(review), "gateway": lane.stats()}
 
 
+async def source_clips(
+    before: Score, bars: Iterable[int]
+) -> dict[int, tuple[Rhythm, bytes]]:
+    """Render all alternate plucks at bar nine with one instrument bank."""
+    sources = tuple(dict.fromkeys(bars))
+    scores = tuple(change(before, 9, "plucks", rhythm(b).plucks) for b in sources)
+    clips = await asyncio.to_thread(excerpts, 9, scores)
+    return {
+        bar: (score[4], clip)
+        for bar, score, clip in zip(sources, scores, clips, strict=True)
+    }
+
+
 def desk(local=False):
+    return run_sync(adesk, local)
+
+
+async def adesk(local=False):
     # Both rule passes share the same guitar. Store matching audio once.
     bank = {}
     sources = {}
     passes = []
     for omit in (False, True):
-        review = asyncio.run(evaluate(without_pickup=omit))
+        review = await evaluate(without_pickup=omit)
         result = audition(review)
         for key, clip in zip(result["clips"], review.clips, strict=True):
             bank[key] = encode(clip)
@@ -100,15 +119,14 @@ def desk(local=False):
         if local and not omit:
             # Include alternatives that the rule pass did not choose. A live reply
             # must identify the same notes and the same recording for that source.
-            for take in review.takes:
-                for bar in take.sources:
-                    slots = rhythm(bar).plucks
-                    score = change(review.before, 9, "plucks", slots)
-                    (clip,) = excerpts(9, (score,))
-                    key = sha256(clip).hexdigest()
-                    bank[key] = encode(clip)
-                    sources[bar] = {"clip": key, "slots": slots}
-    return page(
+            bars = (bar for take in review.takes for bar in take.sources)
+            choices = await source_clips(review.before, bars)
+            for bar, (part, clip) in choices.items():
+                key = sha256(clip).hexdigest()
+                bank[key] = encode(clip)
+                sources[bar] = {"clip": key, "slots": part.plucks}
+    return await asyncio.to_thread(
+        page,
         "listening",
         {"local": local, "performances": bank, "passes": passes, "sources": sources},
     )

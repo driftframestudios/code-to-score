@@ -25,7 +25,9 @@ for brief in ("sparse", "push", "together"):
         failures[error.code, error.reason] += 1
 ```
 
-The recorded examples should all pass. For one deliberate change, open `score/inference/replies.py` in a scratch copy. In the second call to `read_choices` change `true` to `1`. Predict the result, then run `uv run --locked python -B -m unittest discover -s tests -p test_suggestion.py -v`. The doctest expects `reply choice`. The integer now passes, so the failure line disappears. Restore the boolean and rerun.
+In [a notebook or async service](../planning/local-reply.md#use-a-notebook-or-async-service), import `asuggest` and use `await asuggest(brief, local=False)`. The recorded examples should all pass.
+
+For one deliberate change, open `score/inference/replies.py` in a scratch copy. In the second call to `read_choices` change `true` to `1`. Predict the result, then run `uv run --locked python -B -m unittest discover -s tests -p test_suggestion.py -v`. The doctest expects `reply choice`. The integer now passes, so the failure line disappears. Restore the boolean and rerun.
 
 | Category | Reasons | What to inspect |
 | --- | --- | --- |
