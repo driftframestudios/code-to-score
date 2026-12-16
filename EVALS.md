@@ -134,7 +134,7 @@ At 120 BPM in 4/4 a bar lasts 2,000 ms. The player protects the final 90 ms for 
 
 While Free Play runs, **Press to cue** includes the model request, browser checks, any instrument preparation and the scheduling attempt. **Queued to downbeat** starts when the player submits the phrase to the scheduler. The two intervals overlap during that attempt. The first uses elapsed time, the second uses scheduled audio time. The available window comes from the audio clock when you ask.
 
-The panel counts the last 32 completed drops that had time left to replace the next bar. It excludes already reserved bars, interrupted playback and manual repeats. After ten eligible drops it shows the 90th percentile by nearest rank. The **trial target** is under 800 ms from press to cue. Report failed requests and cancellations separately. Reload between hosted routes. A local model change starts a fresh count.
+The panel counts the last 32 completed drops that had time left to replace the next bar. It excludes reserved bars, imported originals that must play intact, interrupted playback and manual repeats. An original counts as one scheduled passage even when its duration differs from a reply bar. After ten eligible drops it shows the 90th percentile by nearest rank. The **trial target** is under 800 ms from press to cue. Report failed requests and cancellations separately. Reload between hosted routes. A local model change starts a fresh count.
 
 ### Compare request size separately
 

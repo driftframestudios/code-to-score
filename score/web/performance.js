@@ -219,10 +219,10 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
   // generation and ends the comparison against the old audio clock.
   function requestWindow() {
     const pressed = performance.now();
-    const { generation, sequence, startAt, endAt, now, locked, guard, finalBar } = deck.position();
+    const { generation, sequence, startAt, endAt, now, reserved, guard, finalBar } = deck.cueWindow();
     if (finalBar || startAt === undefined || endAt === undefined) return;
     return { pressed, generation, sequence, pin: proposals.pin,
-      remaining: locked ? 0 : Math.max(0, endAt - now - guard) };
+      remaining: reserved ? 0 : Math.max(0, endAt - now - guard) };
   }
   /** @typedef {{show:(line:string)=>void, window:NonNullable<ReturnType<typeof requestWindow>>}} Timing */
   // A queued turn belongs to the scheduled performance, even if the brief changes.

@@ -171,6 +171,12 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     revise();
     return playing();
   }
+  function cueWindow() {
+    const state = position();
+    // The scheduler may be between the downbeat and preparing its successor.
+    const next = state.upcoming ?? snapshot(adjacent(state.bar, 1));
+    return { ...state, reserved: state.locked || Boolean(next.original) };
+  }
   function effects() {
     const {take, upcoming} = position();
     const playing = performed.get(take);
@@ -479,5 +485,5 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
   }
   document.addEventListener("visibilitychange", pauseHidden);
   window.addEventListener("pagehide", leave);
-  return { playing, position, route, seek, start, stop, revise, draw, dispose, timeline, audio, phrase, cueOnce, effects };
+  return { playing, position, route, seek, start, stop, revise, draw, dispose, timeline, audio, phrase, cueOnce, cueWindow, effects };
 }
