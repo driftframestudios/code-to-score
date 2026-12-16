@@ -1,6 +1,8 @@
 # Can a judge spot the wrong bar?
 
-A musician asks for the rhythm from bar 65. The search returns 65 and 73. Every tool runs in the right order, yet the preview borrows the rhythm from 73 for bars 9 and 10. Check which reviewer catches the mistake.
+A workflow can use every tool in order and still select the wrong record. In this LLM-as-judge study, one edited trace selects bar 73 when the request specified bar 65. A second edited trace continues after the host withdraws permission. Replay the study to see which error the model caught.
+
+Run from the repository root with [uv, Python 3.12 and SQLite FTS5](../docs/setup.md#check-the-interpreter-and-search).
 
 ```sh
 uv run --locked --extra evals python -m tools.judge --recorded
@@ -8,7 +10,9 @@ uv run --locked --extra evals python -m tools.judge --recorded
 
 This rebuilds the [LangGraph rehearsal](trajectory.md) and compares the new paths with [24 saved verdicts](../planning/trajectory-votes.json). It uses SQLite FTS5 and the local score. Replaying costs zero model calls.
 
-Find `evaluation` row 6, counting from zero. Its label is `source`. The order check passed and the model flagged the wrong bar. In row 9 the model accepted a draft after the host withdrew permission. **Keep permission checks in the tool registry.** The judge reviews a record after the decision. It has no authority to grant access or keep music.
+Inspect the rows where `split` is `evaluation`. Index 6 carries the label `source`. The order check passed and the model flagged the wrong bar. At index 9 the model accepted a draft after the host withdrew permission. At index 2 the real registry refused that operation.
+
+[Compare both reviewers in the local LangSmith rehearsal](langsmith.md). **The tool registry enforces access.** Use disagreements to identify the argument, result or permission a reviewer missed.
 
 ## Choose a reviewer for each question
 
@@ -62,10 +66,16 @@ In a scratch copy change `.55` to `.45` in the first example in [adjust](../tool
 uv run --locked --extra evals python -B -m unittest discover -s tests -p test_judge.py -v
 ```
 
+## Inspect the evaluator locally
+
+The [OpenEvals adapter](../tools/judge.py) sends a rubric, two examples, one task and its trace. The [judge tests](../tests/test_judge.py) replace the provider with a local HTTP fixture. They inspect the prompts and change the fourteenth reply from the boolean `true` to the string `"true"`. The client stops at `judge.invalid` and reports `incomplete`. This exercises the live request format with zero external calls.
+
+A complete recorded replay returns `illustration` when the correction is defined. An `unresolved` estimate means the calibration rates fail to support the correction. Report the raw counts and inspect the cases. A study digest mismatch stops replay before grading. Compare the rubric, model, examples, tasks and expected actions with the version that produced the saved votes.
+
 ## Budget a fresh run
 
-The 24 verdicts used 8,920 input and 144 output tokens. At the [model's listed prices](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/) of $0.293 and $2.253 per million respectively, that is about **$0.00294** for inference before allowances. Review time and infrastructure are separate. Median elapsed time was 522.5 ms per verdict. These calls run outside playback.
+The 24 recorded verdicts used 8,920 input and 144 output tokens. At the [model's listed prices](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/) of $0.293 and $2.253 per million respectively, that is about **$0.00294** for inference before allowances. Review time and infrastructure are separate. Median elapsed time was 522.5 ms per verdict. These calls run outside playback.
 
-Get the account owner's approval for each live run. Use the [study environment](../EVALS.md) with Workers AI inference access. Run `uv run --locked --extra evals python -m tools.judge --synthetic` to send up to 24 synthetic cases directly to Cloudflare. The first deadline, transport or verdict error stops the run. Inspect the reported category and completed count before spending again. The tool leaves an incomplete batch unscored.
+Get the account owner's approval for each live run. Use the [study environment](../EVALS.md#optional-cloudflare-measurements) with Workers AI inference access. Run `uv run --locked --extra evals python -m tools.judge --synthetic` to send up to 24 synthetic cases directly to Cloudflare. The first deadline, transport or verdict error stops the run. Inspect the reported category and completed count before spending again. The tool leaves an incomplete batch unscored.
 
-The graph and evaluator disable LangSmith tracing. Keep public reports to fixture IDs, ranks, tool outcomes, failure labels, counts and timings. Keep credentials, provider bodies, private scores, session details and listener choices local. The saved trial carries a digest of the model, policy, demonstrations, inputs, traces and references. If the digest changes, compare the revised study with the saved one before starting a fresh trial.
+The graph and judge disable hosted LangSmith tracing. Keep public reports to fixture IDs, ranks, tool outcomes, failure labels, counts and timings. Keep credentials, provider bodies, private scores, session details and listener choices local. A fresh run prints its results as JSON. Keep the saved trial intact for comparison.

@@ -100,6 +100,12 @@ The arpeggio player computes and reuses each requested pluck. Other rooms share 
 4. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
 5. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.
 
+## Check crawler access
+
+The build copies [the crawler policy](../score/web/robots.txt) to `/robots.txt`. It invites crawlers to read the studio, instrument pages and documentation and asks them to skip `/api/`. The [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) relies on crawler cooperation. Keep authorization, request budgets and [rate limits](https://developers.cloudflare.com/waf/rate-limiting-rules/) on the serving path.
+
+After deployment, request `/robots.txt` on the public hostname. Check for HTTP 200, a `text/plain` response and the expected rules. [Cloudflare managed robots.txt](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/) can prepend rules to the origin file. Review the combined policy before changing access for search, documentation or AI crawlers.
+
 ## Check a shared link
 
 Use `--origin` on a public build. Inspect the HTML response before JavaScript runs. The canonical and Open Graph URLs should identify the room. Open the absolute image URL and check the PNG. A shared musical setup keeps its settings in the link. The preview uses the room’s artwork and leaves the session private. A preview service may cache an earlier page.

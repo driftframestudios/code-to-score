@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 EXPORTS = {
     "LICENSE",
+    "robots.txt",
     "score/reference/LICENSE",
     "patchbay-cloud.js",
     *VOICE_FILES.values(),

@@ -82,11 +82,11 @@ def install_identity(site: Path, origin: str | None = None, *, rooms=None):
     target = site / "identity"
     if target.is_symlink():
         raise ValueError("Use a local identity folder for the studio artwork.")
-    for name in ASSETS:
-        source = WEB / "identity" / name
+    for relative in (Path("robots.txt"), *(Path("identity") / name for name in ASSETS)):
+        source = WEB / relative
         if source.is_symlink():
-            raise ValueError(f"Restore the original {name} before building the studio.")
-        publish(target / name, source.read_bytes())
+            raise ValueError(f"Restore the original {relative} before building the studio.")
+        publish(site / relative, source.read_bytes())
 
     set_preview(site / "index.html", preview(origin, target) if origin else "")
     if origin and rooms:
