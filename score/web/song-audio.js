@@ -274,9 +274,20 @@ function songPlayer(source, display) {
       if (parent !== window) parent.postMessage({ kind: "studio-audio" }, "*");
     }
     const run = (active = new AbortController());
-    const original = project.order.some((id) => !project.clips[id].loop);
+    // A stock section and its arrival use only the tape. Copied loops,
+    // rewritten parts and outgoing transitions also play the studio voices.
+    const original = windows.some(({index}) => !songBook.at(project, index).loop);
+    const entrance = (/** @type {SongWindow} */ segment) =>
+      segment.to === songBook.at(project, segment.index).bars && songBook.at(project, segment.next);
+    const needsStudio = windows.some((segment) => {
+      const part = songBook.at(project, segment.index), next = entrance(segment);
+      return part.loop || part.changes.length || (next && next.transition !== "Straight");
+    });
     const title = original ? tape.title : "My loop";
-    const needsTape = original || project.order.some((id) => project.clips[id].accent !== "none");
+    const needsTape = original || windows.some((segment) => {
+      const next = entrance(segment);
+      return next && next.accent !== "none";
+    });
     if (!master || (needsTape && cache?.key !== tape.key)) display.notice("Preparing " + title + "…");
     const fail = () => {
       if (active !== run) return;
@@ -291,7 +302,7 @@ function songPlayer(source, display) {
       const context = source.audio();
       const [, , bank] = await Promise.all([
         context.resume(),
-        source.bank(),
+        needsStudio ? source.bank() : undefined,
         !needsTape ? undefined : cache?.key === tape.key ? cache.bank : tapesBank.load(tape, run.signal),
       ]);
       if (active !== run) return;

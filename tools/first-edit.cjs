@@ -259,6 +259,18 @@ async function rehearse(engine) {
         a: "3", b: "6", c: "5", d: "8", accent: "glass",
       } });
     });
+    const voices = [];
+    page.on("request", (req) => {
+      const name = new URL(req.url()).pathname;
+      if (name.startsWith("/freeplay-voices-")) voices.push(name);
+    });
+    await page.goto(home + "/local-room");
+    // A tape with its own instruments plays without the Free Play kit.
+    await page.locator("#song-tapes").getByText("Lead sounds").click();
+    await page.locator("#song-here").click();
+    await page.locator("#song-tapes.running").waitFor();
+    assert.deepEqual(voices, []);
+    await page.locator("#song-stop").click();
     await page.goto(home + "/local-room");
     await page.locator("#soundcheck summary").click();
     await page.locator("#model-scan").click();
