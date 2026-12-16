@@ -176,6 +176,42 @@ function songRenderer(source, tape, project, bank) {
   return { render, bar, beat };
 }
 
+// A stock section and its arrival use only the tape. Resolve edits against
+// the same voicings as the renderer, once per distinct loop in the play range.
+/** @param {FreePlaySource} source @param {SongProject} project @param {SongWindow[]} windows */
+function songInstruments(source, project, windows) {
+  /** @type {Set<string>} */
+  const families = new Set();
+  const loops = new Set();
+  let original = false, arrival = false;
+  for (const { index, next, to } of windows) {
+    const part = songBook.at(project, index);
+    if (!part.loop) original = true;
+    else if (!loops.has(part.loop)) {
+      loops.add(part.loop);
+      for (const name of source.instruments(source.loopParts(part.loop))) families.add(name);
+    }
+    for (const change of part.changes) {
+      const { kit, lead, voice, lowVoice } = colorVoices(change);
+      if (kit) families.add("rhythm");
+      // The tape synthesizes its own film leads.
+      for (const name of [lead, voice, lowVoice])
+        if (source.song.palettes.includes(name)) families.add(name);
+    }
+    const entrance = songBook.at(project, next);
+    if (!entrance || to !== part.bars) continue;
+    if (entrance.accent !== "none") arrival = true;
+    const style = entrance.transition;
+    if (songDrop.styles.includes(style)) {
+      const lead = entrance.figure?.lead ?? songDrop.colors[style].lead;
+      const bars = Math.min(entrance.figure?.bars ?? 1, part.bars);
+      for (const name of songDrop.voices(style, lead, bars)) families.add(name);
+      families.add("rhythm");
+    } else if (["Roll", "Swell", "Half-time", "Fake-out"].includes(style)) families.add("rhythm");
+  }
+  return { original, needsTape: original || arrival, families: [...families] };
+}
+
 /** @param {FreePlaySource} source @param {SongDisplay} display */
 function songPlayer(source, display) {
   /** @type {{key:string,bank:SongBank}|undefined} */
@@ -279,20 +315,8 @@ function songPlayer(source, display) {
       cache.bank.dispose();
       cache = undefined;
     }
-    // A stock section and its arrival use only the tape. Copied loops,
-    // rewritten parts and outgoing transitions also play the studio voices.
-    const original = windows.some(({index}) => !songBook.at(project, index).loop);
-    const entrance = (/** @type {SongWindow} */ segment) =>
-      segment.to === songBook.at(project, segment.index).bars && songBook.at(project, segment.next);
-    const needsStudio = windows.some((segment) => {
-      const part = songBook.at(project, segment.index), next = entrance(segment);
-      return part.loop || part.changes.length || (next && next.transition !== "Straight");
-    });
+    const { original, needsTape, families } = songInstruments(source, project, windows);
     const title = original ? tape.title : "My loop";
-    const needsTape = original || windows.some((segment) => {
-      const next = entrance(segment);
-      return next && next.accent !== "none";
-    });
     if (!master || (needsTape && cache?.key !== tape.key)) display.notice("Preparing " + title + "…");
     const fail = () => {
       if (active !== run) return;
@@ -307,7 +331,7 @@ function songPlayer(source, display) {
       const context = source.audio();
       const [, , bank] = await Promise.all([
         context.resume(),
-        needsStudio ? source.bank() : undefined,
+        families.length ? source.bank(families) : undefined,
         !needsTape ? undefined : cache?.key === tape.key ? cache.bank : tapesBank.load(tape, run.signal),
       ]);
       if (active !== run) return;

@@ -311,17 +311,41 @@ def desk(banks, *, local=False):
     )
 
 
+VOICE_FILES = {
+    name: f"freeplay-voices-{name.lower()}.js" for name in ("rhythm", "pad", *LEADS)
+}
+
+
+def voice_groups(samples: dict[str, bytes]) -> dict[str, dict[str, bytes]]:
+    """Group pitches by instrument. A transposed lead can use any recorded pitch.
+
+    >>> groups = voice_groups({"kick": b"a", "bass-G": b"b", "Glass-66": b"c"})
+    >>> list(groups["rhythm"]), list(groups["Glass"])
+    (['kick', 'bass-G'], ['Glass-66'])
+    """
+    groups: dict[str, dict[str, bytes]] = {}
+    for key, raw in samples.items():
+        name = key.partition("-")[0]
+        family = name if name in VOICE_FILES else "rhythm"
+        groups.setdefault(family, {})[key] = raw
+    return groups
+
+
 def publish_banks(directory: Path):
     """Share the same published files across standalone and connected players."""
     from .second_wind import publish as publish_tapes
     from .second_wind_score import SCORES
 
     shelf = {"low-orbit": 0, **{key: i for i, key in enumerate(SCORES, 1)}}
-    samples = bank()
-    sounds = bundle((key, 1, value) for key, value in samples.items())
+    voices = {}
+    for family, samples in voice_groups(bank()).items():
+        sounds = bundle((key, 1, value) for key, value in samples.items())
+        voices[family] = {
+            "url": publish_bank(directory / VOICE_FILES[family], sounds),
+            "bytes": {key: len(raw) for key, raw in samples.items()},
+        }
     return {
-        "voicesUrl": publish_bank(directory / "freeplay-voices-v2.js", sounds),
-        "sampleBytes": {key: len(raw) for key, raw in samples.items()},
+        "voiceBanks": voices,
         "tapes": sorted(
             publish_tapes(directory), key=lambda tape: shelf.get(tape["key"], len(shelf))
         ),

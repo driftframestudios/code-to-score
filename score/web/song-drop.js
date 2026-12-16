@@ -220,5 +220,11 @@ const songDrop = (() => {
       return events;
     };
   }
-  return { styles: Object.keys(colors), colors, phrase, instrument, preset, rhythmSection };
+  /** @param {string} style @param {string} lead @param {number} bars */
+  function voices(style, lead, bars) {
+    const selection = [lead, colors[style].layer].filter(Boolean);
+    if (style === "Double tide" && bars > 1) selection.push("Silk");
+    return selection;
+  }
+  return { styles: Object.keys(colors), colors, phrase, instrument, preset, rhythmSection, voices };
 })();

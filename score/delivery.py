@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from .compact import bundle, compact
+from .freeplay import VOICE_FILES
 from .home import ROOMS
 from .identity import install_identity, public_origin
 from .reading import approved, guides
@@ -47,8 +48,8 @@ def build(site: Path, origin=None, *, hosted=False):
             shutil.copyfile(source / f"{room}.html", site / f"{room}.html")
         for asset in (
             "patchbay-cloud.js",
-            "freeplay-voices-v2.js",
             "tapes-worker.js",
+            *VOICE_FILES.values(),
             *(f"wind-{key}.js" for key in TAPE_KEYS),
         ):
             shutil.copyfile(source / asset, site / asset)

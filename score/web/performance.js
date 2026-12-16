@@ -125,7 +125,8 @@ function liveTurn(song, part) {
       return !plan || (!!stems[4].length && (!!stems[2].length || !song.drumTurns.includes(name)));
     }
     const label = plan ? [name, plan.lead, plan.articulation, plan.rhythm].join(" · ") : name;
-    return { name, bars, render, apply, accepts, plan, label, release: plan ? release : undefined,
+    const voices = plan ? songDrop.voices(options.style, plan.lead, bars) : [];
+    return { name, bars, render, apply, accepts, plan, voices, label, release: plan ? release : undefined,
       discard: (/** @type {Take} */ take) => lines.delete(take) };
   }
   /** @param {string} name @param {string} mute */
@@ -190,8 +191,9 @@ function dropRack(get, changed) {
  * @param {ReturnType<typeof liveTurn>} turns
  * @param {()=>Promise<void>} play
  * @param {()=>{brief:string,palette:string,call:number[]}} modelRequest
- * @param {()=>LoopSettings} settings */
-function mountPerformance(deck, song, turns, play, modelRequest, settings) {
+ * @param {()=>LoopSettings} settings
+ * @param {FreePlaySource["bank"]} bank */
+function mountPerformance(deck, song, turns, play, modelRequest, settings, bank) {
   const get = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById("turn-" + id));
   const message = (/** @type {string} */ text) => { get("status").textContent = text; };
   const again = /** @type {HTMLButtonElement} */ (get("again"));
@@ -247,6 +249,19 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
       await play();
     }
     if (ticket !== serial) return;
+    if (effect.voices.length && deck.playing()) {
+      waiting = true;
+      try {
+        await bank(effect.voices);
+      } catch {
+        if (ticket === serial) {
+          waiting = false;
+          message("The drop needs another instrument. Press Repeat to try again.");
+        }
+        return;
+      }
+      if (ticket !== serial) return;
+    }
     waiting = false;
     if (!deck.playing()) return message("Press Play to start the band, then repeat the turn.");
     const queued = deck.audio().currentTime;

@@ -8,7 +8,7 @@
   /** @typedef {{
    * scales:Record<string,number[]>, dropChoices:DropOptions, pickups:PickupBank, openings:Record<string,{mix:string,brief:string}>, directions:SongOptions, turnTrials:TurnTrial[], drumTurns:string[],
    * pictures:Record<string,{title:string,steps:number[],take:string}>,
-   * voicesUrl:string, sampleBytes:Record<string,number>, local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
+   * voiceBanks:Record<string,{url:string,bytes:Record<string,number>}>, local:boolean, palettes:string[], choices:Record<keyof Choices,string[]>,
    * chords:Record<string,number[]>,progressions:Record<string,string[]>,
    * paths:Record<string,number[]>, replies:Record<string,number[][]>,
    * rhythms:Record<string,{bass:Hit[],drums:Hit[]}>,accents:Record<string,Hit[]>,fills:Record<string,Hit[]>
@@ -168,6 +168,9 @@
 
   /** @type {Mix} */
   let mix;
+  // A pending edit leaves the last complete take on the audio clock.
+  /** @type {Mix|undefined} */
+  let readyMix;
   // A take has its own clock. Only the reply guide uses the eight-step grid.
   /** @type {StudioPart | undefined} */
   let original;
@@ -176,7 +179,7 @@
   const passage = (/** @type {number} */ bar) => Math.max(0, bar - lead());
   const deck = transport(
     song,
-    (bar) => ({ bar, patch: mix, dry: false, solo: false, original: bar === 0 ? original : undefined }),
+    (bar) => ({ bar, patch: readyMix ?? mix, dry: false, solo: false, original: bar === 0 ? original : undefined }),
     (bar, delta) => (bar + delta + song.bars.length) % song.bars.length,
     (playing, message) => {
       el("play").textContent = playing ? "Ⅱ Pause" : "▶ Play";
@@ -284,7 +287,7 @@
     const { parts } = /** @type {Mix} */ (take.patch);
     return parts[(passage(take.bar) + offset) % parts.length];
   });
-  const performancePads = mountPerformance(deck, song, turns, play, modelRequest, settings);
+  const performancePads = mountPerformance(deck, song, turns, play, modelRequest, settings, bank);
   const discoveries = soundBadges(deck.audio);
   let lastTone = 0;
   let previous = "";
@@ -383,8 +386,16 @@
       el("chords").children[i].textContent = mix.parts[i].chord;
     }
     previous = "";
-    if (deck.playing()) deck.revise();
-    else deck.seek(0);
+    if (deck.playing()) revise(mix);
+    else {
+      readyMix = undefined;
+      deck.seek(0);
+      // Start the new selection immediately, even if the previous voice stalls.
+      if (starting) {
+        starting = undefined;
+        void play();
+      }
+    }
     paint();
     document.dispatchEvent(new Event("score-edit"));
   }
@@ -503,40 +514,82 @@
     }
   }
 
-  // Load the shared bank once, on the first gesture. A retry replaces a failed download.
-  /** @type {Promise<void>|undefined} */
-  let loading;
-  function bank() {
-    if (!loading)
-      loading = new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        const finish = () => {
-          clearTimeout(timeout);
-          script.onload = script.onerror = null;
-          script.remove();
-        };
-        const failed = () => {
-          finish();
-          loading = undefined;
-          reject(new Error("Check the Free Play instrument bank."));
-        };
-        const timeout = setTimeout(failed, 30000);
-        script.onerror = failed;
-        script.onload = async () => {
-          finish();
-          try {
-            // Publish only a complete kit. Retry can replace a stale or partial file.
-            const clips = await readSamples(script.dataset.bank || "", song.sampleBytes);
-            song.bank = Object.fromEntries(clips);
-            resolve();
-          } catch {
-            failed();
-          }
-        };
-        script.src = song.voicesUrl;
-        document.head.append(script);
-      });
-    return loading;
+  // One in-flight download per instrument across playback, drops and the lab.
+  // Only a complete, validated family joins the shared sample table.
+  /** @type {Map<string,Promise<void>>} */
+  const loads = new Map();
+  const loaded = new Set();
+  /** @param {string} family */
+  function load(family) {
+    const existing = loads.get(family);
+    if (existing) return existing;
+    const file = song.voiceBanks[family];
+    /** @type {Promise<string>} */
+    const download = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const finish = () => {
+        clearTimeout(timeout);
+        script.onload = script.onerror = null;
+        script.remove();
+      };
+      const failed = () => {
+        finish();
+        reject(new Error("Check the Free Play instrument bank."));
+      };
+      const timeout = setTimeout(failed, 30000);
+      script.onerror = failed;
+      script.onload = () => {
+        finish();
+        resolve(script.dataset.bank || "");
+      };
+      script.src = file.url;
+      document.head.append(script);
+    });
+    const job = download.then(data => readSamples(data, file.bytes)).then(clips => {
+      Object.assign(song.bank, Object.fromEntries(clips));
+      loaded.add(family);
+    }).catch(error => {
+      loads.delete(family);
+      throw error;
+    });
+    loads.set(family, job);
+    return job;
+  }
+  /** @param {readonly string[]} names */
+  async function bank(names) {
+    await Promise.all(names.map(load));
+  }
+  /** @param {LoopPart[]} parts */
+  function instruments(parts) {
+    // The rhythm kit includes bass and the hits used by the performance pads.
+    const names = new Set(["rhythm"]);
+    for (const part of parts) {
+      for (const [,key] of part.hits) {
+        const name = key.split("-", 1)[0];
+        if (song.palettes.includes(name)) names.add(name);
+        // A transposed pad is synthesized directly from its chord tones.
+        if (name === "pad" && Object.hasOwn(song.voiceBanks.pad.bytes, key)) names.add(name);
+      }
+    }
+    return [...names];
+  }
+  /** @param {Mix} edit */
+  async function revise(edit) {
+    const names = instruments(edit.parts);
+    if (names.some(name => !loaded.has(name))) {
+      el("audio").textContent = "Loading instruments…";
+      try {
+        await bank(names);
+      } catch {
+        if (edit === mix && deck.playing())
+          el("audio").textContent = "The previous mix is playing. Pause and press Play to retry this edit.";
+        return;
+      }
+      if (edit !== mix || !deck.playing()) return;
+    }
+    el("audio").textContent = "";
+    readyMix = edit;
+    deck.revise();
   }
   /** @type {Promise<void>|undefined} */
   let starting;
@@ -556,8 +609,10 @@
     el("play").textContent = "Cancel";
     el("audio").textContent = "Loading instruments…";
     el("audio").classList.add("is-loading");
-    const gesture = openAudio().then(() => {
+    const current = mix;
+    const gesture = openAudio(current).then(() => {
       if (starting !== gesture || document.hidden) return;
+      readyMix = current;
       el("audio").classList.remove("is-loading");
       return deck.start();
     }).catch(() => {
@@ -565,7 +620,7 @@
       pause();
       el("audio").textContent =
         location.protocol === "file:"
-          ? "Allow audio and keep freeplay-voices-v2.js next to the player. Then press Play again."
+          ? "Allow audio and keep the Free Play instrument files next to the player. Then press Play again."
           : "Allow audio and press Play again. If the studio just updated, save your song and reload.";
     }).finally(() => {
       if (starting === gesture) starting = undefined;
@@ -573,8 +628,9 @@
     starting = gesture;
     return gesture;
   }
-  async function openAudio() {
-    await Promise.all([deck.audio().resume(), bank()]);
+  /** @param {Mix} current */
+  async function openAudio(current) {
+    await Promise.all([deck.audio().resume(), bank(instruments(current.parts))]);
   }
   function toggle() {
     if (starting || deck.playing()) pause();
@@ -919,6 +975,7 @@
     return {
       song,
       bank,
+      instruments,
       pause,
       audio: deck.audio,
       request: modelRequest,
