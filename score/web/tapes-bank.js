@@ -25,7 +25,8 @@ const tapesBank = (() => {
         reject(signal?.aborted ? signal.reason : Error("Keep the tape files beside the studio and try again."));
       }
       const timer = window.setTimeout(failed, 30000);
-      if (signal?.aborted || !/^[a-z-]{1,32}$/.test(key) || !bankUrl?.startsWith("wind-" + key + ".js?v=")) return failed();
+      const match = /^(?:sounds\/[0-9a-f]{24}\/wind-([a-z-]{1,32})\.js|wind-([a-z-]{1,32})\.js\?v=[0-9a-f]{24})$/.exec(bankUrl);
+      if (signal?.aborted || !match || (match[1] || match[2]) !== key) return failed();
       signal?.addEventListener("abort", failed, { once: true });
       script.onerror = failed;
       script.onload = () => {

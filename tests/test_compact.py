@@ -19,6 +19,33 @@ def load_tests(loader, suite, pattern):
 
 
 class PortableStudio(unittest.TestCase):
+    def test_one_edit_changes_only_its_immutable_url(self):
+        def publish(note, *, stale=False):
+            site = Path(self.enterContext(tempfile.TemporaryDirectory()))
+            def script(name, data=b"fixed"):
+                (site / name).write_bytes(data)
+                return routes.asset_url(name, data)
+            worker = script("tapes-worker.js")
+            tape = script("wind-demo.js", note)
+            family = {"url": script("voice.js")}
+            desk = {"voiceBanks": {"Glass": family}, "tapes": [
+                {"bankUrl": tape, "workerUrl": worker}, {"bankUrl": tape, "workerUrl": worker}
+            ]}
+            if stale:
+                (site / "wind-demo.js").write_bytes(b"replaced")
+            compact.address_companions(site, desk, {"cloudUrl": script("patchbay-cloud.js")})
+            url = desk["tapes"][0]["bankUrl"]
+            self.assertEqual((site / url).read_bytes(), note)
+            self.assertEqual(desk["tapes"][0], desk["tapes"][1])
+            return url, family["url"]
+
+        a, previous = publish(b"lead")
+        b, current = publish(b"bass")
+        self.assertNotEqual(a, b)
+        self.assertEqual(previous, current)
+        with self.assertRaises(KeyError):
+            publish(b"bass", stale=True)
+
     def test_shared_rooms_have_distinct_crawler_cards_before_scripts_run(self):
         from score.home import ROOMS
 

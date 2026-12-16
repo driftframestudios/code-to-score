@@ -28,7 +28,17 @@ for (const [name, digest] of Object.entries(inventory)) {
   }
   // Keep just the two opening documents compressed in memory across cold visits.
   const br = name === "index.html" || name === "freeplay.html" ? brotliCompressSync(data) : null;
-  files.set("/" + name, { path, type, size: data.length, br, digest });
+  const file = { path, type, size: data.length, br, digest };
+  const parts = name.split("/");
+  if (parts[0] === "sounds") {
+    const expected = digest.slice(0, 24);
+    if (parts.length === 3 ? parts[1] !== expected : parts[1] !== expected + ".js") {
+      throw new Error("The sound URL must match the file in the release inventory.");
+    }
+    // Old tabs use the same bytes at a revalidating root URL.
+    if (parts.length === 3) files.set("/" + parts[2], file);
+  }
+  files.set("/" + name, file);
 }
 if (!files.has("/index.html") || !files.has("/release.json")) {
   throw new Error("The studio entry or release marker is missing.");
@@ -62,7 +72,7 @@ const server = createServer((req, res) => {
     return res.writeHead(308, { Location: location, "Cache-Control": "no-store" }).end();
   }
   const file = files.get(key);
-  if (!file) return res.writeHead(404).end();
+  if (!file) return res.writeHead(404, { "Cache-Control": "no-store" }).end();
   // A tab opened before an upload may still request an older bank. Keep its
   // cache key clear for rollback. Older players also use bare filenames.
   if (req.url.includes("?") && (key.endsWith(".js") || key.endsWith(".wav"))) {

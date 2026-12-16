@@ -13,7 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from .compact import compact
+from .compact import bundle, compact
 from .home import ROOMS
 from .identity import install_identity, public_origin
 from .reading import approved, guides
@@ -63,6 +63,19 @@ def build(site: Path, origin=None, *, hosted=False):
     if entry > ENTRY_BUDGET:
         raise ValueError("Check the opening page for embedded sound or unnecessary data.")
     print(f"Home page gzip: {entry:,} bytes")
+
+
+def previous_players(site: Path, *, static: bool):
+    """Keep tabs from the single-bank release playable across the next upload."""
+    from .freeplay import bank
+
+    legacy = bundle((key, 1, raw) for key, raw in bank().items())
+    (site / "freeplay-voices-v2.js").write_bytes(legacy)
+    if static:
+        # Node serves these old names from its verified inventory without copies.
+        for source in (site / "sounds").glob("*/*.js"):
+            if source.name.startswith("wind-") or source.name == "patchbay-cloud.js":
+                shutil.copyfile(source, site / source.name)
 
 
 def review_revision() -> str:
@@ -185,6 +198,9 @@ def main():
 
             write_catalog()
         build(site, args.origin, hosted=hosted)
+        static = args.static_only or args.cloudflare
+        if static:
+            previous_players(site, static=True)
         (site / "release.json").write_text(
             json.dumps({"revision": revision}) + "\n", encoding="utf8"
         )
@@ -196,6 +212,8 @@ def main():
             sums = []
             packages = ("node-ai",) if hosted else ("offline", "node")
             for kind in packages:
+                if kind != "offline":
+                    previous_players(site, static=False)
                 target_zip = stage / f"studio-{kind}.zip"
                 digest = archive(
                     site, target_zip, kind != "offline", relay=relay, origin=args.origin
