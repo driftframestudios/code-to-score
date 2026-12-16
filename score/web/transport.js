@@ -282,7 +282,8 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     const sample = Math.min(size - 1, Math.floor(seconds * song.rate));
     const slot = song.bars[take.bar].edges.findLastIndex((edge) => edge <= sample);
     const upcoming = cue ? (cue === queue[0] ? queue[1]?.take : undefined) : held[1]?.take;
-    return { bar: take.bar, offset: sample / song.rate, progress: sample / size, slot, take, upcoming, finalBar: finish(take.bar) };
+    return { bar: take.bar, offset: sample / song.rate, progress: sample / size, slot, take, upcoming,
+      finalBar: finish(take.bar), startAt: cue?.at, endAt: cue?.end, guard };
   }
 
   /** @param {Cue} cue */

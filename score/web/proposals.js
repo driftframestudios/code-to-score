@@ -98,8 +98,30 @@ const proposals = (() => {
     }
   }
 
+  // Associate timings with the request owner, never the text, notes or a global latest fetch.
+  /** @type {WeakMap<AbortSignal,{start:number,parsed:number,stages:string[]}>} */
+  const receipts = new WeakMap();
+
+  /** @param {AbortSignal} signal @param {string} label */
+  function checked(signal, label) {
+    const timing = receipts.get(signal);
+    const output = document.getElementById("lab-timing");
+    if (!timing || signal.aborted || !output) return;
+    receipts.delete(signal);
+    const total = Math.round(performance.now() - timing.start);
+    const detail = [label + " · " + total + " ms to checked reply", ...timing.stages,
+      "Browser check " + Math.round(performance.now() - timing.parsed) + " ms"];
+    const row = document.createElement("p");
+    row.textContent = detail.join(" · ");
+    output.replaceChildren(row);
+    output.parentElement?.removeAttribute("hidden");
+    // A newer decision replaces this row. A late downbeat can only update its own entry.
+    return (/** @type {string} */ line) => { row.textContent = [...detail, line].join(" · "); };
+  }
+
   /** @param {"/duet"|"/arrange"|"/voicing"|"/compose"|"/compare"|"/models"} path @param {string} body @param {AbortSignal} signal */
   async function request(path, body, signal) {
+    const start = performance.now();
     let response;
     try {
       response = await fetch(hosted ? "/api" + path : path, {
@@ -118,6 +140,20 @@ const proposals = (() => {
     if (signal.aborted) throw new Notice("deadline");
     if (!response.ok) throw new Notice(result?.code, result?.retry_after_ms);
     if (!result || typeof result !== "object") throw new Notice("reply");
+    if (path === "/compose") {
+      const parsed = performance.now();
+      const stages = [];
+      const header = hosted && response.headers.get("Server-Timing");
+      if (header) {
+        const names = new Map([["pace","Rate check"], ["budget","Budget"], ["model","Model"],
+          ["worker","Worker"], ["relay","Relay"]]);
+        for (const field of header.split(",")) {
+          const match = /^(\w+);dur=(\d{1,5})$/.exec(field.trim());
+          if (match && names.has(match[1])) stages.push(names.get(match[1]) + " " + match[2] + " ms");
+        }
+      }
+      receipts.set(signal, {start, parsed, stages});
+    }
     return result;
   }
 
@@ -159,6 +195,6 @@ const proposals = (() => {
   function recovery(error) {
     return error instanceof Notice ? error.message : new Notice("reply").message;
   }
-  return { send, recovery, hosted, ask, disclose, models, ready,
+  return { send, checked, recovery, hosted, ask, disclose, models, ready,
     get provider() { return provider; }, get pin() { return pin; } };
 })();

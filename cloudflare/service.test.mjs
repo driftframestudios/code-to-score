@@ -137,18 +137,21 @@ test("Only a signed take can spend the allowance at the relay host, once", async
   Object.assign(env, { STUDIO_ORIGIN: origin, RELAY_ORIGIN: worker, STUDIO_RELAY_KEY: key });
   let limitChecks = 0;
   env.PACE.limit = async () => ({ success: ++limitChecks < 6 });
-  let sent;
+  let sent, timing;
   async function play(secret) {
     const relay = musicRelay({ site: origin, worker }, (url, init) => {
       sent = () => new Request(url, init);
-      return respond(sent(), env);
+      return respond(sent(), env).then((response) => {
+        response.headers.append("Server-Timing", 'private;dur=1, model;dur=2;desc="a brief", relay;dur=9999999');
+        return response;
+      });
     }, secret);
     const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(part))]), {
       url: "/api/compose", complete: true, method: "POST",
       headers: { origin, "content-type": "application/json", "x-studio-signature": "discard" },
     });
     let status;
-    await relay(req, { once() {}, writeHead(code) { status = code; }, end() {} });
+    await relay(req, { once() {}, writeHead(code, headers) { status = code; timing = headers["Server-Timing"]; }, end() {} });
     return status;
   }
   assert.equal(await play(""), 503);
@@ -160,6 +163,7 @@ test("Only a signed take can spend the allowance at the relay host, once", async
   }
   assert.equal(limitChecks, 0);
   assert.equal(await play(key), 200);
+  assert.match(timing, /^pace;dur=\d+, budget;dur=\d+, model;dur=\d+, worker;dur=\d+, relay;dur=\d+$/);
   const changed = new Request(sent(), { body: JSON.stringify({ ...part, call: [1] }) });
   assert.equal((await respond(changed, env)).status, 403);
   assert.equal((await respond(sent(), env)).status, 429);
@@ -242,6 +246,7 @@ test("A drop writes a phrase over the transposed loop in one call", async () => 
   };
   const result = await ask();
   assert.equal(result.status, 200);
+  assert.match(result.headers.get("server-timing"), /^pace;dur=\d+, budget;dur=\d+, model;dur=\d+, worker;dur=\d+$/);
   assert.equal(counters.calls, 1);
   const evidence = JSON.parse(sent.messages.at(-1).content);
   assert.deepEqual(evidence.bars[1], [36, 64, 67, 70, 72]);

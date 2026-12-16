@@ -490,6 +490,7 @@
       const result = await proposals.send("/compose", JSON.stringify(modelRequest()), token.signal);
       if (pending !== token) return;
       if (token.signal.aborted || !valid(result)) throw Error();
+      proposals.checked(token.signal, "Free Play");
       pending = undefined;
       perform(result, proposals.hosted ? proposals.provider : "AI · " + proposals.provider, bassline);
     } catch (error) {

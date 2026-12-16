@@ -11,9 +11,18 @@ function musicRelay({ site, worker }, send = fetch, key = process.env.STUDIO_REL
   }
 
   return async (req, res) => {
-    const finish = (status, data) => {
+    const started = performance.now();
+    const finish = (status, data, timing = "") => {
       if (res.destroyed) return;
+      // Keep only known integer durations. Never forward arbitrary response headers.
+      const stages = new Map();
+      for (const field of timing.split(",")) {
+        const match = /^(pace|budget|model|worker);dur=(\d{1,5})$/.exec(field.trim());
+        if (match) stages.set(match[1], match[2]);
+      }
+      stages.set("relay", Math.round(performance.now() - started));
       res.writeHead(status, {
+        "Server-Timing": Array.from(stages, ([name, ms]) => name + ";dur=" + ms).join(", "),
         "Content-Type": "application/json",
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
@@ -57,7 +66,7 @@ function musicRelay({ site, worker }, send = fetch, key = process.env.STUDIO_REL
       });
       if (!response.headers.get("content-type")?.startsWith("application/json"))
         throw new Error("Unavailable music service");
-      finish(response.status, await response.json());
+      finish(response.status, await response.json(), response.headers.get("Server-Timing") ?? "");
     } catch {
       finish(503, { code: "offline" });
     }

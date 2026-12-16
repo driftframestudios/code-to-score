@@ -104,3 +104,9 @@ Each command below spends the operator’s quota outside the visitor budget. Get
 - `uv run --locked node tools/vector-study.mjs --temporary-index` embeds reviewed descriptions and fixed queries, then queries a fresh, randomly named index. Save standard output to a file outside Git. Run `uv run --locked python -m score.retrieval_trial --results /path/to/results.json` to check the IDs locally and score the same search again. Setup can take several minutes. The script reports the index name on standard error and requests deletion on exit. If interrupted, check that specific trial index in the dashboard and remove it if still present.
 
 Keep the public routing decision separate. Compare at least one new set of briefs, the musical result on a phone and the time left before the next bar. Record how often people actually choose the alternative.
+
+## Time a reply and its downbeat
+
+Open **Free Play → Evals Lab → How long did the last AI reply take?** after an AI mix, trial, drop or Arrangement choice. The panel keeps the most recent checked reply in this tab. It shows elapsed time from dispatch through browser validation. For a drop requested while playing, it also shows the interval from queuing to the first scheduled downbeat, measured on the audio clock. Pressing Repeat reuses the phrase.
+
+In the Network panel, inspect `Server-Timing` on the compose response. The relay duration contains the Worker round trip. Worker time includes the rate check, budget reservation and model call. A comparison accumulates both model calls. Each value is in milliseconds. Missing stages mean the service supplied no reading for that step. [Workers clocks advance around I/O](https://developers.cloudflare.com/workers/runtime-apis/performance/), so use a CPU profile for local computation. Keep raw descriptions, notes and session identifiers out of timing reports.

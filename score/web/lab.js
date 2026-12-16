@@ -390,6 +390,7 @@ function mountEvals(desk, turns, trials = []) {
           result = await proposals.send("/compose", JSON.stringify(request), signal);
           if (owner !== running) return;
           if (signal.aborted || proposals.pin !== pin || !desk.valid(result)) throw Error();
+          proposals.checked(signal, "Trial " + i);
         } catch (error) {
           if (owner !== running) return;
           const elapsed = Math.round(performance.now() - start);

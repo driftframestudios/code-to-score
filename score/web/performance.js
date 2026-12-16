@@ -212,9 +212,13 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
   /** @type {AbortController|undefined} */
   let pending;
   let serial = 0, before = "";
+  // Report the scheduled downbeat once, even if the next drawing frame runs late.
+  /** @type {{effect:ReturnType<typeof turns.make>,queued:number,show:(line:string)=>void}|undefined} */
+  let receipt;
   let waiting = false;
   function cancel() {
     serial++;
+    receipt = undefined;
     if (waiting) {
       waiting = false;
       message("Turn canceled.");
@@ -226,8 +230,8 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
     }
   }
   const options = dropRack(get, cancel);
-  /** @param {ReturnType<typeof turns.make>} effect */
-  async function trigger(effect) {
+  /** @param {ReturnType<typeof turns.make>} effect @param {((line:string)=>void)} [report] */
+  async function trigger(effect, report) {
     cancel();
     if (effect.plan && settings().mute[4] === "1") return message("Turn on Hear answer to play this phrase.");
     if (effect.plan && turns.needsDrums(effect.name, settings().mute))
@@ -245,7 +249,9 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
     if (ticket !== serial) return;
     waiting = false;
     if (!deck.playing()) return message("Press Play to start the band, then repeat the turn.");
+    const queued = deck.audio().currentTime;
     if (!deck.cueOnce(effect)) return message("Start another pass to hear the turn.");
+    if (report) receipt = {effect, queued, show: report};
     paint(deck.position().slot);
     message(effect.name + " queued.");
   }
@@ -277,8 +283,9 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
     const accent = plan.accent === "harbor" ? "Harbor brass" : plan.accent === "glass" ? "Reverse glass" : "Wood";
     get("phrase").textContent = effect.label + (plan.accent === "none" ? "" : " · " + accent);
     get("phrase").hidden = false;
+    const report = ai && pending ? proposals.checked(pending.signal, "Free Play drop") : undefined;
     if (ai) requestState(undefined);
-    if (!ai || deck.playing()) void trigger(effect);
+    if (!ai || deck.playing()) void trigger(effect, report);
     else {
       // The original gesture may have expired during inference.
       last = effect;
@@ -345,7 +352,11 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings) {
     const flare = get("flare");
     const active = sounding?.name || "";
     const queued = (armed || (next !== sounding && next) || undefined)?.name || "";
-    const { take, progress } = deck.position();
+    const { take, progress, startAt } = deck.position();
+    if (receipt && receipt.effect === sounding && index === 0 && startAt !== undefined) {
+      receipt.show("Queued to downbeat " + Math.round((startAt - receipt.queued) * 1000) + " ms");
+      receipt = undefined;
+    }
     const line = sounding && turns.lines.get(take);
     const score = get("line");
     if (line) {

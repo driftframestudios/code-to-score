@@ -117,6 +117,19 @@ export async function respond(request, env, deadlineMs = 15000) {
   )
     return reply({ code: "input" }, 400);
 
+  // Worker clocks advance on I/O. Each duration covers a completed operation.
+  // The Worker total contains these stages, including both calls for /compare.
+  const started = performance.now();
+  const stages = new Map();
+  async function measure(name, run) {
+    const start = performance.now();
+    try {
+      return await run();
+    } finally {
+      stages.set(name, (stages.get(name) ?? 0) + performance.now() - start);
+    }
+  }
+
   let expired = false;
   let timer;
   function active() {
@@ -126,7 +139,7 @@ export async function respond(request, env, deadlineMs = 15000) {
     const body = signed ? await readBody(request) : null;
     const receipt = signed ? await authenticate(request, env.STUDIO_RELAY_KEY, body) : undefined;
     const peer = request.headers.get("CF-Connecting-IP") || "local";
-    if (!(await env.PACE.limit({ key: peer })).success) throw new Failure("rate", 429);
+    if (!(await measure("pace", () => env.PACE.limit({ key: peer }))).success) throw new Failure("rate", 429);
     const raw = body ?? await readBody(request);
     let play;
     try {
@@ -137,18 +150,20 @@ export async function respond(request, env, deadlineMs = 15000) {
     }
     active();
     const cost = path === "/compare" ? 2 : 1;
-    if (!(await env.BUDGET.getByName("studio").reserve(cost, receipt))) throw new Failure("capacity", 429);
+    const admitted = await measure("budget", () => env.BUDGET.getByName("studio").reserve(cost, receipt));
+    if (!admitted) throw new Failure("capacity", 429);
     let remaining = cost;
     const output = await play(async (...args) => {
       active();
       if (!remaining--) throw new Failure("internal", 503);
-      const result = await choose(env.AI, ...args);
+      const result = await measure("model", () => choose(env.AI, ...args));
       active();
       return result;
     });
     return reply(output);
   }
 
+  let response;
   try {
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(() => {
@@ -156,11 +171,16 @@ export async function respond(request, env, deadlineMs = 15000) {
         reject(new Failure("deadline", 504));
       }, deadlineMs);
     });
-    return await Promise.race([perform(), timeout]);
+    response = await Promise.race([perform(), timeout]);
   } catch (error) {
-    if (error instanceof Failure) return reply({ code: error.message }, error.status);
-    return reply({ code: "offline" }, 503);
+    response = error instanceof Failure
+      ? reply({ code: error.message }, error.status)
+      : reply({ code: "offline" }, 503);
   } finally {
     clearTimeout(timer);
   }
+  stages.set("worker", performance.now() - started);
+  response.headers.set("Server-Timing", Array.from(stages,
+    ([name, ms]) => name + ";dur=" + Math.max(0, Math.round(ms))).join(", "));
+  return response;
 }
