@@ -267,6 +267,21 @@ const drops = runInNewContext(
   readFileSync(require.resolve("../score/web/song-drop.js"), "utf8") + "\nsongDrop",
   { songHarmony: harmony },
 );
+test("a film lead uses the tape synth and loads only its studio layers", () => {
+  const instruments = runInNewContext(
+    readFileSync(require.resolve("../score/web/song-audio.js"), "utf8") + "\nsongInstruments",
+    { songBook: book, songDrop: drops },
+  );
+  const song = book.start(tape, [0, 3]);
+  const clip = song.clips[0];
+  clip.transition = "Double tide";
+  clip.figure = { lead: "Chime", bars: 2, degrees: "8533" };
+  const studio = { song: { palettes: ["Halo", "Silk"] } };
+  const play = instruments(studio, song, [{index: 0, next: 0, from: 0, to: 4}]);
+  assert.equal(play.needsTape, true);
+  assert.deepEqual([...play.families].sort(), ["Halo", "Silk", "rhythm"]);
+});
+
 // C Sunrise, bar three. The bass is A and the fourth bar starts on F.
 const bar = {
   voicing: { root: 33, notes: [57, 60, 64, 67] },

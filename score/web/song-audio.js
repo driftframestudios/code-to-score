@@ -182,6 +182,10 @@ function songRenderer(source, tape, project, bank) {
 function songInstruments(source, project, windows) {
   /** @type {Set<string>} */
   const families = new Set();
+  // The tape synthesizes its own film leads, including those in AI drops.
+  const include = (/** @type {string} */ name) => {
+    if (source.song.palettes.includes(name)) families.add(name);
+  };
   const loops = new Set();
   let original = false, arrival = false;
   for (const { index, next, to } of windows) {
@@ -194,9 +198,7 @@ function songInstruments(source, project, windows) {
     for (const change of part.changes) {
       const { kit, lead, voice, lowVoice } = colorVoices(change);
       if (kit) families.add("rhythm");
-      // The tape synthesizes its own film leads.
-      for (const name of [lead, voice, lowVoice])
-        if (source.song.palettes.includes(name)) families.add(name);
+      for (const name of [lead, voice, lowVoice]) include(name);
     }
     const entrance = songBook.at(project, next);
     if (!entrance || to !== part.bars) continue;
@@ -205,7 +207,7 @@ function songInstruments(source, project, windows) {
     if (songDrop.styles.includes(style)) {
       const lead = entrance.figure?.lead ?? songDrop.colors[style].lead;
       const bars = Math.min(entrance.figure?.bars ?? 1, part.bars);
-      for (const name of songDrop.voices(style, lead, bars)) families.add(name);
+      for (const name of songDrop.voices(style, lead, bars)) include(name);
       families.add("rhythm");
     } else if (["Roll", "Swell", "Half-time", "Fake-out"].includes(style)) families.add("rhythm");
   }
