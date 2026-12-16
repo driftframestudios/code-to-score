@@ -20,6 +20,7 @@ Open **Developer docs** (**Docs** on a phone) in the built studio for an offline
 | A missing example | [Library](../score/library.py) → [ranking](../score/search.py) → [request](../score/context.py) | Withdraw a source. Inspect the next request and its remaining references. |
 | A melody in a different key | [Chunk boundaries](../score/chunks.py) → [motif search](../score/search.py) | Compare [both occurrences](../planning/chunking.md) across the cut and check that revoking a source removes its match. |
 | A tool choice | [LangGraph rehearsal](../tools/trajectory.py) → [reference cases](../tools/judge_cases.py) → [judge](../tools/judge.py) | [Replay the verdicts](../runbooks/judge.md). Check the source bar even when all four operations ran in order. |
+| An evaluation | [Local LangSmith comparison](../tools/langsmith_rehearsal.py) → [reviewer disagreements](../runbooks/langsmith.md) | Compare the actual refusal in case 2 with the altered trace in case 9. The model accepted both. |
 | A stopped request | [Tool permissions](../score/tools.md) → [coordinator](../score/orchestrator.py) → [note trace](../score/trace.md) | Cancel while the writer is busy. Check session status and the files that reached the listener. |
 | A saved suggestion | [Selected context](../score/context.py) → [gateway](../score/gateway.py) → [review queue](../score/orchestrator.py) | [Check the pinned model](../score/gateway.md) and replay a [cancelled request](../tests/test_gateway.py). |
 | A browser suggestion | [Retriever and receiver](../answer.py) → [instrument](../score/web/studio.js) | Compare a fixed proposal with the original. Replay the wrong-source case in the [receiver tests](../tests/test_reply.py). |
@@ -27,6 +28,18 @@ Open **Developer docs** (**Docs** on a phone) in the built studio for an offline
 Python supplies both the displayed condition and the outcomes for each combination of guitar and pluck membership. JavaScript reads those outcomes and schedules samples on the browser audio clock. The tuple fields accept slot numbers as data. The Python renderer produces a reference mix for comparison.
 
 ## Check a change
+
+For a tool or policy change, run the permission check and compare the original verdicts with the reference cases. The commands use synthetic inputs. After the first setup, add `--offline` after `uv run` to use cached packages.
+
+```sh
+uv run --locked --extra evals python -m tools.trajectory denied
+uv run --locked --extra evals python -m tools.judge --recorded
+uv run --locked --extra evals python -m tools.langsmith_rehearsal
+```
+
+Expect `refused` after search. In the JSON, select the `evaluation` split and compare the requested record with the one used in case 6. The rehearsal reports 11 of 12 decisions matching policy for tool order and 7 of 12 for the recorded judge. If the study digest changes, compare the inputs, examples and rules with the saved study before interpreting the results.
+
+Run the base suite for a change to the score.
 
 ```sh
 uv run --locked python -m unittest discover -s tests
