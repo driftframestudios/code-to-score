@@ -24,18 +24,34 @@ export function candidates({ song, call }, { a, b, c, d, ...other }) {
   const high = 7 + ((pick >> 3) & 1);
   const neighbor = low + 1 + ((pick >> 4) & 1);
   const tip = high - 1 - ((pick >> 5) & 1);
-  const phrase = [
+  // Keep all 8^4 degree sequences reachable across seeds for a fixed call.
+  // A wildcard that repeats one of the shapes makes room for a returning figure.
+  const free = [0, 3, 6, 9].map(shift => 1 + (((song.seed ^ mask) >>> shift) & 7));
+  const shapes = [
     [low, middle, upper, high], [high, upper, middle, low],
     [low, high, upper, middle], [middle, low, middle, upper],
     [high, low, high, tip], [low, low, neighbor, low],
-    [upper, middle, high, high - 1], [middle, upper, middle, low],
-  ].map((row) => row.join(""));
+    [upper, middle, high, high - 1], free, [middle, upper, middle, low],
+  ];
+  const phrase = [...new Set(shapes.map(row => row.join("")))].slice(0, 8);
   return { ...other, phrase };
 }
 
 export function expand({ phrase, ...other }) {
   const [a, b, c, d] = phrase;
   return { ...other, a, b, c, d };
+}
+
+export function state(evidence) {
+  const tapeStyle = music.compose.song.styles[evidence.song.tape];
+  return tapeStyle ? { ...evidence, tapeStyle } : evidence;
+}
+
+export function compactInstruction(evidence) {
+  return "Choose a four-digit phrase, 1 low to 8 high. Fit the call and select the transition. " +
+    (evidence.song.tape
+      ? "Length is in bars. " + music.compose.song.studioInstruction
+      : "Call and replySteps use eighths. Each bar gives the bass then four MIDI pitches.");
 }
 
 const guidance = {
@@ -60,8 +76,7 @@ export function decision(evidence, options) {
       instructions: guidance[field] ?? "Which " + field + " best fits this musical request?",
     };
   }
-  const tapeStyle = music.compose.song.styles[evidence.song.tape];
-  return { model: "clef-flash", state: tapeStyle ? { ...evidence, tapeStyle } : evidence, questions };
+  return { model: "clef-flash", state: state(evidence), questions };
 }
 
 export function decode(answers, options) {

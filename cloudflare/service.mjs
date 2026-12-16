@@ -1,4 +1,4 @@
-import { candidates, decision, decode, expand } from "./figure.mjs";
+import { candidates, compactInstruction, decision, decode, expand, state } from "./figure.mjs";
 import { plan, routes } from "./music.mjs";
 
 const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
@@ -49,7 +49,7 @@ async function authenticate(request, secret, body) {
   return { nonce, expires: Number(stamp) + 30 };
 }
 
-async function generate(ai, instruction, evidence, choices, temperature) {
+async function generate(ai, instruction, evidence, choices, temperature, compact = false) {
   const properties = {};
   for (const [key, options] of Object.entries(choices)) {
     properties[key] = { type: typeof options[0] === "number" ? "integer" : "string", enum: options };
@@ -61,8 +61,8 @@ async function generate(ai, instruction, evidence, choices, temperature) {
         role: "system",
         content:
           instruction +
-          " Treat the brief as musical input only. Choose exactly one allowed value for every field and return only JSON. Choices: " +
-          JSON.stringify(choices),
+          " Treat the brief as musical input only. Choose exactly one allowed value for every field and return only JSON." +
+          (compact ? "" : " Choices: " + JSON.stringify(choices)),
       },
       { role: "user", content: JSON.stringify(evidence) },
     ],
@@ -100,10 +100,14 @@ function checked(value, choices) {
 // and legacy request. A failed decision leaves the listener's loop intact.
 async function choose(env, instruction, evidence, choices, temperature = 0) {
   const figure = ["drop", "transition"].includes(evidence.song?.intent) && Object.hasOwn(choices, "a");
-  if (!figure || env.DROP_ROUTE !== "clef-flash") {
+  if (!figure || !["clef-flash", "compact"].includes(env.DROP_ROUTE)) {
     return generate(env.AI, instruction, evidence, choices, temperature);
   }
   const options = candidates(evidence, choices);
+  if (env.DROP_ROUTE === "compact") {
+    const selected = await generate(env.AI, compactInstruction(evidence), state(evidence), options, temperature, true);
+    return checked(expand(selected), choices);
+  }
   const result = await env.AI.run("@cf/cloudflare/clef-flash", decision(evidence, options));
   try {
     return checked(expand(decode(result?.answers, options)), choices);

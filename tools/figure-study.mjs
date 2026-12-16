@@ -79,10 +79,10 @@ export async function evaluate({ id, expected, input }, route, api) {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   if (args.length && (args.length !== 1 || args[0] !== "--synthetic")) throw Error("Use --synthetic for live inference.");
-  const routes = ["llama", "clef-flash"];
+  const routes = ["llama", "clef-flash", "compact"];
   const api = args.length ? studyClient(cases.length * routes.length) : null;
   for (const sample of cases) {
     for (const route of routes) console.log(JSON.stringify(await evaluate(sample, route, api)));
-    routes.reverse();
+    routes.push(routes.shift());
   }
 }

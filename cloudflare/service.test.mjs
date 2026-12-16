@@ -315,3 +315,29 @@ test("An incomplete, ambiguous or unavailable decision ends the request after on
   }
   assert.equal(calls, 5);
 });
+
+test("A compact reply expands only the offered phrase into the original four degrees", async () => {
+  const { cases, fixture } = await import("../tools/figure-study.mjs");
+  const { env } = studio(4);
+  env.DROP_ROUTE = "compact";
+  let sent, calls = 0;
+  const phrases = ["0000", "123456", null];
+  env.AI.run = async (_, body) => {
+    calls++;
+    sent = body;
+    const { response } = fixture(body);
+    if (calls > 1) response.phrase = phrases.shift();
+    return { response };
+  };
+  const { input } = cases.find(x => x.id === "cascade");
+  const ask = () => respond(request("/api/compose", input), env);
+  const result = await (await ask()).json();
+  assert.equal(result.groove, "Dark R&B");
+  assert.equal(result.length, 1);
+  const { phrase } = sent.response_format.json_schema.properties;
+  assert.equal(new Set(phrase.enum).size, 8);
+  assert.equal(result.a + result.b + result.c + result.d, phrase.enum[0]);
+  assert.equal(JSON.parse(sent.messages[1].content).tapeStyle, "Cloud rap");
+  for (let i = 0; i < 3; i++) assert.equal((await ask()).status, 502);
+  assert.equal(calls, 4);
+});

@@ -214,9 +214,46 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
   /** @type {AbortController|undefined} */
   let pending;
   let serial = 0, before = "";
-  // Report the scheduled downbeat once, even if the next drawing frame runs late.
-  /** @type {{effect:ReturnType<typeof turns.make>,queued:number,show:(line:string)=>void}|undefined} */
+  // Free Play uses equal-length bars. A pause, seek or restart changes
+  // generation and ends the comparison against the old audio clock.
+  function requestWindow() {
+    const pressed = performance.now();
+    const { generation, startAt, endAt, now, locked, guard, finalBar } = deck.position();
+    if (finalBar || startAt === undefined || endAt === undefined) return;
+    return { pressed, generation, first: endAt, bar: endAt - startAt,
+      remaining: locked ? 0 : Math.max(0, endAt - now - guard) };
+  }
+  /** @typedef {{show:(line:string)=>void, window:NonNullable<ReturnType<typeof requestWindow>>}} Timing */
+  /** @type {Timing & {effect:ReturnType<typeof turns.make>,queued:number,ready:number}|undefined} */
   let receipt;
+  /** @type {{bars:number,ready:number}[]} */
+  const waits = [];
+  let source = "";
+  /** @param {number} startAt */
+  function downbeat(startAt) {
+    if (!receipt) return;
+    const { queued, window: timing, ready, show } = receipt;
+    receipt = undefined;
+    const bars = 1 + Math.round((startAt - timing.first) / timing.bar);
+    const lines = ["Press to cue " + ready + " ms",
+      "Queued to downbeat " + Math.round((startAt - queued) * 1000) + " ms",
+      bars === 1 ? "Next bar" : "Bar " + bars + " after press"];
+    if (timing.remaining > 0) {
+      if (source !== proposals.pin) {
+        source = proposals.pin;
+        waits.length = 0;
+      }
+      waits.push({bars, ready});
+      if (waits.length > 32) waits.shift();
+      lines.push(Math.round(timing.remaining * 1000) + " ms available",
+        "Reached next bar " + waits.filter(n => n.bars === 1).length + "/" + waits.length + " eligible drops");
+      if (waits.length >= 10) {
+        const sorted = waits.map(n => n.ready).sort((a, b) => a - b);
+        lines.push("90% cued within " + sorted[Math.ceil(0.9 * sorted.length) - 1] + " ms");
+      }
+    } else lines.push("Next bar already reserved");
+    show(lines.join(" · "));
+  }
   let waiting = false;
   function cancel() {
     serial++;
@@ -232,7 +269,7 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     }
   }
   const options = dropRack(get, cancel);
-  /** @param {ReturnType<typeof turns.make>} effect @param {((line:string)=>void)} [report] */
+  /** @param {ReturnType<typeof turns.make>} effect @param {Timing} [report] */
   async function trigger(effect, report) {
     cancel();
     if (effect.plan && settings().mute[4] === "1") return message("Turn on Hear answer to play this phrase.");
@@ -266,7 +303,11 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     if (!deck.playing()) return message("Press Play to start the band, then repeat the turn.");
     const queued = deck.audio().currentTime;
     if (!deck.cueOnce(effect)) return message("Start another pass to hear the turn.");
-    if (report) receipt = {effect, queued, show: report};
+    if (report && deck.position().generation === report.window.generation) {
+      const ready = Math.round(performance.now() - report.window.pressed);
+      report.show("Press to cue " + ready + " ms");
+      receipt = { ...report, effect, queued, ready };
+    }
     paint(deck.position().slot);
     message(effect.name + " queued.");
   }
@@ -291,14 +332,16 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     get("ai").hidden = !/** @type {CustomEvent} */ (event).detail;
     if (get("ai").hidden && pending) cancel();
   });
-  /** @param {DropPlan} plan @param {number} variation @param {boolean} ai */
-  function compose(plan, variation, ai) {
+  /** @param {DropPlan} plan @param {number} variation @param {boolean} ai
+   * @param {ReturnType<typeof requestWindow>} [timing] */
+  function compose(plan, variation, ai, timing) {
     const stage = options();
     const effect = turns.make(plan.transition, variation, plan, stage, ai);
     const accent = plan.accent === "harbor" ? "Harbor brass" : plan.accent === "glass" ? "Reverse glass" : "Wood";
     get("phrase").textContent = effect.label + (plan.accent === "none" ? "" : " · " + accent);
     get("phrase").hidden = false;
-    const report = ai && pending ? proposals.checked(pending.signal, "Free Play drop") : undefined;
+    const show = ai && pending ? proposals.checked(pending.signal, "Free Play drop") : undefined;
+    const report = show && timing ? { show, window: timing } : undefined;
     if (ai) requestState(undefined);
     if (!ai || deck.playing()) void trigger(effect, report);
     else {
@@ -319,6 +362,7 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
   get("ask").textContent = proposals.hosted ? "Ask Cloudflare AI for a drop" : "Ask local AI for a drop";
   get("cancel").onclick = cancel;
   get("ask").onclick = async () => {
+    const timing = requestWindow();
     const { groove, tonic, mode, harmony, direction, reply, mute } = settings();
     if (mute[4] === "1") return message("Turn on Hear answer to hear an AI drop.");
     const input = modelRequest();
@@ -347,7 +391,7 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
       if (turns.needsDrums(decision.transition, settings().mute)) {
         return message(decision.transition + " uses drums. Turn on Drums or try Air, Echo or Rewind.");
       }
-      compose(decision, variation, true);
+      compose(decision, variation, true, timing);
     } catch (error) {
       if (pending === token) message(proposals.recovery(error) + " Choose a pad to play a turn.");
     } finally {
@@ -367,11 +411,9 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     const flare = get("flare");
     const active = sounding?.name || "";
     const queued = (armed || (next !== sounding && next) || undefined)?.name || "";
-    const { take, progress, startAt } = deck.position();
-    if (receipt && receipt.effect === sounding && index === 0 && startAt !== undefined) {
-      receipt.show("Queued to downbeat " + Math.round((startAt - receipt.queued) * 1000) + " ms");
-      receipt = undefined;
-    }
+    const { take, progress, startAt, generation } = deck.position();
+    if (receipt && receipt.window.generation !== generation) receipt = undefined;
+    if (receipt && receipt.effect === sounding && index === 0 && startAt !== undefined) downbeat(startAt);
     const line = sounding && turns.lines.get(take);
     const score = get("line");
     if (line) {
