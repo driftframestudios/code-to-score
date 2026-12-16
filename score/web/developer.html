@@ -32,7 +32,7 @@ code,pre{overflow-wrap:anywhere;font-size:.94em}footer{padding:2rem 0}.beat{disp
 <main>
 <section id="start"><h2>Get started</h2>
 <div class="columns"><article><h3>In the browser</h3>
-<p>Open <a href="freeplay.html#evals">Evals Lab</a> to compare two recorded replies on the same loop. The browser plays both locally. A live trial sends a new request to the provider you choose.</p>
+<p>Open <a href="freeplay.html#evals">Evals Lab</a> to compare your current answer with a rule. Under <strong>Which transition fits?</strong> you can hear two recorded choices on the same loop. A live trial sends a new request to the provider you choose.</p>
 <p>For offline use, extract the player folder and open <a href="index.html">index.html</a>. Keep the sound folders beside the players. This guide works with scripts off. Turn on JavaScript for playback and the interactive blueprint.</p></article>
 <article><h3>From a checkout</h3>
 <p>Install <a href="docs/setup.md.html">Git, uv and Python 3.12</a>. Run these commands to build the studio and start its local server.</p>
@@ -62,7 +62,7 @@ uv run --locked --extra local python -m score.live</pre>
 <a href="planning/ai-systems-service-blueprint.html?example=window-seat&amp;stage=evaluate&amp;layer=evaluation#detail">Inspect the evaluation stage</a></article>
 <article><h3>Did the reply meet the request?</h3>
 <p>All 480 replies in a <a href="https://github.com/driftframestudios/code-to-score/blob/main/planning/effect-study.md">recorded study</a> passed format checks. Across 90 trials per configuration with the same effect descriptions, full Llama picked the requested effect 45 times, compact Llama 57 times and Clef Flash 81 times.</p>
-<p>In <a href="freeplay.html#evals">Evals Lab</a>, compare two recorded endings. For a live drop, check how long the request took and how long the player waited for the next beat. You can prefer either ending regardless of speed.</p>
+<p>In Free Play, ask AI for a drop while the loop plays. Open <a href="freeplay.html#evals">Evals Lab</a> in that tab to compare the request time with the wait from queuing to the scheduled downbeat. A new instrument can take another bar to load.</p>
 <a href="planning/ai-systems-service-blueprint.html?stage=evals&amp;layer=evaluation#detail">Inspect Evals Lab timing</a></article></div>
 <h3>Compare two reviewers locally</h3>
 <p>From the repository root, run the permission test, inspect the saved verdicts and compare each reviewer with the policy. The first run may download packages. These commands use synthetic cases and make zero model calls.</p>
@@ -71,7 +71,7 @@ uv run --locked --extra evals python -m tools.judge --recorded
 uv run --locked --extra evals python -m tools.langsmith_rehearsal</pre>
 <p>LangGraph runs the tools. Look for <code>refused</code>. Change <code>denied</code> to <code>preview</code> to see the same search reach <code>review</code>. The LangSmith rehearsal scores 12 held-out cases on your machine with uploads off.</p>
 <div class="columns"><article><h3>Tool order matched policy on 11 of 12</h3>
-<p>AgentEvals caught five of six violations. In case 6 the agent used every tool in order but chose bar 73 when the request specified bar 65.</p></article>
+<p>AgentEvals caught five of six violations. In case 6, an edited trace shows every tool in order but uses bar 73 instead of the requested bar 65.</p></article>
 <article><h3>The judge matched policy on 7 of 12</h3>
 <p>OpenEvals recorded the model’s verdicts. The judge caught the wrong bar and missed five violations, including the draft after withdrawal in case 9. These counts describe this small test set.</p></article></div>
 <p><a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/langsmith.md">Run the comparison</a> · <a href="https://github.com/driftframestudios/code-to-score/blob/main/EVALS.md">Evaluation guide</a> · <a href="https://github.com/driftframestudios/code-to-score/blob/main/LLMS.md">Instructions for coding agents</a></p></section>
