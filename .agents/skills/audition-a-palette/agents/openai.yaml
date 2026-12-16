@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audition a Palette"
+  short_description: "Compare voices on the same passage at matched levels"
+  default_prompt: "Use $audition-a-palette to compare two voices on the same passage and flag timing or level changes for review."

@@ -1,48 +1,68 @@
 ---
 name: teach-a-python-decision
-description: Write or review executable Python docstrings when a small edit can reveal ordering, consumption, validation timing or ownership. Choose the next check from the failure a caller could observe.
+description: Writes and reviews executable Python docstrings that reveal a caller’s first changed result. Applies when one input can expose ordering, consumption, validation timing, shared state or a stopping rule.
 ---
 
 # Teach a Python decision
 
-Start with one prediction a reviewer can challenge. Ask what reaches the caller, at what position, and what stays available if the operation stops. Put the smallest repeatable example beside the function that makes that decision.
+## Contract
+
+- **What:** Put one prediction beside the function that makes the decision. Give a reviewer an input they can edit and a command that checks the consequence.
+- **When:** Two plausible implementations produce different results for the caller. A one-millisecond change can push a note to the next beat.
+- **Boundaries:** Use deterministic inputs in memory. Test live resources, concurrent changes and recovery at the boundary where they occur. Keep the original files intact during a review.
+- **Result:** A person or agent can reproduce the original, explain the first difference after a small edit and restore the example. The next check covers a separate risk.
 
 ## Choose the primitive
 
-| Question | Show in the docstring | Exercise further when the change reaches… |
+Start at the first consumer. If a search returns one result in either case, the useful question may be *where* it starts. If a function writes as it reads, check how many items reached the destination before the first error.
+
+| Decision | Show in the docstring | Follow in the caller when relevant |
 | --- | --- | --- |
-| Which event wins a tie? | Two simultaneous events in opposite orders and the next unaffected hit | The scheduler, a buffer crossing a bar, or the browser clock |
-| What reaches a consumer before validation fails? | The delivered prefix and the failure, or the first rejected item | A write, rollback, retry or cancelled task |
-| Which version owns a note? | One edited note and the corresponding note on the original | A second editor, a stored take or a reload |
-| Which source can appear? | One query or grant change and the resulting position or eligible ID | Revocation during a request or an unavailable provider |
+| Which event wins a tie? | Two simultaneous hits and their order | Which one the scheduler plays first |
+| What survives a failed read? | Advance the iterator. Show the delivered prefix and the first refusal. | Which writes persist after a retry |
+| Who owns a change? | The edited value beside its counterpart in the original | What a second editor sees after reloading |
+| Which input is valid? | A passing value and the code for a nearly identical invalid value | Whether a rejected proposal reached storage |
+| When should an agent stop? | The same last tool result under two requested outcomes | The actual calls, their arguments and any side effects |
 
-For example, five notes paired with four accents can deliver four pairs before strict streaming raises. Validating both lengths first delivers zero. With an explicit default of 1, the fifth note D gets accent 1. Show those quantities when delivery is the contract. A total alone would hide which note received the accent. When a function returns an iterator, advance it in the example. A generator object alone proves little.
+## Rules
 
-## Write the comparison
+### Rule: Choose an answer the reader can derive
 
-Use a verb and the caller’s units. Name the choice that changes the result. Project the actual return value onto a small tuple, position or state. Show a stable neighbor when it rules out a plausible mistake. Use an expected exception only when its type or point of failure teaches the contract. Let the tests exercise other malformed inputs, resource cleanup and recovery. Put judgments about tone in listening notes.
+Use a short example with a known answer. Work it out by hand or from an independent reference. An assertion that calls the same helper on both sides repeats its mistakes. Give positions a starting index, identify the clock for timings and keep a stable neighbor when it distinguishes two explanations.
 
-[Phrase search](../../../score/search.py) gives a reviewer this experiment. Change just the first query from `GBDE` to `GBED` in a scratch copy. Predict where the match starts before opening the expected output.
+### Rule: Show where the effect begins
+
+Pairing five notes with four accents illustrates why the exception alone can mislead. Iterating over `zip(notes, accents, strict=True)` can deliver four pairs before Python raises. Building the complete tuple before playback delivers zero pairs on that failure. If the caller supplies a default accent, show the fifth note and its value. Choose the case the function actually implements.
+
+### Rule: Give the example one discovery path
+
+Follow [test_search.py](../../../tests/test_search.py). Its `load_tests` hook adds `doctest.DocTestSuite(phrase_search)` to the existing suite. Run discovery with `-v` and look for the specific function. If it’s missing, check module registration, optional dependencies and skipped tests before interpreting a pass. An existing test that already teaches the decision can carry the example.
+
+## Decide how far to test
+
+1. **Predict.** Name the function, one input to change and a result that should stay fixed. Give a second reviewer the revision, edit and command before sharing your prediction.
+2. **Replay.** Run the original in a disposable copy. Change only the input and keep the expectation fixed. Read the first mismatch. Restore the input and rerun the same command. If the baseline fails, settle that discrepancy first.
+3. **Check the caller.** Trace an unexpected result to the first branch, slice, yield or write that differs. Clarify the intended behavior before editing the expected output. Add a unit test for a remaining risk, such as preserving the matched source across retrieval.
+4. **Check shared effects.** Follow a changed write, request or render into the relevant integration test. Use [Rehearse a change](../rehearse-a-change/SKILL.md) when the question reaches playback. For shared Python behavior or a code submission, run the [repository checks](../../../.github/workflows/source.yml) with the applicable extras. A docstring edit alone usually needs the focused test and a reading pass.
+
+## Try one change
+
+The [`_notes` generator](../../../score/search.py) compares slices of the source with a sequence of notes. It yields each match with its start and exclusive end. Change only the first `GBDE` query in the docstring to `GBED`. Predict the zero-based start, then run this from the project root.
 
 ```sh
 uv run --locked python -B -m unittest discover -s tests -p test_search.py -v
 ```
 
-The first example expects `[6]` and reports `[0]`. Both queries still match once. Restore the query and rerun. If both edits pass, check that the test output names the function. Register the module with `doctest.DocTestSuite` in its [test file](../../../tests/test_search.py). Keep a single discovery route.
+The first example now finds `[0]` where it expected `[6]`. Both searches still find one match. The caller test checks the four pitches, the three-second offset into the preview and access to the source. Restore `GBDE` and confirm that all three checks pass.
 
-## Test a refusal the next agent can count
+### Scenario: A valid number and a JSON boolean compare equal
 
-Keep a valid neighbor in the example. In [the reply check](../../../score/inference/replies.py), a step of `1` passes and `true` produces `reply choice` even though Python considers them equal. Change only the boolean to `1`. The expected refusal line should disappear. Run `uv run --locked python -B -m unittest discover -s tests -p test_suggestion.py -v`, then restore and repeat. Assert the code and reason in automation. Review the musician’s recovery message separately. Use a synthetic value when checking what appears in a log.
+- Given [`read_choices`](../../../score/inference/replies.py) permits steps 1 and 4, Python considers `True == 1` true.
+- When the model supplies JSON `true`, the parser checks both type and value.
+- Then the caller receives `reply choice`. Replacing `true` with `1` in the example returns `{'step': 1}` instead of the refusal.
 
-## Hand off a prediction
+Run the [reply tests](../../../tests/test_suggestion.py) with the same command and `-p test_suggestion.py`. Restore the boolean. Keep the stable failure code in the example and review the user’s recovery message in the interface.
 
-Give a second reviewer the starting score, the one input to change and a nearby event to preserve. Ask them to predict the result before reading your observation. For the [Encore figure](../../../runbooks/arrange.md), a change to one chord index can leave the note count and pitch set intact. Compare the fourth and fifth pitches. If the prediction holds in Python and the sound still differs, follow the direct note and its echo into the mix. A passing example establishes the local decision. It takes a playback comparison to check the listener’s result.
+## Completion
 
-## Decide how far to test
-
-1. **Predict and replay.** For a new behavior, write the expected outcome first. For a review, run the original, change one input in a scratch copy, then restore it. Preserve the author’s working files. If the prediction fails, follow that input through the branch, yield or write where the two outcomes diverge. Confirm the intended contract before changing an expectation.
-2. **Check the caller.** Use the nearest unit test for a second behavior the example leaves open. For the search edit, confirm that the returned interval still plays the expected first note. Stop adding cases when they would catch the same mistake.
-3. **Follow shared effects.** Run the relevant integration or playback check when the change crosses storage, a provider, export or an audio boundary. Run the repository suite for shared behavior and before merging code. This project uses `uv run --locked python -B -m unittest discover -s tests`. CI also installs the optional provider packages. In a pytest project use its configured discovery and suite commands.
-4. **Hand over the disagreement.** Give the next person or agent the revision, exact command, one edit, expected result, observed result and restored state. Ask them to make their own prediction before reading yours. Record the remaining listening or device question separately.
-
-Choose the first check that can expose the fault. A lost database write belongs at the transaction boundary. A spelling correction needs a reading pass. The [rehearsal skill](../rehearse-a-change/SKILL.md) covers pitch, timing and playback evidence.
+Compare the reviewer’s prediction with the observation. Report the command, the one edit, the first difference, the stable result and the restored state. Stop when another example would catch the same mistake. Reopen the check if a new consumer changes the required units, order or point of delivery.

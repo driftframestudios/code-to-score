@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rehearse a Change"
+  short_description: "Compare an edit against its original timing and scope"
+  default_prompt: "Use $rehearse-a-change to compare one edit with the current score and check a neighboring event that should stay fixed."
