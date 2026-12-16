@@ -1,3 +1,4 @@
+import { candidates, decision, decode, expand } from "./figure.mjs";
 import { plan, routes } from "./music.mjs";
 
 const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
@@ -48,7 +49,7 @@ async function authenticate(request, secret, body) {
   return { nonce, expires: Number(stamp) + 30 };
 }
 
-async function choose(ai, instruction, evidence, choices, temperature = 0) {
+async function generate(ai, instruction, evidence, choices, temperature) {
   const properties = {};
   for (const [key, options] of Object.entries(choices)) {
     properties[key] = { type: typeof options[0] === "number" ? "integer" : "string", enum: options };
@@ -78,16 +79,37 @@ async function choose(ai, instruction, evidence, choices, temperature = 0) {
       throw new Failure("reply", 502);
     }
   }
+  return checked(value, choices);
+}
+
+function checked(value, choices) {
+  const fields = Object.keys(choices);
   if (
     !value ||
     typeof value !== "object" ||
     Array.isArray(value) ||
-    Object.keys(value).length !== schema.required.length ||
-    schema.required.some((k) => !Object.hasOwn(value, k) || !choices[k].includes(value[k]))
+    Object.keys(value).length !== fields.length ||
+    fields.some((k) => !Object.hasOwn(value, k) || !choices[k].includes(value[k]))
   ) {
     throw new Failure("reply", 502);
   }
   return value;
+}
+
+// Select once, after admission. The regular composer keeps every open brief
+// and legacy request. A failed decision leaves the listener's loop intact.
+async function choose(env, instruction, evidence, choices, temperature = 0) {
+  const figure = ["drop", "transition"].includes(evidence.song?.intent) && Object.hasOwn(choices, "a");
+  if (!figure || env.DROP_ROUTE !== "clef-flash") {
+    return generate(env.AI, instruction, evidence, choices, temperature);
+  }
+  const options = candidates(evidence, choices);
+  const result = await env.AI.run("@cf/cloudflare/clef-flash", decision(evidence, options));
+  try {
+    return checked(expand(decode(result?.answers, options)), choices);
+  } catch {
+    throw new Failure("reply", 502);
+  }
 }
 
 // While moving an existing installation only the named studio and previous
@@ -156,7 +178,7 @@ export async function respond(request, env, deadlineMs = 15000) {
     const output = await play(async (...args) => {
       active();
       if (!remaining--) throw new Failure("internal", 503);
-      const result = await measure("model", () => choose(env.AI, ...args));
+      const result = await measure("model", () => choose(env, ...args));
       active();
       return result;
     });

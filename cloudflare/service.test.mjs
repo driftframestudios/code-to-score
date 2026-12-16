@@ -264,3 +264,54 @@ test("A drop writes a phrase over the transposed loop in one call", async () => 
   }
   assert.equal((await ask()).status, 429);
 });
+
+test("A single Clef call honors drum mutes and pinned grooves. Open briefs stay on Llama.", async () => {
+  const { cases, fixture } = await import("../tools/figure-study.mjs");
+  const { env } = studio(4);
+  const calls = [];
+  env.DROP_ROUTE = "clef-flash";
+  env.AI.run = async (model, body) => {
+    calls.push({ model, body });
+    return fixture(body);
+  };
+  const ask = async (data) => (await respond(request("/api/compose", data), env)).json();
+  const { input } = cases.find(x => x.id === "echo");
+  const one = await ask(input);
+  const two = await ask({ ...input, song: { ...input.song, seed: input.song.seed + 1 } });
+  assert.equal(calls[0].model, "@cf/cloudflare/clef-flash");
+  assert.equal(Object.keys(calls[0].body.questions.transition.criteria).length, 3);
+  assert.equal(one.transition, "Air");
+  assert.notEqual(one.a, two.a);
+  const pinned = await ask(cases.find(x => x.id === "cascade").input);
+  assert.equal(calls[2].body.questions.groove, undefined);
+  assert.equal(pinned.groove, "Dark R&B");
+  assert.equal(pinned.length, 1);
+  await ask(part);
+  assert.match(calls[3].model, /llama/);
+  assert.equal(calls.length, 4);
+});
+
+test("An incomplete, ambiguous or unavailable decision ends the request after one call", async () => {
+  const { cases, fixture } = await import("../tools/figure-study.mjs");
+  const { env } = studio(5);
+  env.DROP_ROUTE = "clef-flash";
+  let calls = 0;
+  for (const breakAnswer of [
+    (a) => delete a.phrase,
+    (a) => a.extra = a.accent,
+    (a) => a.transition.probabilities.v0 = 0.8,
+    (a) => Object.assign(a.transition.probabilities, { v0: 0.5, v1: 0.5 }),
+    (a) => a.transition.choice = "v9",
+  ]) {
+    env.AI.run = async (_, body) => {
+      calls++;
+      const reply = fixture(body);
+      breakAnswer(reply.answers);
+      return reply;
+    };
+    const reply = await respond(request("/compose", cases[0].input), env);
+    assert.equal(reply.status, 502);
+    assert.deepEqual(await reply.json(), { code: "reply" });
+  }
+  assert.equal(calls, 5);
+});

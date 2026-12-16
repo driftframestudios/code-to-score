@@ -3,18 +3,9 @@
 import music from "../cloudflare/catalog.json" with { type: "json" };
 import { respond } from "../cloudflare/service.mjs";
 import { ranked, studyClient } from "./cloud-study.mjs";
+import { transitions } from "../cloudflare/figure.mjs";
 
 const song = music.compose.song;
-const criteria = {
-  Roll: "An accelerating snare roll builds to the next beat.",
-  Air: "The rhythm fades early, leaving the pitched parts exposed.",
-  Echo: "The sound recedes into delayed repeats.",
-  "Fake-out": "A sudden gap, one false entrance and a second gap.",
-  Swell: "A rising wash of brushes with a dip in the middle.",
-  "Half-time": "A slow backbeat replaces the drums.",
-  Rewind: "The second half pulls the recorded sound backwards.",
-  ...song.profiles,
-};
 const cases = [
   ["snare", "Speed up the snare into the next downbeat.", "Breakbeat", "Roll"],
   ["room", "Let the drums fade first and leave the chords hanging.", "Chillhop", "Air"],
@@ -63,7 +54,7 @@ export function trial([id, text, destination, expected, mute = "00000"], tape) {
       turn: {
         type: "choice",
         instructions: tape ? "Which drop fits the request?" : "Which one-bar change fits the request?",
-        criteria: Object.fromEntries(options.map((key) => [key, criteria[key]])),
+        criteria: Object.fromEntries(options.map((key) => [key, transitions[key]])),
       },
     },
   };

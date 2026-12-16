@@ -110,3 +110,20 @@ Keep the public routing decision separate. Compare at least one new set of brief
 Open **Free Play → Evals Lab → How long did the last AI reply take?** after an AI mix, trial, drop or Arrangement choice. The panel keeps the most recent checked reply in this tab. It shows elapsed time from dispatch through browser validation. For a drop requested while playing, it also shows the interval from queuing to the first scheduled downbeat, measured on the audio clock. Pressing Repeat reuses the phrase.
 
 In the Network panel, inspect `Server-Timing` on the compose response. The relay duration contains the Worker round trip. Worker time includes the rate check, budget reservation and model call. A comparison accumulates both model calls. Each value is in milliseconds. Missing stages mean the service supplied no reading for that step. [Workers clocks advance around I/O](https://developers.cloudflare.com/workers/runtime-apis/performance/), so use a CPU profile for local computation. Keep raw descriptions, notes and session identifiers out of timing reports.
+
+## Compare complete drops
+
+Run `node tools/figure-study.mjs` after building the catalog. Eight fresh briefs pass through the Worker handler, each with both routes. Local fixtures pick the first available options. They check dispatch, payload bytes and the shape of a playable answer. The muted kit leaves three effects. A requested Dark R&B groove stays fixed. The old [one-effect trial](planning/listen-before-routing.md#a-drop-on-the-next-bar) measured 246 ms versus 1,301 ms at the median. A full phrase asks more of the model.
+
+With the owner's approval and the study environment above, add `--synthetic` for up to 16 live inference requests outside the visitor allowance. The handler still runs locally. Each line names the route, model, serialized input bytes and result. Live rows include duration, token counts when supplied and a match against each specific request. Count a stop as a failed request. Keep open-ended takes for listening.
+
+| Check before changing the default | Free Play | Arrangement |
+| --- | --- | --- |
+| Contract | One call, valid phrase, muted kit stays quiet | One call, valid length, named groove stays fixed |
+| Fit | Compare three named changes and one surprise | Compare three named figures and one surprise, including 6/8 |
+| Variation | Compare played pitches and attacks under several seeds | Check the new phrase against the destination chord |
+| Time | Measure from press through preparation and count eligible downbeats reached | Time the proposal separately from choosing and applying it |
+
+Leave the default on Llama until each action passes the contract checks and at least matches its previous fit, audible variety and listening preference. Test matched levels, both playback orders and the same phones. Keep a record of timeouts and invalid answers alongside successful times.
+
+For a private staging Worker, the owner can set `DROP_ROUTE` to `clef-flash`. [Clef Flash](https://developers.cloudflare.com/workers-ai/models/clef-flash/) ranks options for each field in one request. The seed and call supply eight short phrases for that request. The player still tunes the answer to the actual music. A tied or invalid choice ends the turn and the player can still use a manual pad. Other actions use the full Llama request. Remove the variable to restore that route for every action.
