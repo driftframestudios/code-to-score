@@ -140,6 +140,8 @@ In the Network panel, inspect `Server-Timing` on the compose response. The relay
 
 ## Compare complete drops
 
+[Compare the same effect definitions across three configurations](planning/effect-study.md). Run `python tools/response_study.py --definitions` to see which requests improved and which regressed. Run `node --test cloudflare/study.test.mjs` to check the model inputs with local fixtures.
+
 [Compare 360 live calls and their browser replays](planning/response-study.md). Run `python tools/response_study.py` offline. The report separates effect selection, arrival at the next bar and variation across seeds.
 
 Run `node tools/figure-study.mjs` after building the catalog. Eight fresh briefs pass through the Worker handler, each with three routes. Local fixtures pick the first available options. They check dispatch, payload bytes and the shape of a playable answer. The muted kit leaves three effects. A requested Dark R&B groove stays fixed. The old [one-effect trial](planning/listen-before-routing.md#a-drop-on-the-next-bar) measured 246 ms versus 1,301 ms at the median. A full phrase asks more of the model.

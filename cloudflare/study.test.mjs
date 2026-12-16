@@ -133,3 +133,21 @@ test("Eight offered phrases per call still span every four-degree motif across s
   assert.equal(motifs.size, 8 ** 4);
   assert.ok([...motifs].every(pattern => /^[1-8]{4}$/.test(pattern)));
 });
+
+test("the study gives all three routes definitions for exactly the eligible effects", async () => {
+  const { cases, fixture } = await import("../tools/figure-study.mjs");
+  const { verifyTrial, runTrial } = await import("../tools/effect-study.mjs");
+  for (const sample of cases) await verifyTrial(sample);
+  const muted = cases.find(({ id }) => id === "echo");
+  const control = await runTrial(muted, "llama-labels");
+  assert.equal(control.route, "llama-labels");
+  assert.equal(control.mode, "fixture");
+  const result = await runTrial(muted, "llama", (_, body) => {
+    const system = body.messages[0].content;
+    assert.match(system, /Echo: The sound recedes/);
+    assert.doesNotMatch(system, /snare roll|slow backbeat/);
+    return fixture(body);
+  });
+  assert.ok(result.bytes > control.bytes);
+  assert.ok(result.plan);
+});

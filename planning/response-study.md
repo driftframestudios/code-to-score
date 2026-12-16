@@ -1,5 +1,7 @@
 # Did the requested effect reach the next bar?
 
+[Follow-up study with equivalent effect definitions](effect-study.md) · 40 fresh requests and paired Free Play controls
+
 In Free Play, full Llama reached the next bar in 34 of 45 Chromium replays. Only six delivered the effect I asked for on that bar. The other 28 arrived promptly with a different effect. A timing dashboard alone would have counted all 34 as successes.
 
 [Download the observations](response-study.csv) or run `python tools/response_study.py` from the root with Python 3.12. The [report](../tools/response_study.py) uses the standard library and runs offline. It recounts a completed experiment. The [eight-request exercise](../EVALS.md#compare-complete-drops) is a separate way to inspect the handler with fixtures.
@@ -22,7 +24,7 @@ Times use the nearest rank across all 120 attempts per route. Each route had 90 
 
 For F01 I asked to fade the drums early and leave the chords. The editor also supplied a style cue about two waves of rolling hats. On the first try full Llama chose Swell, compact Llama chose Echo and Flash chose Air, the effect that removes the rhythm. The target stayed outside the request.
 
-Full Llama could choose four degrees separately. Compact Llama and Flash picked from the same eight phrases. The [decision adapter](../cloudflare/figure.mjs) explained what every effect does to Flash. The [instructions for Llama](../cloudflare/music.mjs) explained the six Arrangement figures. In Free Play Llama received effect labels. Several test requests used wording close to the descriptions. These results compare complete configurations. To isolate the effect of definitions, I’d give Llama the same descriptions on fresh paraphrases and test the appended style cue separately.
+Full Llama could choose four degrees separately. Compact Llama and Flash picked from the same eight phrases. The [decision adapter](../cloudflare/figure.mjs) explained what every effect does to Flash. The [instructions for Llama](../cloudflare/music.mjs) explained the six Arrangement figures. In Free Play Llama received effect labels. Several test requests used wording close to the descriptions. These results compare complete configurations. I repeated the comparison with the same descriptions on fresh paraphrases. The [follow-up](effect-study.md) kept the appended style cue fixed within each pair.
 
 ## Check the audio schedule
 
@@ -44,7 +46,7 @@ In F14, repeat one, I replayed the same 1,811 ms wait. Chromium queued the reply
 
 Across ten open requests, Flash kept the same effect for all three seeds of each request. It varied the notes for all ten. Full Llama varied the effect for four and the notes for three. Compact varied the effect for seven and the notes for ten. The seed can change the options. To check what survived playback, I compared isolated response tracks. For A18, repeat one, Flash and full Llama proposed different third notes but produced identical samples on that track. The backing parts can still differ.
 
-I prepared 120 pairs for blind comparison. Listener preference remains open. I’d keep the current routing while testing equivalent instructions and asking which versions people would keep.
+I prepared 120 pairs for blind comparison. Listener preference remains open. I kept the current routing while checking the instructions. A blind review can establish which versions people would keep.
 
 ## Read one row
 
