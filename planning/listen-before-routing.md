@@ -51,7 +51,7 @@ In Chromium and WebKit, a cue at 1.821 seconds reached the two-second seam. A cu
 
 On December 15, 2026, the [phrase study](../tools/figure-study.mjs) sent four Free Play drops and four Arrangement transitions through the local Worker handler. Each brief went to all three routes once, rotating which went first. Full Llama chose four notes individually. Compact Llama and Clef Flash chose among eight phrases. All three picked the effect and other musical settings.
 
-These inputs isolate the handler. The browser usually adds a style hint to the Free Play text. Two requests used Cirrus with a 4/4 meter, while the tape plays in 6/8. Repeat the comparison with the actual tape and controls before estimating a visitor’s wait.
+These inputs isolate the handler. The browser usually adds a style hint to the Free Play text. Two briefs used Cirrus in 4/4, while the tape plays in 6/8. Repeat the comparison with the actual tape and controls before estimating a visitor’s wait.
 
 Each cell gives the effect and elapsed milliseconds, including live Cloudflare inference and local validation. The timer excludes the public relay, browser and playback. Full and compact used the same Llama 3.3 70B model. Compare the formats as well as the models.
 
