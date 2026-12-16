@@ -239,12 +239,14 @@ async function rehearse(engine) {
     const active = { label: "Ollama · keys", provider: "Ollama", profile: "Standard", id: "keys" };
     const setup = { active, saved: [], profiles: { Standard: 6 }, suggested: "Standard", providers: { Ollama: 11434 } };
     const plan = { harmony: "Sunrise", direction: "up", groove: "House", reply: "Space", palette: "Glass" };
+    let soundchecks = 0;
     await page.route(home + "/models", (route) => {
       const { action } = route.request().postDataJSON();
+      if (action === "test") soundchecks++;
       const results = {
         status: { ...setup, ticket: "original", active: { ...active, label: "Original" } },
         scan: { items: [{ ...active, identity: "version", fingerprint: "version" }] },
-        test: { ...setup, ticket: "selected", saved: [active], demo: { ms: 10, plan } },
+        test: { ...setup, pin: "version", ticket: "take-" + soundchecks, saved: [active], demo: { ms: 10, plan } },
       };
       return route.fulfill({ json: results[action] });
     });
@@ -321,7 +323,7 @@ async function rehearse(engine) {
     await page.locator("#ideas button").first().click();
     const next = page.waitForRequest(home + "/compose");
     await page.locator("#ask").click();
-    assert.equal((await next).headers()["x-score-session"], "selected");
+    assert.equal((await next).headers()["x-score-session"], "take-1");
     assert.match((await next).postDataJSON().brief, /^Soft jazz rising/);
     await page.locator("#origin").filter({ hasText: active.label }).waitFor();
     // A one-bar turn leaves the written mix and its share link alone.
@@ -332,6 +334,7 @@ async function rehearse(engine) {
     assert.deepEqual(voices.sort(), ["afterglow", "rhythm", "velvet"].map(name => "/freeplay-voices-" + name + ".js"));
     await page.locator("#turn-pads .sounding").waitFor({ state: "hidden" });
     // The musical choices stay readable after the second bar hands back to the loop.
+    await page.locator("#taps .playing:nth-child(-n+4)").waitFor();
     await page.locator("#turn-ask").click();
     await page.locator("#turn-wait").waitFor();
     assert.ok(await page.locator("#ai-wait").isHidden());
@@ -341,6 +344,19 @@ async function rehearse(engine) {
     assert.equal(await page.locator("#turn-phrase").innerText(),
       "Echo · Velvet · Arpeggio · Syncopated · Reverse glass");
     assert.equal(await page.locator("#mix-link").getAttribute("href"), shared);
+    // A fresh soundcheck of the same weights starts a separate timing sample.
+    const timing = page.locator("#lab-timing");
+    assert.match(await timing.textContent(), /Queued to downbeat .*\/1 eligible drops/);
+    await page.locator("#model-scan").click();
+    await page.locator("#model-check").waitFor();
+    assert.match(await timing.textContent(), /\/1 eligible drops/);
+    await page.locator("#model-check").click();
+    await page.locator("#model-demo").waitFor();
+    assert.equal(await timing.textContent(), "");
+    await page.locator("#taps .playing:nth-child(-n+4)").waitFor();
+    await page.locator("#turn-ask").click();
+    await page.waitForFunction(() => document.getElementById("lab-timing").textContent.includes("eligible drops"));
+    assert.match(await timing.textContent(), /\/1 eligible drops/);
     // A late failure from an abandoned voice must leave the next edit playing.
     const delayed = "/freeplay-voices-sweep.js";
     let releaseVoice;

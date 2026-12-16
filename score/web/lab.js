@@ -378,7 +378,7 @@ function mountEvals(desk, turns, trials = []) {
       if (!proposals.hosted) await proposals.ready();
       if (owner !== running) return;
       const provider = proposals.provider;
-      const pin = proposals.pin;
+      const selection = proposals.selection;
       scope();
       for (let i = 1; i <= total; i++) {
         get("progress").textContent = "Trial " + i + " of " + total + " · " + provider;
@@ -389,7 +389,7 @@ function mountEvals(desk, turns, trials = []) {
         try {
           result = await proposals.send("/compose", JSON.stringify(request), signal);
           if (owner !== running) return;
-          if (signal.aborted || proposals.pin !== pin || !desk.valid(result)) throw Error();
+          if (signal.aborted || proposals.selection !== selection || !desk.valid(result)) throw Error();
           proposals.checked(signal, "Trial " + i);
         } catch (error) {
           if (owner !== running) return;

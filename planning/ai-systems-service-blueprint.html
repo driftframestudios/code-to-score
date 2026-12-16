@@ -122,6 +122,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <p>Choose <b>AI Lab</b> on the home page to compare five <a href="learning.md">engineering decisions</a>. Compare A/B plays both recordings. The latency example uses simulated arrival times. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
 <p><b>Compare a reply locally.</b> The producer reads one Free Play mix through MCP, then compares the gaps in the answer. You can keep the original, take the reply or ask for a new groove. Only the groove adds a third tool call. Listening and up to two model generations share 30 seconds. A repeat, a changed model or a timeout ends the turn with your original mix intact.</p>
 <p><b>Write a drop for the band.</b> The model writes four notes relative to the key. The browser decides when they can play and fits them to the sounding chord. A local client can check the return with <code>read_drop(bar=8, approach=69)</code>. <a href="../score/stdio.md">Inspect a landing note</a>.</p>
+<p><b>Time the first beat.</b> Ask for a drop while the loop plays. In Evals Lab, open <b>How long did the last AI reply take?</b> Compare the time to check the reply with the time to queue it. A new instrument can take another bar to load. The current part plays until the drop can start on a downbeat.</p>
 <p><b>Keep the rhythm.</b> In Arrangement, compare one direction under Reply notes. The browser fits the same phrase to each bar. Switching styles costs zero extra model calls. <a href="fitting-a-reply.md">Compare the notes and the measurements</a>.</p>
 <p><b>Hear the difference.</b> In Evals Lab, open <b>Which transition fits?</b> Your browser plays two recorded decisions on the same bar. Both work offline. <a href="listen-before-routing.md">See why search stays local and how the choices compared</a>.</p>
 <p>In Free Play, open <b>Inside this take</b>. Choose <b>Leave one gap</b> under <b>Why do different rules sound alike?</b> The three rules place the written answer on step 8. Now choose <b>Leave five gaps</b> and compare Space with Ripple. Evals Lab checks these rhythms offline. Live trials repeat one request with the provider you select.</p>
@@ -363,7 +364,7 @@ const freePlay=[
  "c Each take carries the model label and elapsed milliseconds.",
  "c In score/inference/session.py the assign example changes bass timing and leaves the drum pattern intact."
  ]},
- {id:"drop",name:"Free Play drop",owner:"Musician, model and audio clock",issues:[223,224],
+ {id:"drop",name:"Free Play drop",owner:"Musician, model and audio clock",issues:[223,224,233,236],
  handoff:"The musician picks one of six styles and a length. The model writes a four-note idea. The browser develops it across the live chords and carries the final release into the loop. Repeat keeps the idea and seed.",
  check:"Pause just after the second downbeat and resume. Check both channels for the first bar’s actual release. Listen for stray echoes from the written answer that the drop replaced.",
  cells:[
@@ -373,17 +374,17 @@ const freePlay=[
  "c Local /compose and hosted /api/compose accept the drop intent. A separate read_drop lookup runs in the local MCP client.",
  "c Both routes use the same eight voiced chords and the reply steps for the current call. The model writes four degrees and chooses five musical settings.",
  "c The servers and player check all nine fields. With drums muted the model can choose Air, Echo or Rewind.",
- "c One request uses one generation. The player fits the phrase and arrival locally. Repeat uses zero calls.",
- "m Compare the pitch contour and the landing across keys. Count model choices separately from audible differences.",
+ "c One drop uses one model call. The default asks Llama for four notes. In trials, compact Llama and Clef Flash choose from eight phrases. The player fits the notes locally. Repeat costs zero calls.",
+ "m Compare the written pitches and the landing across keys. Two different choices can lead to the same notes. Record listener preferences separately.",
  "c Check the 90 ms scheduling guard, a mute before the downbeat and the return from bar eight to bar one."
  ]},
- {id:"song",name:"Song direction",owner:"Musician, arranger and browser",issues:[178,180,181,219,220],
+ {id:"song",name:"Song direction",owner:"Musician, arranger and browser",issues:[178,180,181,219,220,233,235],
  handoff:"For a section or transition, the browser adds a song object to the usual compose request. One model answer specifies groove, lead, contour, transition, accent and color. For an Arrangement drop the model adds four scale degrees and a length of one, two or four bars. The player fits them to the outgoing chords and leads into the new section. It saves the chosen figure and builds two alternatives locally. Resolve by step fits the reply to each chord and tunes the incoming band’s arrival. Stay close keeps chord tones. Explore preserves the original pitches.",
  check:"Try a 16-bar section in a fixture, then change it to 17. Both servers reject the longer request before inference. Return a ninth scale degree and check that the current take survives. Save a valid drop and reopen it offline.",
  cells:[
  "c Try a different groove or decide how to enter the next section.",
  "c The song request describes the starting style and asks for a direction or a transition.",
- "c The musician chooses which version to use. A seed gives the model a variation cue.",
+ "c The musician chooses which version to use. A recognized groove stays fixed. A seed supplies variation.",
  "c The local route is /compose. The hosted route is /api/compose. Both accept the same optional song context.",
  "c Send the brief, palette, call, tape ID or loop, intent, style, bars, tempo, meter and seed. The model can choose from 21 grooves and 15 leads.",
  "c Python supplies the Worker catalog and validates the local plan. Both paths check six settings for a direction or eleven for a composed drop. Earlier players omit the tape ID and keep the original six choices.",
@@ -402,7 +403,7 @@ const freePlay=[
  "c The Worker uses a catalog from the Python score for the available gaps and the choices for song directions.",
  "c The relay signs the exact request with HMAC-SHA256. The two servers hold the key. The Worker checks the origin, target, body, time and nonce.",
  "c A signed request must arrive within 30 seconds of its timestamp. The Worker accepts up to 2,048 body bytes. Free Play accepts a brief of up to 180 characters.",
- "c The Worker config enables observability and query redaction. Check the active deployment in Workers Logs. Keep briefs and replies out of logs.",
+ "c Server-Timing reports durations. The relay time includes the Worker, which includes admission and inference. Check observability and query redaction at deployment. Keep briefs and replies private.",
  "m Verify the deployed revision and a signed reply before retiring a previous public address. Test the replacement from the actual hosting service."
  ]},
  {id:"budget",name:"Daily allowance",owner:"Worker and DailyBudget",issues:[154,174],
@@ -447,7 +448,7 @@ const freePlay=[
  "m Listen for whether the new phrase leaves enough room for the next call.",
  "c Compare the notes on the rings with the first bar in the player. Use the same key, mode and instrument settings."
  ]},
- {id:"evals",name:"Evals Lab",owner:"Musician and trial runner",issues:[184,209],
+ {id:"evals",name:"Evals Lab",owner:"Musician and trial runner",issues:[184,209,230,236],
  handoff:"Compare two recorded transitions offline or choose a check and one to three requests with the same provider. The browser checks the written notes in bar one. Add the goal to the brief if the model should see it. Each live trial uses a separate request.",
  check:"Leave one gap at step 8 and ask for a rest on step 8. The studio identifies an impossible check before you spend a call. Choose Just one note and try a fixture response.",
  cells:[
@@ -456,12 +457,12 @@ const freePlay=[
  "c Select an answer as B and listen first. The musician decides whether to keep it.",
  "c The browser sends one request at a time. A failure stops the run. Changing the setup clears old results.",
  "c Across 254 calls, 209 allow three distinct reply rhythms, 37 allow two and 8 allow one. These counts compare onset lists alone.",
- "c Each successful response goes through the same Free Play validator and arranger.",
+ "c Each successful response goes through the same Free Play validator and arranger. Track playable replies, matches and distinct settings separately.",
  "c An impossible check blocks the run. Cancel stops further requests. A hosted request already sent can consume allowance.",
- "c Each timing covers a browser request through validation. Count playable replies, matches and different settings separately.",
+ "c For a drop, compare the checked reply, time to queue and scheduled downbeat. Each successful local soundcheck starts a new count. After ten eligible drops, the panel reports the 90th percentile for up to 32 recent drops.",
  "c Play both full bars to register a pick for that prompt. Edits clear the picks. They stay in this page’s memory."
  ]},
- {id:"restore",name:"Play and restore",owner:"Browser and musician",issues:[19,146,153,169,170,172],
+ {id:"restore",name:"Play and restore",owner:"Browser and musician",issues:[19,146,153,169,170,172,234,235],
  handoff:"The player schedules the new mix at the next available downbeat. Restore arrangement brings back the preceding settings until the next manual edit. The URL carries musical settings for the new mix.",
  check:"Open the mix link in a new tab. Check the rhythm, palette and displays. Playback should wait for your gesture. The original stereo excerpt stays in the first tab.",
  cells:[
@@ -469,10 +470,10 @@ const freePlay=[
  "c The display follows the scheduled sound. The controls show the next edit.",
  "c The musician can restore the preceding mix, edit a step or return to the source instrument.",
  "c One request owns the waiting indicator. A late completion leaves a newer request in control.",
- "c A shared link carries settings such as the rhythm, display and palette. The private brief and original recording stay out of the link.",
- "c The local and Node servers redirect older file links to clean paths and preserve their query strings. The offline copy keeps file links.",
+ "c A shared link carries the rhythm, display and palette. Redirects preserve those settings. The brief and original recording stay private.",
+ "c Node checks the fingerprint in each sound URL. Earlier tabs can use matching files. A stale version returns 409. Save and reload for the current edition.",
  "c The Worker deadline is 15 seconds. The Node relay waits up to 16 seconds. A cancelled request may already have consumed a place.",
- "c For a launch problem check the printed local address, default browser and optional runner separately.",
+ "c Arrangement prepares the next section in a background worker when available. The page keeps the audio clock. A replay can reuse downloaded sounds while starting a new worker.",
  "m Check the timing of the first audible note on the listener’s device."
  ]}
 ];

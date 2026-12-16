@@ -4,10 +4,19 @@ const proposals = (() => {
   const ask = hosted ? "Ask Cloudflare AI" : "Ask local AI";
   let provider = hosted ? "Cloudflare Workers AI" : "Local AI";
   let ticket = "", pin = "";
+  // A successful soundcheck starts a new comparison, even for the same weights.
+  // Timing uses the counter. Only a local request needs the ticket.
+  let selection = 0;
   /** @type {Promise<any> | undefined} */
   let opening;
   /** @param {any} state */
   function selected(state) {
+    if (ticket !== state.ticket) {
+      selection++;
+      const output = document.getElementById("lab-timing");
+      output?.replaceChildren();
+      output?.parentElement?.setAttribute("hidden", "");
+    }
     ticket = state.ticket;
     pin = state.pin;
     provider = state.active.label;
@@ -196,5 +205,6 @@ const proposals = (() => {
     return error instanceof Notice ? error.message : new Notice("reply").message;
   }
   return { send, checked, recovery, hosted, ask, disclose, models, ready,
-    get provider() { return provider; }, get pin() { return pin; } };
+    get provider() { return provider; }, get pin() { return pin; },
+    get selection() { return selection; } };
 })();
