@@ -13,6 +13,7 @@ from time import perf_counter_ns
 
 import numpy as np
 
+from .chunks import MOTIF_CHUNKS, pitch_match
 from .compare import comparison
 from .export import publish
 from .library import Library, examples
@@ -76,12 +77,14 @@ def tokens(text, notes):
     return terms + [f"m{n}" for n in notes]
 
 
-def passages(eligible, context):
-    """Index a source occurrence once. Scan the ending across the bar lines."""
+def passages(eligible, context, *, chunks=MOTIF_CHUNKS):
+    """Keep short phrases intact. Index exact occurrences inside longer passages."""
     for p in eligible:
-        starts = range(len(p.notes) - 3) if p.id == "ending" else (0,)
-        for start in starts:
-            stop = start + 4 if p.id == "ending" else len(p.notes)
+        count = len(p.notes)
+        spans = (
+            ((0, count),) if chunks is None or count <= chunks.size else chunks.spans(count)
+        )
+        for start, stop in spans:
             notes = p.notes[start:stop]
             slots = p.slots[start:stop]
             text = f"{p.operation} {p.summary}"
@@ -98,9 +101,8 @@ def structured(rows, q):
             match = q.symbol in tokens(p.operation, ())
         elif q.edges:
             match = (slots[0], slots[-1]) == q.edges
-        elif q.notes and len(notes) == len(q.notes):
-            shift = notes[0] - q.notes[0] if q.transpose else 0
-            match = all(a + shift == b for a, b in zip(q.notes, notes, strict=True))
+        elif q.notes:
+            match = pitch_match(notes, q.notes, transpose=q.transpose)
         else:
             continue
         if match:

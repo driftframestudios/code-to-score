@@ -8,6 +8,7 @@ uv run --locked python -m score.search "take.pop()"
 uv run --locked python -m score.search one-note-early --mode id --play 1
 uv run --locked python -m score.search GBDE --mode notes --play 1
 uv run --locked python -m score.search GBED --mode notes --play 1
+uv run --locked python -m score.search "69 67 71 74" --mode motif --play 2
 ```
 
 ## Compare the two endings
@@ -25,8 +26,9 @@ The local search tries every start once. That also catches a phrase at an odd of
 
 ## Choose a search
 
-- **Words.** Search the description, operation and sound settings. Use up to eight words in 120 characters. Quotes, underscores and punctuation separate words. Operators such as OR count as words. All terms must match. SQLite FTS5 ranks the eligible phrases by ascending BM25 score, then by ID. If FTS5 is unavailable, use either of the other routes.
+- **Words.** Search the description, operation and sound settings. Use up to eight words in 120 characters. Quotes, underscores and punctuation separate words. Operators such as OR count as words. All terms must match. SQLite FTS5 ranks the eligible phrases by ascending BM25 score, then by ID. If FTS5 is unavailable, use one of the other routes.
 - **Notes.** Supply up to 32 natural letters A through G in order. This compares pitch classes across octaves. Listen for timing, rests and duration in the source. Results follow source ID and then note offset.
+- **Motif.** Enter four MIDI pitches from 24 to 108 separated by spaces. This finds the same intervals in other keys. The closest pitch comes first. Ties follow source ID and then note offset. Playback uses the original pitches and rhythm. [Compare the chunk boundaries](../planning/chunking.md) that keep a phrase together.
 - **ID.** Supply the exact source name, such as `window-89`. The source must still be available to the active project.
 
 ## Use a hit in a reply

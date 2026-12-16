@@ -2,6 +2,8 @@
 
 Choose a question first. If you want a sparser reply, count attacks. If you want a warmer one, let the listener compare the same phrase with two voices at similar levels.
 
+[Compare four models](#listen-before-revealing-the-model) · [Find an ending](#check-every-occurrence) · [Trace a tool decision](#trace-a-tool-decision) · [Time a reply](#time-a-reply-and-its-downbeat)
+
 ## Start with a fixed call
 
 Use pads 1, 4 and 7 in Evals Lab. Keep the backing, key, bass rhythm and voice steady. Offbeats answers on 2, 6 and 8. Space keeps only 8. Ripple plays 2, 3, 5, 6 and 8. Play A and B in both orders. Use B only when you want to change the mix.
@@ -84,6 +86,29 @@ Llama chose a fake entrance where the brief asked for fading drums. Clef Flash c
 
 [Read the measured choices, timings and retrieval comparison](planning/listen-before-routing.md#what-the-trials-changed).
 
+## Listen before revealing the model
+
+[Compare the same six requests on four routes](planning/listen-phrases.md). In Cirrus, Clef Flash and Llama both chose Glass cascade. The melodies differ. Listen for the landing four seconds into each clip and mark A, B or either before revealing the sources. Keep a reason with each pick, such as “the hats left room for the return.”
+
+The studio accepted 22 of 24 plans. Both local models stopped on Night dye. Count those attempts when measuring how often each route matched the five named effects. The sixth brief invited a surprise. The 16 level-matched pairs reuse some takes. Count listener choices separately from the number of requests, valid plans and plays.
+
+## Check every occurrence
+
+Run `uv run --locked python -m score.chunk_trial` to compare nine ways to divide a score for retrieval. The trial chooses a setting on Window Seat and checks it on two other scores. Inspect the first three matches per query. With eight notes per chunk, sharing two notes found something for every query but missed one ending. Sharing three found all 13 occurrences. [Hear the ending in both keys](planning/chunking.md).
+
+## Trace a tool decision
+
+Run these from a checkout with [SQLite FTS5](docs/setup.md#check-the-interpreter-and-search). After setup both commands work offline.
+
+```sh
+uv run --locked --extra evals python -m tools.trajectory denied
+uv run --locked --extra evals python -m tools.judge --recorded
+```
+
+In the [LangGraph rehearsal](runbooks/trajectory.md), the registry refuses to draft after access changes. The [judge replay](runbooks/judge.md) runs the tools again and pairs the results and edited copies with saved verdicts. Compare the retrieved bars, tool order, draft source and final action. In the edited copy, the draft went ahead. The label `permission` identifies the first broken rule.
+
+AgentEvals checks the order of operations. A trace can follow the right order and borrow the wrong bar. The OpenEvals judge caught that error but accepted the other five faulty traces in the held-out set. [Inspect the calibration and the limits of the estimate](runbooks/judge.md) before using a pass rate. Keep permission and budget checks in the host.
+
 ## Repeat a study
 
 Use Python 3.12 with the locked environment and Node 24. These commands build the public catalog, print the synthetic requests, check the study harness and run local search. Keep the generated catalog in your checkout.
@@ -97,8 +122,10 @@ uv run --locked python -m score.retrieval_trial
 
 ### Optional Cloudflare measurements
 
-Each command below spends the operator’s quota outside the visitor budget. Get approval for the specific run first. Supply `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through the process environment. Grant Workers AI access for inference and Vectorize edit access only for the index trial. Keep credentials and output files outside the checkout.
+Each command below spends the operator’s quota outside the visitor budget. Get approval for the specific run first. Supply `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through the process environment. Grant Workers AI access for inference and Vectorize edit access only for the index trial. Keep credentials outside the checkout. Store trial results in a private folder or the ignored `rehearsals/` directory each tool uses.
 
+- [Compare the six musical requests](planning/listen-phrases.md#rebuild-a-listening-set) with `node tools/listen-phrases.mjs --cloud` after preparing the browser inputs. Allow up to 12 hosted calls. Run each local model separately with the musician’s approval. The labels stay with the reviewer.
+- [Run a fresh judge trial](runbooks/judge.md) with `uv run --locked --extra evals python -m tools.judge --synthetic`. Allow up to 24 calls for the published cases. Keep an incomplete run for diagnosis and seek approval for a new run.
 - `node tools/turn-study.mjs --synthetic` runs the Worker handler locally against live inference, then Clef Flash. Clef 2 runs only on disagreement. The silent case skips inference. The limit is 27 requests. Compare each result with the expected effect where one is given.
 - `node tools/listen-study.mjs --published /path/to/films` verifies all five published editions by SHA-256 before ffmpeg extracts the two four-second clips per film. It expects `code-to-score-<title>/v1.0.0/movie.mp4` below that directory. It sends five pairs to Clef Omni. Check the answer against the score.
 - `uv run --locked node tools/vector-study.mjs --temporary-index` embeds reviewed descriptions and fixed queries, then queries a fresh, randomly named index. Save standard output to a file outside Git. Run `uv run --locked python -m score.retrieval_trial --results /path/to/results.json` to check the IDs locally and score the same search again. Setup can take several minutes. The script reports the index name on standard error and requests deletion on exit. If interrupted, check that specific trial index in the dashboard and remove it if still present.

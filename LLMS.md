@@ -8,7 +8,8 @@ Start with the rhythm, the part the musician wants to keep and the kind of chang
 | Answer a rhythm | [Free Play MCP](score/stdio.md#try-another-free-play-arrangement) | The original link, a comparison link and the first changed pad |
 | Change a section | [Arrangement](score/freeplay.md#arrangement) and [song files](planning/song.schema.json) | A preview with its lead-in, scope and linked repeats |
 | Score a film | [Six scores](tools/scores/README.md) and [nine interludes](tools/bumpers/README.md) | A fresh output directory, cue times and a note about any changed parts |
-| Compare runs | [Evaluation guide](EVALS.md) | The result, timing and any limits on what you checked |
+| Compare takes | [Listening trials](planning/listen-phrases.md) | The requested effect, what changed in the music and any listener votes |
+| Audit a decision | [Evaluation guide](EVALS.md#trace-a-tool-decision) | Allowed tools, retrieved bars, chosen source, stop reason and any disagreement with the judge |
 | Modify the player | [Agent instructions](AGENTS.md) and [runbooks](runbooks/README.md) | A focused change with a reproducible check |
 
 ## Choose the smallest intervention
@@ -34,5 +35,7 @@ Give the musician the first valid preview. A fixed A/B comparison ends after bot
 Use the [five recorded briefs](planning/five-takes.json) with `uv run --locked python -m tools.five_takes`. The command works offline after setup. Compare the first differing attack, pitch and drum position before adding model calls. The [evaluation guide](EVALS.md) explains what the recordings establish.
 
 `read_mix` and the comparison tools expose `written.notes` for two bars before effects. A step is zero-based. Kick and snare times repeat per bar and can fall between steps. Confirm rendered effects in the player. A lead, mute, fill or delay can change what reaches the listener. Keep shared settings ahead of opening presets. Low tide applies to a fresh studio. Glass steps restores the earlier two-step.
+
+For a missing phrase, [check each expected occurrence](planning/chunking.md). For a disputed action, [replay the Window Seat tools](runbooks/trajectory.md). Use `uv run --locked --extra evals python -m tools.judge --recorded` to compare the steps with saved verdicts. Keep device and account details local. A judge can flag a decision for review. The tool registry enforces access and the musician decides what to keep.
 
 The active hosted route uses Workers AI. [Clef and Vectorize results](planning/listen-before-routing.md#what-the-trials-changed) explain why the player uses recorded transition choices and local search. A longer session could persist a checkpoint across visits. The producer keeps its state in memory for one turn. Run the local comparison first. Ask the owner before provisioning resources, sending new music or changing a public model.

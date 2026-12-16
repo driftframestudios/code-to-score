@@ -102,6 +102,10 @@ For a Free Play mix, use [the local producer](runbooks/coordinate.md#try-a-diffe
 
 ## Choose a check
 
+For a change to search, permissions or tool order, [rehearse the decision](EVALS.md#trace-a-tool-decision) with synthetic music. Predict the last permitted action. Verify the retrieved bars, chosen source and stopping reason against the registry. Mark faults introduced into copies separately from the actions the graph ran. Report the first rule that broke. A judge’s verdict is evidence for review. Keep authorization in the registry.
+
+Start with the [recorded verdicts](runbooks/judge.md). Obtain the account owner’s approval for each live batch and state the call limit first. Keep the prompt examples, calibration cases and held-out music separate. Report a stopped trial with its completed count and reason. Get fresh approval before repeating a paid run.
+
 Start a Python review with [one editable docstring](.agents/skills/teach-a-python-decision/SKILL.md) when the result fits a short example. Give the next reviewer the input and command first. Compare predictions, replay the failure in a scratch copy and confirm the original still passes. Move to the caller or full suite when the risk crosses that boundary.
 
 - Use [rehearse-a-change](.agents/skills/rehearse-a-change/SKILL.md) for order, shared state or timing. Preserve the [source handoff](score/reference/README.md) and leave film masters upstream.

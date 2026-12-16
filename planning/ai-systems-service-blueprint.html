@@ -162,6 +162,9 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <p>A future model path would need permission to use the selected occurrence, a revision check when the reply arrives and the same bounded preview. <a href="visual-instruments.md">Follow a note through the original pictures</a>.</p></details>
 <details><summary>Read a failure code</summary>
 <p>Open the <a href="../score/diagnostics.md">local diagnostics</a> after an AI turn. A successful turn reports <code>answered</code>. If a model chooses a missing groove, the report shows <code>reply</code> with the reason <code>choice</code>. Count that pair as one failure. For <code>too_large</code>, check the UTF-8 byte count. Free Play allows 256 bytes and the chord player allows 128 for a source ID reply.</p></details>
+<details><summary>Check a reviewer’s verdict</summary>
+<p>Choose <b>Window Seat → Evaluation</b>. In the local rehearsal, LangGraph runs the studio’s tools. The report shows which bars a search found, which one the arranger chose and why the tools stopped. An engineer can then change a copy of that record to see which mistakes a reviewer catches.</p>
+<p>In one test the judge accepted a draft after the musician withdrew permission. The registry stopped the real attempt. It checks access and the chosen bar against the search results. A verdict can prompt a review. The registry decides whether a tool can run. The <a href="../docs/development.md">development guide</a> explains how to check the sequence from a checkout.</p></details>
 <details><summary>Review the local path</summary>
 <p>Start with the <a href="local-reply.md">replay instructions</a> and the <a href="engineering-evidence.md">evidence notes</a>. Follow the <a href="agent.md">orchestrator and gateway</a> or compare <a href="retrieval.md">retrieval strategies</a>. The duet offers a fixed example, a local model or a hosted answer, depending on the build. The session writer stores accepted revisions locally. Cross-device collaboration remains a design question.</p></details>
 </main>
@@ -222,8 +225,8 @@ const windowSeat=[
  "c Interlock simulates queue waits and missed notes for each line under two scheduling policies.",
  "c The coordinator drops late results and cleans up staged files. The player can keep sounding while a worker finishes."
  ]},
- {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34,103,133,210],
- handoff:"Before inference, the retriever ranks permitted phrases. The sparse query returned bars 89 and 93. The model chose bar 89. The harmony player checks source versions and scope before replaying a cached choice.",
+ {id:"retrieve",name:"Retrieval",owner:"Phrase index",issues:[28,27,34,103,133,210,242],
+ handoff:"Before inference, the retriever ranks permitted phrases. In the local rehearsal the sparse query returned bars 93 and 89. The arranger chose 89 for its two attacks. The harmony player checks source versions and scope before replaying a cached choice.",
  check:"Revoke a source and repeat a warm query. Check the selected bar, candidate list, cache and prompt.",
  cells:[
  "c Borrow a rhythm from the same tape.",
@@ -231,9 +234,9 @@ const windowSeat=[
  "c The listening desk marks where each arrangement adds or misses a note attack.",
  "c The saved session starts with lexical search. Optional hybrid search merges BM25 and TF-IDF ranks and checks note timing.",
  "c Each result carries its bar number, tags and the actual pluck tuple.",
- "c The in-memory index contains only approved Window Seat examples.",
+ "c Window Seat retrieves whole bars. A separate motif search uses eight notes per chunk and shares three notes across each cut.",
  "c The HTML audition looks up at most two matching bars for a fixed topic. The session filters by grants and source version.",
- "o Checking pickup positions raised bar 57 above 49 in the combined search for this ending.",
+ "o Checking pickup positions raised 57 above 49. In a separate four-note search, increasing overlap from two to three notes recovered the missing ending. Both cuts returned a hit for every query.",
  "o Across ten target queries, exact search followed by local text search recovered 90% at five. Vectorize recovered 35% after local checks. Both missed the lone pluck."
  ]},
  {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146,161,206,208,209,210,211,217],
@@ -278,19 +281,19 @@ const windowSeat=[
  "o Browser checks exercised discard, recall, Keep and Undo.",
  "m Reopen a shared project after interruption and check competing edits."
  ]},
- {id:"evaluate",name:"Evaluation",owner:"Engineer and listener",issues:[11,32,31],
- handoff:"Compare the sound, approved actions and timing. An engineer can verify the changed onset and the unaffected guitar. A listener decides whether the new ending leaves enough space.",
- check:"Reverse the listening order, hold playback level steady and separate musical preference from a missed entrance.",
+ {id:"evaluate",name:"Evaluation",owner:"Engineer and listener",issues:[11,32,31,241,243],
+ handoff:"Follow a request from the selected bars through search, drafting and preview. An engineer checks which operations ran and why they stopped. The musician decides how the result sounds.",
+ check:"Withdraw drafting access after search. The registry should refuse the next operation. Compare that trace with an edited copy where the draft went ahead. Did the reviewer catch the difference?",
  cells:[
  "m Decide whether the answer leaves enough space for the next phrase.",
  "c Select a bar and eighth on the trace command to inspect source, timing and disposition.",
- "p Use human labels to calibrate any model judge. Compare both presentation orders.",
- "c Deterministic checks cover a wrong source and incomplete or repeated fields.",
- "p Keep synthetic failures by revision. Retain separate evaluation phrases for later comparisons.",
- "c The local trace includes stage timings. The musician chooses whether to export a replay.",
- "m Measure queue wait, first chunk, first valid note, final phrase, scheduled attack and speaker latency separately.",
- "o In the first HTML audition a recently used model returned sparse in 0.79 s. An exploratory run took 4.74 s.",
- "m Compare repeated cold and warm trials, missed bars and actual listener preference."
+ "c The musician chooses what to keep. The judge reports a verdict for review.",
+ "c In the local study, LangGraph calls the registry. AgentEvals checks tool order. OpenEvals asks a model to judge a trace against the task.",
+ "c Prompt examples, calibration and evaluation use separate bars. The same six failure types recur across the two scored groups.",
+ "c The rehearsal keeps the score and preview in memory. Its report includes tool outcomes, retrieved bars, selected source and stop reason.",
+ "c A rehearsal stops after at most four tool calls or 45 seconds. Replaying saved votes uses zero model requests. A fresh judge study requires owner approval for up to 24 calls.",
+ "o The judge passed 11 of 12 synthetic test cases. Six followed the rules. It caught the wrong source but missed five other faults, including the permission change.",
+ "o AgentEvals detected the other five faults. The wrong source left the tool order intact."
  ]}
 ];
 const freePlay=[
@@ -448,19 +451,19 @@ const freePlay=[
  "m Listen for whether the new phrase leaves enough room for the next call.",
  "c Compare the notes on the rings with the first bar in the player. Use the same key, mode and instrument settings."
  ]},
- {id:"evals",name:"Evals Lab",owner:"Musician and trial runner",issues:[184,209,230,236],
- handoff:"Compare two recorded transitions offline or choose a check and one to three requests with the same provider. The browser checks the written notes in bar one. Add the goal to the brief if the model should see it. Each live trial uses a separate request.",
+ {id:"evals",name:"Evals Lab",owner:"Musician and trial runner",issues:[184,209,230,236,240],
+ handoff:"Compare two recorded transitions offline or choose a check and one to three requests with the same provider. The browser checks the written notes in bar one. Add the goal to the brief if the model should see it. Each live trial uses a separate request. A separate listening study compared six briefs across four models.",
  check:"Leave one gap at step 8 and ask for a rest on step 8. The studio identifies an impossible check before you spend a call. Choose Just one note and try a fixture response.",
  cells:[
  "c Check whether a reply plays one note, hits step 8 or leaves step 8 open.",
  "c The studio shows the provider, submitted musical input and request count before a trial.",
- "c Select an answer as B and listen first. The musician decides whether to keep it.",
+ "c Select an answer as B and listen first. The musician decides whether to keep it. Transition picks stay in this tab until the mix changes or the page reloads.",
  "c The browser sends one request at a time. A failure stops the run. Changing the setup clears old results.",
  "c Across 254 calls, 209 allow three distinct reply rhythms, 37 allow two and 8 allow one. These counts compare onset lists alone.",
  "c Each successful response goes through the same Free Play validator and arranger. Track playable replies, matches and distinct settings separately.",
  "c An impossible check blocks the run. Cancel stops further requests. A hosted request already sent can consume allowance.",
  "c For a drop, compare the checked reply, time to queue and scheduled downbeat. Each successful local soundcheck starts a new count. After ten eligible drops, the panel reports the 90th percentile for up to 32 recent drops.",
- "c Play both full bars to register a pick for that prompt. Edits clear the picks. They stay in this page’s memory."
+ "o In the separate study, 22 of 24 requests yielded playable takes. Clef Flash matched all five named effects. Listeners still need to compare the takes."
  ]},
  {id:"restore",name:"Play and restore",owner:"Browser and musician",issues:[19,146,153,169,170,172,234,235],
  handoff:"The player schedules the new mix at the next available downbeat. Restore arrangement brings back the preceding settings until the next manual edit. The URL carries musical settings for the new mix.",

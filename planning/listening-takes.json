@@ -1,0 +1,29 @@
+{
+  "inputs": "a4433706527687279106019e11f271a377fa5e5323101c1ace05e3f29bd1a435",
+  "takes": [
+    {"id": "echo", "route": "llama", "ms": 3245, "plan": {"transition": "Air", "lead": "Velvet", "articulation": "Arpeggio", "rhythm": "Triplet", "a": "3", "b": "5", "c": "6", "d": "8", "accent": "glass"}},
+    {"id": "echo", "route": "clef-flash", "ms": 315, "plan": {"transition": "Echo", "lead": "Velvet", "articulation": "Arpeggio", "rhythm": "Space", "accent": "none", "a": "1", "b": "3", "c": "6", "d": "8"}},
+    {"id": "kit", "route": "clef-flash", "ms": 171, "plan": {"transition": "Half-time", "lead": "Ember", "articulation": "Staccato", "rhythm": "Syncopated", "accent": "none", "a": "2", "b": "4", "c": "6", "d": "7"}},
+    {"id": "kit", "route": "llama", "ms": 1594, "plan": {"transition": "Half-time", "lead": "Ember", "articulation": "Slide", "rhythm": "Syncopated", "a": "3", "b": "5", "c": "6", "d": "8", "accent": "glass"}},
+    {"id": "air", "route": "llama", "ms": 1615, "plan": {"transition": "Half-time", "lead": "Glass", "articulation": "Slide", "rhythm": "Syncopated", "a": "3", "b": "5", "c": "6", "d": "8", "accent": "glass"}},
+    {"id": "air", "route": "clef-flash", "ms": 286, "plan": {"transition": "Air", "lead": "Glass", "articulation": "Slide", "rhythm": "Syncopated", "accent": "none", "a": "1", "b": "7", "c": "6", "d": "4"}},
+    {"id": "swerve", "route": "clef-flash", "ms": 397, "plan": {"transition": "Roll", "lead": "Ember", "articulation": "Staccato", "rhythm": "Syncopated", "accent": "none", "a": "1", "b": "8", "c": "5", "d": "4"}},
+    {"id": "swerve", "route": "llama", "ms": 1486, "plan": {"transition": "Swell", "lead": "Ember", "articulation": "Arpeggio", "rhythm": "Syncopated", "a": "3", "b": "5", "c": "6", "d": "8", "accent": "glass"}},
+    {"id": "cascade", "route": "llama", "ms": 1782, "plan": {"groove": "Dark R&B", "lead": "Glass", "contour": "fall", "transition": "Glass cascade", "accent": "glass", "color": "minor", "length": 4, "a": "3", "b": "5", "c": "6", "d": "8"}},
+    {"id": "cascade", "route": "clef-flash", "ms": 331, "plan": {"groove": "Dark R&B", "lead": "Glass", "contour": "fall", "transition": "Glass cascade", "accent": "glass", "color": "minor", "length": 4, "a": "2", "b": "4", "c": "5", "d": "7"}},
+    {"id": "double", "route": "clef-flash", "ms": 192, "plan": {"groove": "Witch house", "lead": "Velvet", "contour": "fall", "transition": "Double tide", "accent": "none", "color": "minor", "length": 4, "a": "1", "b": "8", "c": "6", "d": "3"}},
+    {"id": "double", "route": "llama", "ms": 1957, "plan": {"groove": "Witch house", "lead": "Afterglow", "contour": "rise", "transition": "Double tide", "accent": "glass", "color": "minor", "length": 2, "a": "3", "b": "5", "c": "6", "d": "8"}},
+    {"id": "echo", "route": "gemma3:4b", "ms": 4478, "plan": {"transition": "Air", "lead": "Ember", "articulation": "Staccato", "rhythm": "Syncopated", "a": "6", "b": "3", "c": "5", "d": "1", "accent": "none"}},
+    {"id": "kit", "route": "gemma3:4b", "ms": 2015, "plan": {"transition": "Echo", "lead": "Silk", "articulation": "Staccato", "rhythm": "Syncopated", "a": "3", "b": "5", "c": "7", "d": "8", "accent": "none"}},
+    {"id": "air", "route": "gemma3:4b", "ms": 2041, "plan": {"transition": "Air", "lead": "Silk", "articulation": "Staccato", "rhythm": "Syncopated", "a": "6", "b": "3", "c": "5", "d": "1", "accent": "none"}},
+    {"id": "swerve", "route": "gemma3:4b", "ms": 2020, "plan": {"transition": "Echo", "lead": "Velvet", "articulation": "Staccato", "rhythm": "Syncopated", "a": "3", "b": "5", "c": "1", "d": "3", "accent": "none"}},
+    {"id": "cascade", "route": "gemma3:4b", "ms": 2101, "plan": {"groove": "Dark R&B", "lead": "Glass", "contour": "fall", "transition": "Double tide", "accent": "none", "color": "suspended", "length": 4, "a": "4", "b": "5", "c": "7", "d": "2"}},
+    {"id": "double", "route": "gemma3:4b", "ms": 2169, "stop": "reply"},
+    {"id": "echo", "route": "qwen3:8b", "ms": 4997, "plan": {"transition": "Echo", "lead": "Silk", "articulation": "Slide", "rhythm": "Triplet", "a": "3", "b": "6", "c": "7", "d": "8", "accent": "glass"}},
+    {"id": "kit", "route": "qwen3:8b", "ms": 2715, "plan": {"transition": "Roll", "lead": "Silk", "articulation": "Staccato", "rhythm": "Syncopated", "a": "3", "b": "5", "c": "7", "d": "8", "accent": "none"}},
+    {"id": "air", "route": "qwen3:8b", "ms": 2644, "plan": {"transition": "Swell", "lead": "Silk", "articulation": "Slide", "rhythm": "Syncopated", "a": "3", "b": "6", "c": "7", "d": "1", "accent": "none"}},
+    {"id": "swerve", "route": "qwen3:8b", "ms": 2700, "plan": {"transition": "Roll", "lead": "Silk", "articulation": "Staccato", "rhythm": "Syncopated", "a": "3", "b": "6", "c": "8", "d": "1", "accent": "glass"}},
+    {"id": "cascade", "route": "qwen3:8b", "ms": 3166, "plan": {"groove": "Dark R&B", "lead": "Glass", "contour": "bounce", "transition": "Afterimage", "accent": "glass", "color": "major", "length": 4, "a": "1", "b": "3", "c": "5", "d": "8"}},
+    {"id": "double", "route": "qwen3:8b", "ms": 2831, "stop": "reply"}
+  ]
+}

@@ -74,7 +74,9 @@ def rank(
         return ()
     words = search(library, project, mood, include=lambda p: eligible.get(p.id) == p)
     # Each approved bar is one occurrence. Both branches vote by its original ID.
-    rows = {row[0].id: row for _, row in passages(eligible.values(), context=True)}
+    rows = {
+        row[0].id: row for _, row in passages(eligible.values(), context=True, chunks=None)
+    }
     projected = Projection(rows).rank(tokens(f"{mood} {BRIEFS[mood]}", ()))
     lexical = {hit.id: i for i, hit in enumerate(words, 1)}
     vector = {key: i for i, key in enumerate(projected, 1)}

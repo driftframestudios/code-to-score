@@ -19,6 +19,8 @@ uv run --locked python -B -m unittest discover -s tests -p test_search.py
 
 Register the module with `doctest.DocTestSuite` in its [test file](tests/test_search.py). A failure can be the lesson. Show which notes reached the caller before the exception. Keep broader cases and recovery in the unit tests. Put listening impressions in the rehearsal notes. See [how to choose the next check](.agents/skills/teach-a-python-decision/SKILL.md#decide-how-far-to-test) for a review with another person or agent.
 
+For a change to AI evaluation, [replay the tool decisions](EVALS.md#trace-a-tool-decision) with the recorded votes. Give the reviewer one case the judge missed and the rule that catches it. Use the [development checks](docs/development.md#check-a-change) for the full suite with the optional packages.
+
 ## Check the proposed files
 
 Stage the files you intend to share by name. Review the entire patch locally. Use original or cleared material. Keep private notes, identifying examples, credentials, personal paths, model files and raw recordings outside the checkout. Use invented data for a repeatable demonstration.
