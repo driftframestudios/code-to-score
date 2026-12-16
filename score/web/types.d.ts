@@ -14,7 +14,7 @@ type Score = {
   form: [number, string][];
   bars: Bar[];
   patterns: Pattern[];
-  bank: Record<string, string>;
+  bank: Record<string, string | Uint8Array>;
   gains: Record<Voice, Hit[]>;
   rules: Record<Branch, { body: string; outcomes: Voice[][] }>;
 };

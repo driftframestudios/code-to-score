@@ -19,11 +19,19 @@ function samplesFor(song) {
       waves.set(key, tone);
       return tone;
     }
-    const raw = atob(song.bank[key]);
-    const wave = new Float32Array(raw.length / 2);
-    for (let i = 0; i < wave.length; i++) {
-      const n = raw.charCodeAt(2 * i) + raw.charCodeAt(2 * i + 1) * 256;
-      wave[i] = (n >= 32768 ? n - 65536 : n) / 32767;
+    const clip = song.bank[key];
+    let wave;
+    if (typeof clip === "string") {
+      const raw = atob(clip);
+      wave = new Float32Array(raw.length / 2);
+      for (let i = 0; i < wave.length; i++) {
+        const n = raw.charCodeAt(2 * i) + raw.charCodeAt(2 * i + 1) * 256;
+        wave[i] = (n >= 32768 ? n - 65536 : n) / 32767;
+      }
+    } else {
+      const pcm = new DataView(clip.buffer, clip.byteOffset, clip.byteLength);
+      wave = new Float32Array(clip.byteLength / 2);
+      for (let i = 0; i < wave.length; i++) wave[i] = pcm.getInt16(2 * i, true) / 32767;
     }
     waves.set(key, wave);
     return wave;
