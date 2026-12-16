@@ -13,7 +13,7 @@ test("Stop cancels an unfinished tape. Replay and the portable player mix the sa
     samples: deflateSync(Buffer.from([127, -127])).toString("base64"),
     rows: [[[1, 0, 1, 0.5]]], fx: {delays: [], fade: [0], duck: 0},
   };
-  const tape = {key: score.key, bankUrl: "wind-pulse.js?v=1", workerUrl: "tapes-worker.js?v=" + "a".repeat(24)};
+  const tape = {key: score.key, bankUrl: "wind-pulse.js?v=1234567890abcdef12345678", workerUrl: "tapes-worker.js?v=" + "a".repeat(24)};
   const document = {
     createElement: () => ({dataset: {wind: JSON.stringify(score)}, remove() {}}),
     head: {append: script => script.onload()},
