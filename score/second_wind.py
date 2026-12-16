@@ -13,7 +13,7 @@ from tools.scores import SCORES
 from . import film_arrangement
 from .afterglow_voices import HARMONICS
 from .compact import planes
-from .export import publish_bank
+from .export import WEB, publish_bank
 from .second_wind_parts import Desk, Tracks
 from .second_wind_score import catalog
 from .second_wind_voices import SIGNALS, R, sample, signal, synth
@@ -198,7 +198,9 @@ def render(meta):
 def publish(directory):
     """Build one lazy companion per tape, including only the audible choices."""
     tapes = catalog()
+    worker = publish_bank(directory / "tapes-worker.js", (WEB / "tapes-bank.js").read_bytes())
     for meta in tapes:
+        meta["workerUrl"] = worker
         try:
             bank, meta["waveform"] = render(meta)
         finally:

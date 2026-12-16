@@ -23,6 +23,7 @@ EXPORTS = {
     "score/reference/LICENSE",
     "patchbay-cloud.js",
     "freeplay-voices-v2.js",
+    "tapes-worker.js",
     *(f"wind-{key}.js" for key in TAPE_KEYS),
     "planning/ai-systems-service-blueprint.html",
     SONG_GUIDE,

@@ -48,6 +48,7 @@ def build(site: Path, origin=None, *, hosted=False):
         for asset in (
             "patchbay-cloud.js",
             "freeplay-voices-v2.js",
+            "tapes-worker.js",
             *(f"wind-{key}.js" for key in TAPE_KEYS),
         ):
             shutil.copyfile(source / asset, site / asset)

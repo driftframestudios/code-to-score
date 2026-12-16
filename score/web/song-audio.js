@@ -65,10 +65,10 @@ function songRenderer(source, tape, project, bank) {
       return out;
     });
   }
-  /** @param {SongClip} part @returns {ColorParts} */
-  function fromTape(part) {
+  /** @param {SongClip} part @param {AbortSignal} run @returns {Promise<ColorParts>} */
+  async function fromTape(part, run) {
     if (!bank) throw Error("Missing tape");
-    const channels = bank.section(part.section, part.voice, undefined, speed);
+    const channels = await bank.section(part.section, part.voice, speed, run);
     const size = Math.round(part.bars * bar * rate);
     const result = channels.map((buffer) => {
       if (Math.abs(size - buffer.length) <= 1) return buffer;
@@ -141,12 +141,12 @@ function songRenderer(source, tape, project, bank) {
     return {parts, first, transition: plan.transition};
   }
 
-  /** @param {SongWindow} segment */
-  function render(segment) {
+  /** @param {SongWindow} segment @param {AbortSignal} run */
+  async function render(segment, run) {
     const part = songBook.at(project, segment.index),
       entrance = songBook.at(project, segment.next);
     const shape = shapeAt(part);
-    let parts = part.loop ? fromPads(part) : fromTape(part);
+    let parts = part.loop ? fromPads(part) : await fromTape(part, run);
     for (const change of part.changes) parts = songColors(parts, shape, change, sample);
     const exit = entrance && entrance.transition !== "Straight" && segment.to === part.bars;
     const figure = exit && songDrop.styles.includes(entrance.transition)
@@ -252,6 +252,7 @@ function songPlayer(source, display) {
   function stop(ended = false) {
     if (!active) return;
     unschedule();
+    cache?.bank.dispose();
     secondsPerBar = 0;
     for (const node of live.keys()) {
       node.stop();
@@ -274,6 +275,10 @@ function songPlayer(source, display) {
       if (parent !== window) parent.postMessage({ kind: "studio-audio" }, "*");
     }
     const run = (active = new AbortController());
+    if (cache && cache.key !== tape.key) {
+      cache.bank.dispose();
+      cache = undefined;
+    }
     // A stock section and its arrival use only the tape. Copied loops,
     // rewritten parts and outgoing transitions also play the studio voices.
     const original = windows.some(({index}) => !songBook.at(project, index).loop);
@@ -362,12 +367,13 @@ function songPlayer(source, display) {
       }
       let edge = 0;
       /** @param {number} index */
-      function schedule(index, splice = false) {
+      async function schedule(index, splice = false) {
         if (active !== run) return;
         try {
           const segment = windows[index];
           const next = index + 1 < windows.length ? index + 1 : repeat;
-          const { parts, cue, figure } = render(segment);
+          const { parts, cue, figure } = await render(segment, run.signal);
+          if (active !== run) return;
           const now = context.currentTime;
           let start = edge || now + (live.size ? 0.025 : 0.065);
           let offset = segment.from;
@@ -379,7 +385,7 @@ function songPlayer(source, display) {
               if (downbeat <= now + songBook.guard || (bar !== secondsPerBar && committed(downbeat, now))) {
                 clock.push({ start: sampledAt, end: downbeat, bar: secondsPerBar, section: segment });
                 edge = downbeat;
-                if (next >= 0) schedule(next, true);
+                if (next >= 0) await schedule(next, true);
                 return;
               }
               offset += Math.max(0, start - sampledAt) / secondsPerBar;
@@ -444,7 +450,7 @@ function songPlayer(source, display) {
         });
         frame = requestAnimationFrame(tick);
       }
-      schedule(0);
+      await schedule(0);
       if (active === run) {
         if (!follow) display.notice(title + " · " + project.bpm + " BPM · " + tape.meter);
         tick();
