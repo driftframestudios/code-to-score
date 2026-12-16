@@ -222,12 +222,12 @@ function mountEvals(desk, turns, trials = []) {
     status.textContent = "Loading instruments…";
     try {
       const ctx = desk.audio();
-      await Promise.all([ctx.resume(), desk.bank()]);
-      if (id !== playback || document.hidden || !root.open) return;
       const part =
         side !== "B"
           ? desk.read().parts[0]
           : desk.preview(choice.plan, desk.read().bassline);
+      await Promise.all([ctx.resume(), desk.bank(desk.instruments([part]))]);
+      if (id !== playback || document.hidden || !root.open) return;
       if (!part.hits.length) {
         status.textContent = "Turn on a track above to hear this mix.";
         return;
@@ -390,6 +390,7 @@ function mountEvals(desk, turns, trials = []) {
           result = await proposals.send("/compose", JSON.stringify(request), signal);
           if (owner !== running) return;
           if (signal.aborted || proposals.pin !== pin || !desk.valid(result)) throw Error();
+          proposals.checked(signal, "Trial " + i);
         } catch (error) {
           if (owner !== running) return;
           const elapsed = Math.round(performance.now() - start);

@@ -4,7 +4,7 @@
 /** @typedef {(key:string)=>Float32Array} ColorSample */
 /** @typedef {(AudioBuffer|null)[]} ColorParts */
 
-const { songColors, songExit, playVoice } = (() => {
+const { songColors, songExit, colorVoices, playVoice } = (() => {
   const rate = 48000;
   // Bass gate is a fraction of the interval until its next attack. Chord ring
   // and the fourth-bar hat fill use sixteenths. Strum is in milliseconds.
@@ -153,12 +153,29 @@ const { songColors, songExit, playVoice } = (() => {
     }
   }
 
-  /** @param {ColorParts} parts @param {ColorShape} shape @param {ColorPlan} params @param {ColorSample} sample */
-  function songColors(parts, shape, params, sample) {
-    const { scope, groove, lead, contour, color } = params;
+  // The planner and the renderer must agree on which stems get replaced.
+  /** @param {ColorPlan} params */
+  function colorVoices({ scope, groove, lead, color }) {
     const band = scope === "All" || scope === "Backing";
     const answer = scope === "All" || scope === "Reply";
     const changeBand = band && groove !== "Original";
+    const soft = groove === "Bossa" || groove === "Chillhop" || groove === "Dub";
+    const pocket = styles[groove] ?? styles.Original;
+    const low = pocket[8]?.bass ?? (soft ? "Velvet" : groove === "Trap" ? "Plain" : "Silk");
+    return {
+      band, answer, soft, pocket,
+      kit: (band || scope === "Drums") && groove !== "Original",
+      voice: band && (changeBand || color !== "Original") ? pocket[6] : "",
+      lowVoice: changeBand ? low : "",
+      lead: answer && lead !== "Original" ? lead : "",
+    };
+  }
+
+  /** @param {ColorParts} parts @param {ColorShape} shape @param {ColorPlan} params @param {ColorSample} sample */
+  function songColors(parts, shape, params, sample) {
+    const { groove, contour, color } = params;
+    const instruments = colorVoices(params);
+    const { band, answer, soft, voice, lowVoice, lead } = instruments;
     const out = parts.slice();
     const length = /** @type {AudioBuffer} */ (parts[0]).length;
     /** @param {number} track */
@@ -167,11 +184,11 @@ const { songColors, songExit, playVoice } = (() => {
       out[track] = part;
       return player(part, sample);
     }
-    const kit = (band || scope === "Drums") && groove !== "Original" ? replace(3) : null;
-    const keys = band && (changeBand || color !== "Original") ? replace(1) : null;
-    const low = changeBand ? replace(2) : null;
-    const reply = answer && lead !== "Original" ? replace(4) : null;
-    const [kick, snare, hats, bass, chops, swing, voice, density, touch] = styles[groove] ?? styles.Original;
+    const kit = instruments.kit ? replace(3) : null;
+    const keys = voice ? replace(1) : null;
+    const low = lowVoice ? replace(2) : null;
+    const reply = lead ? replace(4) : null;
+    const [kick, snare, hats, bass, chops, swing, , density, touch] = instruments.pocket;
     const step = (shape.bar * rate) / 16;
     const mask = shape.call.reduce((bits, n) => bits | (1 << n), 0);
     const gaps = Array.from({ length: 8 }, (_, i) => i).filter((i) => !(mask & (1 << i)));
@@ -180,11 +197,9 @@ const { songColors, songExit, playVoice } = (() => {
       (v, c) => (Math.imul(v, 31) + c.charCodeAt(0)) >>> 0,
       params.seed ^ Math.imul(mask, 0x45d9f3b),
     );
-    const soft = groove === "Bossa" || groove === "Chillhop" || groove === "Dub";
     const wide = groove === "Shoegaze" || groove === "Post-rock";
     const backbeat = touch?.snare ?? (soft ? "rim" : "snare");
     const cymbal = touch?.hat ?? (soft ? "brush" : "hat");
-    const lowVoice = touch?.bass ?? (soft ? "Velvet" : groove === "Trap" ? "Plain" : "Silk");
     const spread = touch ? touch.strum * (rate / 1000) : wide ? 1700 : soft ? 450 : 200;
     const sustain = touch?.ring ?? (groove === "Dub" ? 1.3 : wide ? 8 : 3.9);
     const voicing = touch?.open ? [0, 2, 3] : [0, 1, 2];
@@ -367,5 +382,5 @@ const { songColors, songExit, playVoice } = (() => {
         }
     return out;
   }
-  return { songColors, songExit, playVoice: player };
+  return { songColors, songExit, colorVoices, playVoice: player };
 })();

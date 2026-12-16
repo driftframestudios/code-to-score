@@ -1,7 +1,7 @@
 /** Reverse the three differences from compact.planes separately for each channel.
  * @param {string} data
  * @param {Record<string, number>} [monoBytes] Expected PCM lengths for a Free Play kit.
- * @returns {Promise<Map<string,string>>}
+ * @returns {Promise<Map<string, Uint8Array>>}
  */
 async function readSamples(data, monoBytes) {
   const [index, body] = JSON.parse(data);
@@ -37,9 +37,7 @@ async function readSamples(data, monoBytes) {
       output[2 * i] = word;
       output[2 * i + 1] = word >> 8;
     }
-    let pcm = "";
-    for (let i = 0; i < length; i += 8192) pcm += String.fromCharCode(...output.subarray(i, i + 8192));
-    sounds.set(key, btoa(pcm));
+    sounds.set(key, output);
     start += length;
   }
   if (start !== bytes.length) throw new Error("Incomplete sounds");

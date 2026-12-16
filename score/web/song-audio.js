@@ -2,7 +2,7 @@
  * @typedef {Awaited<ReturnType<typeof tapesBank.load>>} SongBank
  * @typedef {{index:number,from:number,to:number,next:number}} SongWindow
  * @typedef {{position:number,index:number,next:number,until:number,bar:number}} SongClock
- * @typedef {{show:(clock:SongClock)=>void,notice:(text:string)=>void,done:(ended:boolean)=>void}} SongDisplay
+ * @typedef {{show:(clock:SongClock)=>void,notice:(text:string)=>void,done:(ended:boolean)=>void,resume:()=>void}} SongDisplay
  */
 
 /** @param {FreePlaySource} source @param {SongTape} tape @param {SongProject} project @param {SongBank|undefined} bank */
@@ -65,10 +65,10 @@ function songRenderer(source, tape, project, bank) {
       return out;
     });
   }
-  /** @param {SongClip} part @returns {ColorParts} */
-  function fromTape(part) {
+  /** @param {SongClip} part @param {AbortSignal} run @returns {Promise<ColorParts>} */
+  async function fromTape(part, run) {
     if (!bank) throw Error("Missing tape");
-    const channels = bank.section(part.section, part.voice, undefined, speed);
+    const channels = await bank.section(part.section, part.voice, speed, run);
     const size = Math.round(part.bars * bar * rate);
     const result = channels.map((buffer) => {
       if (Math.abs(size - buffer.length) <= 1) return buffer;
@@ -141,12 +141,12 @@ function songRenderer(source, tape, project, bank) {
     return {parts, first, transition: plan.transition};
   }
 
-  /** @param {SongWindow} segment */
-  function render(segment) {
+  /** @param {SongWindow} segment @param {AbortSignal} run */
+  async function render(segment, run) {
     const part = songBook.at(project, segment.index),
       entrance = songBook.at(project, segment.next);
     const shape = shapeAt(part);
-    let parts = part.loop ? fromPads(part) : fromTape(part);
+    let parts = part.loop ? fromPads(part) : await fromTape(part, run);
     for (const change of part.changes) parts = songColors(parts, shape, change, sample);
     const exit = entrance && entrance.transition !== "Straight" && segment.to === part.bars;
     const figure = exit && songDrop.styles.includes(entrance.transition)
@@ -176,12 +176,54 @@ function songRenderer(source, tape, project, bank) {
   return { render, bar, beat };
 }
 
+// A stock section and its arrival use only the tape. Resolve edits against
+// the same voicings as the renderer, once per distinct loop in the play range.
+/** @param {FreePlaySource} source @param {SongProject} project @param {SongWindow[]} windows */
+function songInstruments(source, project, windows) {
+  /** @type {Set<string>} */
+  const families = new Set();
+  // The tape synthesizes its own film leads, including those in AI drops.
+  const include = (/** @type {string} */ name) => {
+    if (source.song.palettes.includes(name)) families.add(name);
+  };
+  const loops = new Set();
+  let original = false, arrival = false;
+  for (const { index, next, to } of windows) {
+    const part = songBook.at(project, index);
+    if (!part.loop) original = true;
+    else if (!loops.has(part.loop)) {
+      loops.add(part.loop);
+      for (const name of source.instruments(source.loopParts(part.loop))) families.add(name);
+    }
+    for (const change of part.changes) {
+      const { kit, lead, voice, lowVoice } = colorVoices(change);
+      if (kit) families.add("rhythm");
+      for (const name of [lead, voice, lowVoice]) include(name);
+    }
+    const entrance = songBook.at(project, next);
+    if (!entrance || to !== part.bars) continue;
+    if (entrance.accent !== "none") arrival = true;
+    const style = entrance.transition;
+    if (songDrop.styles.includes(style)) {
+      const lead = entrance.figure?.lead ?? songDrop.colors[style].lead;
+      const bars = Math.min(entrance.figure?.bars ?? 1, part.bars);
+      for (const name of songDrop.voices(style, lead, bars)) include(name);
+      families.add("rhythm");
+    } else if (["Roll", "Swell", "Half-time", "Fake-out"].includes(style)) families.add("rhythm");
+  }
+  return { original, needsTape: original || arrival, families: [...families] };
+}
+
 /** @param {FreePlaySource} source @param {SongDisplay} display */
 function songPlayer(source, display) {
   /** @type {{key:string,bank:SongBank}|undefined} */
   let cache;
   /** @type {AbortController|undefined} */
   let active;
+  /** @type {SongProject|undefined} */
+  let sounding;
+  /** @type {AbortController | undefined} */
+  let staging;
   /** @type {Map<AudioBufferSourceNode, {gain: AudioParam, start:number, end:number, landing:number, releaseAt:number, retiring:boolean}>} */
   const live = new Map();
   // The displayed position belongs to this instant on the audio clock.
@@ -244,14 +286,18 @@ function songPlayer(source, display) {
     });
   }
   function unschedule() {
+    staging?.abort();
+    staging = undefined;
     active?.abort();
     clearTimeout(timer);
     cancelAnimationFrame(frame);
     active = undefined;
+    sounding = undefined;
   }
   function stop(ended = false) {
     if (!active) return;
     unschedule();
+    cache?.bank.dispose();
     secondsPerBar = 0;
     for (const node of live.keys()) {
       node.stop();
@@ -266,21 +312,56 @@ function songPlayer(source, display) {
   }
   /** @param {SongProject} project @param {SongTape} tape @param {SongWindow[]} windows @param {number} repeat @param {()=>void} refreshMix @param {boolean} follow */
   async function play(project, tape, windows, repeat, refreshMix, follow) {
-    // A newer plan owns future scheduling. Already queued sources stay audible
-    // until we have a replacement, including during a tape load.
+    staging?.abort();
+    staging = undefined;
+    const { original, needsTape, families } = songInstruments(source, project, windows);
+    const title = original ? tape.title : "My loop";
+    // Keep the old player scheduling across seams while an edit downloads.
+    // Its clock can still drive the page if both scores share a timeline.
+    const prior = sounding;
+    const missingTape = needsTape && cache?.key !== tape.key;
+    if (follow && prior && prior.tape === project.tape && (missingTape || !source.ready(families)) &&
+        prior.order.length === project.order.length &&
+        prior.order.every((id, i) => prior.clips[id].bars === songBook.at(project, i).bars)) {
+      const edit = (staging = new AbortController());
+      try {
+        const [bank] = await Promise.all([
+          missingTape ? tapesBank.load(tape, edit.signal) : undefined,
+          source.bank(families),
+        ]);
+        if (staging !== edit || sounding !== prior) {
+          bank?.dispose();
+          return;
+        }
+        if (bank) cache = { key: tape.key, bank };
+      } catch {
+        edit.abort();
+        if (staging === edit && sounding === prior)
+          display.notice("The previous mix is playing. Pause and press Play song to retry this edit.");
+        return;
+      } finally {
+        if (staging === edit) staging = undefined;
+      }
+      // Rebuild the play range from the current beat, never the click time.
+      display.resume();
+      return;
+    }
     unschedule();
     if (!master) {
       document.dispatchEvent(new CustomEvent("score-play", { detail: "arrangement" }));
       if (parent !== window) parent.postMessage({ kind: "studio-audio" }, "*");
     }
     const run = (active = new AbortController());
-    const original = project.order.some((id) => !project.clips[id].loop);
-    const title = original ? tape.title : "My loop";
-    const needsTape = original || project.order.some((id) => project.clips[id].accent !== "none");
+    if (cache && cache.key !== tape.key) {
+      cache.bank.dispose();
+      cache = undefined;
+    }
     if (!master || (needsTape && cache?.key !== tape.key)) display.notice("Preparing " + title + "…");
     const fail = () => {
       if (active !== run) return;
       stop();
+      // A script can load successfully and still fail during decompression.
+      cache = undefined;
       display.notice(
         location.protocol === "file:"
           ? "Keep the tape and Free Play files beside the player. Allow audio and press Play song again."
@@ -291,7 +372,7 @@ function songPlayer(source, display) {
       const context = source.audio();
       const [, , bank] = await Promise.all([
         context.resume(),
-        source.bank(),
+        families.length ? source.bank(families) : undefined,
         !needsTape ? undefined : cache?.key === tape.key ? cache.bank : tapesBank.load(tape, run.signal),
       ]);
       if (active !== run) return;
@@ -351,12 +432,13 @@ function songPlayer(source, display) {
       }
       let edge = 0;
       /** @param {number} index */
-      function schedule(index, splice = false) {
+      async function schedule(index, splice = false) {
         if (active !== run) return;
         try {
           const segment = windows[index];
           const next = index + 1 < windows.length ? index + 1 : repeat;
-          const { parts, cue, figure } = render(segment);
+          const { parts, cue, figure } = await render(segment, run.signal);
+          if (active !== run) return;
           const now = context.currentTime;
           let start = edge || now + (live.size ? 0.025 : 0.065);
           let offset = segment.from;
@@ -368,7 +450,7 @@ function songPlayer(source, display) {
               if (downbeat <= now + songBook.guard || (bar !== secondsPerBar && committed(downbeat, now))) {
                 clock.push({ start: sampledAt, end: downbeat, bar: secondsPerBar, section: segment });
                 edge = downbeat;
-                if (next >= 0) schedule(next, true);
+                if (next >= 0) await schedule(next, true);
                 return;
               }
               offset += Math.max(0, start - sampledAt) / secondsPerBar;
@@ -433,8 +515,9 @@ function songPlayer(source, display) {
         });
         frame = requestAnimationFrame(tick);
       }
-      schedule(0);
+      await schedule(0);
       if (active === run) {
+        sounding = project;
         if (!follow) display.notice(title + " · " + project.bpm + " BPM · " + tape.meter);
         tick();
       }

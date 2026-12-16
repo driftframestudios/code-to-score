@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from .export import WEB
+from .routes import asset_url
 
 DATA = '<script type="application/json" id="data">'
 MODULE = '<script type="module">'
@@ -76,6 +77,24 @@ def bundle(samples):
     return f"document.currentScript.dataset.bank = '{data}';\n".encode()
 
 
+def address_companions(folder: Path, desk: dict, patchbay: dict):
+    """Move each published script once. Bind only the manifest fields that own it."""
+    paths = {}
+    for script in folder.glob("*.js"):
+        query = asset_url(script.name, script.read_bytes())
+        target = folder / "sounds" / query.split("?v=")[1] / script.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        script.rename(target)
+        paths[query] = target.relative_to(folder).as_posix()
+
+    for tape in desk["tapes"]:
+        tape["bankUrl"] = paths[tape["bankUrl"]]
+        tape["workerUrl"] = paths[tape["workerUrl"]]
+    for family in desk["voiceBanks"].values():
+        family["url"] = paths[family["url"]]
+    patchbay["cloudUrl"] = paths[patchbay["cloudUrl"]]
+
+
 def compact(folder: Path):
     scores, pages = {}, {}
     for page in sorted(folder.glob("*.html")):
@@ -90,6 +109,7 @@ def compact(folder: Path):
     scripts = defaultdict(list)
     banks = folder / "sounds"
     banks.mkdir()
+    address_companions(folder, scores["freeplay"], scores["patchbay"])
     for rooms, samples in group(scores).items():
         content = bundle(samples)
         name = hashlib.sha256(content).hexdigest()[:24] + ".js"
@@ -100,14 +120,15 @@ def compact(folder: Path):
     loader = "\n".join(
         (WEB / name).read_text(encoding="utf8") for name in ("samples.js", "unpack.js")
     )
-    for room, tags in scripts.items():
+    for room in scripts.keys() | {"freeplay", "patchbay"}:
+        tags = scripts.get(room, [])
         head, tail = pages[room]
         head = head.replace('data-banks="0"', f'data-banks="{len(tags)}"', 1)
         data = json.dumps(scores[room], ensure_ascii=False, separators=(",", ":")).replace(
             "<", r"\u003c"
         )
         bootstrap = "\n".join(tags) + "\n" + MODULE + "\n" + loader + "\n"
-        body = tail.replace(MODULE, bootstrap, 1)
+        body = tail.replace(MODULE, bootstrap, 1) if tags else tail
         (folder / f"{room}.html").write_text(
             head + DATA + data + "</script>" + body, encoding="utf8"
         )

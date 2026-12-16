@@ -1,7 +1,7 @@
 // A song is an ordered list of references. A clip contains musical values only.
 // Keep selections, request tokens, private briefs and decoded audio outside snapshots.
 /**
- * @typedef {{key:string,bankUrl:string,title:string,style:string,accent:string,bpm:number,meter:string,bar:number,bars:number,focus?:number,
+ * @typedef {{key:string,bankUrl:string,workerUrl:string,title:string,style:string,accent:string,bpm:number,meter:string,bar:number,bars:number,focus?:number,
  *   sections:{name:string,bar:number,n:number,tip:string}[],chords:ColorShape["chords"],instruments:string[],waveform?:number[][]}} SongTape
  * @typedef {Pick<ColorPlan,"groove"|"lead"|"contour"|"transition"|"accent"|"color">} SongDecision
  * @typedef {{[k in keyof SongDecision]:string[]}} SongOptions

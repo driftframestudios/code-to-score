@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .freeplay import VOICE_FILES
 from .home import ROOMS
 from .identity import ASSETS
 from .inference.models import RUNTIMES
@@ -22,7 +23,8 @@ EXPORTS = {
     "LICENSE",
     "score/reference/LICENSE",
     "patchbay-cloud.js",
-    "freeplay-voices-v2.js",
+    *VOICE_FILES.values(),
+    "tapes-worker.js",
     *(f"wind-{key}.js" for key in TAPE_KEYS),
     "planning/ai-systems-service-blueprint.html",
     SONG_GUIDE,

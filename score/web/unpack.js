@@ -14,7 +14,13 @@
       label.textContent = "Preparing sound bank " + (i + 1) + " of " + banks.length + "…";
       const clips = await readSamples(tag.getAttribute("data-bank") || "");
       tag.remove();
-      for (const [key, clip] of clips) sounds.set(key, clip);
+      // Only portable JSON scores need text. Free Play uses the PCM bytes directly.
+      for (const [key, bytes] of clips) {
+        let pcm = "";
+        for (let j = 0; j < bytes.length; j += 8192)
+          pcm += String.fromCharCode(...bytes.subarray(j, j + 8192));
+        sounds.set(key, btoa(pcm));
+      }
       progress.value++;
     }
     data.textContent = (data.textContent || "").replace(/"@pcm\/([0-9a-f]{64})"/g, (_, key) => {

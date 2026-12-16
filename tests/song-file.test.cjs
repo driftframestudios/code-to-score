@@ -232,7 +232,7 @@ test("two nearby pitches stay distinct through a turn, even when both round to C
   assert.deepEqual(Array.from(harmony.line([59, 61, 59], [1, 3, 5], chord, "close")), [60, 64, 60]);
 });
 
-test("the arrival follows the incoming band's third while a separate reply leaves the pickup intact", () => {
+test("the arrival follows the incoming band's third while a separate reply leaves the pickup intact", async () => {
   const renderer = runInNewContext(
     readFileSync(require.resolve("../score/web/song-audio.js"), "utf8") + "\nsongRenderer",
     { songBook: book, songHarmony: harmony, samplesFor: () => () => {} },
@@ -240,7 +240,7 @@ test("the arrival follows the incoming band's third while a separate reply leave
   const major = { root: 42, notes: [54, 61, 65, 70] };
   const minor = { root: 39, notes: [54, 58, 61, 65] };
   // A two-section tape anchors the signal on the second section.
-  function arrival(from, to, midi) {
+  async function arrival(from, to, midi) {
     const sections = [0, 1].map((bar) => ({ bar, name: "Beat", n: 1 }));
     const score = { ...tape, sections, bar: 2, chords: [to, from] };
     const song = book.start(score, [0, 3]);
@@ -251,22 +251,37 @@ test("the arrival follows the incoming band's third while a separate reply leave
       signal: (kind, shift, speed, fit) => fit ? fit(midi + shift) : midi + shift,
     };
     const player = renderer({}, score, song, bank);
-    const read = () => player.render({ index: 1, next: 0, from: 0, to: 1 }).cue;
-    const original = read();
+    const read = async () => (await player.render({ index: 1, next: 0, from: 0, to: 1 })).cue;
+    const original = await read();
     book.layer(destination, book.harmony(destination, { ...take, scope: "All" }, "close"), [0, 3]);
-    const tuned = read();
+    const tuned = await read();
     book.layer(destination, { ...take, scope: "Drums" }, [0, 3]);
     book.layer(destination, { ...take, scope: "Reply" }, [0, 3]);
-    return [original, tuned, read()];
+    return [original, tuned, await read()];
   }
-  assert.deepEqual(arrival(major, minor, 70), [67, 66, 66]);
-  assert.deepEqual(arrival(minor, major, 66), [69, 70, 70]);
+  assert.deepEqual(await arrival(major, minor, 70), [67, 66, 66]);
+  assert.deepEqual(await arrival(minor, major, 66), [69, 70, 70]);
 });
 
 const drops = runInNewContext(
   readFileSync(require.resolve("../score/web/song-drop.js"), "utf8") + "\nsongDrop",
   { songHarmony: harmony },
 );
+test("a film lead uses the tape synth and loads only its studio layers", () => {
+  const instruments = runInNewContext(
+    readFileSync(require.resolve("../score/web/song-audio.js"), "utf8") + "\nsongInstruments",
+    { songBook: book, songDrop: drops },
+  );
+  const song = book.start(tape, [0, 3]);
+  const clip = song.clips[0];
+  clip.transition = "Double tide";
+  clip.figure = { lead: "Chime", bars: 2, degrees: "8533" };
+  const studio = { song: { palettes: ["Halo", "Silk"] } };
+  const play = instruments(studio, song, [{index: 0, next: 0, from: 0, to: 4}]);
+  assert.equal(play.needsTape, true);
+  assert.deepEqual([...play.families].sort(), ["Halo", "Silk", "rhythm"]);
+});
+
 // C Sunrise, bar three. The bass is A and the fourth bar starts on F.
 const bar = {
   voicing: { root: 33, notes: [57, 60, 64, 67] },

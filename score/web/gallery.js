@@ -11,7 +11,8 @@
  *   harmonics:number[], pickups:PickupBank, palettes:string[], local:boolean, replies:Record<string,number[][]>,
  *   choices:Record<keyof LoopChoices,string[]>,synthesize?:(key:string)=>Float32Array} & Score} GalleryScore
  * @typedef {{read:()=>LoopSettings & {parts:LoopPart[],author:string,brief:string},
- *   song:GalleryScore,bank:()=>Promise<void>,pause:()=>void,play:()=>void,audio:()=>AudioContext,
+ *   instruments:(parts:LoopPart[])=>string[], ready:(names:readonly string[])=>boolean,
+ *   song:GalleryScore,bank:(families:readonly string[])=>Promise<void>,pause:()=>void,play:()=>void,audio:()=>AudioContext,
  *   valid:(result:unknown)=>result is LoopPlan,request:()=>{brief:string,palette:string,call:number[]},
  *   setCall:(taps:number[])=>boolean,apply:(plan:LoopChoices,origin:string,bass?:string)=>void,
  *   preview:(plan:LoopChoices,bass?:string)=>LoopPart,setPlan:(plan:LoopChoices,palette:string,origin:string)=>void,

@@ -108,6 +108,7 @@ function mountSong(source) {
     point(position, Math.max(0, locate(position)));
   }
   const player = songPlayer(source, {
+    resume: () => run(true),
     show: (clock) => {
       if (!shelf.classList.contains("running")) shelf.classList.add("running");
       if (!returning) position = clock.position;
@@ -924,6 +925,7 @@ function mountSong(source) {
           if (!book.validDecision(value, directions)) throw Error();
           result = value;
         }
+        proposals.checked(run.signal, drop ? "Arrangement drop" : "Arrangement");
       } catch (error) {
         if (pending === run) trace(proposals.recovery(error) + " Try Shuffle parts offline.");
         return;

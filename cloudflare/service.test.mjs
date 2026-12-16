@@ -137,18 +137,21 @@ test("Only a signed take can spend the allowance at the relay host, once", async
   Object.assign(env, { STUDIO_ORIGIN: origin, RELAY_ORIGIN: worker, STUDIO_RELAY_KEY: key });
   let limitChecks = 0;
   env.PACE.limit = async () => ({ success: ++limitChecks < 6 });
-  let sent;
+  let sent, timing;
   async function play(secret) {
     const relay = musicRelay({ site: origin, worker }, (url, init) => {
       sent = () => new Request(url, init);
-      return respond(sent(), env);
+      return respond(sent(), env).then((response) => {
+        response.headers.append("Server-Timing", 'private;dur=1, model;dur=2;desc="a brief", relay;dur=9999999');
+        return response;
+      });
     }, secret);
     const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(part))]), {
       url: "/api/compose", complete: true, method: "POST",
       headers: { origin, "content-type": "application/json", "x-studio-signature": "discard" },
     });
     let status;
-    await relay(req, { once() {}, writeHead(code) { status = code; }, end() {} });
+    await relay(req, { once() {}, writeHead(code, headers) { status = code; timing = headers["Server-Timing"]; }, end() {} });
     return status;
   }
   assert.equal(await play(""), 503);
@@ -160,6 +163,7 @@ test("Only a signed take can spend the allowance at the relay host, once", async
   }
   assert.equal(limitChecks, 0);
   assert.equal(await play(key), 200);
+  assert.match(timing, /^pace;dur=\d+, budget;dur=\d+, model;dur=\d+, worker;dur=\d+, relay;dur=\d+$/);
   const changed = new Request(sent(), { body: JSON.stringify({ ...part, call: [1] }) });
   assert.equal((await respond(changed, env)).status, 403);
   assert.equal((await respond(sent(), env)).status, 429);
@@ -242,6 +246,7 @@ test("A drop writes a phrase over the transposed loop in one call", async () => 
   };
   const result = await ask();
   assert.equal(result.status, 200);
+  assert.match(result.headers.get("server-timing"), /^pace;dur=\d+, budget;dur=\d+, model;dur=\d+, worker;dur=\d+$/);
   assert.equal(counters.calls, 1);
   const evidence = JSON.parse(sent.messages.at(-1).content);
   assert.deepEqual(evidence.bars[1], [36, 64, 67, 70, 72]);
@@ -258,4 +263,81 @@ test("A drop writes a phrase over the transposed loop in one call", async () => 
     assert.equal((await ask()).status, 502);
   }
   assert.equal((await ask()).status, 429);
+});
+
+test("A single Clef call honors drum mutes and pinned grooves. Open briefs stay on Llama.", async () => {
+  const { cases, fixture } = await import("../tools/figure-study.mjs");
+  const { env } = studio(4);
+  const calls = [];
+  env.DROP_ROUTE = "clef-flash";
+  env.AI.run = async (model, body) => {
+    calls.push({ model, body });
+    return fixture(body);
+  };
+  const ask = async (data) => (await respond(request("/api/compose", data), env)).json();
+  const { input } = cases.find(x => x.id === "echo");
+  const one = await ask(input);
+  const two = await ask({ ...input, song: { ...input.song, seed: input.song.seed + 1 } });
+  assert.equal(calls[0].model, "@cf/cloudflare/clef-flash");
+  assert.equal(Object.keys(calls[0].body.questions.transition.criteria).length, 3);
+  assert.equal(one.transition, "Air");
+  assert.notEqual(one.a, two.a);
+  const pinned = await ask(cases.find(x => x.id === "cascade").input);
+  assert.equal(calls[2].body.questions.groove, undefined);
+  assert.equal(pinned.groove, "Dark R&B");
+  assert.equal(pinned.length, 1);
+  await ask(part);
+  assert.match(calls[3].model, /llama/);
+  assert.equal(calls.length, 4);
+});
+
+test("An incomplete, ambiguous or unavailable decision ends the request after one call", async () => {
+  const { cases, fixture } = await import("../tools/figure-study.mjs");
+  const { env } = studio(5);
+  env.DROP_ROUTE = "clef-flash";
+  let calls = 0;
+  for (const breakAnswer of [
+    (a) => delete a.phrase,
+    (a) => a.extra = a.accent,
+    (a) => a.transition.probabilities.v0 = 0.8,
+    (a) => Object.assign(a.transition.probabilities, { v0: 0.5, v1: 0.5 }),
+    (a) => a.transition.choice = "v9",
+  ]) {
+    env.AI.run = async (_, body) => {
+      calls++;
+      const reply = fixture(body);
+      breakAnswer(reply.answers);
+      return reply;
+    };
+    const reply = await respond(request("/compose", cases[0].input), env);
+    assert.equal(reply.status, 502);
+    assert.deepEqual(await reply.json(), { code: "reply" });
+  }
+  assert.equal(calls, 5);
+});
+
+test("A compact reply expands only the offered phrase into the original four degrees", async () => {
+  const { cases, fixture } = await import("../tools/figure-study.mjs");
+  const { env } = studio(4);
+  env.DROP_ROUTE = "compact";
+  let sent, calls = 0;
+  const phrases = ["0000", "123456", null];
+  env.AI.run = async (_, body) => {
+    calls++;
+    sent = body;
+    const { response } = fixture(body);
+    if (calls > 1) response.phrase = phrases.shift();
+    return { response };
+  };
+  const { input } = cases.find(x => x.id === "cascade");
+  const ask = () => respond(request("/api/compose", input), env);
+  const result = await (await ask()).json();
+  assert.equal(result.groove, "Dark R&B");
+  assert.equal(result.length, 1);
+  const { phrase } = sent.response_format.json_schema.properties;
+  assert.equal(new Set(phrase.enum).size, 8);
+  assert.equal(result.a + result.b + result.c + result.d, phrase.enum[0]);
+  assert.equal(JSON.parse(sent.messages[1].content).tapeStyle, "Cloud rap");
+  for (let i = 0; i < 3; i++) assert.equal((await ask()).status, 502);
+  assert.equal(calls, 4);
 });

@@ -121,3 +121,15 @@ test("ingest waits for both filters and a failed lookup removes only the tempora
   assert.ok(inserted);
   assert.equal(deleted, created);
 });
+
+test("Eight offered phrases per call still span every four-degree motif across seeds", async () => {
+  const { candidates } = await import("./figure.mjs");
+  const motifs = new Set();
+  for (let seed = 0; seed < 8 ** 4; seed++) {
+    const { phrase } = candidates({ song: { seed }, call: [0, 3, 6] }, {});
+    assert.equal(new Set(phrase).size, 8);
+    for (const pattern of phrase) motifs.add(pattern);
+  }
+  assert.equal(motifs.size, 8 ** 4);
+  assert.ok([...motifs].every(pattern => /^[1-8]{4}$/.test(pattern)));
+});

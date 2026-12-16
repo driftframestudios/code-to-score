@@ -104,3 +104,45 @@ Each command below spends the operator’s quota outside the visitor budget. Get
 - `uv run --locked node tools/vector-study.mjs --temporary-index` embeds reviewed descriptions and fixed queries, then queries a fresh, randomly named index. Save standard output to a file outside Git. Run `uv run --locked python -m score.retrieval_trial --results /path/to/results.json` to check the IDs locally and score the same search again. Setup can take several minutes. The script reports the index name on standard error and requests deletion on exit. If interrupted, check that specific trial index in the dashboard and remove it if still present.
 
 Keep the public routing decision separate. Compare at least one new set of briefs, the musical result on a phone and the time left before the next bar. Record how often people actually choose the alternative.
+
+## Time a reply and its downbeat
+
+Open **Free Play → Evals Lab → How long did the last AI reply take?** after an AI mix, trial, drop or Arrangement choice. The panel keeps the most recent checked reply in this tab. It shows elapsed time from dispatch through browser validation. For a drop requested while playing, it also shows the interval from queuing to the first scheduled downbeat, measured on the audio clock. Pressing Repeat reuses the phrase.
+
+In the Network panel, inspect `Server-Timing` on the compose response. The relay duration contains the Worker round trip. Worker time includes the rate check, budget reservation and model call. A comparison accumulates both model calls. Each value is in milliseconds. Missing stages mean the service supplied no reading for that step. [Workers clocks advance around I/O](https://developers.cloudflare.com/workers/runtime-apis/performance/), so use a CPU profile for local computation. Keep raw descriptions, notes and session identifiers out of timing reports.
+
+## Compare complete drops
+
+Run `node tools/figure-study.mjs` after building the catalog. Eight fresh briefs pass through the Worker handler, each with three routes. Local fixtures pick the first available options. They check dispatch, payload bytes and the shape of a playable answer. The muted kit leaves three effects. A requested Dark R&B groove stays fixed. The old [one-effect trial](planning/listen-before-routing.md#a-drop-on-the-next-bar) measured 246 ms versus 1,301 ms at the median. A full phrase asks more of the model.
+
+With the owner's approval and the study environment above, add `--synthetic` for up to 24 live inference requests outside the visitor allowance. The handler still runs locally. Each line names the route, model, serialized input bytes and result. Live rows include duration, token counts when supplied and a match against each specific request. Count a stop as a failed request. Keep open-ended takes for listening.
+
+| Check before changing the default | Free Play | Arrangement |
+| --- | --- | --- |
+| Contract | One call, valid phrase, muted kit stays quiet | One call, valid length, named groove stays fixed |
+| Fit | Compare three named changes and one surprise | Compare three named figures and one surprise, including 6/8 |
+| Variation | Compare played pitches and attacks under several seeds | Check the new phrase against the destination chord |
+| Time | Measure from press through preparation and count eligible downbeats reached | Time the proposal separately from choosing and applying it |
+
+Leave the default on Llama until each action passes the contract checks and at least matches its previous fit, audible variety and listening preference. Test matched levels, both playback orders and the same phones. Keep a record of timeouts and invalid answers alongside successful times.
+
+For a private staging Worker, the owner can set `DROP_ROUTE` to `clef-flash`. [Clef Flash](https://developers.cloudflare.com/workers-ai/models/clef-flash/) ranks options for each field in one request. The seed and call supply eight short phrases for that request. The player still tunes the answer to the actual music. A tied or invalid choice ends the turn and the player can still use a manual pad. Other actions use the full Llama request. Remove the variable to restore that route for every action.
+
+### What fits before the next bar?
+
+At 120 BPM in 4/4 a bar lasts 2,000 ms. The player protects the final 90 ms for the scheduled audio. A press on beat one leaves 1,910 ms. Beat three leaves 910 ms. The player keeps the current sound and lets a late reply enter on a later bar.
+
+While Free Play runs, **Press to cue** includes the model request, browser checks, any instrument preparation and the scheduling attempt. **Queued to downbeat** starts when the player submits the phrase to the scheduler. The two intervals overlap during that attempt. The first uses elapsed time, the second uses scheduled audio time. The available window comes from the audio clock when you ask.
+
+The panel counts the last 32 completed drops that had time left to replace the next bar. It excludes reserved bars, imported originals that must play intact, interrupted playback and manual repeats. An original counts as one scheduled passage even when its duration differs from a reply bar. After ten eligible drops it shows the 90th percentile by nearest rank. The **trial target** is under 800 ms from press to cue. Report failed requests and cancellations separately. Reload between hosted routes. A local model change starts a fresh count.
+
+### Compare request size separately
+
+The owner can set `DROP_ROUTE` to `compact` on a private staging Worker to try the shorter Llama request. The schema lists each choice once. Compact Llama and Clef both select one of eight four-note phrases. All 4,096 motifs remain available across seeds for a fixed call. A single request has a smaller menu, so check whether the available phrases still suit each brief.
+
+| Local fixtures, four briefs each | Full Llama | Compact Llama | Clef Flash |
+| --- | ---: | ---: | ---: |
+| Free Play | 2,396–2,475 B | 1,547–1,580 B | 1,671–1,884 B |
+| Arrangement | 3,039–3,523 B | 1,999–2,276 B | 1,668–2,118 B |
+
+These ranges measure serialized inference inputs using the offline study. All 24 fixture plans passed validation. Measure tokens and elapsed time with the authorized live study, then repeat in a browser for the complete trip. The fixture sizes alone cannot predict how quickly a musician will hear the result.

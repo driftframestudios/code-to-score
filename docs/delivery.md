@@ -47,7 +47,9 @@ A successful clean extraction establishes the local result. Record the Preview r
 
 Before replacing a build, play a tape and a Free Play loop. Leave the browser cache enabled. After the upload, open the studio again at the same address. Play the changed section in Chromium and WebKit. For Lead sounds, choose Bridge and start from the selection. Check both the playhead and the audio against a fresh visit.
 
-The player requests each tape, voice bank, Cloud organ sample and listening clip with a `?v=` value derived from its file contents. Keep the query in the host’s cache key. A changed file gets a new URL while an unchanged one can play from cache. If a tab still requests a previous version after an upload, the Node server returns 409 for that request. Save the song, reload and reopen it to play the current version.
+Delivery puts tapes, the preparation worker, voice families and the Cloud organ at `sounds/<digest>/<file>.js`. The first 24 hexadecimal digits of SHA-256 identify the exact bytes. Both servers allow a year of reuse there. Keep the query in the cache key for listening clips and older pages. Node checks the bytes on startup, revalidates HTML and serves matching older bank URLs. A stale query gets 409 and a missing edition gets 404. Both responses carry `no-store`. Save the song and reload to get the current edition. The offline ZIP skips the compatibility bank.
+
+Check the same sound twice on the public host. Inspect `Cache-Control`, `Age` and `CF-Cache-Status` separately from browser transfer size. A browser hit says nothing about the edge cache. Check a changed URL after an upgrade and again after rollback. Keep the API on `no-store`.
 
 ## What changes on a server?
 
@@ -86,14 +88,14 @@ The builder checks the actual ZIP against 100,000,000 bytes and the compressed h
 
 Python generates the studio sounds from scores and instrument definitions. The home page loads seven short WAV examples on demand. Free Play waits for the first Play gesture to load its shared kit and leads. The eleven [Arrangement tapes](../score/second_wind.md) each carry an event list, synthesis settings and a smaller set of reusable sounds. The player fetches the tape it needs and builds the stereo mix in the browser. Track settings and section edits change how the player mixes those parts.
 
-The original film and interlude renders stay in the local rehearsal folder. A ZIP contains the ingredients for every room so it can play offline. To compare builds, use the compressed sizes of matching entries in each ZIP. Count the `sounds/` folder, `freeplay-voices-v2.js`, `wind-*.js` and `home-audio/` separately. The browser requests a subset on each visit.
+The original film and interlude renders stay in the local rehearsal folder. A ZIP contains the ingredients for every room so it can play offline. To compare builds, use the compressed sizes of matching entries in each ZIP. Count `sounds/`, the compatibility bank and `home-audio/` separately. The browser requests a subset on each visit.
 
 The arpeggio player computes and reuses each requested pluck. Other rooms share identical PCM samples. The builder hashes each sample with its channel count, groups sounds by exactly which rooms use them, then takes three successive differences within each channel. It stores low and high bytes separately before compression. The reader reconstructs the original samples before enabling controls. This trades work and memory at room entry for a smaller download. Work grows with sample bytes and references. The builder holds the full input in memory. A browser opens only the banks for the chosen room.
 
 ## Check a release
 
 1. Generate from reviewed sources. Keep unpublished material out of the named guides, score definitions and artwork. The builder reads an explicit set of guides and starts with an empty rehearsal folder.
-2. Open the offline copy with networking off. In Free Play, change the rhythm and press Play. The first play loads `freeplay-voices-v2.js`. Check that the rule-based reply plays and the floating record opens. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
+2. Open the offline copy with networking off. In Free Play, change the rhythm and press Play. The first play loads just the selected families from `sounds/`. Check that the rule-based reply plays and the floating record opens. Play a home example, enter Turnaround, choose Arpeggio, press Play and change Direction to Down. Remove a bank from a disposable copy and check that recovery asks for the complete folder. Restore it and reload.
 3. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
 4. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.
 

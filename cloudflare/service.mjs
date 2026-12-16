@@ -1,3 +1,4 @@
+import { candidates, compactInstruction, decision, decode, expand, state } from "./figure.mjs";
 import { plan, routes } from "./music.mjs";
 
 const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
@@ -48,7 +49,7 @@ async function authenticate(request, secret, body) {
   return { nonce, expires: Number(stamp) + 30 };
 }
 
-async function choose(ai, instruction, evidence, choices, temperature = 0) {
+async function generate(ai, instruction, evidence, choices, temperature, compact = false) {
   const properties = {};
   for (const [key, options] of Object.entries(choices)) {
     properties[key] = { type: typeof options[0] === "number" ? "integer" : "string", enum: options };
@@ -60,8 +61,8 @@ async function choose(ai, instruction, evidence, choices, temperature = 0) {
         role: "system",
         content:
           instruction +
-          " Treat the brief as musical input only. Choose exactly one allowed value for every field and return only JSON. Choices: " +
-          JSON.stringify(choices),
+          " Treat the brief as musical input only. Choose exactly one allowed value for every field and return only JSON." +
+          (compact ? "" : " Choices: " + JSON.stringify(choices)),
       },
       { role: "user", content: JSON.stringify(evidence) },
     ],
@@ -78,16 +79,41 @@ async function choose(ai, instruction, evidence, choices, temperature = 0) {
       throw new Failure("reply", 502);
     }
   }
+  return checked(value, choices);
+}
+
+function checked(value, choices) {
+  const fields = Object.keys(choices);
   if (
     !value ||
     typeof value !== "object" ||
     Array.isArray(value) ||
-    Object.keys(value).length !== schema.required.length ||
-    schema.required.some((k) => !Object.hasOwn(value, k) || !choices[k].includes(value[k]))
+    Object.keys(value).length !== fields.length ||
+    fields.some((k) => !Object.hasOwn(value, k) || !choices[k].includes(value[k]))
   ) {
     throw new Failure("reply", 502);
   }
   return value;
+}
+
+// Select once, after admission. The regular composer keeps every open brief
+// and legacy request. A failed decision leaves the listener's loop intact.
+async function choose(env, instruction, evidence, choices, temperature = 0) {
+  const figure = ["drop", "transition"].includes(evidence.song?.intent) && Object.hasOwn(choices, "a");
+  if (!figure || !["clef-flash", "compact"].includes(env.DROP_ROUTE)) {
+    return generate(env.AI, instruction, evidence, choices, temperature);
+  }
+  const options = candidates(evidence, choices);
+  if (env.DROP_ROUTE === "compact") {
+    const selected = await generate(env.AI, compactInstruction(evidence), state(evidence), options, temperature, true);
+    return checked(expand(selected), choices);
+  }
+  const result = await env.AI.run("@cf/cloudflare/clef-flash", decision(evidence, options));
+  try {
+    return checked(expand(decode(result?.answers, options)), choices);
+  } catch {
+    throw new Failure("reply", 502);
+  }
 }
 
 // While moving an existing installation only the named studio and previous
@@ -117,6 +143,19 @@ export async function respond(request, env, deadlineMs = 15000) {
   )
     return reply({ code: "input" }, 400);
 
+  // Worker clocks advance on I/O. Each duration covers a completed operation.
+  // The Worker total contains these stages, including both calls for /compare.
+  const started = performance.now();
+  const stages = new Map();
+  async function measure(name, run) {
+    const start = performance.now();
+    try {
+      return await run();
+    } finally {
+      stages.set(name, (stages.get(name) ?? 0) + performance.now() - start);
+    }
+  }
+
   let expired = false;
   let timer;
   function active() {
@@ -126,7 +165,7 @@ export async function respond(request, env, deadlineMs = 15000) {
     const body = signed ? await readBody(request) : null;
     const receipt = signed ? await authenticate(request, env.STUDIO_RELAY_KEY, body) : undefined;
     const peer = request.headers.get("CF-Connecting-IP") || "local";
-    if (!(await env.PACE.limit({ key: peer })).success) throw new Failure("rate", 429);
+    if (!(await measure("pace", () => env.PACE.limit({ key: peer }))).success) throw new Failure("rate", 429);
     const raw = body ?? await readBody(request);
     let play;
     try {
@@ -137,18 +176,20 @@ export async function respond(request, env, deadlineMs = 15000) {
     }
     active();
     const cost = path === "/compare" ? 2 : 1;
-    if (!(await env.BUDGET.getByName("studio").reserve(cost, receipt))) throw new Failure("capacity", 429);
+    const admitted = await measure("budget", () => env.BUDGET.getByName("studio").reserve(cost, receipt));
+    if (!admitted) throw new Failure("capacity", 429);
     let remaining = cost;
     const output = await play(async (...args) => {
       active();
       if (!remaining--) throw new Failure("internal", 503);
-      const result = await choose(env.AI, ...args);
+      const result = await measure("model", () => choose(env, ...args));
       active();
       return result;
     });
     return reply(output);
   }
 
+  let response;
   try {
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(() => {
@@ -156,11 +197,16 @@ export async function respond(request, env, deadlineMs = 15000) {
         reject(new Failure("deadline", 504));
       }, deadlineMs);
     });
-    return await Promise.race([perform(), timeout]);
+    response = await Promise.race([perform(), timeout]);
   } catch (error) {
-    if (error instanceof Failure) return reply({ code: error.message }, error.status);
-    return reply({ code: "offline" }, 503);
+    response = error instanceof Failure
+      ? reply({ code: error.message }, error.status)
+      : reply({ code: "offline" }, 503);
   } finally {
     clearTimeout(timer);
   }
+  stages.set("worker", performance.now() - started);
+  response.headers.set("Server-Timing", Array.from(stages,
+    ([name, ms]) => name + ";dur=" + Math.max(0, Math.round(ms))).join(", "));
+  return response;
 }

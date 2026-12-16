@@ -27,7 +27,8 @@ async function rehearse(engine) {
     if (req.url === "/local-room") return res.end(readFileSync("rehearsals/local-room.html"));
     if (req.url === "/linked-rack") return res.end(readFileSync("rehearsals/linked-rack.html"));
     const { pathname, search } = new URL(req.url, "http://localhost");
-    if (pathname === "/freeplay-voices-v2.js" || pathname === "/wind-lead-sounds.js") {
+    if (/^\/freeplay-voices-[a-z]+\.js$/.test(pathname) ||
+      pathname === "/wind-lead-sounds.js" || pathname === "/tapes-worker.js") {
       const bank = readFileSync("rehearsals" + pathname);
       assert.equal(search, "?v=" + createHash("sha256").update(bank).digest("hex").slice(0, 24));
       res.setHeader("Content-Type", "application/javascript");
@@ -219,9 +220,9 @@ async function rehearse(engine) {
       };
     });
     // A mismatched kit must release the failed request so Play can retry.
-    await page.route((url) => url.pathname === "/freeplay-voices-v2.js", (route) => route.fulfill({
+    await page.route((url) => url.pathname === "/freeplay-voices-rhythm.js", (route) => route.fulfill({
       contentType: "application/javascript",
-      body: readFileSync("rehearsals/freeplay-voices-v2.js", "utf8").replace('"snare"', '"stale"'),
+      body: readFileSync("rehearsals/freeplay-voices-rhythm.js", "utf8").replace('"snare"', '"stale"'),
     }), { times: 1 });
     await mix.locator("#play").click();
     await mix.locator("#audio").filter({ hasText: /Play again/ }).waitFor();
@@ -259,6 +260,57 @@ async function rehearse(engine) {
         a: "3", b: "6", c: "5", d: "8", accent: "glass",
       } });
     });
+    const voices = [];
+    page.on("request", (req) => {
+      const name = new URL(req.url()).pathname;
+      if (name.startsWith("/freeplay-voices-")) voices.push(name);
+    });
+    await page.goto(home + "/local-room");
+    // A tape with its own instruments plays without the Free Play kit.
+    await page.locator("#song-tapes").getByText("Lead sounds").click();
+    await page.getByRole("radio", {name: "Selection", exact: true}).check();
+    await page.locator("#song-bars").fill("1");
+    await page.locator("#song-bars").blur();
+    await page.locator("#song-manual summary").click();
+    await page.getByRole("radio", {name: "Reply", exact: true}).check();
+    await page.locator("#song-lead").selectOption("Sweep");
+    await page.evaluate(() => {
+      const start = AudioBufferSourceNode.prototype.start;
+      window.downbeats = new Map();
+      AudioBufferSourceNode.prototype.start = function (at, ...args) {
+        window.downbeats.set(at, (window.downbeats.get(at) || 0) + 1);
+        return start.call(this, at, ...args);
+      };
+    });
+    // A well-formed script can carry an incomplete compressed sample. Retry
+    // must fetch a fresh script rather than reusing the unusable score.
+    await page.route("**/wind-lead-sounds.js**", route => route.fulfill({
+      contentType: "application/javascript",
+      body: readFileSync("rehearsals/wind-lead-sounds.js", "utf8") +
+        'document.currentScript.dataset.wind = JSON.stringify({...JSON.parse(document.currentScript.dataset.wind), samples:"eA=="});',
+    }), { times: 1 });
+    await page.locator("#song-here").click();
+    await page.locator("#song-status").filter({ hasText: /Play song again/ }).waitFor();
+    await page.locator("#song-here").click();
+    await page.locator("#song-tapes.running").waitFor();
+    assert.deepEqual(voices, []);
+    // A slow first edit should leave the band playing through the next seam.
+    const held = page.waitForEvent("request", req => req.url().includes("voices-sweep"));
+    let releaseEdit;
+    const edit = new Promise(resolve => { releaseEdit = resolve; });
+    await page.route("**/freeplay-voices-sweep.js**", async route => {
+      await edit;
+      await route.continue();
+    }, { times: 1 });
+    await page.locator("#song-apply").click();
+    await held;
+    await page.waitForFunction(() => window.downbeats.size >= 3);
+    const [a, b, c] = await page.evaluate(() => [...window.downbeats.keys()]);
+    assert.ok(Math.abs((c - b) - (b - a)) < 1 / 48000);
+    releaseEdit();
+    await page.waitForFunction(() => [...window.downbeats.values()].includes(5));
+    await page.locator("#song-stop").click();
+    voices.length = 0;
     await page.goto(home + "/local-room");
     await page.locator("#soundcheck summary").click();
     await page.locator("#model-scan").click();
@@ -277,6 +329,7 @@ async function rehearse(engine) {
     const turn = page.locator("#turn-pads button").first();
     await turn.click();
     await page.locator("#turn-pads .sounding").waitFor();
+    assert.deepEqual(voices.sort(), ["afterglow", "rhythm", "velvet"].map(name => "/freeplay-voices-" + name + ".js"));
     await page.locator("#turn-pads .sounding").waitFor({ state: "hidden" });
     // The musical choices stay readable after the second bar hands back to the loop.
     await page.locator("#turn-ask").click();
@@ -288,6 +341,17 @@ async function rehearse(engine) {
     assert.equal(await page.locator("#turn-phrase").innerText(),
       "Echo · Velvet · Arpeggio · Syncopated · Reverse glass");
     assert.equal(await page.locator("#mix-link").getAttribute("href"), shared);
+    // A late failure from an abandoned voice must leave the next edit playing.
+    const delayed = "/freeplay-voices-sweep.js";
+    let releaseVoice;
+    const request = new Promise(resolve => { releaseVoice = resolve; });
+    await page.route(home + delayed + "**", releaseVoice, { times: 1 });
+    await page.locator("#call-lead").selectOption("Sweep");
+    const heldVoice = await request;
+    await page.locator("#call-lead").selectOption("Glass");
+    await heldVoice.abort();
+    await page.locator("#pending").waitFor({state: "hidden"});
+    assert.equal(await page.locator("#audio").innerText(), "");
     assert.match(await page.locator("#play").innerText(), /Pause/);
     await page.locator("#stop").click();
     // A linked refrain shares the edit until the musician detaches its return.
