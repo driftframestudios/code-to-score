@@ -222,7 +222,8 @@ function songPlayer(source, display) {
   let active;
   /** @type {SongProject|undefined} */
   let sounding;
-  let revision = 0;
+  /** @type {AbortController | undefined} */
+  let staging;
   /** @type {Map<AudioBufferSourceNode, {gain: AudioParam, start:number, end:number, landing:number, releaseAt:number, retiring:boolean}>} */
   const live = new Map();
   // The displayed position belongs to this instant on the audio clock.
@@ -285,6 +286,8 @@ function songPlayer(source, display) {
     });
   }
   function unschedule() {
+    staging?.abort();
+    staging = undefined;
     active?.abort();
     clearTimeout(timer);
     cancelAnimationFrame(frame);
@@ -309,24 +312,38 @@ function songPlayer(source, display) {
   }
   /** @param {SongProject} project @param {SongTape} tape @param {SongWindow[]} windows @param {number} repeat @param {()=>void} refreshMix @param {boolean} follow */
   async function play(project, tape, windows, repeat, refreshMix, follow) {
-    const ticket = ++revision;
+    staging?.abort();
+    staging = undefined;
     const { original, needsTape, families } = songInstruments(source, project, windows);
     const title = original ? tape.title : "My loop";
     // Keep the old player scheduling across seams while an edit downloads.
     // Its clock can still drive the page if both scores share a timeline.
     const prior = sounding;
-    if (follow && prior && prior.tape === project.tape && !source.ready(families) &&
+    const missingTape = needsTape && cache?.key !== tape.key;
+    if (follow && prior && prior.tape === project.tape && (missingTape || !source.ready(families)) &&
         prior.order.length === project.order.length &&
         prior.order.every((id, i) => prior.clips[id].bars === songBook.at(project, i).bars)) {
+      const edit = (staging = new AbortController());
       try {
-        await source.bank(families);
+        const [bank] = await Promise.all([
+          missingTape ? tapesBank.load(tape, edit.signal) : undefined,
+          source.bank(families),
+        ]);
+        if (staging !== edit || sounding !== prior) {
+          bank?.dispose();
+          return;
+        }
+        if (bank) cache = { key: tape.key, bank };
       } catch {
-        if (ticket === revision && sounding === prior)
+        edit.abort();
+        if (staging === edit && sounding === prior)
           display.notice("The previous mix is playing. Pause and press Play song to retry this edit.");
         return;
+      } finally {
+        if (staging === edit) staging = undefined;
       }
       // Rebuild the play range from the current beat, never the click time.
-      if (ticket === revision && sounding === prior) display.resume();
+      display.resume();
       return;
     }
     unschedule();
@@ -343,6 +360,8 @@ function songPlayer(source, display) {
     const fail = () => {
       if (active !== run) return;
       stop();
+      // A script can load successfully and still fail during decompression.
+      cache = undefined;
       display.notice(
         location.protocol === "file:"
           ? "Keep the tape and Free Play files beside the player. Allow audio and press Play song again."

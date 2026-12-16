@@ -271,7 +271,9 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
       gain.gain.linearRampToValueAtTime(1, at + 0.012);
     }
     source.start(at, seek);
-    queue.push({ take, audio, at: at - seek, end: at - seek + audio.duration, seek, locked, source, gain });
+    // Replacing a future cue keeps its place, even across a variable-length original.
+    const sequence = queue.length ? queue[0].sequence + 1 : 0;
+    queue.push({ take, audio, sequence, at: at - seek, end: at - seek + audio.duration, seek, locked, source, gain });
   }
 
   function position(now = context?.currentTime ?? 0) {
@@ -284,7 +286,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     const upcoming = cue ? (cue === queue[0] ? queue[1]?.take : undefined) : held[1]?.take;
     return { bar: take.bar, offset: sample / song.rate, progress: sample / size, slot, take, upcoming,
       finalBar: finish(take.bar), startAt: cue?.at, endAt: cue?.end, guard,
-      generation, now, locked: cue === queue[0] && !!queue[1]?.locked };
+      generation, sequence: cue?.sequence ?? 0, now, locked: cue === queue[0] && !!queue[1]?.locked };
   }
 
   /** @param {Cue} cue */
@@ -364,7 +366,10 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
         effect = last.effect;
         index = last.index + 1;
       }
-      if (effect && (fresh.original || !effect.accepts(fresh))) {
+      if (fresh.original) {
+        // An imported recording is immutable. Save a requested turn for the next reply.
+        effect = undefined;
+      } else if (effect && !effect.accepts(fresh)) {
         if (armed === effect) armed = undefined;
         effect = undefined;
       }

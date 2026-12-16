@@ -214,27 +214,32 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
   /** @type {AbortController|undefined} */
   let pending;
   let serial = 0, before = "";
-  // Free Play uses equal-length bars. A pause, seek or restart changes
+  // Count scheduled starts. An imported original can span several beats.
+  // A pause, seek or restart changes
   // generation and ends the comparison against the old audio clock.
   function requestWindow() {
     const pressed = performance.now();
-    const { generation, startAt, endAt, now, locked, guard, finalBar } = deck.position();
+    const { generation, sequence, startAt, endAt, now, locked, guard, finalBar } = deck.position();
     if (finalBar || startAt === undefined || endAt === undefined) return;
-    return { pressed, generation, first: endAt, bar: endAt - startAt,
+    return { pressed, generation, sequence, pin: proposals.pin,
       remaining: locked ? 0 : Math.max(0, endAt - now - guard) };
   }
   /** @typedef {{show:(line:string)=>void, window:NonNullable<ReturnType<typeof requestWindow>>}} Timing */
-  /** @type {Timing & {effect:ReturnType<typeof turns.make>,queued:number,ready:number}|undefined} */
-  let receipt;
+  // A queued turn belongs to the scheduled performance, even if the brief changes.
+  // Replaced or paused turns release their receipts with the discarded effect.
+  /** @type {WeakMap<object, Timing & {queued:number,ready:number}>} */
+  const receipts = new WeakMap();
   /** @type {{bars:number,ready:number}[]} */
   const waits = [];
   let source = "";
-  /** @param {number} startAt */
-  function downbeat(startAt) {
+  /** @param {object} effect @param {number} startAt @param {number} sequence @param {number} generation */
+  function downbeat(effect, startAt, sequence, generation) {
+    const receipt = receipts.get(effect);
     if (!receipt) return;
+    receipts.delete(effect);
+    if (receipt.window.generation !== generation || receipt.window.pin !== proposals.pin) return;
     const { queued, window: timing, ready, show } = receipt;
-    receipt = undefined;
-    const bars = 1 + Math.round((startAt - timing.first) / timing.bar);
+    const bars = sequence - timing.sequence;
     const lines = ["Press to cue " + ready + " ms",
       "Queued to downbeat " + Math.round((startAt - queued) * 1000) + " ms",
       bars === 1 ? "Next bar" : "Bar " + bars + " after press"];
@@ -257,7 +262,6 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
   let waiting = false;
   function cancel() {
     serial++;
-    receipt = undefined;
     if (waiting) {
       waiting = false;
       message("Turn canceled.");
@@ -302,11 +306,13 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     waiting = false;
     if (!deck.playing()) return message("Press Play to start the band, then repeat the turn.");
     const queued = deck.audio().currentTime;
-    if (!deck.cueOnce(effect)) return message("Start another pass to hear the turn.");
+    // Repeat shares the seed, never the original measurement.
+    const cue = { ...effect };
+    if (!deck.cueOnce(cue)) return message("Start another pass to hear the turn.");
     if (report && deck.position().generation === report.window.generation) {
       const ready = Math.round(performance.now() - report.window.pressed);
       report.show("Press to cue " + ready + " ms");
-      receipt = { ...report, effect, queued, ready };
+      receipts.set(cue, { ...report, queued, ready });
     }
     paint(deck.position().slot);
     message(effect.name + " queued.");
@@ -411,9 +417,8 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     const flare = get("flare");
     const active = sounding?.name || "";
     const queued = (armed || (next !== sounding && next) || undefined)?.name || "";
-    const { take, progress, startAt, generation } = deck.position();
-    if (receipt && receipt.window.generation !== generation) receipt = undefined;
-    if (receipt && receipt.effect === sounding && index === 0 && startAt !== undefined) downbeat(startAt);
+    const { take, progress, startAt, generation, sequence } = deck.position();
+    if (sounding && index === 0 && startAt !== undefined) downbeat(sounding, startAt, sequence, generation);
     const line = sounding && turns.lines.get(take);
     const score = get("line");
     if (line) {

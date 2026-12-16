@@ -26,6 +26,7 @@ type StudioPart = {
 type Take = { original?: StudioPart; bar: number; patch: Patch; solo: boolean; dry: boolean };
 type Prepared = { take: Take; audio: AudioBuffer };
 type Cue = Prepared & {
+  sequence: number;
   at: number;
   end: number;
   seek: number;

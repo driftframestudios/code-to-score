@@ -282,6 +282,15 @@ async function rehearse(engine) {
         return start.call(this, at, ...args);
       };
     });
+    // A well-formed script can carry an incomplete compressed sample. Retry
+    // must fetch a fresh script rather than reusing the unusable score.
+    await page.route("**/wind-lead-sounds.js**", route => route.fulfill({
+      contentType: "application/javascript",
+      body: readFileSync("rehearsals/wind-lead-sounds.js", "utf8") +
+        'document.currentScript.dataset.wind = JSON.stringify({...JSON.parse(document.currentScript.dataset.wind), samples:"eA=="});',
+    }), { times: 1 });
+    await page.locator("#song-here").click();
+    await page.locator("#song-status").filter({ hasText: /Play song again/ }).waitFor();
     await page.locator("#song-here").click();
     await page.locator("#song-tapes.running").waitFor();
     assert.deepEqual(voices, []);
