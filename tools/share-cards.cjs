@@ -1,3 +1,4 @@
+require("../hosting/runtime.cjs");
 /* Render the public artwork from the studio's own cameras. See docs/delivery.md. */
 const { readFileSync, mkdirSync } = require("node:fs");
 const { chromium } = require("../rehearsals/node_modules/playwright");

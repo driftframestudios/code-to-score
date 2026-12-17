@@ -35,6 +35,20 @@ In **Window Seat → Retrieval**, choose the **Runtime** cell. Read how the phra
 
 [Read the blueprint source](../planning/ai-systems-service-blueprint.html).
 
+## Choose Node for the developer tools
+
+The local Python player runs on its own. For browser checks, studies and hosting, use the latest Node 22.x patch. CI reads the same major version from [`.nvmrc`](../.nvmrc). With nvm on macOS or Linux, run these commands from the checkout.
+
+```sh
+nvm install 22
+nvm use
+node --version
+```
+
+Check the version **in the shell that runs the job**, before starting npm, Wrangler or a test. A scheduled job can pick up a different Node installation. If it uses nvm, run `. "$HOME/.nvm/nvm.sh" && nvm use 22` first.
+
+[The Node security advisory](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability) covers memory corruption in JSON parsing. Node 22 and 24 are unaffected. For Node 26, upgrade to 26.15.1 or later and restart running processes. The server and study tools reject earlier 26.x releases and prerelease builds. Node can load package metadata and static JSON imports before application checks run.
+
 ## Check a change
 
 For a tool or policy change, run the permission check and compare the original verdicts with the reference cases. The commands use synthetic inputs. After the first setup, add `--offline` after `uv run` to use cached packages.

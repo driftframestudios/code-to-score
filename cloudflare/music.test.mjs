@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import catalog from "./catalog.json" with { type: "json" };

@@ -36,7 +36,7 @@ The [local study](../tools/listen_phrases.py) ran one installed Ollama model at 
 
 ## Rebuild a listening set
 
-Use a fresh scratch copy with Python 3.12, Node 24 or newer, FFmpeg and Chromium. Keep the generated files in its ignored `rehearsals/` directory. The browser uses the saved decisions and spends zero model calls.
+Use a fresh scratch copy with Python 3.12, the latest Node 24.x patch, FFmpeg and Chromium. Keep the generated files in its ignored `rehearsals/` directory. The browser uses the saved decisions and spends zero model calls.
 
 ```sh
 uv run --locked python -m score.cloud_music

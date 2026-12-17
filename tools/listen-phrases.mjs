@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 // Capture the real requests from the player. All browser traffic stays in memory.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

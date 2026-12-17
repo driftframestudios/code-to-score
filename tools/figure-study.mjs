@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 // Trial only. Feed each route the same synthetic music through the real
 // Worker parser. Only --synthetic replaces the fixture binding with live AI.
 import { respond } from "../cloudflare/service.mjs";

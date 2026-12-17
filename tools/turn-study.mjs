@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 // Run the production composer's prompt and parser against a typed choice.
 // Every request here comes from the fixed study, separate from visitor traffic.
 import music from "../cloudflare/catalog.json" with { type: "json" };

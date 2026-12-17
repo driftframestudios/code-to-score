@@ -4,6 +4,8 @@
 
 Start with the decision the user wants to verify. Identify the permitted inputs and actions, expected result and stopping point. Use a local example first. Keep credentials, private sessions and raw requests on the owner’s machine.
 
+Before running Node, npm or Wrangler, check `node --version` in the same shell. Use the [project runtime](docs/development.md#choose-node-for-the-developer-tools) for automation. Keep the Python-only launcher independent of Node.
+
 ## Review an AI decision
 
 For changes to retrieval, tool access, ordering or evaluation, [run the local rehearsals](LLMS.md#evaluate-an-agent-locally) from the repository root. LangGraph exercises the registry. AgentEvals checks tool order. The LLM-as-judge replay uses saved votes. The [local LangSmith run](runbooks/langsmith.md) compares their decisions with policy.

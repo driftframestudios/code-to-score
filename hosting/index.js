@@ -1,4 +1,5 @@
 // Serve only files in the generated site. No model, user session or filesystem endpoint.
+require("./runtime.cjs");
 const { createHash } = require("node:crypto");
 const { brotliCompressSync, createGzip } = require("node:zlib");
 const { createServer } = require("node:http");
@@ -59,7 +60,7 @@ const { studioRelay } = require("./package.json");
 const relay = studioRelay && require("./relay.js").musicRelay(studioRelay);
 const revision = require("./site/release.json").revision ?? "local build";
 if (process.argv.includes("--verify")) {
-  console.log("Packaged files match the build inventory for", revision);
+  console.log("Packaged files match the build inventory for", revision, "on Node", process.version);
   console.log("For a local preview, run npm start.");
   process.exit(0);
 }
@@ -122,5 +123,5 @@ const server = createServer((req, res) => {
   else fileStream.pipe(res);
 });
 server.listen(Number(process.env.PORT || 3000), "0.0.0.0", () => {
-  console.log("Code to Score listening on", server.address().port, "for", revision);
+  console.log("Code to Score listening on", server.address().port, "for", revision, "on Node", process.version);
 });

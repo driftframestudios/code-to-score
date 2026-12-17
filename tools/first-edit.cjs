@@ -1,3 +1,4 @@
+require("../hosting/runtime.cjs");
 // Serve only the fresh exports.
 const { chromium, webkit } = require("../rehearsals/node_modules/playwright");
 const { createServer } = require("node:http");

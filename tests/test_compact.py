@@ -62,7 +62,7 @@ class PortableStudio(unittest.TestCase):
         self.assertFalse(policy.can_fetch("ExampleBot", origin + "/api/compose"))
 
     @unittest.skipUnless(shutil.which("node"), "Node verifies the hosting archive")
-    def test_node_accepts_the_public_discovery_files(self):
+    def test_node_checks_the_runtime_and_public_discovery_files(self):
         from score.delivery import archive
 
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -81,6 +81,30 @@ class PortableStudio(unittest.TestCase):
         subprocess.run(
             ["node", "index.js", "--verify"], cwd=root / "host", check=True, timeout=10
         )
+
+        # Exercise the shipped entry point on the installed Node with simulated versions.
+        probe = (
+            "Object.defineProperty(process.versions, 'node', {value: process.argv[1]});"
+            "require('./index.js');"
+        )
+        for version, allowed in (
+            ("22.23.5", True), ("24.0.0", True), ("26.0.0", False),
+            ("26.15.0", False), ("26.15.1", True), ("26.16.0", True),
+            ("27.0.0-alpha.0.3.0", False),
+        ):
+            with self.subTest(version=version):
+                result = subprocess.run(
+                    ["node", "-e", probe, version, "--verify"], cwd=root / "host",
+                    capture_output=True, text=True, timeout=10,
+                )
+                if allowed:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("Packaged files match", result.stdout)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    reason = "prerelease" if "-" in version else "CVE-2026-143945"
+                    self.assertIn(reason, result.stderr)
+                    self.assertNotIn("Packaged files match", result.stdout)
 
     def test_shared_rooms_have_distinct_crawler_cards_before_scripts_run(self):
         from score.home import ROOMS
