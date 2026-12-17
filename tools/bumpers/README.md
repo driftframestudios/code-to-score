@@ -1,6 +1,6 @@
-# Learn by Playing · nine film interludes
+# Render a film interlude
 
-Render the 16-second score from **Follow the Beat** with Python and NumPy. From the repository root, run
+Use Python and NumPy to turn timed cues into a full score or a film excerpt. Start with **Follow the Beat** to hear the same backing under different answering voices. From the repository root, run
 
 ```sh
 uv run --locked python -m tools.bumpers follow-the-beat
@@ -8,13 +8,17 @@ uv run --locked python -m tools.bumpers follow-the-beat
 
 Open `rehearsals/bumpers/01-follow-the-beat.wav`. The cue runs eight bars at 120 BPM in 4/4. Listen for the answering part at 8.125 seconds and the return to D at 14 seconds.
 
-To render all nine scores and their 24 individual film excerpts, run
+## Export the film excerpts
+
+To render the complete set with its individual cuts, run
 
 ```sh
 uv run --locked python -m tools.bumpers all --cuts --out rehearsals/film-cuts
 ```
 
 The renderer preserves existing files. For a second take, add `--out rehearsals/alternate`. Each folder holds stereo 48 kHz WAVs. Each excerpt has a suffix that gives its start time in the film. For example, `01-follow-the-beat-28s.wav` uses four seconds of music starting four seconds into the cue. The renderer includes the notes still ringing from the previous bars, then applies the film gain and fades. The browser performances between excerpts belong to the live studio.
+
+### Find a cue
 
 | Cue | Lead | Answer | Film starts (seconds) |
 | --- | --- | --- | --- |
@@ -46,6 +50,8 @@ alternate = render(replace(cue, answer="hollow"))
 assert (original[: 8 * RATE] == alternate[: 8 * RATE]).all()
 save_new(Path("rehearsals/bumpers/hollow.wav"), alternate.astype(float))
 ```
+
+### Check the timing and output
 
 [The score](cues.py) gives the bass and four keyboard notes as MIDI numbers. Each `Cue` sets the chords, voices and timing. Lead and kick offsets use seconds within a two-second bar. Keep the cue number fixed to reuse the same noise seed. A `Cut` gives the film start, source start and length in seconds.
 

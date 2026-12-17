@@ -1,14 +1,14 @@
-# Plan the local music studio
+# Plan and review Code to Score experiments
 
-Open a complete song, play a section and change a part. A musician can reach the same edit from a drawing, a Python expression or a request to a local model. The track keeps playing while they decide which version to keep.
+Use these plans to trace engineering choices and choose what to try next. Start with the observed result for a question about current behavior. Use the linked plans to see proposed changes and the replay that would test them. For startup and working routes, open the [repository README](../README.md).
 
 [Play an engineering decision](learning.md) · [Run the local reply](local-reply.md) · [Inspect the service blueprint](ai-systems-service-blueprint.html) · [Check the engineering evidence](engineering-evidence.md) · [Compare inference and retrieval choices](inference-and-music.md)
 
-[Writing and checking the controls](studio-copy.md) · [Studio packaging and hosting](../docs/delivery.md) · [Compare all 23 film visuals](visual-instruments.md) · [See the instrument studies](studio.md) · [Explore the pattern catalog](patterns.md) · [Follow the studio issues](https://github.com/driftframestudios/code-to-score/issues/17)
+[Writing and checking the controls](studio-copy.md) · [Studio packaging and hosting](../docs/delivery.md) · [Compare the film visuals](visual-instruments.md) · [See the instrument studies](studio.md) · [Explore the pattern catalog](patterns.md) · [Follow the studio issues](https://github.com/driftframestudios/code-to-score/issues/17)
 
 ![Window Seat with two selected bars, a Python operation and controls for auditioning the answer](studio.svg)
 
-## From a loop to a song
+## Follow a change from a loop to a song
 
 Start with [Free Play](../score/freeplay.md). Change the **Voice** and **Play style** on the answer side. Keep the pads fixed while you listen for the extra notes. Then open **Inside this take** to compare two written replies to the same call.
 
@@ -19,7 +19,7 @@ Start with [Free Play](../score/freeplay.md). Change the **Voice** and **Play st
 | Plan a section | [Song design](free-play.md) and [direction choices](../score/directions.py) | The requested style, section length, tempo, meter and seed. Compare the six settings for a direction with the additional four notes and length in a drop. The browser builds the two alternatives. |
 | Compare replies | [Evals Lab](../score/web/lab.js) and [listening check](../runbooks/README.md#compare-replies-in-free-play) | The first different step, trial count and time for each measured request. Record the musician’s preference separately. |
 
-The [service blueprint](ai-systems-service-blueprint.html) follows the same decisions through the local and hosted paths. A song request uses one model call. Three live trials in Evals Lab can use three. The browser can compare three rhythm rules and [three recorded disagreements](listen-before-routing.md#what-the-trials-changed) offline.
+The [service blueprint](ai-systems-service-blueprint.html) follows the same decisions through the local and hosted paths. A song request uses one model call. Evals Lab repeats calls when you choose live trials. Use the [recorded comparisons](listen-before-routing.md#what-the-trials-changed) or browser rules to compare choices offline.
 
 ## Test a musical decision
 

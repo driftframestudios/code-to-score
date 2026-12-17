@@ -1,15 +1,19 @@
 # Window Seat
 
-[Start the whole studio](../README.md#run-the-studio-locally) or use the commands below to build Window Seat on its own.
+Compare two independent Python conditions with an `if` and `elif`. Window Seat plays the same guitar and glass notes under each rule so you can tell which branch contributes a part. [Start the full studio](../README.md#run-the-studio-locally) or build this player on its own.
 
-Play the complete arrangement with **Play from start**. To work on one phrase, choose its section and switch **Song** to **Loop**. Tap either bar in a pair to select both. Each pair shares a rhythm across two chords. Press **Play** to audition the selected passage.
+## Run the player or render the written score
+
+Run from the repository root with [Git and uv set up](../docs/setup.md).
 
 ```sh
 uv run --locked python -m score window-seat
 uv run --locked python -m score window-seat -o rehearsals/window-seat.wav
 ```
 
-Open the printed HTML address in a browser. The WAV command renders the original 3:12 arrangement. The instrument holds your edits in this open page.
+Open the printed HTML file in a browser. Choose **Play from start** for the full arrangement. To audition bars 9–10, switch **Song** to **Loop**, select either bar in the pair and choose **Play**. The WAV command renders the written arrangement. Browser edits stay in the open page.
+
+### Reuse a part in another arrangement
 
 In the full studio, open the floating record to [bring the selected part into Free Play](freeplay.md#bring-a-part-from-an-instrument). **Original, then reply** keeps the guitar and plucks at their original timing. **Add a transition** uses the eight-step guide to [build a new arrangement](freeplay.md#arrangement).
 
@@ -40,7 +44,7 @@ Turn up **Attack ramp** to soften the start of the plucks. The dial adds a linea
 
 ## Review a change
 
-For a Window Seat suggestion, [follow the source bar through four tools](../runbooks/trajectory.md) and [compare the judge with the access rules](../runbooks/judge.md). The rehearsal uses a separate copy of the written score.
+For a Window Seat suggestion, [follow the source bar through the tool trace](../runbooks/trajectory.md) and [compare the judge with the access rules](../runbooks/judge.md). The rehearsal uses a separate copy of the written score.
 
 Run `uv run --locked python -m unittest discover -s tests`. For the instrument, run `npx --package typescript@5.9.3 tsc -p score/web` and try the table in Chromium and WebKit. Keep a change, undo it and resize with an unfinished tuple. Inspect the selected pair, the sounding voices and the neighboring drums. Browser audio timing and speaker latency need separate listening checks.
 
