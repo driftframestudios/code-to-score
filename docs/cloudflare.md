@@ -1,4 +1,6 @@
-# Play with Cloudflare AI
+# Run Code to Score with Cloudflare Workers AI
+
+[Prepare a personal Worker](../runbooks/cloudflare.md) to run the studio in your own account. Start with a local build and dry run, then verify the account, public address and usage allowance with its owner. Read on to see which data each request sends.
 
 Tap a rhythm and describe the sound you want. Choose **Ask Cloudflare AI** to hear backing chords, a beat and a reply to your notes. You can edit the result or choose **Restore arrangement**. In **Write a piece**, select the AI option and choose **Preview with Cloudflare AI** to try a new rhythm before keeping it.
 
@@ -23,6 +25,12 @@ The Worker adds the relevant choices from a catalog built by Python. A short sel
 A tape ID selects the current Arrangement catalog. The Worker checks that ID before reserving a call. A request from an older player omits the ID and gets the original six fields and choices. The player fits the notes to each chord, schedules the pickup and stores the kept figure. A new preview or a saved take can play offline.
 
 The current Worker uses Llama for the hosted choices. The [Clef and Vectorize trials](../planning/listen-before-routing.md#what-the-trials-changed) informed the offline transition comparisons and the choice to keep phrase search local. The [five recorded comparisons](../EVALS.md#replay-the-five-films) run locally with the existing dependencies.
+
+## Explore vector search separately
+
+The shipped Worker uses Workers AI for generation. Phrase retrieval stays local. If you need a shared vector index, start with the [recorded Vectorize comparison](../planning/listen-before-routing.md#what-the-trials-changed) and the [local search baseline](../score/ranking.md). Compare the same permitted corpus and exact queries. Check which matched phrases reach the caller, how rank changes and what an access revocation does to the next lookup.
+
+For an owner-approved experiment, follow [Cloudflare’s Vectorize guide](https://developers.cloudflare.com/vectorize/get-started/intro/). Use a separately named index and a matching embedding model. Attach the index as its own Worker binding, choose synthetic inputs first and document how the host enforces source permissions before a match can reach a model. Review the tradeoff before changing the shipped search path.
 
 ## Run the checks
 

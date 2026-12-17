@@ -9,6 +9,7 @@ from .export import WEB, publish
 from .identity import icon_links
 
 ROOT = WEB.parents[1]
+AGENT_INDEX = "llms.txt"
 SONG_GUIDE = "planning/song-guide.html"
 SONG_EXAMPLE = "planning/example-song.json"
 SONG_SCHEMA = "planning/song.schema.json"
@@ -101,5 +102,5 @@ def guides(site: Path):
     guide = approved(SONG_GUIDE).replace(b"<!-- example-song -->", tag.encode())
     publish(site / SONG_GUIDE, guide)
     publish(site / "developer.html", icon_links(approved("score/web/developer.html")))
-    for name in ("LICENSE", "score/reference/LICENSE"):
+    for name in (AGENT_INDEX, "LICENSE", "score/reference/LICENSE"):
         publish(site / name, approved(name))

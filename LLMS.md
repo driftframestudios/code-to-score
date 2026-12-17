@@ -2,27 +2,7 @@
 
 Use this repository to inspect or rehearse AI workflows and Python patterns. Follow the source on GitHub for a reference example, or start the local studio and replay a decision. Name the runtime and evidence in your reply. A trace shows which tools ran, a policy check shows what they could do, and a saved judge vote shows what a model thought of their decisions.
 
-[Find a task](#choose-a-starting-point) · [Read operating instructions](AGENTS.md) · [Start locally](README.md#run-the-studio-locally)
-
-## Evaluate an agent locally
-
-From the checkout root, use [uv, Python 3.12 and SQLite FTS5](docs/setup.md#check-the-interpreter-and-search). The first run can install packages. These commands work offline once dependencies are cached. They use synthetic cases and saved verdicts and keep traces local.
-
-```sh
-uv run --locked --extra evals python -m tools.trajectory denied
-uv run --locked --extra evals python -m tools.judge --recorded
-uv run --locked --extra evals python -m tools.langsmith_rehearsal
-```
-
-| Question | What to inspect | What to report |
-| --- | --- | --- |
-| Did the tool honor a permission change? | [LangGraph execution](runbooks/trajectory.md) | Search found bars 57 and 49. Access changed. The registry refused `answer` and the graph stopped at `refused`. |
-| Did the LLM judge catch the violation? | [Saved OpenEvals verdicts](runbooks/judge.md) | In the `evaluation` split, index 2 is the executed refusal. Index 9 is an edited example that continued after withdrawal. The recorded judge accepted both. |
-| Which reviewer matched policy? | [Local LangSmith rehearsal](runbooks/langsmith.md) | The check and the judge miss different violations. Report whether each ruling matches policy and whether it accepts the trace. |
-
-**When a check changes**, compare the request, retrieved records, arguments, grants and final action with the [reference cases](tools/judge_cases.py). Report the first divergence and its consequence. If replay rejects the study digest, compare the model, rubric, demonstrations and cases with the saved trial. Preserve the original votes for comparison.
-
-For a new study, assign separate source families to prompt examples, calibration and held-out cases. Give the judge only the task, trace, rubric and examples. Keep labels and references with the reviewer. Return the case identifiers that explain a disagreement, its consequence and the command that reproduces it. Keep hosted tracing off for local rehearsals. [Follow the live study instructions](runbooks/judge.md#budget-a-fresh-run) only after the owner approves a specific batch.
+[Discovery index](llms.txt) · [Find a task](#choose-a-starting-point) · [Read operating instructions](AGENTS.md) · [Start locally](README.md#run-the-studio-locally)
 
 ## Choose a starting point
 
@@ -37,6 +17,32 @@ For a new study, assign separate source families to prompt examples, calibration
 | Change a section | [Arrangement](score/freeplay.md#arrangement) and [song files](planning/song.schema.json) | A preview with its lead-in, scope and linked repeats |
 | Score a film | [Film scores](tools/scores/README.md) and [interludes](tools/bumpers/README.md) | A fresh output directory, cue times and a note about any changed parts |
 | Compare takes | [Listening trials](planning/listen-phrases.md) | The requested effect, what changed in the music and any listener votes |
+
+## Prepare an owner’s hosting plan
+
+Follow the [personal Cloudflare runbook](runbooks/cloudflare.md) from the selected checkout. Start with a dry run using a separate configuration. Return the source revision, intended hostname, Worker name, public assets and allowance for the owner to review. The owner signs in, chooses the account and approves publication and live requests.
+
+The shipped hosted route uses Workers AI for inference. Phrase search stays local. Use the [Cloudflare guide](docs/cloudflare.md#explore-vector-search-separately) to plan a separate Vectorize experiment if the owner needs shared vector search. Start with a local comparison and keep the corpus, similarity measure and access scope fixed when comparing ranking behavior.
+
+## Evaluate an agent locally
+
+From the checkout root, use [uv, Python 3.12 and SQLite FTS5](docs/setup.md#check-the-interpreter-and-search). The first run can install packages. These commands work offline once dependencies are cached. They use synthetic cases and saved verdicts and keep traces local.
+
+```sh
+uv run --locked --extra evals python -m tools.trajectory denied
+uv run --locked --extra evals python -m tools.judge --recorded
+uv run --locked --extra evals python -m tools.langsmith_rehearsal
+```
+
+| Question | What to inspect | What to report |
+| --- | --- | --- |
+| Did the tool honor a permission change? | [LangGraph execution](runbooks/trajectory.md) | The registry refused `answer` after access changed. Return the source and the stop state. |
+| Did the LLM judge catch the violation? | [Saved OpenEvals verdicts](runbooks/judge.md) | In the `evaluation` split, index 2 is the executed refusal. Index 9 is an edited example that continued after withdrawal. The recorded judge accepted both. |
+| Which reviewer matched policy? | [Local LangSmith rehearsal](runbooks/langsmith.md) | The check and the judge miss different violations. Report whether each ruling matches policy and whether it accepts the trace. |
+
+**When a check changes**, compare the request, retrieved records, arguments, grants and final action with the [reference cases](tools/judge_cases.py). Report the first divergence and its consequence. If replay rejects the study digest, compare the model, rubric, demonstrations and cases with the saved trial. Preserve the original votes for comparison.
+
+For a new study, assign separate source families to prompt examples, calibration and held-out cases. Give the judge only the task, trace, rubric and examples. Keep labels and references with the reviewer. Return the case identifiers that explain a disagreement, its consequence and the command that reproduces it. Keep hosted tracing off for local rehearsals. [Follow the live study instructions](runbooks/judge.md#budget-a-fresh-run) only after the owner approves a specific batch.
 
 ## Choose a skill for the decision
 
@@ -73,10 +79,10 @@ Give the musician the first valid preview. A fixed A/B comparison ends after bot
 
 ## Check a musical choice
 
-Use the [five recorded briefs](planning/five-takes.json) with `uv run --locked python -m tools.five_takes`. The command works offline after setup. Compare the first differing attack, pitch and drum position before adding model calls. The [evaluation guide](EVALS.md) explains what the recordings establish.
+Use the [recorded briefs](planning/five-takes.json) with `uv run --locked python -m tools.five_takes`. The command works offline after setup. Compare the first differing attack, pitch and drum position before adding model calls. The [evaluation guide](EVALS.md) explains what the recordings establish.
 
 `read_mix` and the comparison tools expose `written.notes` for two bars before effects. A step is zero-based. Kick and snare times repeat per bar and can fall between steps. Confirm rendered effects in the player. A lead, mute, fill or delay can change what reaches the listener. Keep shared settings ahead of opening presets. Low tide applies to a fresh studio. Glass steps restores the earlier two-step.
 
 For a missing phrase, [check each expected occurrence](planning/chunking.md). Keep device and account details local. The tool registry enforces access and the musician decides what to keep.
 
-The active hosted route uses Workers AI. [Clef and Vectorize results](planning/listen-before-routing.md#what-the-trials-changed) explain why the player uses recorded transition choices and local search. A longer session could persist a checkpoint across visits. The producer keeps its state in memory for one turn. Run the local comparison first. Ask the owner before provisioning resources, sending new music or changing a public model.
+The producer keeps state in memory for one turn. Resume from the musician’s current mix and confirm the request before sending it to a provider. For a live trial or an account change, follow the relevant approval step in [AGENTS.md](AGENTS.md).

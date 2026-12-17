@@ -62,7 +62,7 @@ class PortableStudio(unittest.TestCase):
         self.assertFalse(policy.can_fetch("ExampleBot", origin + "/api/compose"))
 
     @unittest.skipUnless(shutil.which("node"), "Node verifies the hosting archive")
-    def test_node_accepts_the_public_crawler_file(self):
+    def test_node_accepts_the_public_discovery_files(self):
         from score.delivery import archive
 
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -71,10 +71,12 @@ class PortableStudio(unittest.TestCase):
         (site / "index.html").write_text("<title>Studio</title>", encoding="utf8")
         (site / "release.json").write_text("{}", encoding="utf8")
         identity.install_identity(site)
+        (site / reading.AGENT_INDEX).write_bytes(reading.approved(reading.AGENT_INDEX))
         bundle = root / "studio.zip"
         archive(site, bundle, node=True)
         with ZipFile(bundle) as studio:
             self.assertIn("site/robots.txt", studio.namelist())
+            self.assertIn(f"site/{reading.AGENT_INDEX}", studio.namelist())
             studio.extractall(root / "host")
         subprocess.run(
             ["node", "index.js", "--verify"], cwd=root / "host", check=True, timeout=10
@@ -119,6 +121,7 @@ class PortableStudio(unittest.TestCase):
             root = Path(work).resolve()
             site = root / "site"
             for name in (
+                reading.AGENT_INDEX,
                 "score/web/developer.html",
                 "score/reference/LICENSE",
                 "LICENSE",
@@ -138,6 +141,7 @@ class PortableStudio(unittest.TestCase):
                 patch.object(reading, "READINGS", {"score": ["guide"]}),
             ):
                 reading.guides(site)
+            self.assertEqual((site / reading.AGENT_INDEX).read_text(), reading.AGENT_INDEX)
             guide = (site / reading.SONG_GUIDE).read_text()
             self.assertEqual(guide.count("</script>"), 1)
             self.assertIn(r"\u003c/script>", guide)

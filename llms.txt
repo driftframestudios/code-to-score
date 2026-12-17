@@ -1,0 +1,23 @@
+# Code to Score
+
+> A runnable reference for AI systems engineering, language model operations and Python. Inspect how software selects evidence, checks tool permissions and schedules work, then see and hear the results in the studio.
+
+The checkout supports recorded rehearsals and local rules. A fresh reply requires a selected local AI runner or hosted provider. Follow the operating instructions before running tools, using a model or preparing a deployment.
+
+## Start here
+
+- [Repository README](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/README.md): purpose, local startup and engineering examples.
+- [Guide for coding agents](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/LLMS.md): choose a task and find its source, first check and expected return.
+- [Operating instructions](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/AGENTS.md): tool access, model and account authority, local checks and review.
+
+## Inspect and run the code
+
+- [Compose a score from named phrases](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/scores/README.md): Composite example with source, limits and a deterministic trace.
+- [Evaluate an AI decision](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/EVALS.md): recorded permission, tool-order and judge comparisons.
+- [Connect a local MCP client](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/score/stdio.md): inspect a mix or ask for a preview under scoped permissions.
+- [Prepare personal Cloudflare hosting](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/runbooks/cloudflare.md): owner-controlled Workers AI setup, dry run, allowance and rollback. The shipped phrase search runs locally.
+
+## Optional
+
+- [Developer docs](https://infratone.org/developer): interactive studio, system blueprint, glossary and song-file guide.
+- [Choose a local model](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/docs/local-models.md): runner catalog, soundcheck, comparisons and recovery.

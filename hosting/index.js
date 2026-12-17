@@ -18,7 +18,7 @@ const files = new Map();
 const inventory = require("./inventory.json");
 for (const [name, digest] of Object.entries(inventory)) {
   const type = types[extname(name)] ||
-    ((name === "robots.txt" || name.endsWith("LICENSE")) && "text/plain; charset=utf-8");
+    ((name === "robots.txt" || name === "llms.txt" || name.endsWith("LICENSE")) && "text/plain; charset=utf-8");
   if (!type || !/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*(\/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)*$/.test(name)) {
     throw new Error("Unrecognized studio file. Upload the complete Node ZIP.");
   }
