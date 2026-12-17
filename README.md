@@ -32,6 +32,15 @@ Open the loopback address printed in the terminal. Try **Signal Rack** to follow
 | A live AI model on your machine | Start a [supported runner](docs/local-models.md) and choose **Local AI studio → Find models** in Free Play. To have the launcher start an installed Ollama, rerun the studio command without `--no-runner`. |
 | A live AI model in the cloud | The [hosted studio](https://infratone.org/) uses Cloudflare Workers AI for fresh replies. Use the [Cloudflare setup guide](docs/cloudflare.md) if you want to configure your own Worker and daily allowance. |
 
+<details>
+<summary>See where to choose a local runner</summary>
+
+![Free Play model picker showing the runner, memory profile, and Find models button before a runner connects](docs/local-model-picker.png)
+
+This local capture shows the picker before connecting a runner. **Find models** reads the selected runner’s catalog. **Test and use** sends a short check after you choose an installed model.
+
+</details>
+
 [Mac and Windows setup](docs/setup.md) · [Check SQLite FTS5](docs/setup.md#check-the-interpreter-and-search) · [Practice with a local AI model](runbooks/local-models.md)
 
 ## How the system works

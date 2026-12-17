@@ -17,7 +17,9 @@ An earlier README gave reviewers a specific judge result before the startup path
 | Architecture first | A map for readers looking for something to reuse | Give the engineering questions, source and optional runtimes after the startup block. |
 | Engineering actions first | A reason to read or clone and an immediate code-to-sound example | Lead with what a reader can inspect, run or borrow. Use Signal Rack to show one link from input to result before the deeper routes. |
 
-The draft uses the action-first opening and draws on the other three where each helps. The Signal Rack capture shows actual code and a visible output. The earlier Window Seat capture works well beside a control-flow exercise. A model picker belongs with local inference, where the reader can distinguish controls, a runner catalog and a successful model test.
+The draft uses the action-first opening and draws on the other three where each helps. The Signal Rack capture shows actual code and a visible output. The earlier Window Seat capture works well beside a control-flow exercise. The model picker appears with local inference. The screenshot shows its controls before a runner connects. The reference model label is visible at that point, so call out which actions discover and test actual models.
+
+For the Developer surface, prioritize the task over the previous section order. Link to the glossary from the blueprint so it can serve readers who land there directly. Keep the field-by-field JSON reference in the song-file guide, where readers can open the corresponding sample and try a change.
 
 ## Evidence that shaped the decision
 
