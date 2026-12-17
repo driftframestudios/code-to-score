@@ -163,7 +163,7 @@ const songBook = (() => {
     }
     const song = /** @type {SongProject} */ (JSON.parse(text));
     if (!exact(song, ["version", "tape", "bpm", "order", "clips", "levels"])) throw invalid();
-    if (song.version !== 1) throw new SongFileError("Choose a version 1 song from Save song.");
+    if (song.version !== 1) throw new SongFileError("Open a version 1 file created with Download song JSON.");
     const tape = tapes.find((t) => t.key === song.tape);
     if (
       !tape ||

@@ -358,7 +358,13 @@ async function rehearse(engine) {
     await page.route(home + "/models", route => route.abort(), { times: 1 });
     await page.goto(home + "/local-room");
     await page.locator("#soundcheck summary").click();
-    await page.getByRole("button", { name: "Reconnect to studio" }).click();
+    const reconnect = page.getByRole("button", { name: "Reconnect to studio" });
+    await reconnect.waitFor();
+    await page.locator("#model-offline").click();
+    await page.locator("#soundcheck summary").click();
+    await page.locator("#model-status").filter({ hasText: "Reconnect to studio" }).waitFor();
+    await reconnect.click();
+    await page.locator("#model-status").filter({ hasText: "select a model to test" }).waitFor();
     await page.getByRole("button", { name: "Find models" }).click();
     await page.locator("#model-status").filter({ hasText: "Choose a listed model" }).waitFor();
     assert.equal(await page.locator("#brief").isVisible(), false);

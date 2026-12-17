@@ -32,7 +32,7 @@ async function render() {
   const { rooms } = JSON.parse(
     html.split('<script type="application/json" id="data">')[1].split("</script>")[0],
   );
-  rooms.tour = ["Studio tour"];
+  rooms.tour = ["Film tour"];
   const browser = await chromium.launch({ channel: "chromium" });
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });

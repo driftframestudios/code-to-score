@@ -9,6 +9,7 @@
   /** @param {string} id */
   const select = (id) => /** @type {HTMLSelectElement} */ (el(id));
   const song = /** @type {Score & Book} */ (JSON.parse(el("data").textContent || ""));
+  const editHint = el("edit").textContent;
   const trace = select("trace"),
     source = select("source"),
     auto = /** @type {HTMLInputElement} */ (el("auto"));
@@ -155,7 +156,7 @@
       : `r${run.revision} · Guitar`;
     el("edit").textContent = accepted
       ? "Phrase kept in this tab. Press Play to hear all four notes."
-      : "After all four notes play, choose Keep phrase to add them to the track in this tab.";
+      : editHint;
     keep.hidden = !!accepted;
     button("restore").hidden = !accepted;
     showCode();
