@@ -21,7 +21,7 @@
       <button id="song-play" class="primary">▶ Play song</button>
       <button id="song-stop">Stop</button>
       <button id="song-here">Play from selected section</button>
-      <label>Loop <select id="song-range"><option>Off</option><option>Song</option><option>Selection</option></select></label>
+      <label>Loop <select id="song-range" name="song-range"><option>Off</option><option>Song</option><option>Selection</option></select></label>
       <output id="song-clock" aria-live="off"></output>
     </div>
     <div id="song-map" aria-label="Song sections" role="group"></div>
@@ -77,8 +77,8 @@
     <h2>Preview changes to the arrangement</h2>
     <p id="song-info" hidden></p>
     <div class="song-row">
-      <label>Change <select id="song-scope"><option value="All">Band + reply</option><option>Backing</option><option>Drums</option><option>Reply</option></select></label>
-      <label>Apply to <select id="song-span"><option>Selected section</option><option>Whole song</option></select></label>
+      <label>Change <select id="song-scope" name="song-scope"><option value="All">Band + reply</option><option>Backing</option><option>Drums</option><option>Reply</option></select></label>
+      <label>Apply to <select id="song-span" name="song-span"><option>Selected section</option><option>Whole song</option></select></label>
       <div id="song-fit-wrap">
         <label>Reply notes <select id="song-fit"><option value="passing">Resolve by step</option><option value="close">Stay close</option><option value="free">Explore</option></select></label>
       </div>

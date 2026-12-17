@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { availability, pause, reserve } from "./quota.mjs";
 import { respond } from "./service.mjs";
@@ -23,12 +24,17 @@ function studio(cap) {
     const rows = db.prepare(statement).all(...args);
     return { toArray: () => rows };
   } };
-  const counters = { day: 1, calls: 0 };
+  const counters = { day: 1, calls: 0, reads: 0 };
   const env = {
     PACE: { limit: async () => ({ success: true }) },
+    VISITOR_PACE: { limit: async () => ({ success: true }) },
+    STATUS_PACE: { limit: async () => ({ success: true }) },
     BUDGET: { getByName: () => ({
       reserve: (n, receipt) => reserve(sql, counters.day, cap, n, receipt, Math.floor(Date.now() / 1000)),
-      availability: () => availability(sql, counters.day, cap),
+      availability: () => {
+        counters.reads++;
+        return availability(sql, counters.day, cap);
+      },
       pause: () => pause(sql, counters.day),
     }) },
     AI: {
@@ -51,7 +57,9 @@ test("The last daily place can play a single answer. A comparison needs two plac
   const compare = () => respond(request("/api/compare", { omit: false }), env);
   const single = () => respond(request("/api/compose", part), env);
   assert.equal((await compare()).status, 200);
-  assert.deepEqual(await (await compare()).json(), { code: "single" });
+  const last = await compare();
+  assert.deepEqual(await last.json(), { code: "single" });
+  assert.equal(last.headers.has("Retry-After"), false);
   const finishes = await Promise.all([single(), single()]);
   assert.deepEqual(finishes.map((r) => r.status).sort(), [200, 429]);
   assert.equal(counters.calls, 3);
@@ -162,6 +170,8 @@ test("Only a signed take can spend the allowance at the relay host, once", async
   assert.equal(await play(""), 503);
   assert.equal(sent, undefined);
   assert.equal(await play(randomBytes(32).toString("hex")), 403);
+  assert.equal(await play(randomBytes(32).toString("hex"), "/api/availability"), 403);
+  assert.equal(counters.reads, 0);
   for (const source of [origin, worker]) {
     const direct = new Request(worker + "/api/compose", request("/compose", part, source));
     assert.equal((await respond(direct, env)).status, 403);
@@ -171,11 +181,15 @@ test("Only a signed take can spend the allowance at the relay host, once", async
   assert.match(timing, /^pace;dur=\d+, budget;dur=\d+, model;dur=\d+, worker;dur=\d+, relay;dur=\d+$/);
   const changed = new Request(sent(), { body: JSON.stringify({ ...part, call: [1] }) });
   assert.equal((await respond(changed, env)).status, 403);
-  assert.equal((await respond(sent(), env)).status, 429);
+  const replay = await respond(sent(), env);
+  assert.equal(replay.status, 429);
+  assert.deepEqual(await replay.json(), { code: "capacity" });
+  assert.equal(replay.headers.has("Retry-After"), false);
   assert.equal(counters.calls, 1);
   assert.equal(await play(key), 200);
   assert.equal(counters.calls, 2);
   assert.equal(await play(key, "/api/availability"), 200);
+  assert.equal(limitChecks, 3);
   assert.equal(counters.calls, 2);
 });
 
@@ -413,6 +427,69 @@ test("A compact reply expands only the offered phrase into the original four deg
   assert.equal(calls, 4);
 });
 
+test("Sixty status checks leave all six music requests available to the same peer", async () => {
+  const { env, counters } = studio(7);
+  const config = JSON.parse(readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8"));
+  // Simulate one minute with independent counters for each configured namespace and peer.
+  const counts = new Map();
+  for (const { name, namespace_id, simple } of config.ratelimits) {
+    assert.equal(simple.period, 60);
+    env[name] = { limit: async ({ key }) => {
+      const id = namespace_id + ":" + key;
+      const count = (counts.get(id) ?? 0) + 1;
+      counts.set(id, count);
+      return { success: count <= simple.limit };
+    } };
+  }
+  const first = "192.0.2.1", second = "192.0.2.2";
+  function send(path, data, peer = first) {
+    const req = request(path, data);
+    req.headers.set("CF-Connecting-IP", peer);
+    return respond(req, env);
+  }
+  const status = (peer) => send("/api/availability", {}, peer);
+  const ask = (peer) => send("/api/compose", part, peer);
+  assert.equal((await send("/availability", {})).status, 404);
+  assert.equal((await send("/api/availability?extra=1", {})).status, 400);
+  assert.equal((await send("/api/availability", "x".repeat(2048))).status, 413);
+  assert.equal((await send("/api/availability", part)).status, 400);
+  assert.equal(counts.size, 0);
+  for (let i = 0; i < 60; i++) assert.deepEqual(await (await status()).json(), { state: "open" });
+  const busy = await status();
+  assert.equal(busy.status, 429);
+  assert.deepEqual(await busy.json(), { code: "rate" });
+  assert.equal(busy.headers.has("Retry-After"), false);
+  assert.equal(counters.reads, 60);
+  assert.equal(counters.calls, 0);
+  assert.equal(counts.get("15327:" + first), 61);
+  assert.equal(counts.has("15326:" + first), false);
+
+  for (let i = 0; i < 6; i++) assert.equal((await ask()).status, 200);
+  const limited = await ask();
+  assert.equal(limited.status, 429);
+  assert.deepEqual(await limited.json(), { code: "rate" });
+  assert.equal(limited.headers.get("Retry-After"), "60");
+  assert.equal(limited.headers.get("Cache-Control"), "no-store");
+  assert.match(limited.headers.get("Server-Timing"), /^pace;dur=\d+, worker;dur=\d+$/);
+  assert.equal(counts.get("15326:" + first), 7);
+  assert.equal(counts.get("15327:" + first), 61);
+  assert.equal(counters.calls, 6);
+  assert.deepEqual(await (await status(second)).json(), { state: "single" });
+  assert.equal((await ask(second)).status, 200);
+  assert.equal(counters.calls, 7);
+});
+
+test("A missing status binding disables the check and leaves generation available", async () => {
+  const { env, counters } = studio(1);
+  delete env.STATUS_PACE;
+  const result = await respond(request("/api/availability", {}), env);
+  assert.equal(result.status, 503);
+  assert.deepEqual(await result.json(), { code: "offline" });
+  assert.equal(counters.reads, 0);
+  assert.equal((await respond(request("/api/compose", part), env)).status, 200);
+  assert.equal(counters.calls, 1);
+});
+
 test("Status spends no music calls. Only confirmed exhaustion pauses the studio until UTC rollover", async () => {
   const { env, counters } = studio(5);
   const status = async () => (await respond(request("/api/availability", {}), env)).json();
@@ -422,10 +499,14 @@ test("Status spends no music calls. Only confirmed exhaustion pauses the studio 
   assert.equal(counters.calls, 0);
   const run = env.AI.run;
   env.AI.run = async () => { throw new Error("3040: transient"); };
-  assert.deepEqual(await (await single()).json(), { code: "temporary" });
+  const temporary = await single();
+  assert.deepEqual(await temporary.json(), { code: "temporary" });
+  assert.equal(temporary.headers.has("Retry-After"), false);
   assert.deepEqual(await status(), { state: "open" });
   env.AI.run = async () => { throw new Error("3036: free allocation exhausted"); };
-  assert.deepEqual(await (await single()).json(), { code: "daily" });
+  const daily = await single();
+  assert.deepEqual(await daily.json(), { code: "daily" });
+  assert.equal(daily.headers.has("Retry-After"), false);
   env.AI.run = run;
   assert.deepEqual(await status(), { state: "daily" });
   assert.equal((await single()).status, 429);
@@ -434,4 +515,87 @@ test("Status spends no music calls. Only confirmed exhaustion pauses the studio 
   assert.deepEqual(await status(), { state: "open" });
   assert.equal((await single()).status, 200);
   assert.equal(counters.calls, 1);
+});
+
+test("Signed visitor pacing follows the browser across relays and preserves the shared ceiling", async t => {
+  const { musicRelay } = await import("../hosting/relay.js");
+  const { Readable } = await import("node:stream");
+  const { randomBytes, createHmac } = await import("node:crypto");
+  const { env, counters } = studio(20);
+  const worker = "https://api.studio.example";
+  const key = randomBytes(32).toString("hex");
+  Object.assign(env, { STUDIO_ORIGIN: origin, RELAY_ORIGIN: worker, STUDIO_RELAY_KEY: key });
+  let now = Date.now(), peer = "192.0.2.1", sent;
+  t.mock.method(Date, "now", () => now);
+  const visitors = new Map(), peers = new Map();
+  const pace = counts => ({ limit: async ({ key }) => {
+    const count = (counts.get(key) ?? 0) + 1;
+    counts.set(key, count);
+    return { success: count <= 6 };
+  } });
+  env.VISITOR_PACE = pace(visitors);
+  env.PACE = pace(peers);
+  const relay = musicRelay({ site: origin, worker }, (url, init) => {
+    const request = new Request(url, init);
+    request.headers.set("CF-Connecting-IP", peer);
+    sent = request.clone();
+    return respond(request, env);
+  }, key);
+  const body = JSON.stringify(part);
+  async function ask(cookie = "", url = "/api/compose") {
+    const req = Object.assign(Readable.from([Buffer.from(url.endsWith("availability") ? "{}" : body)]), {
+      method: "POST", url, complete: true,
+      headers: { origin, cookie, "content-type": "application/json",
+        "x-studio-visitor": "0".repeat(32), "x-forwarded-for": "192.0.2.4" },
+    });
+    let result;
+    await relay(req, { once() {}, writeHead(status, headers) {
+      result = { status, cookie: headers["Set-Cookie"], retry: headers["Retry-After"] };
+    }, end() {} });
+    for (const name of ["cookie", "x-forwarded-for"]) assert.equal(sent.headers.has(name), false);
+    return result;
+  }
+  const first = await ask();
+  assert.equal(first.status, 200);
+  assert.match(first.cookie, /^__Host-studio-pace=.*; Path=\/; Max-Age=600; Secure; HttpOnly; SameSite=Strict$/);
+  const cookie = first.cookie.split(";")[0];
+  const id = sent.headers.get("X-Studio-Visitor");
+  assert.match(id, /^[0-9a-f]{32}$/);
+  assert.ok(id !== "0".repeat(32) && !cookie.includes(id));
+  for (const value of [null, "1".repeat(32)]) {
+    const changed = sent.clone();
+    if (value) changed.headers.set("X-Studio-Visitor", value);
+    else changed.headers.delete("X-Studio-Visitor");
+    assert.equal((await respond(changed, env)).status, 403);
+  }
+  assert.equal((await ask(cookie, "/api/availability")).cookie, undefined);
+  assert.equal(sent.headers.has("X-Studio-Visitor"), false);
+  for (let i = 0; i < 5; i++) assert.equal((await ask("other=x; " + cookie)).status, 200);
+  assert.equal(visitors.get(id), 6);
+  assert.equal((await ask()).status, 429); // Fresh browser, same shared limit.
+  assert.equal(visitors.size, 2);
+  peer = "192.0.2.2";
+  assert.deepEqual(await ask(cookie), { status: 429, retry: "60", cookie: undefined });
+  assert.equal(peers.has(peer), false);
+  assert.equal(counters.calls, 6);
+  const edited = cookie.slice(0, -1) + (cookie.endsWith("0") ? "1" : "0");
+  assert.ok((await ask(edited)).cookie);
+  assert.notEqual(sent.headers.get("X-Studio-Visitor"), id);
+  now += 600000;
+  assert.ok((await ask(cookie)).cookie);
+  assert.notEqual(sent.headers.get("X-Studio-Visitor"), id);
+
+  // Rehearse the deployed v1 relay independently of the new signer.
+  const stamp = Math.floor(now / 1000) + "." + randomBytes(16).toString("hex");
+  const url = worker + "/api/compose";
+  const mac = createHmac("sha256", Buffer.from(key, "hex"))
+    .update(["POST", origin, url, stamp, body].join("\n")).digest("hex");
+  const prior = new Request(url, { method: "POST", body, headers: { origin, "Content-Type": "application/json",
+    "X-Studio-Signature": stamp + "." + mac, "CF-Connecting-IP": peer } });
+  const forged = prior.clone();
+  forged.headers.set("X-Studio-Visitor", id);
+  assert.equal((await respond(forged, env)).status, 403);
+  assert.equal((await respond(prior, env)).status, 200);
+  assert.equal(peers.get(peer), 3);
+  assert.equal(counters.calls, 9);
 });

@@ -408,17 +408,17 @@ const freePlay=[
  "c Server-Timing reports durations. The relay time includes the Worker, which includes admission and inference. Check observability and query redaction at deployment. Keep briefs and replies private.",
  "m Verify the deployed revision and a signed reply before retiring a previous public address. Test the replacement from the actual hosting service."
  ]},
- {id:"budget",name:"Daily allowance",owner:"Worker and DailyBudget",issues:[154,174],
+ {id:"budget",name:"Daily allowance",owner:"Worker and DailyBudget",issues:[154,174,280,281,282,283,284,285],
  handoff:"A Free Play reply or song direction needs one call. Evals Lab sends up to three separate requests. Listening reserves two calls together. With one place left, a single reply can still run.",
  check:"In a local fixture, reserve a comparison twice with the same signed request. The daily count should rise by two in total. A fresh request needs its own allowance.",
  cells:[
  "c Keep playing while a service limit is in effect.",
- "c The studio distinguishes a short pause from the daily limit.",
+ "c A failed status check leaves Ask available. A generation limit can suggest a retry time. The daily limit resets at midnight UTC.",
  "c The operator chooses the daily ceiling. A musician can continue with Quick mix.",
- "c The Worker checks the request before it reserves calls. A failed reply after reservation still counts.",
- "c The counter stores the UTC day and count. The signed route also records a nonce and expiry to reject a replay.",
- "c One Durable Object uses a SQLite transaction for the reservation and receipt.",
- "c Defaults allow 100 calls per UTC day and roughly six requests per minute per IP at each location. A relay can share its IP across visitors.",
+ "c The relay combines concurrent status checks. The tab and relay share a 15-second freshness limit. Each generation clears cached status and needs a fresh reservation.",
+ "c The daily counter stores the UTC day, count and signed request receipts. The relay derives a pacing identifier from a ten-minute browser cookie and signs it with the request.",
+ "c One Durable Object commits the reservation and receipt together in SQLite. A failed reply after reservation still counts.",
+ "c The daily default is 100 model calls. Each edge location allows about 60 status checks and six generation requests per minute per address. Signed browser identifiers also have a six-request limit.",
  "c Rate and capacity identify different limits. Count reservations separately from successful replies.",
  "c A comparison reserves two places together. A repeated signature spends at most one reservation."
  ]},

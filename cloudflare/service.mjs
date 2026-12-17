@@ -32,21 +32,27 @@ async function readBody(request) {
 const unhex = (value) => Uint8Array.from(value.match(/../g), (pair) => parseInt(pair, 16));
 
 // Verify the exact bytes sent by Node. Browser Origin alone cannot identify the relay.
-async function authenticate(request, secret, body) {
+async function authenticate(request, secret, body, checking) {
   const signature = request.headers.get("X-Studio-Signature") || "";
-  const match = /^(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(signature);
+  // Signed v1 relays remain subject to the original shared limiter during rollout.
+  const visitor = request.headers.get("X-Studio-Visitor");
+  const v2 = signature.startsWith("v2.");
+  if (v2 ? (checking || !/^[a-f0-9]{32}$/.test(visitor ?? "")) : visitor !== null)
+    throw new Failure("access", 403);
+  const match = /^(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(v2 ? signature.slice(3) : signature);
   if (!match || !/^[0-9a-f]{64}$/.test(secret ?? "")) throw new Failure("access", 403);
   const [, stamp, nonce, mac] = match;
   if (Math.abs(Math.floor(Date.now() / 1000) - Number(stamp)) > 30) throw new Failure("access", 403);
   const key = await crypto.subtle.importKey("raw", unhex(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
   const prefix = new TextEncoder().encode(
+    (v2 ? "v2\n" + visitor + "\n" : "") +
     "POST\n" + request.headers.get("origin") + "\n" + request.url + "\n" + stamp + "." + nonce + "\n",
   );
   const message = new Uint8Array(prefix.length + body.length);
   message.set(prefix);
   message.set(body, prefix.length);
   if (!(await crypto.subtle.verify("HMAC", key, unhex(mac), message))) throw new Failure("access", 403);
-  return { nonce, expires: Number(stamp) + 30 };
+  return { visitor, receipt: { nonce, expires: Number(stamp) + 30 } };
 }
 
 async function generate(ai, instruction, evidence, choices, temperature, compact = false) {
@@ -164,16 +170,30 @@ export async function respond(request, env, deadlineMs = 15000) {
   }
   async function perform() {
     const body = signed ? await readBody(request) : null;
-    const receipt = signed ? await authenticate(request, env.STUDIO_RELAY_KEY, body) : undefined;
+    const relay = signed ? await authenticate(request, env.STUDIO_RELAY_KEY, body, checking) : undefined;
     const peer = request.headers.get("CF-Connecting-IP") || "local";
-    const budget = env.BUDGET.getByName("studio");
     if (checking) {
-      if (!(await env.PACE.limit({ key: "availability:" + peer })).success) throw new Failure("rate", 429);
       const raw = body ?? await readBody(request);
-      if (new TextDecoder().decode(raw) !== "{}") throw new Failure("input", 400);
-      return reply({ state: await budget.availability() });
+      if (raw.length !== 2 || new TextDecoder().decode(raw) !== "{}") throw new Failure("input", 400);
+      active();
+      if (!env.STATUS_PACE) throw new Failure("offline", 503);
+      if (!(await measure("pace", () => env.STATUS_PACE.limit({ key: peer }))).success) throw new Failure("rate", 429);
+      active();
+      return reply({ state: await env.BUDGET.getByName("studio").availability() });
     }
-    if (!(await measure("pace", () => env.PACE.limit({ key: peer }))).success) throw new Failure("rate", 429);
+    const paced = await measure("pace", async () => {
+      active();
+      if (relay?.visitor) {
+        if (!(await env.VISITOR_PACE.limit({ key: relay.visitor })).success) return false;
+        active();
+      }
+      return (await env.PACE.limit({ key: peer })).success;
+    });
+    if (!paced) {
+      const limited = reply({ code: "rate" }, 429);
+      limited.headers.set("Retry-After", "60");
+      return limited;
+    }
     const raw = body ?? await readBody(request);
     let play;
     try {
@@ -184,7 +204,8 @@ export async function respond(request, env, deadlineMs = 15000) {
     }
     active();
     const cost = path === "/compare" ? 2 : 1;
-    const admitted = await measure("budget", () => budget.reserve(cost, receipt));
+    const budget = env.BUDGET.getByName("studio");
+    const admitted = await measure("budget", () => budget.reserve(cost, relay?.receipt));
     if (!admitted) {
       const state = await budget.availability();
       throw new Failure(state === "daily" || (cost === 2 && state === "single") ? state : "capacity", 429);

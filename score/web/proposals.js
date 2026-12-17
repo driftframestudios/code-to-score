@@ -60,7 +60,9 @@ const proposals = (() => {
     document.getElementById("ai-wait")?.before(note);
     if (control) {
       control.textContent = ask;
-      control.setAttribute("aria-describedby", note.id);
+      // A cached allowance notice may already describe this button.
+      const ids = control.getAttribute("aria-describedby") || "";
+      control.setAttribute("aria-describedby", (ids + " " + note.id).trim());
     }
   }
 
@@ -75,11 +77,12 @@ const proposals = (() => {
   const service = hosted
     ? new Map([
         ["access", "Open this studio on its own site to ask Cloudflare AI."],
-        ["rate", "The studio is handling too many AI requests. Try again in a minute."],
+        ["rate", "The studio is handling too many AI requests."],
         ["temporary", "Cloudflare AI is busy. Try again in a moment."],
         ["capacity", "The studio ran out of room for this request. Try again later."],
         ["daily", "The studio has used today’s shared AI allowance. It resets at midnight UTC."],
         ["single", "An AI comparison needs two requests. The studio has one left today."],
+        ["rollover", "A new UTC day has started. Ask again to check the studio’s AI allowance."],
         ["deadline", "Cloudflare AI took too long. Try another take later."],
       ])
     : new Map([
@@ -105,21 +108,47 @@ const proposals = (() => {
         (hosted
           ? "Cloudflare AI is unavailable. Try again later."
           : "Open Developer docs → Connect a live AI model to check the request.");
-      super(advice + (pause ? ` Retry in ${pause} s.` : ""));
+      let retry = pause ? ` Retry in ${pause} s.` : "";
+      if (hosted && code === "rate") {
+        // A fixed local time gives the same guidance without a ticking live region.
+        retry = wait === 60000
+          ? " Try again after " + new Date(Date.now() + wait).toLocaleTimeString() + "."
+          : " Try again later.";
+      }
+      super(advice + retry);
       this.code = code;
     }
   }
 
-  // A status check is advisory. A later refusal from the studio takes priority.
-  let blocked = "", generation = 0, reset = 0, until = 0;
+  // Only a successful status check travels between rooms in this tab.
+  const statusKey = "code-to-score:availability";
+  const maxAge = 15000;
+  /** @param {number} time */
+  const midnight = time => (Math.floor(time / 86400000) + 1) * 86400000;
+  /** @param {unknown} state @param {number} start @param {number} expires */
+  function fresh(state, start, expires) {
+    const now = Date.now();
+    return (state === "open" || state === "daily" || state === "single") &&
+      Number.isSafeInteger(start) && Number.isSafeInteger(expires) &&
+      start <= now && now < expires && expires <= Math.min(start + maxAge, midnight(start));
+  }
+  function cachedAllowance() {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(statusKey) || "null");
+      if (value && Object.keys(value).length === 3 && fresh(value.state, value.start, value.expires))
+        return value.state;
+    } catch { /* Storage is optional. */ }
+  }
+
+  // A status check is advisory. A real request supersedes any pending check.
+  let blocked = "", generation = 0, pending = 0, reset = 0;
   const compare = !!document.getElementById("rules") && !!document.getElementById("ask");
   /** @param {string} state */
   function allowance(state) {
     if (state !== "daily" && !(state === "single" && compare)) return;
     if (blocked === "daily" || blocked === state) return;
-    generation++;
     blocked = state;
-    until = (Math.floor(Date.now() / 86400000) + 1) * 86400000;
+    const until = midnight(Date.now());
     const time = new Date(until).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     const why = state === "daily"
       ? "The studio has used its shared AI allowance. It resets at " + time + ". "
@@ -172,25 +201,37 @@ const proposals = (() => {
 
   async function checkAllowance() {
     const current = ++generation;
+    if (pending) return;
+    const cached = cachedAllowance();
+    if (cached) return allowance(cached);
+    const start = Date.now();
     try {
       const response = await fetch("/api/availability", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
         mode: "same-origin", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(3000),
       });
-      if (response.ok) {
-        const result = await response.json();
-        if (current === generation) allowance(result?.state);
-      }
+      if (response.status !== 200) return;
+      // Count the whole round trip against the relay's remaining time.
+      // A direct Worker has no relay header.
+      const header = response.headers.get("X-Studio-Fresh-Ms");
+      if (header !== null && !/^(0|[1-9]\d{0,4})$/.test(header)) return;
+      const ttl = header === null ? maxAge : Number(header);
+      if (ttl > maxAge) return;
+      const expires = Math.min(start + ttl, midnight(start));
+      const result = await response.json();
+      if (current !== generation || !result || Object.keys(result).length !== 1 ||
+          !fresh(result.state, start, expires)) return;
+      allowance(result.state);
+      sessionStorage.setItem(statusKey, JSON.stringify({ state: result.state, start, expires }));
     } catch { /* A disconnected or older host can still accept an explicit request. */ }
   }
 
   if (hosted && location.protocol !== "file:") {
     // Sample decoding can finish after pageshow. Start here and recheck on history restoration.
     void checkAllowance();
+    window.addEventListener("pagehide", () => { generation++; });
     window.addEventListener("pageshow", event => {
-      if (!event.persisted) return;
-      if (!blocked) void checkAllowance();
-      else if (Date.now() >= until) reopen();
+      if (event.persisted) reopen();
     });
     document.getElementById("local")?.addEventListener("change", event => {
       if (blocked && event.target instanceof HTMLInputElement && !event.target.checked) {
@@ -231,6 +272,7 @@ const proposals = (() => {
   /** @param {"/duet"|"/arrange"|"/voicing"|"/compose"|"/compare"|"/models"} path @param {string} body @param {AbortSignal} signal */
   async function request(path, body, signal) {
     const start = performance.now();
+    const dayEnd = midnight(Date.now());
     let response;
     try {
       response = await fetch(hosted ? "/api" + path : path, {
@@ -247,8 +289,19 @@ const proposals = (() => {
     }
     const result = await response.json().catch(() => null);
     if (signal.aborted) throw new Notice("deadline");
-    if (hosted && response.status === 429) allowance(result?.code);
-    if (!response.ok) throw new Notice(result?.code, result?.retry_after_ms);
+    if (!response.ok) {
+      const code = result?.code;
+      if (!hosted) throw new Notice(code, result?.retry_after_ms);
+      if (response.status === 429) {
+        if (code === "rate" && response.headers.get("Retry-After") === "60")
+          throw new Notice(code, 60000);
+        if (code === "daily" || code === "single") {
+          if (Date.now() >= dayEnd) throw new Notice("rollover");
+          allowance(code);
+        }
+      }
+      throw new Notice(code);
+    }
     if (!result || typeof result !== "object") throw new Notice("reply");
     if (path === "/compose") {
       const parsed = performance.now();
@@ -289,6 +342,12 @@ const proposals = (() => {
       hideAIWait(panel);
     };
     signal.addEventListener("abort", release, { once: true });
+    if (hosted) {
+      generation++;
+      pending++;
+      // Even a failed or cancelled request may have spent a reservation.
+      try { sessionStorage.removeItem(statusKey); } catch { /* Storage is optional. */ }
+    }
     try {
       if (!hosted) await ready();
       if (signal.aborted) throw new Notice("deadline");
@@ -298,6 +357,7 @@ const proposals = (() => {
         document.dispatchEvent(new CustomEvent("score-offline", { detail: error.message }));
       throw error;
     } finally {
+      if (hosted) pending--;
       signal.removeEventListener("abort", release);
       release();
     }

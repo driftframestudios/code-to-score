@@ -289,6 +289,7 @@ function mountEvals(desk, turns, trials = []) {
   document.addEventListener("score-ai", (event) => {
     online = /** @type {CustomEvent<boolean>} */ (event).detail;
     get("trials").hidden = !online;
+    get("allowance").hidden = !proposals.hosted;
     get("offline").hidden = online;
     if (online) scope();
     else cancel();

@@ -42,10 +42,10 @@ Copy `cloudflare/wrangler.jsonc` to `rehearsals/cloud/wrangler.jsonc` for the fi
 | `name` | A Worker name the account owner has chosen. Check that it is unused for a new installation. |
 | `main` | `../../cloudflare/index.mjs` |
 | `assets.directory` | `./site` |
-| `ratelimits[0].namespace_id` | An unused positive integer written as a string. [Bindings with the same namespace share counters in one account](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/). |
+| `ratelimits[].namespace_id` | Give each binding a distinct unused positive integer written as a string. Preserve existing namespaces during upgrades. [Bindings with the same namespace share counters in one account](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/). |
 | `vars.DAILY_CALLS` | Start with `"0"` to keep inference paused. Set the owner's chosen daily call cap before enabling AI. |
 
-Preserve the AI, ASSETS, PACE and BUDGET bindings and the DailyBudget migration. Confirm that `workers_dev` is enabled and that the personal configuration has no custom routes. `DAILY_CALLS` is public configuration. Keep credentials out of `vars` and the generated site. Check that Git ignores the copy and that the dry run lists the expected assets and daily limit.
+Preserve the AI, ASSETS, PACE, VISITOR_PACE, STATUS_PACE and BUDGET bindings and the DailyBudget migration. Confirm that `workers_dev` is enabled and that the personal configuration has no custom routes. `DAILY_CALLS` is public configuration. Keep credentials out of `vars` and the generated site. Check that Git ignores the copy and that the dry run lists the expected assets and daily limit.
 
 ```sh
 git check-ignore -v rehearsals/cloud/wrangler.jsonc
@@ -101,6 +101,10 @@ A custom domain is a separate change. Once the owner supplies it, bind the appro
 ## Set up the signed relay
 
 Choose this route when the browser and Node share the public studio address and Node sends AI requests to a dedicated Worker hostname. Check which server receives the request first. If Cloudflare already handles the site's `/api/*` route directly, use the [direct deployment](../docs/cloudflare.md#serve-the-players-from-godaddy).
+
+For upgrades, keep the current `PACE` namespace at six generation requests per minute. Add `VISITOR_PACE` at six and `STATUS_PACE` at 60, each with its own namespace and 60-second period. Preserve the live daily cap. Deploy the Worker first. It accepts the old signed requests and the new signatures that include a browser identifier. A missing status binding leaves availability unknown. A missing visitor binding stops new signed generation requests before reservation.
+
+Check a signed availability POST with body `{}` on the studio site, then upload the matching Node ZIP. [Verify cache reuse and recovery](../docs/cloudflare.md#check-availability-across-instruments). Use the previous signed ZIP before rolling the Worker back to a version that understands only the old signature. Keep cookies, identifiers and signatures out of shared diagnostics.
 
 1. Confirm the account, zone, target Worker, quota and approved public names with the operator. Use the existing budget binding and migrations for an upgrade. Keep the deployment configuration in its ignored folder.
 2. Set `vars.STUDIO_ORIGIN` to the HTTPS studio origin and `vars.RELAY_ORIGIN` to its HTTPS `api.` subdomain. Omit trailing slashes. Add `{"pattern":"api.studio.example","custom_domain":true}` to `routes` using the real API hostname. If the Worker serves assets too, set `assets.run_worker_first` to `true` so the API hostname always passes through the Worker. Preserve other active routes.
