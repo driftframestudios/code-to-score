@@ -106,6 +106,8 @@ The build copies [the crawler policy](../score/web/robots.txt) to `/robots.txt`.
 
 After deployment, request `/robots.txt` on the public hostname. Check for HTTP 200, a `text/plain` response and the expected rules. [Cloudflare managed robots.txt](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/) can prepend rules to the origin file. Review the combined policy before changing access for search, documentation or AI crawlers.
 
+Check that `/llms.txt` serves the [agent discovery index](../llms.txt) as plain text. Follow a link to the operating instructions and a runnable example. The index helps readers discover routes. Authorization and crawler policy have their own checks.
+
 ## Check a shared link
 
 Use `--origin` on a public build. Inspect the HTML response before JavaScript runs. The canonical and Open Graph URLs should identify the room. Open the absolute image URL and check the PNG. A shared musical setup keeps its settings in the link. The preview uses the room’s artwork and leaves the session private. A preview service may cache an earlier page.

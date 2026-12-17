@@ -12,7 +12,7 @@ from .home import ROOMS
 from .identity import ASSETS
 from .inference.models import RUNTIMES
 from .launcher import local_runner
-from .reading import READINGS, SONG_EXAMPLE, SONG_GUIDE, SONG_SCHEMA
+from .reading import AGENT_INDEX, READINGS, SONG_EXAMPLE, SONG_GUIDE, SONG_SCHEMA
 from .routes import addresses, local_pages
 from .second_wind_score import TAPE_KEYS
 
@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 EXPORTS = {
+    AGENT_INDEX,
     "LICENSE",
     "robots.txt",
     "score/reference/LICENSE",
