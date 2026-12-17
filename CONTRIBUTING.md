@@ -33,6 +33,8 @@ bash tools/check-source.sh staged
 
 The check downloads a pinned [BetterLeaks release](https://github.com/betterleaks/betterleaks/releases/tag/v1.8.1), verifies its archive digest and tries a temporary synthetic marker. Use Bash on macOS or Linux with Git, curl, tar, shasum and OpenSSL. For a full local history pass, fetch the relevant refs and run `bash tools/check-source.sh history`. The scan covers the commits reachable from the available refs. It checks for recognizable secret patterns. Review meaning, reuse rights and media metadata separately.
 
+The [release audit](docs/delivery.md#check-a-release) runs separately on the generated studio. Its audio exception applies only to verified streams in a private scan directory. The staged and history commands use the pinned default configuration.
+
 If a scan flags material, keep the result local. Unstage the affected file with `git restore --staged -- path` and replace sensitive content with an invented example before restaging. If a live credential entered a commit, tell its owner privately so they can revoke or rotate it and arrange history remediation. Share only the affected scope and recovery status in the review.
 
 ## Review and merge
