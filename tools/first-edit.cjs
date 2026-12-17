@@ -355,12 +355,17 @@ async function rehearse(engine) {
     await page.waitForFunction(() => [...window.downbeats.values()].includes(5));
     await page.locator("#song-stop").click();
     voices.length = 0;
+    await page.route(home + "/models", route => route.abort(), { times: 1 });
     await page.goto(home + "/local-room");
     await page.locator("#soundcheck summary").click();
-    await page.locator("#model-scan").click();
+    await page.getByRole("button", { name: "Reconnect to studio" }).click();
+    await page.getByRole("button", { name: "Find models" }).click();
+    await page.locator("#model-status").filter({ hasText: "Choose a listed model" }).waitFor();
     assert.equal(await page.locator("#brief").isVisible(), false);
+    assert.equal(soundchecks, 0);
     await page.locator("#model-check").click();
     await page.locator("#model-demo").waitFor();
+    await page.locator("#model-status").filter({ hasText: "Test passed" }).waitFor();
     await page.locator("#brief").click();
     await page.locator("#ideas button").first().click();
     const next = page.waitForRequest(home + "/compose");

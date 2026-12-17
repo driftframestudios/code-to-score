@@ -67,32 +67,32 @@ const proposals = (() => {
   const guidance = new Map([
     ["input", "Check the selected parts and input, then ask again."],
     ["size", "Shorten the request and try again."],
-    ["reply", "The answer didn’t match the musical choices. Ask for a fresh take."],
-    ["busy", "Wait for the current request or cancel it before asking again."],
-    ["stale", "Review the current selection and source access before asking again."],
-    ["cooling", "The studio paused AI requests after several failed attempts."],
+    ["reply", "The reply fell outside this room’s musical choices. Ask for a new take."],
+    ["busy", "Let the current request finish or select Cancel before asking again."],
+    ["stale", "Review the current parts and source access, then ask again."],
+    ["cooling", "The studio paused AI requests after repeated failures. Try a rule or a recording while you check setup."],
   ]);
   const service = hosted
     ? new Map([
         ["access", "Open this studio on its own site to ask Cloudflare AI."],
-        ["rate", "Too many AI requests at once. Please try again in a minute."],
+        ["rate", "The studio is handling too many AI requests. Try again in a minute."],
         ["temporary", "Cloudflare AI is busy. Try again in a moment."],
-        ["capacity", "The studio couldn’t reserve this request. Try again later."],
+        ["capacity", "The studio ran out of room for this request. Try again later."],
         ["daily", "The studio has used today’s shared AI allowance. It resets at midnight UTC."],
         ["single", "An AI comparison needs two requests. The studio has one left today."],
         ["deadline", "Cloudflare AI took too long. Try another take later."],
       ])
     : new Map([
         ["access", "Open the local address shown in your terminal when you started the studio."],
-        ["offline", "Start the selected local runner and check its port."],
+        ["offline", "Start the selected local runner and check its port. In Free Play, choose Find models to reconnect or Quick mix to keep composing."],
         ["changed", "The model changed in another tab. Reopen this room to use it."],
         ["storage", "Check write access to your local model preferences."],
-        ["identity", "The installed model changed. Repeat its soundcheck in Free Play."],
+        ["identity", "The installed model changed. In Free Play, choose Find models, then Test and use."],
         ["capacity", "Check the context window and memory profile. Close unused models."],
         ["exhausted", "The model already had its turn. Keep this take or ask for a new one."],
         ["deadline", "The request timed out. Let the model finish loading before you try again."],
         ["auth", "Check local runner access and start the studio with OLLAMA_API_KEY unset."],
-        ["internal", "Check the local studio setup before trying again."],
+        ["internal", "Open Developer docs → Connect a live AI model to check local setup."],
         ["studio", "Check that the local studio is running, then try again."],
       ]);
   class Notice extends Error {
@@ -104,7 +104,7 @@ const proposals = (() => {
         service.get(code) ??
         (hosted
           ? "Cloudflare AI is unavailable. Try again later."
-          : "Check the local studio diagnostics before trying again.");
+          : "Open Developer docs → Connect a live AI model to check the request.");
       super(advice + (pause ? ` Retry in ${pause} s.` : ""));
       this.code = code;
     }
