@@ -2,7 +2,7 @@
 
 > A runnable reference for AI systems engineering, language model operations and Python. Inspect how software selects evidence, checks tool permissions and schedules work, then see and hear the results in the studio.
 
-The checkout supports recorded rehearsals and local rules. A fresh reply requires a selected local AI runner or hosted provider. Follow the operating instructions before running tools, using a model or preparing a deployment.
+The checkout supports recorded rehearsals and local rules. A fresh model reply requires a selected local AI runner or hosted provider. Follow the operating instructions before running tools, using a model or preparing a deployment.
 
 ## Start here
 
