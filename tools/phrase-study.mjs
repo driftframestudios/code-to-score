@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 // Count the choices that remain distinct after the player fits them to two chords.
 // Run from the project root after building the catalog and Free Play.
 import { readFileSync } from "node:fs";

@@ -2,6 +2,8 @@ name: Studio reading layouts
 on:
   pull_request:
     paths:
+      - ".nvmrc"
+      - "hosting/runtime.cjs"
       - "planning/ai-systems-service-blueprint.html"
       - "score/web/afterglow.*"
       - "score/web/base.css"
@@ -24,6 +26,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'

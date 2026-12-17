@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 // At the project root, run uv run --locked node tools/pitch-study.mjs.
 // Add --compare to check Explore against a checkout with the v0.4.0 tag.
 // Use --keys to exercise all twelve tonics on imported loops.

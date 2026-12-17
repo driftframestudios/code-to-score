@@ -1,3 +1,4 @@
+require("../hosting/runtime.cjs");
 // node --test tests/relay.test.cjs
 const { test } = require("node:test");
 const assert = require("node:assert/strict");

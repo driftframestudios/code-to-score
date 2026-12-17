@@ -117,6 +117,7 @@ def archive(site, output, node, *, relay=None, origin=None):
             write_member(bundle, "routes.json", json.dumps(paths))
             for name in (
                 "index.js",
+                "runtime.cjs",
                 "package.json",
                 "package-lock.json",
                 ".airo/config.json",

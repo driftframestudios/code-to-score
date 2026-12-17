@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 // Research adapter for the figure study. The deployed Worker keeps its prompts.
 import assert from "node:assert/strict";
 import { transitions } from "../cloudflare/figure.mjs";

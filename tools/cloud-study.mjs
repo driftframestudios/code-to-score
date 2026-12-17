@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 export { ranked } from "../cloudflare/rank.mjs";
 
 // Research commands have their own small budget. The Worker uses its existing daily limit.

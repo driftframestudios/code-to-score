@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";

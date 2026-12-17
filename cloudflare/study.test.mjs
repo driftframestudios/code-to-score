@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ranked } from "../tools/cloud-study.mjs";

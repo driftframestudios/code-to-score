@@ -34,7 +34,7 @@ For an owner-approved experiment, follow [Cloudflare’s Vectorize guide](https:
 
 ## Run the checks
 
-Use the [setup instructions](setup.md) for Python and uv. Use Node 22.18 or later for the Worker tests. Run these commands at the repository root.
+Use the [setup instructions](setup.md) for Python and uv. Use the [latest Node 22.x patch](development.md#choose-node-for-the-developer-tools) for the Worker tests. Run these commands at the repository root.
 
 ```sh
 uv run --locked python -B -m unittest discover -s tests -p test_freeplay.py -v

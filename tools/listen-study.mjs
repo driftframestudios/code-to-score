@@ -1,3 +1,4 @@
+import "../hosting/runtime.cjs";
 // A second read of the five published films. Match the exact edition before sending sound.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";

@@ -1,3 +1,4 @@
+require("../hosting/runtime.cjs");
 // Check the painted text, the clickable cell and the keyboard route separately.
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
