@@ -1,6 +1,6 @@
 # Code to Score
 
-Use Code to Score to learn how AI systems search for records, check tool access, coordinate workers and evaluate their decisions. Run the examples, follow the Python and reuse the parts you need. The same repository gives you working examples of queues, shared state, scheduling and design patterns.
+Code to Score gives you working Python code for building, running and evaluating AI workflows. Trace how a request finds its evidence, what tools can change and how workers share a deadline. Reuse those components or study the queues, shared state and scheduling in smaller examples.
 
 Music makes those decisions visible and audible. Python turns score data and rules into timed notes, NumPy helps synthesize and mix audio, and the browser schedules playback with Web Audio. Change one rule and compare what reaches the player against the same backing.
 
