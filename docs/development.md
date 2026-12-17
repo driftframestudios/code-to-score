@@ -1,8 +1,8 @@
 # Develop Code to Score
 
-Run the [local studio](../README.md#run-the-studio-locally) first. The live server rebuilds the studio on launch. Individual render commands write files and exit. After changing Python, CSS or JavaScript, run the command again and reload its output. Keep another filename for a comparison you want to preserve.
+Start with the [local checkout setup](setup.md#start-with-recorded-examples). The live server rebuilds the studio on launch. Individual render commands write files and exit. After changing Python, CSS or JavaScript, rerun the relevant command and reload its output. Use a new filename to preserve a comparison.
 
-Open **Developer docs** (**Docs** on a phone) in the built studio for an offline map of the score, playback clock and AI examples. [Build the portable players](delivery.md) to check delivery separately from the source checkout.
+Open **Developer docs** (**Docs** on a phone) to trace an AI request, find a term or follow a score into playback. The source is [the Developer template](../score/web/developer.html). Use the [interactive blueprint](https://infratone.org/planning/ai-systems-service-blueprint?example=window-seat) to trace a request and the [interactive song-file guide](https://infratone.org/planning/song-guide) to check fields. [Build the portable players](delivery.md) to use both guides in a local archive.
 
 ## Follow a note through the code
 
@@ -27,6 +27,14 @@ Open **Developer docs** (**Docs** on a phone) in the built studio for an offline
 
 Python supplies both the displayed condition and the outcomes for each combination of guitar and pluck membership. JavaScript reads those outcomes and schedules samples on the browser audio clock. The tuple fields accept slot numbers as data. The Python renderer produces a reference mix for comparison.
 
+### Examine an AI decision in the blueprint
+
+In **Window Seat → Retrieval**, choose the **Runtime** cell. Read how the phrase index ranks eligible records, then follow **How to check it** to see how revoking access changes the next lookup.
+
+![Window Seat retrieval decision showing the runtime, phrase index and suggested access check](blueprint-retrieval.png)
+
+[Read the blueprint source](../planning/ai-systems-service-blueprint.html).
+
 ## Check a change
 
 For a tool or policy change, run the permission check and compare the original verdicts with the reference cases. The commands use synthetic inputs. After the first setup, add `--offline` after `uv run` to use cached packages.
@@ -37,7 +45,7 @@ uv run --locked --extra evals python -m tools.judge --recorded
 uv run --locked --extra evals python -m tools.langsmith_rehearsal
 ```
 
-Expect `refused` after search. In the JSON, select the `evaluation` split and compare the requested record with the one used in case 6. The rehearsal reports 11 of 12 decisions matching policy for tool order and 7 of 12 for the recorded judge. If the study digest changes, compare the inputs, examples and rules with the saved study before interpreting the results.
+Expect `refused` after search. In the JSON, select the `evaluation` split and compare the requested record with the one used in case 6. The rehearsal compares the tool-order check and saved judge verdicts with policy. If the study digest changes, compare the inputs, examples and rules with the saved study before interpreting the results.
 
 Run the base suite for a change to the score.
 

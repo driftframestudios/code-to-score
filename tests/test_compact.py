@@ -145,7 +145,12 @@ class PortableStudio(unittest.TestCase):
             guide = (site / reading.SONG_GUIDE).read_text()
             self.assertEqual(guide.count("</script>"), 1)
             self.assertIn(r"\u003c/script>", guide)
-            self.assertIn("score/guide.md", (site / "score/guide.md.html").read_text())
+            page = (site / "score/guide.md.html").read_text()
+            self.assertIn("<main><pre>score/guide.md</pre></main>", page)
+            self.assertIn(
+                'href="https://github.com/driftframestudios/code-to-score/blob/main/score/guide.md"',
+                page,
+            )
             for output in site.rglob("*"):
                 if output.is_file():
                     self.assertNotIn(b"score/draft.md", output.read_bytes())
