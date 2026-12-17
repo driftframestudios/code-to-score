@@ -75,7 +75,7 @@ ROOMS = {
         "Send one beat to the bass, the pad or both.",
     ),
     "patchbay": (
-        "Double Take",
+        "Double Take · Patch bay",
         "Swap the gate and delay. Hear which echoes get cut short.",
     ),
     "afterglow": (
@@ -89,11 +89,11 @@ ROOMS = {
     "sketch": ("Write a piece", "Arrange eight bars from a brief."),
     "window-seat": ("Window Seat", "Rotate a rhythm against the guitar."),
     "selector": ("Lists and cubes", "Play the oldest or newest note first."),
-    "rack": ("Studio rack", "Turn a delay dial and compare takes."),
+    "rack": ("Studio rack · Glass delay", "Change the delay on a pluck and listen for how far its echo trails."),
     "seven": ("Seven", "Move the note that leads into the next bar of a 7/8 loop."),
     "one-space-left": (
         "One space left",
-        "Add a note to a full queue and hear which note drops out.",
+        "Add a note to a full queue. Hear which policies let it play.",
     ),
     "one-note-early": ("One note early", "Edit a list of notes while the player uses it."),
 }
@@ -188,7 +188,7 @@ def build(*, local=False, hosted=False):
     rooms = (*ROOMS, "tour")
     for position, room in enumerate(rooms, 1):
         title, purpose = ROOMS.get(
-            room, ("Studio tour", "Follow the rhythm from a tap to a full arrangement.")
+            room, ("Film tour", "Follow the rhythm from a tap to a full arrangement.")
         )
         reel = "|/-\\"[(position - 1) % 4]
         progress(f"[({reel})==({reel})] {position:2}/{len(rooms)}  {title}")

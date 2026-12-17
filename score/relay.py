@@ -229,7 +229,7 @@ def recover():
         "send",
         desk,
         desk.send(edit),
-        "S1 requests a snare roll on r1. Retry while the edit is pending or let it finish and lose the receipt.",
+        "S1 asks for a snare roll on score revision r1. Retry while it waits, or let it finish and lose the confirmation (the receipt).",
         {
             "Retry S1": "join",
             "Lose receipt": "lost",

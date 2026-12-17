@@ -433,7 +433,7 @@
     write(
       "purpose",
       copy
-        ? "The tuple holds the same items. Reading its length leaves the sound and playback position alone."
+        ? "Python copies the queue into a tuple. Inspect the copy while the live queue and playback carry on."
         : actions[target],
     );
     write("source", [book.code.cutoff, book.code.controls, book.code.mapped].join("\n"));

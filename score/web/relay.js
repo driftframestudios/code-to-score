@@ -115,7 +115,7 @@
     trace(rows);
     el("guide").textContent = queue
       ? "One slot opens every two beats once the consumer starts. Each phrase needs one beat after release to play."
-      : "Ready marks eligibility. The deadline includes its final beat. Idle means another part took the job.";
+      : "Ready shows when a part can enter. The deadline includes its final beat. Idle means the other player took the job.";
   }
   function refresh() {
     const queue = mode === "queue",
