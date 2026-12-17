@@ -129,7 +129,7 @@
         "loop": {
           "type": "string",
           "maxLength": 512,
-          "description": "Empty for a tape. For a Free Play loop use the exact settings string from Save song. An optional arp setting stores the step rate and eight chord positions, with x for a rest."
+          "description": "Empty for a tape. For a Free Play loop use the exact settings string from Download song JSON. An optional arp setting stores the step rate and eight chord positions, with x for a rest."
         },
         "call": {
           "type": "array",

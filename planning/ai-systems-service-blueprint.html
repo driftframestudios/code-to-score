@@ -106,7 +106,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <header>
 <nav><a href="../developer.html">Developer docs</a> · <a href="../developer.html#terms">Look up a term</a> · <a href="engineering-evidence.md">Evidence and source</a></nav>
 <div><div><h1>AI systems service blueprint</h1>
-<p>Follow an AI request from the person who asks for it to the part the browser plays. Find who can read the source, who can propose a change, and who decides when it can take effect.</p></div>
+<p>Follow an AI request from input to playback. See what the code reads and checks, and who decides whether to keep the result.</p></div>
 <div class="duet" role="img" aria-label="A call and reply on an eight-step grid."><strong>Free Play · Offbeats</strong><div class="groove"></div><div class="groove"></div></div></div>
 </header>
 <main>
@@ -116,28 +116,28 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <button id="window-seat" aria-pressed="false">Window Seat · find a rhythm</button>
 </div>
 <p id="scenario">In Free Play, choose one path for a rhythm. Rules run in the browser. Local AI uses the runner you select. Cloudflare AI uses the hosted service. The musician chooses when to send a request.</p>
-<p>Select a stage to see what it receives, who handles it and how to check the result. In Window Seat, select <strong>Retrieval</strong> to follow a source record. In Free Play, select <strong>Check the reply</strong> to see which model settings the player accepts. Use the table below to compare the same stage across different parts of the system.</p>
+<p>Select a stage to see what it receives, who handles it and how to check the result. In Window Seat, select <strong>Retrieval</strong> to follow a source record. In Free Play, select <strong>Check the reply</strong> to see which model settings the player accepts. Use the table to see what each part of the system does at that stage.</p>
 <noscript><p>In Window Seat, the project grants access to source rhythms. The retriever chooses candidates, the tool registry checks access again, and the session stages a preview against the current revision. The editor decides whether to keep it. Use the notes below for a <a href="#reviewers">recorded evaluation</a> or enable JavaScript to explore the map.</p></noscript>
-<details><summary>Replay a request in the studio</summary>
+<details><summary>Try the example in the studio</summary>
 <h3>See what happens before a note plays</h3>
 <p>Open <a href="../index.html#compare">AI Lab</a> to compare <a href="learning.md">recorded engineering examples</a>. The latency example uses simulated arrival times. To trace a source decision, look at the <a href="../score/context.md">evidence that fits the request</a>, the <a href="../score/ranking.md">ranked phrases</a> and the <a href="../score/tools.md">grants the registry checks</a>.</p>
 <h3>Compare rules, recordings and live inference</h3>
-<p>In <a href="../freeplay.html#evals">Evals Lab</a>, open <strong>Which transition fits?</strong> to hear recorded choices over the same backing. For a new request, use <a href="../developer.html#local-ai">a local or hosted model</a>. Compare the time to receive and check the answer with the time until the player can start a new bar. A new sound may need another bar to load.</p>
+<p>In <a href="../freeplay.html#evals">Evals Lab</a>, open <strong>Hear recorded transitions</strong> to hear recorded choices over the same backing. For a new request, use <a href="../developer.html#local-ai">a local or hosted model</a>. Compare the time to receive and check the answer with the time until the player can start a new bar. A new sound may need another bar to load.</p>
 <h3>Let a person review the edit</h3>
 <p>The <a href="../score/stdio.md">local MCP server</a> lets a client compare replies to the same mix. In a separate Window Seat session, the registry can permit a preview against approved sources and the current revision. The editor decides which preview to <a href="../score/session.md">keep</a>. To compare independent proposals within a deadline, try the <a href="../score/ensemble.md">two-worker rehearsal</a>.</p>
 </details>
 <div class="steps" aria-label="Stages" role="group" id="steps"></div>
 <section id="detail" tabindex="-1" aria-live="polite" aria-label="Selected decision">
 <noscript><p><a href="#reviewers">Read the recorded evaluation</a> and run the comparison from a checkout.</p></noscript>
-<div><b id="label"></b><h2 id="title"></h2><p id="decision"></p><button id="find">Find this cell</button></div>
+<div><b id="label"></b><h2 id="title"></h2><p id="decision"></p><button id="find">Show this decision in the map</button></div>
 <div><b id="owner"></b><p id="handoff"></p></div>
 <div><b>How to check it</b><p id="check"></p><div class="line" id="routes"></div></div>
 </section>
 <div class="controls">
 <label for="focus">Show</label>
 <select id="focus"><option value="all">All parts of the system</option><option value="music">Musician and approval</option><option value="system">Runtime and knowledge</option><option value="risk">Limits and evidence</option></select>
-<button id="isolate" aria-pressed="false">Focus on this stage</button>
-<button id="save">Save full map</button><button id="note">Save handoff notes</button>
+<button id="isolate" aria-pressed="false">Show only this stage</button>
+<button id="save">Download example map (JSON)</button><button id="note">Download stage notes (Markdown)</button>
 </div>
 <p id="table-help"><span id="across">Scroll sideways to compare stages. </span>Use the arrow keys in a cell to move through the table. Press Enter to review the decision. <a href="#evidence">Skip the table</a></p>
 <div class="scroll" role="region" tabindex="0" aria-label="Service map" aria-describedby="table-help">
@@ -150,7 +150,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <p>From the checkout root, run <code>uv run --locked --extra evals python -m tools.langsmith_rehearsal</code> to compare both evaluators with policy using saved verdicts. <a href="../developer.html#evaluation">Run the permission check</a> or read the <a href="https://github.com/driftframestudios/code-to-score/blob/main/EVALS.md#compare-the-judge-with-the-policy">cases and results</a>.</p></details>
 <details open><summary id="evidence">Read the evidence labels</summary>
 <p><b>Observed</b> records the local rehearsal. <b>In code</b> identifies a rule the implementation owns. <b>Proposed</b> identifies a future decision. <b>Measure</b> names a result that still needs a receiving environment or listener. The issue links lead to the original engineering decisions.</p>
-<p><strong>Save full map</strong> downloads all stages of the selected example as JSON. <strong>Save handoff notes</strong> downloads the selected stage and its review questions in Markdown. These files carry the example, selected focus and source routes.</p></details>
+<p><strong>Download example map (JSON)</strong> downloads all stages of the selected example as JSON. <strong>Download stage notes (Markdown)</strong> downloads the selected stage and its review questions in Markdown. These files carry the example, selected focus and source routes.</p></details>
 <details open><summary>Hear the handoffs</summary>
 <p>Start with <a href="../score/arpeggio.md">one chord</a>. Follow the <a href="../score/stream.md">first complete note</a>, listen for <a href="../score/interlock.md">a worker missing its turn</a> or <a href="../score/voicing.md">withdraw a source</a>. The stream uses recorded arrivals and the queue uses simulated work times. The harmony player also offers a local model.</p>
 <p><a href="../score/phase.md">Follow the sample clock</a> · <a href="inference-and-music.md">Compare chunk boundaries, embedding handlers and model deployment</a></p></details>
@@ -159,7 +159,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <p>In <a href="../score/windows.md">Tape windows</a>, a second rule checks whether a shorter list of starts still finds the selected ending. It can decline. Changing the frame, query or stride cancels the proposal. Keep and Undo affect this tab. Both players use choices generated in Python, so the browser can work offline.</p>
 <p>A future model path would need permission to use the selected occurrence, a revision check when the reply arrives and the same bounded preview. <a href="visual-instruments.md">Follow a note through the original pictures</a>.</p></details>
 <details><summary>Read a failure code</summary>
-<p>Open the <a href="../score/diagnostics.md">local diagnostics</a> after an AI turn. A successful turn reports <code>answered</code>. If a model chooses a missing groove, the report shows <code>reply</code> with the reason <code>choice</code>. Count that pair as one failure. For <code>too_large</code>, check the UTF-8 byte count. Free Play allows 256 bytes and the chord player allows 128 for a source ID reply.</p></details>
+<p>Open the <a href="../score/diagnostics.md">local diagnostics</a> after an AI turn. A successful turn reports <code>answered</code>. If a model chooses a missing groove, the report shows <code>reply</code> with the reason <code>choice</code>. Together they describe the same failed request. For <code>too_large</code>, check the UTF-8 byte count. Free Play allows 256 bytes and the chord player allows 128 for a source ID reply.</p></details>
 <details><summary>Review the local path</summary>
 <p>Start with the <a href="local-reply.md">replay instructions</a> and the <a href="engineering-evidence.md">evidence notes</a>. Follow the <a href="agent.md">orchestrator and gateway</a> or compare <a href="retrieval.md">retrieval strategies</a>. The duet offers a fixed example, a local model or a hosted answer, depending on the build. The session writer stores accepted revisions locally. Cross-device collaboration remains a design question.</p></details>
 </main>
@@ -312,7 +312,7 @@ const freePlay=[
  cells:[
  "c Give the call and answer different voices.",
  "c Each view offers play styles. The key and mode controls retune the backing.",
- "c Use this rhythm copies the selected pattern to the call. A voice change keeps the taps.",
+ "c Copy rhythm to your pads carries the selected pattern into your rhythm. A voice change keeps the taps.",
  "c The browser builds timed events for chords, bass, drums, call and answer.",
  "c Each extra event carries a delay, a step along the chord, a level and an optional instrument.",
  "c The browser reuses samples and synthesizes pitches as needed. The sound bank loads on demand.",
@@ -432,13 +432,13 @@ const freePlay=[
  "c Local diagnostics mark a success as answered. A rejected reply can have a last_reason such as choice or duplicate.",
  "c Edit the boolean in the read_choices example. Python treats True and 1 as equal in comparisons. The validator checks their types too."
  ]},
- {id:"inside",name:"Inside this take",owner:"Musician and preview mixer",issues:[183],
- handoff:"Open Inside this take. The outer ring shows the current written answer and the inner ring shows B. A line joins equal pitches at the same step. The first differing step tells you where to listen.",
+ {id:"inside",name:"Compare replies",owner:"Musician and preview mixer",issues:[183],
+ handoff:"Open Compare replies. The outer ring shows the current reply and the inner ring shows the rule reply. A line joins equal pitches at the same step. The first differing step tells you where to listen.",
  check:"Call on 1, 4 and 7. Compare Offbeats with Ripple in the first bar. Step 3 is the first added note. Try a different voice and listen again.",
  cells:[
  "c Hear the first difference between two answers.",
  "c The summary names the source and first written step. The notes show the pitch and step for each answer.",
- "c Use B in Free Play applies a choice. Restore arrangement brings back the earlier one.",
+ "c Use reply B in Free Play applies your choice. Restore previous mix brings back the earlier one.",
  "c The preview plays one bar through the studio’s sample bank and audio clock.",
  "c Rings show written notes. Play styles can add attacks between those notes. Muting the answer leaves the written notes visible.",
  "c Starting a preview stops the main loop. Starting the loop ends the preview.",
@@ -461,7 +461,7 @@ const freePlay=[
  "o All 480 study replies passed format checks. On 90 specific trials per configuration with the same effect descriptions, full Llama matched 45, compact Llama 57 and Clef Flash 81."
  ]},
  {id:"restore",name:"Play and restore",owner:"Browser and musician",issues:[19,146,153,169,170,172,234,235],
- handoff:"The player schedules the new mix at the next available downbeat. Restore arrangement brings back the preceding settings until the next manual edit. The URL carries musical settings for the new mix.",
+ handoff:"The player schedules the new mix at the next available downbeat. Restore previous mix brings back the preceding settings until the next manual edit. The URL carries musical settings for the new mix.",
  check:"Open the mix link in a new tab. Check the rhythm, palette and displays. Playback should wait for your gesture. The original stereo excerpt stays in the first tab.",
  cells:[
  "c Compare both versions with the loop playing.",
@@ -642,7 +642,7 @@ for(const key of Object.keys(examples)){
 }
 byId("isolate").onclick=()=>{
   focused=!focused;
-  byId("isolate").textContent=focused?"Show all stages":"Focus on this stage";
+  byId("isolate").textContent=focused?"Show all stages":"Show only this stage";
   byId("isolate").setAttribute("aria-pressed",String(focused));
   draw();
 };

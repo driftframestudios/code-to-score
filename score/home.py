@@ -224,7 +224,7 @@ def build(*, local=False, hosted=False):
         )
     publish(path, link_home(icon_links(home), local=local, hosted=hosted))
     install_identity(path.parent)
-    guides(path.parent)
+    guides(path.parent, local=local)
     print("Open the studio at", path.resolve().as_uri())
 
 

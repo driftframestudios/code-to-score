@@ -84,11 +84,11 @@ Tap a circle to change key, slide sideways across the arc or choose any of the t
 
 Choose **All instruments** on Home. Edit a part, open the floating record and check the selected passage. For long pieces, choose a passage of up to 30 seconds.
 
-- **Original, then reply** plays the original stereo audio at its own speed before the eight-bar reply. The pads guide the answer. Turn on **Double guide** to hear the guide as well.
+- **Original recording and rhythm** plays the original stereo audio at its own speed before the eight-bar reply. The pads guide the answer. Turn on **Double guide** to hear the guide as well.
 - **Rhythm only** uses the eight pads to play a fresh call at 120 BPM. Pick a guide source when available or choose **Tap by ear** to write your own.
 - **Add a transition** starts two sections in [Transitions](#transitions) from the same guide. Try a drop between them.
 
-Choose **Open in Free Play**. The first reply uses rules on your device. The original recording stays in this tab. Songs and mix links carry the musical settings of the new loop.
+Choose **Bring this part to Free Play**. The first reply uses rules on your device. The original recording stays in this tab. Songs and mix links carry the musical settings of the new loop.
 
 **Back to instrument** pauses Free Play. Open the record again and choose **Return to my mix** to continue. **Replace mix in Free Play** starts a new mix. Each instrument remembers up to 32 guide drafts until you reload the page.
 
@@ -102,11 +102,11 @@ Choose **Build a beat from this rhythm** on the floating record to open the mixe
 
 Under **Reply notes**, **Resolve by step** can keep one offbeat note per bar that steps back into the chord. **Stay close** uses only chord tones. **Explore** plays the suggestion as proposed. Switch while previewing to hear the same rhythm and voice with different pitches. The browser handles each comparison locally. **Apply this preview** saves the choice. **Undo** restores the previous take. Open fitted songs in a player with Reply notes. [See how the notes are chosen](../planning/fitting-a-reply.md).
 
-Choose **Add current loop** to turn the eight bars into a section. Name it, repeat it and listen to the join. Each saved loop keeps its own call. When you edit a written tape, the pads above guide a new reply. A linked repeat shares edits with its source. Detach the repeat before changing just the return. Try bringing the drums back with the answer on that last section.
+Choose **Add current loop** to turn the eight bars into a section. Name it, repeat it and listen to the join. Each saved loop keeps its own call. When you edit a written tape, the pads above guide a new reply. A linked repeat shares edits with its source. Choose **Make section independent** before editing just the return. Try bringing the drums back with the answer on that last section.
 
 The mixer separates hook, chords, bass, drums and reply. In a loop you wrote, your call plays the hook. Solo one part to check its timing, then listen to the full arrangement. **Undo** takes you back one edit. **Download song JSON** writes the arrangement to a file. Use **Open song JSON** to continue on another visit.
 
-To exchange a song with another musician or an AI, start with the [example file](../planning/example-song.json) and [JSON Schema](../planning/song.schema.json). In Developer docs, open **Song files** to compare mixes. Open song JSON reads UTF-8 JSON locally, up to 256 KiB. A linked section keeps its clip ID wherever it plays. A saved song carries musical settings. The studio supplies the instruments when you play it.
+To exchange a song with another musician or an AI, start with the [example file](../planning/example-song.json) and [JSON Schema](../planning/song.schema.json). In Developer docs, choose **Open and change a song file**. Follow the **interactive song-file guide** to compare mixes. Open song JSON reads UTF-8 JSON locally, up to 256 KiB. A linked section keeps its clip ID wherever it plays. A saved song carries musical settings. The studio supplies the instruments when you play it.
 
 To start with a complete piece, choose a [Second Wind tape](second_wind.md). Try **Low Orbit**. The band leaves a short silence just before bar 25. Listen again with a different transition.
 
@@ -126,17 +126,17 @@ When a model is available, use **Describe the music** to ask for a new backing a
 
 The request includes your brief, sound family and eight-step call. The player includes your key and playing styles when they fit alongside your brief. Silk, Hollow, Ember and Sweep share the Acid family in the request. Your selected voices play in the browser. Cancel the request or edit a step to keep working on your current loop.
 
-In **Three directions**, the model suggests a band and a reply. The studio adds two variations. Listen to **A · Current** and **B · Proposal** before you keep one. For a smoky, slower feel, describe dark R&B with the electric piano. For a sharper attack, try a bell over drift phonk.
+Under **Preview changes to the arrangement**, choose **Ask AI for directions**. The model suggests a band and a reply. The studio adds two variations. Listen to **A · Current** and **B · Proposal** before you choose **Apply this preview**. For a smoky, slower feel, describe dark R&B with the electric piano. For a sharper attack, try a bell over drift phonk.
 
 **Ask AI for a drop** writes four notes and chooses one, two or four bars. **Double tide** rolls the hats. **Undertow** bends the bass. **Pressure wave** builds a snare roll. **Glass cascade** plays triplets. **Velvet trails** lets the notes echo. **Afterimage** reverses a chord into the change. A short section uses the bars it has. **Apply this preview** stores the phrase with the section you’re entering. **Download song JSON** lets you play it again offline.
 
 ## Inside this take
 
-Open **Inside this take** to compare the first bar in **Evals Lab**. A is your current arrangement. Choose a rule for B, listen to both, then choose **Use B in Free Play** if you prefer it. Try leaving just one gap. All three reply rules now reach the same pad.
+Open **Compare replies** to hear the first bar in **Evals Lab**. A is the current reply. Choose a rule for B and listen to both. Choose **Use reply B in Free Play** to apply B. Try leaving just one gap. All three reply rules now reach the same pad.
 
 With a model connected, choose a target and run one to three requests. Each request uses the selected provider. The check scores the written answer. Include the target in the brief if you want the model to see it. Listen separately for how the answer works with the band.
 
-In **Which transition fits?**, compare the effects Llama and Clef Flash picked for the same description. Both play over your first bar with the same variation. The choices came from a recorded trial, so this works offline. Your preference stays with that prompt until you edit the mix or reload. [See which choices matched the descriptions](../EVALS.md#hear-a-transition-on-your-own-mix).
+In **Hear recorded transitions**, compare the effects Llama and Clef Flash picked for the same description. Both play over your first bar with the same variation. The choices came from a recorded trial, so this works offline. Your preference stays with that prompt until you edit the mix or reload. [See which choices matched the descriptions](../EVALS.md#hear-a-transition-on-your-own-mix).
 
 ## Send a mix
 

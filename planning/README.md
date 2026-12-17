@@ -10,7 +10,7 @@ Use these plans to trace engineering choices and choose what to try next. Start 
 
 ## Follow a change from a loop to a song
 
-Start with [Free Play](../score/freeplay.md). Change the **Voice** and **Play style** on the answer side. Keep the pads fixed while you listen for the extra notes. Then open **Inside this take** to compare two written replies to the same call.
+Start with [Free Play](../score/freeplay.md). Change the **Voice** and **Play style** on the answer side. Keep the pads fixed while you listen for the extra notes. Then open **Compare replies** to compare two written replies to the same call.
 
 | Goal | What to inspect | What to bring back |
 | --- | --- | --- |
