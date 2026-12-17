@@ -24,10 +24,10 @@ async function rehearse(engine) {
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     if (req.url === "/") return res.end(readFileSync("rehearsals/first-home.html"));
-    if (req.url === "/hosted-room") return res.end(readFileSync("rehearsals/hosted-room.html"));
     if (req.url === "/local-room") return res.end(readFileSync("rehearsals/local-room.html"));
     if (req.url === "/linked-rack") return res.end(readFileSync("rehearsals/linked-rack.html"));
     const { pathname, search } = new URL(req.url, "http://localhost");
+    if (pathname === "/hosted-room") return res.end(readFileSync("rehearsals/hosted-room.html"));
     if (/^\/freeplay-voices-[a-z]+\.js$/.test(pathname) ||
       pathname === "/wind-lead-sounds.js" || pathname === "/tapes-worker.js") {
       const bank = readFileSync("rehearsals" + pathname);
@@ -536,23 +536,52 @@ async function rehearse(engine) {
     await song("name").fill("Draft");
     await page.evaluate(() => window.finishRead());
     assert.equal(await song("name").inputValue(), "Draft");
-    // A shared limit keeps the brief and the manual mix available.
-    let calls = 0;
-    await page.route("**/api/availability", route => route.fulfill({ json: { state: "open" } }));
-    await page.route("**/api/compose", route => {
-      calls++;
-      return route.fulfill({ status: 429, json: { code: "daily" } });
-    });
+    // The next room can reuse only the remaining lifetime of a successful check.
+    let checks = 0, calls = 0;
+    const rate = { status: 429, json: { code: "rate" }, headers: { "Retry-After": "60" } };
+    await page.route("**/api/availability", route => route.fulfill(++checks === 1
+      ? { json: { state: "daily" }, headers: { "X-Studio-Fresh-Ms": "4000" } }
+      : rate));
+    await page.route("**/api/compose", route => route.fulfill(++calls === 1
+      ? rate : { status: 429, json: { code: "daily" } }));
+    const noon = Date.UTC(2026, 0, 1, 12);
+    await page.clock.setFixedTime(noon);
     await page.goto(home + "/hosted-room");
+    const ask = page.locator("#ask");
+    await page.locator("#ask-allowance").waitFor();
+    // On a fresh history load WebKit can restore unnamed menus to an empty selection.
+    await page.goto(home + "/away");
+    await page.goBack({ waitUntil: "commit" });
+    await page.locator("#ask-allowance").waitFor();
+    assert.equal(await page.locator("#song-scope").inputValue(), "All");
+    assert.equal(await page.locator("#lab-repeat").inputValue(), "1");
+    await page.clock.setFixedTime(noon + 3999);
+    await page.goto(home + "/hosted-room");
+    assert.equal(await ask.isDisabled(), true);
+    assert.match(await ask.getAttribute("aria-describedby"), /ask-allowance/);
+    assert.equal(checks, 1);
+    // A failed check leaves Ask available. Only a musician can retry a request.
+    await page.clock.setFixedTime(noon + 4000);
+    const check = page.waitForResponse("**/api/availability");
+    await page.goto(home + "/hosted-room");
+    assert.equal((await check).status(), 429);
     await page.locator("#brief").fill("Bright jazz");
-    await page.locator("#ask").click();
+    await ask.click();
+    const retryAt = await page.evaluate(() => new Date(Date.now() + 60000).toLocaleTimeString());
+    await page.locator("#status").filter({ hasText: "Try again after " + retryAt }).waitFor();
+    await page.clock.setFixedTime(noon + 64000);
+    assert.equal(await ask.isEnabled(), true);
+    assert.equal(calls, 1);
+    // A shared limit keeps the brief and the manual mix available.
+    await ask.click();
     await page.locator("#ask-allowance").filter({ hasText: "Quick mix" }).waitFor();
+    assert.doesNotMatch(await page.locator("#status").textContent(), /Try again after/);
     assert.equal(await page.locator("#brief").inputValue(), "Bright jazz");
     assert.equal(await page.locator("#turn-ask").isDisabled(), true);
     await page.locator("#rule").click();
     await page.locator("#music-words").getByText("Drive", { exact: true }).click();
     assert.equal(await page.locator("#groove").inputValue(), "House");
-    assert.equal(calls, 1);
+    assert.equal(calls, 2);
     assert.deepEqual(errors, []);
   } finally {
     server.close();

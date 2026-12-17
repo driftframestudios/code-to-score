@@ -65,19 +65,20 @@
     <p id="lab-data"></p>
     <div class="lab-row">
       <label>Check the answer
-        <select id="lab-goal">
+        <select id="lab-goal" name="lab-goal">
           <option value="single">Just one note</option>
           <option value="pickup">Hit step 8</option>
           <option value="rest">Rest on step 8</option>
         </select>
       </label>
-      <label>Requests <select id="lab-repeat"><option>1</option><option>2</option><option>3</option></select></label>
+      <label>Requests <select id="lab-repeat" name="lab-repeat"><option>1</option><option>2</option><option>3</option></select></label>
       <button id="lab-run" aria-describedby="lab-data lab-scope">Run</button>
       <button id="lab-cancel" hidden>Cancel trials</button>
     </div>
     <p>The studio checks the notes in bar one. To ask the model to aim for that goal, include it under “Describe the music”.</p>
     <strong id="lab-possible" role="status"></strong>
     <p id="lab-scope"></p>
+    <p id="lab-allowance" hidden>A stopped trial leaves completed replies here. <a href="developer.html#hosted-allowance" target="_top">AI limits and recovery</a></p>
     <p id="lab-progress" role="status"></p>
     <div id="lab-log"></div>
   </div>

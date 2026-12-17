@@ -12,7 +12,9 @@
   },
   "ai": { "binding": "AI", "remote": true },
   "ratelimits": [
-    { "name": "PACE", "namespace_id": "15326", "simple": { "limit": 6, "period": 60 } }
+    { "name": "PACE", "namespace_id": "15326", "simple": { "limit": 6, "period": 60 } },
+    { "name": "STATUS_PACE", "namespace_id": "15327", "simple": { "limit": 60, "period": 60 } },
+    { "name": "VISITOR_PACE", "namespace_id": "15328", "simple": { "limit": 6, "period": 60 } }
   ],
   "durable_objects": {
     "bindings": [{ "name": "BUDGET", "class_name": "DailyBudget" }]

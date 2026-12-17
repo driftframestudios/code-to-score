@@ -98,13 +98,34 @@ uv run --locked python -m score.delivery --release --node-with-cloudflare --orig
 
 4. Confirm the revision at `/release.json`. In Free Play, send one synthetic rhythm, play the reply, then restore the original. Confirm that the matching Worker invocation reached the API hostname. A 503 can mean the Node host needs the key or outbound HTTPS. The rule-based instruments remain available during recovery.
 
-Node forwards the brief and musical settings once. Browser cookies and credentials stay on the studio host. The Worker checks the signature and its 30-second lifetime before admitting the request. The daily counter remembers each signed request until expiry. Visitors reaching the Worker through one Node server share its short-term rate limit.
+Node sends each generation request once. The Worker checks the origin, destination, exact body and timestamp. A signed request has a 30-second window on either side of the Worker's clock. The daily counter stores the nonce until expiry to prevent a second reservation.
+
+On the first generation request the signed relay issues a random, signed browser cookie for ten minutes. The host restricts it to HTTPS, the same site and HTTP access. Node derives a separate short-lived identifier and signs it with the request. Browser cookies and incoming address headers stay on the host. The identifier helps pace requests across relay addresses. It grants zero permissions. New sessions, browsers that decline cookies and older signed relays all share the same relay ceiling.
 
 ## Control the allowance
 
 The default budget admits 100 model calls per UTC day across the studio. One [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) stores the day and count. One transaction reserves both calls for a two-arranger comparison. A live drop uses one call. Repeat runs locally. For song directions, one call gives the browser a starting point for three alternatives. Evals Lab reserves each live trial separately, up to three per run. Replaying the recorded transitions costs zero calls. If one place remains, a musician can still ask for a single reply. Failed or cancelled requests after reservation count toward the limit. A provider may finish an already dispatched call. Set `DAILY_CALLS` to `"0"` and redeploy to pause new inference while keeping the players available.
 
-An additional [rate limit](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) allows roughly six requests per minute per IP at each Cloudflare location. People on shared connections share that allowance. The origin check limits browser use to this site. Anyone can use the public studio and could use up its allowance. For a private class, restrict the entire host with access controls.
+The Worker [paces requests at each Cloudflare location](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/). The minute limits are approximate. People sharing a relay still share its ceiling. For a private class, restrict the entire host with access controls.
+
+| Operation | Limit per minute | What happens next |
+| --- | --- | --- |
+| Check availability | 60 per connecting address | A failed check leaves the AI action available. Checking spends zero model calls. |
+| Request music through the signed relay | Six per browser identifier and six per relay address | Both checks must pass before the Worker can reserve calls. |
+| Request music on a direct Worker or older relay | Six per connecting address | The Worker checks the same daily budget. |
+
+### Check availability across instruments
+
+The Node process shares one pending check across visitors. It keeps only the public state and expiry. A tab can reuse the remaining time across rooms. Both expire within 15 seconds or at midnight UTC, whichever comes first. A generation request clears the cached reading. The Worker decides each request against the current allowance.
+
+In the browser network panel, inspect the POST to `/api/availability`. A relay response reports the remaining lifetime in `X-Studio-Fresh-Ms`. A second room in the same tab can skip the POST altogether. Use `Server-Timing` to distinguish a relay hit from a Worker read. A relay hit reports only relay time.
+
+| Signal | How to continue |
+| --- | --- |
+| `rate` on a generation request | Wait for the suggested retry time. The Worker recommends 60 seconds. Choose when to send another request. |
+| `temporary` or a lost connection | Keep editing. Check connectivity or try again later. A request may already have used a call. |
+| `single` | One call remains. Ask for a single reply or compare recordings. |
+| `daily` | Continue with Quick mix or a recording. The studio checks again at midnight UTC. |
 
 Cloudflare [prices inference in Neurons](https://developers.cloudflare.com/workers-ai/platform/pricing/). The model, input length and output length affect cost. A count of requests limits activity. It cannot guarantee a total bill for the account. Check the dashboard for inference, Worker and storage usage. Even [local Wrangler previews](https://developers.cloudflare.com/workers-ai/configuration/bindings/) with the AI binding consume real inference outside the production counter.
 
