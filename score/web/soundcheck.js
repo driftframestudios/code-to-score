@@ -140,7 +140,13 @@
     }
     el("model-build").textContent = mode.value === "compare" ? "Ask for takes" : "Arrange parts";
   }
-  const probe = new AbortController();
+  let connection;
+  function cancelConnection() {
+    if (!connection) return;
+    connection.abort();
+    connection = undefined;
+    busy(false);
+  }
   function activate(available) {
     el("model-session").hidden = !available || saved.length < 2;
     setAI(available);
@@ -208,6 +214,10 @@
     } catch (error) {
       if (job === token) {
         if (data.action === "scan") checkCatalog(data.provider);
+        if (data.action === "test" && data.provider === active.provider) {
+          // A runner outage affects every model there. An identity change affects one.
+          if (error.code === "offline" || (error.code === "identity" && data.id === active.id)) activate(false);
+        }
         report(proposals.recovery(error));
       }
     } finally {
@@ -217,7 +227,10 @@
       }
     }
   }
-  runtime.onchange = profile.onchange = hints;
+  runtime.onchange = profile.onchange = () => {
+    hints();
+    report("Choose Find models to check this runner and memory profile.");
+  };
   mode.onchange = owners;
   el("model-scan").onclick = () => {
     if (!runtime.value) {
@@ -272,10 +285,11 @@
   el("model-cancel").onclick = stopJob;
   el("model-offline").onclick = () => {
     stopTest();
-    probe.abort();
+    cancelConnection();
     document.dispatchEvent(new Event("score-request"));
     activate(false);
-    report("Use Find models to reconnect.");
+    if (!runtime.value) el("model-scan").textContent = "Reconnect to studio";
+    report(runtime.value ? "Choose Find models to reconnect." : "Choose Reconnect to studio to check for local AI.");
     quick.open = true;
     panel.open = false;
     el("rule").focus();
@@ -411,14 +425,16 @@
   // Status can name the reference model even when its runner is stopped.
   // Check its catalogue once, independently of edits to the current mix.
   async function connect() {
+    cancelConnection();
+    const probe = (connection = new AbortController());
     busy(true);
     el("model-cancel").hidden = true;
     report("Checking the runner’s model list…");
     try {
       const state = await proposals.ready();
+      if (probe.signal.aborted) return;
       setup(state);
       el("model-scan").textContent = "Find models";
-      if (probe.signal.aborted) return;
       const { provider, profile } = state.active;
       const { items } = await proposals.models(
         { action: "scan", provider, profile },
@@ -437,7 +453,10 @@
         report("Start the local studio, then choose Reconnect to studio. Use Quick mix to keep composing.");
       }
     } finally {
-      busy(false);
+      if (connection === probe) {
+        connection = undefined;
+        busy(false);
+      }
     }
   }
   void connect();
