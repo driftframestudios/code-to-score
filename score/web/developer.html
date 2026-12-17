@@ -81,6 +81,14 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal</pre>
 <p>Look for <code>refused</code> after the host withdraws access. In the comparison, the order check accepts a trace that picks the wrong record. The judge flags that trace and accepts a separate altered trace that proceeds after permission changes.</p>
 <p><a href="https://github.com/driftframestudios/code-to-score/blob/main/EVALS.md">Read the cases and policy</a> · <a href="freeplay.html#evals">Compare playback in Evals Lab</a></p>
 </article>
+<details><summary>Follow a request through the code</summary>
+<ul>
+<li><a href="score/orchestrator.md.html">Cancel a preview</a> while the current take keeps playing.</li>
+<li><a href="score/listening.md.html">Remove one search result</a> and <a href="score/trace.md.html">trace the missing note</a> to its source.</li>
+<li><a href="planning/local-model-trial.md.html">Compare cold and warm starts</a> to see which replies arrive in time.</li>
+<li><a href="planning/listen-before-routing.md.html">Check a reply against the brief</a> before asking a second model.</li>
+</ul>
+</details>
 <article id="local-ai">
 <h3>Connect a live AI model</h3>
 <p>After <a href="#setup-qwen">setting up Qwen</a> or a <a href="docs/local-models.md.html">supported runner</a>, <!-- local model link -->open Free Play from the local address printed in your terminal and expand <strong>Local AI studio</strong><!-- /local model link -->. Choose <strong>Find models</strong> to read the runner’s list. Select a listed model and choose <strong>Test and use</strong> to send a short example and check the reply. When the test passes, choose <strong>Play test bar</strong> to hear it.</p>
@@ -102,6 +110,13 @@ print([step * 250 for step in plucks])</pre>
 <p>Change the tuple to <code>(0, 3, 6)</code>. Each pluck moves one eighth note earlier. <code>score/window_seat.py</code> defines the parts. <code>score/band.py</code> turns the choices into timed events and samples. The browser schedules them on the Web Audio clock.</p>
 <h3 id="sound">Find when an edit takes effect</h3>
 <p>When the next bar is already queued, an edit enters on a later bar. Use <a href="docs/transport.md.html">the playback guide</a> to trace that boundary. In <a href="arpeggio.html">Turnaround</a>, compare what happens when a rest holds or advances the index.</p>
+<details><summary>Edit notes and phrases in Python</summary>
+<ul>
+<li><a href="score/note.md.html">Change one note</a> and compare a single edit with a linked edit.</li>
+<li><a href="score/patterns.md.html">Build an answer track from a design pattern</a>.</li>
+<li><a href="score/exchange.md.html">Reverse a melody</a> while the loop plays.</li>
+</ul>
+</details>
 <h3>Follow the camera and sound</h3>
 <p>The teaching films use timed cues to show the active code and sound together. Open the <a href="score/tour.md.html">camera timeline</a> to follow a cue, or <a href="score/tapes.md.html">render a score and both camera views</a> from the film sources. The film environment installs its media dependencies separately.</p>
 <p><a href="docs/development.md.html">Find the source for a code change</a> · <a href="atlas.html">Explore lists, trees and graphs</a></p>
@@ -145,6 +160,7 @@ print([step * 250 for step in plucks])</pre>
 <p>In <a href="freeplay.html#live-turn">Free Play</a>, choose <strong>Play drop</strong> to hear the built-in phrase. Choose <strong>Repeat</strong> to fit the same idea to the next chord. For an AI-generated drop, connect a provider and describe a musical change you want. In Arrangement, save a transition with the song to compare the same join later.</p>
 </details>
 <p>Free Play and its Loop mixer share a playhead. Pause holds your place. Stop returns to the beginning. Open <strong>Make music</strong> and turn off <strong>Studio sound</strong> to let the playhead run quietly. The switch leaves saved track levels in place.</p>
+<p>Use the <a href="score/freeplay.md.html">Free Play guide</a> to build a song from a loop. See <a href="planning/fitting-a-reply.md.html">how the player fits a reply to the chords</a> when a note falls outside the key.</p>
 <p id="discover">To bring an instrument’s rhythm into Free Play, open <strong>Make music</strong> from the floating record and choose <strong>Bring this part to Free Play</strong>.</p>
 </section>
 <section id="tests">
