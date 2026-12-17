@@ -1,65 +1,84 @@
 # Code to Score
 
-Code to Score is a hands-on testbed for AI systems engineering, LLM operations (LLMOps) and computer science. Run a [multi-agent workflow](score/ensemble.md) locally, inspect the records each worker can use and test whether it stops when permission changes.
+Code to Score gives you working Python code for building, running and evaluating AI workflows. Trace how a request finds its evidence, what tools can change and how workers share a deadline. Reuse those components or study the queues, shared state and scheduling in smaller examples.
 
-Start with deterministic replays or connect a live model. The studio turns the results into a musical arrangement so you can hear what changes when a search misses a record or a worker misses a deadline.
+Music makes those decisions visible and audible. Python turns score data and rules into timed notes, NumPy helps synthesize and mix audio, and the browser schedules playback with Web Audio. Change one rule and compare what reaches the player against the same backing.
 
-[Run an evaluation](#run-an-evaluation-locally) · [Explore the code](#how-the-system-works) · [Learning map](#find-your-way-around) · [Run locally](#run-the-studio-locally) · [Open the studio](https://infratone.org/) · [Guide a coding agent](LLMS.md)
+[Open the live interactive site at infratone.org](https://infratone.org/)
 
-**What can a judge miss?** In a [recorded LLM-as-judge evaluation](EVALS.md#compare-the-judge-with-the-policy), a model reviewed each request and its sequence of tool calls. It accepted 11 of 12 held-out traces. Only six followed policy. A strict tool-order check caught five of the six violations. The one it missed used the right tools in the right order to select the wrong record.
+[Run locally](#run-the-studio-locally) · [Explore the code](#how-the-system-works) · [Learning map](#find-your-way-around) · [Developer docs](https://infratone.org/developer) · [Guide a coding agent](LLMS.md)
 
-## Run an evaluation locally
+<details>
+<summary>See how a Python queue changes a chord</summary>
 
-Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). The first run downloads Python 3.12 and locked dependencies as needed. If you use an existing interpreter, [check SQLite FTS5](docs/setup.md#check-the-interpreter-and-search). These commands use synthetic inputs and saved model decisions. You can run them without a model, account or API key.
+![Signal Rack with the current queue depth, filter cutoff and expanded Python mapping](docs/queue-to-chord.png)
+
+In [Signal Rack](https://infratone.org/modulation), filling a queue raises the filter cutoff. Open **How the mapping works** to see the Python rule. Watch the cutoff and hear the chord brighten as the queue fills. [Read the source guide](score/modulation.md).
+
+</details>
+
+## Run the studio locally
+
+Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). The first run can download Python 3.12 and the locked dependencies. This command starts the local site for Python exercises, rule-based music and recorded AI examples. It leaves model setup to you.
 
 ```sh
 git clone https://github.com/driftframestudios/code-to-score.git
 cd code-to-score
+uv run --locked --extra local python -m score.live --no-browser --no-runner
+```
+
+Open the loopback address printed in the terminal. Try **Signal Rack** to follow the queue example or **AI Lab** to replay an AI decision. Keep the terminal open while you use the studio. Press Ctrl+C to stop.
+
+### Choose where to run a model
+
+| Mode | What you can do |
+| --- | --- |
+| Recorded examples and local rules | Start with the command above, or run `uv run --locked python -m score.home` and open `rehearsals/index.html` as a portable site. After setup, add `--offline` after `uv run` to use cached packages. |
+| A live AI model on your machine | Start a [supported runner](docs/local-models.md) and choose **Local AI studio → Find models** in Free Play. To have the launcher start an installed Ollama, rerun the studio command without `--no-runner`. |
+| A live AI model in the cloud | The [hosted studio](https://infratone.org/) uses Cloudflare Workers AI for fresh replies. Use the [Cloudflare setup guide](docs/cloudflare.md) if you want to configure your own Worker and daily allowance. |
+
+<details>
+<summary>See where to choose a local runner</summary>
+
+![Free Play model picker showing the runner, memory profile, and Find models button before a runner connects](docs/local-model-picker.png)
+
+This local capture shows the picker before connecting a runner. **Find models** reads the selected runner’s catalog. **Test and use** sends a short check after you choose an installed model.
+
+</details>
+
+[Mac and Windows setup](docs/setup.md) · [Check SQLite FTS5](docs/setup.md#check-the-interpreter-and-search) · [Practice with a local AI model](runbooks/local-models.md)
+
+## How the system works
+
+Start with a recorded request or use the source directly. The [interactive service blueprint](https://infratone.org/planning/ai-systems-service-blueprint?example=window-seat) follows a request from the evidence it can read to the edit a person can hear and keep. [Read the blueprint source](planning/ai-systems-service-blueprint.html).
+
+| Engineering question | What you can inspect or reuse |
+| --- | --- |
+| Which records may the AI use? | Check access before ranking phrases, trace the chosen record to its version and see how the system fits selected evidence into a fixed budget. [Source library](score/library.md) · [Search and ranking](score/ranking.md) · [Context and saved preferences](score/context.md) |
+| What can an agent change? | Follow LangGraph through the tool registry and its permission checks. Connect a local client through the Model Context Protocol (MCP) to ask for a preview. The editor decides what enters the score. [Tool registry](score/tools.py) · [LangGraph replay](runbooks/trajectory.md) · [Local MCP server](score/stdio.md) |
+| How do workers coordinate? | Give two workers the same revision and deadline. If one fails, the coordinator cancels its sibling. The session checks the revision again before staging a proposal. [Request controls](score/orchestrator.md) · [Worker coordination](score/ensemble.md) |
+| How does the system serve a model? | Follow LangChain and Ollama through the local model gateway, or inspect how the hosted Worker validates a compact reply and enforces its own allowance. Reproduce a smaller menu of choices and see where it limits possible answers. [Local model adapter](score/local_ollama.py) · [Gateway](score/gateway.md) · [Cloudflare Worker](cloudflare/service.mjs) · [Compact reply study](EVALS.md#compare-request-size-separately) |
+| How do you find a bad decision? | Compare the retrieved record, tool arguments and final action. Measure the time to get an answer separately from the wait until the next bar can play it. [Trace a note](score/trace.md) · [Failure codes](score/diagnostics.md) · [Time a reply](EVALS.md#time-a-reply-and-its-downbeat) |
+
+### Use the code outside the studio
+
+Read the examples on GitHub or point a coding agent at the [agent guide](LLMS.md). Follow how [Composite](scores/README.md) combines notes and phrases into a tree, [Visitor](score/note.md) applies different operations to notes in a pattern, or [Memento](score/routing.md) captures settings you can restore. Use the [film sources](film-sources/README.md) to follow how timed cues join the code view, camera and sound.
+
+To make music with a local agent, [connect an MCP client](score/stdio.md) and ask for an alternate rhythm on a mix you choose. To run the hosted version, give your agent the [Cloudflare runbook](runbooks/cloudflare.md). It covers Workers AI deployment, account choices and checks. The [Vectorize experiment](docs/cloudflare.md) is a separate example for teams that want to compare vector search with the shipped local phrase search.
+
+## Run an evaluation locally
+
+Run these from the checkout root. They use synthetic inputs and saved model verdicts and run locally with trace uploads off.
+
+```sh
 uv run --locked --extra evals python -m tools.trajectory denied
 uv run --locked --extra evals python -m tools.langsmith_rehearsal
 ```
 
-1. **Check a permission change.** LangGraph runs the [tool registry](score/tools.py). The host withdraws access after retrieval. Look for `refused` before a draft exists. Change `denied` to `preview` to see the same search reach `review`.
-2. **Compare two evaluators.** The [local LangSmith rehearsal](runbooks/langsmith.md) compares each decision with the policy label. AgentEvals checks tool order and agrees on 11 of 12 cases. The recorded Llama 3.3 70B judge agrees on 7 of 12. These counts describe a small, deliberately balanced test set.
-3. **Inspect the disagreements.** Run `uv run --locked --extra evals python -m tools.judge --recorded`. In the evaluation split, compare the source in case 6 and the permission change in case 9. [See the OpenEvals rubric and examples](tools/judge.py) and [how to evaluate a new judge](runbooks/judge.md).
+- **Replay a permission change.** The host withdraws access after retrieval. Look for `refused` at the draft step. Change `denied` to `preview` to follow the same search to `review`.
+- **See what each evaluator misses.** In a held-out example, an agent calls every tool in order and picks the wrong record. The order check accepts the trace. The saved LLM judge flags it, then misses a separate example that proceeds after permission is withdrawn. Follow the [cases and policy](EVALS.md#compare-the-judge-with-the-policy) or run `uv run --locked --extra evals python -m tools.judge --recorded` to inspect the saved verdicts.
 
-After setup, add `--offline` after `uv run` to use cached packages. The rehearsal keeps results local. [EVALS.md](EVALS.md) covers retrieval recall, latency, token costs and how to separate calibration cases from held-out tests.
-
-## How the system works
-
-| Engineering question | What the code does | Start here |
-| --- | --- | --- |
-| Which data may a worker use? | Scope retrieval to permitted sources. Compare exact, lexical and hybrid search. Trace the chosen record back to its version. | [Source permissions](score/library.md#choose-what-the-project-can-use) · [Ranking](score/ranking.md) |
-| What can an agent change? | Check tool arguments and grants. A Model Context Protocol (MCP) client can request a preview. The editor decides what to keep. | [Local MCP server](score/stdio.md) · [Registry](score/tools.py) |
-| What happens when a worker stalls? | Give two workers the same revision and deadline. Cancel the other job on failure and recheck the revision before staging a choice. | [Orchestrator](score/orchestrator.py) · [Worker coordination](score/ensemble.py) |
-| Where does inference run? | The local gateway checks model identity and validates structured choices. The hosted Worker validates its own responses and enforces a daily allowance. | [LangChain and Ollama](score/local_ollama.py) · [Gateway](score/gateway.py) · [Worker](cloudflare/service.mjs) |
-| How do you diagnose a bad result? | Compare retrieved records, source choice, arguments and final action. Separate request time from the wait for playback. | [Trace a decision](score/trace.md) · [Failure codes](score/diagnostics.md) · [Timing](EVALS.md#time-a-reply-and-its-downbeat) |
-
-**Compare model behavior.** All 480 requests in a [controlled study](planning/effect-study.md) passed format checks. On the 90 trials per configuration with a specified effect and matching descriptions, full Llama selected the requested effect 45 times, compact Llama 57 times and Clef Flash 81 times. Recount the saved results with `uv run --locked python tools/response_study.py --definitions`.
-
-**Test retrieval.** Run `uv run --locked python -m score.chunk_trial`. With eight items per chunk, increasing overlap from two items to three recovered the only missing match. The search found all 13 expected occurrences. A check for any hit would have passed in both cases. [See which boundary hid the match](planning/chunking.md).
-
-[AI systems service blueprint](planning/ai-systems-service-blueprint.html) · [Developer guide](docs/development.md) · [Agent instructions](AGENTS.md) · [Agent skills](LLMS.md#choose-a-skill-for-the-decision) · [Runbooks](runbooks/README.md)
-
-## Run the studio locally
-
-Music makes an execution trace audible. [Choosing a different source record](score/trace.md) moves a note an eighth note earlier. Changing an independent `if` to `elif` can silence a second part. Python builds the score, and the browser schedules events with Web Audio. The screen shows the same decisions with the volume down.
-
-From the cloned repository, start the server and open the studio with one command.
-
-```sh
-uv run --locked --extra local python -m score.live
-```
-
-Keep the terminal open. If the browser stays closed, open [the local studio](http://127.0.0.1:8765/) or the address printed in the terminal. Use `--no-browser` to choose a tab, `--port 8766` to change ports or `--no-runner` to manage model servers yourself. Press Ctrl+C to stop.
-
-| Mode | What runs |
-| --- | --- |
-| Offline | Run `uv run --locked python -m score.home` and open `rehearsals/index.html`. The browser plays the scores and recorded comparisons. Keep the folder together. |
-| Local inference | The launcher can start an installed Ollama. For LM Studio, llama.cpp, MLX or vLLM, start the runner first. In **Free Play → Local AI studio**, choose **Find models** and **Test and use**. Compare up to two installed models or assign each a part. |
-| Hosted inference | [Open the live studio](https://infratone.org/) to request a Cloudflare Workers AI response. [Set up your own Worker](docs/cloudflare.md) to manage the provider, relay and usage limits. |
-
-[Mac and Windows setup](docs/setup.md) · [Check SQLite FTS5](docs/setup.md#check-the-interpreter-and-search) · [Choose a local model](docs/local-models.md) · [Rehearse with an agent](runbooks/local-models.md)
+[Evaluation guide](EVALS.md) · [Local LangSmith rehearsal](runbooks/langsmith.md) · [Test another judge](runbooks/judge.md)
 
 ## Find your way around
 
@@ -71,10 +90,10 @@ Keep the terminal open. If the browser stays closed, open [the local studio](htt
 
 | Area | What you learn | What you can test | Guide |
 | --- | --- | --- | --- |
-| AI Lab | AI system tradeoffs | Vary retrieval, token budgets, deadlines and tool grants in recorded scenarios. | [Listening guide](planning/learning.md) · [AI systems service blueprint](planning/ai-systems-service-blueprint.html) |
-| AI evaluation | Trajectory evaluation | Check tool order, source arguments and stop state against policy. | [Compare four models](planning/listen-phrases.md) · [Find the ending](planning/chunking.md) · [Replay the judge](runbooks/judge.md) |
+| AI Lab | AI system tradeoffs | Vary retrieval, token budgets, deadlines and tool grants in recorded scenarios. | [Listening guide](planning/learning.md) · [Interactive service blueprint](https://infratone.org/planning/ai-systems-service-blueprint) |
+| AI evaluation | Trajectory evaluation | Check tool order, source arguments and stop state against policy. | [Compare model choices](planning/listen-phrases.md) · [Find the ending](planning/chunking.md) · [Replay the judge](runbooks/judge.md) |
 | Evals Lab · Inside this take | Evaluation design | Compare task success, response time and listener preference separately. | [Evals Lab](score/freeplay.md#inside-this-take) |
-| Arrangement · Second Wind | Controlled model comparison | On the five tapes with a Call section, toggle Reply to hear what saved Cloudflare and MLX responses add to the same backing. | [Songs and lead sounds](score/second_wind.md) |
+| Arrangement · Second Wind | Controlled model comparison | On a tape with a Call section, toggle Reply to hear what saved Cloudflare and MLX responses add to the same backing. | [Songs and lead sounds](score/second_wind.md) |
 | Two arrangers | Multi-agent orchestration | Give two workers the same revision and a shared deadline. Test sibling cancellation. | [Compare two takes](score/ensemble.md) · [Hear the pickup](score/listening.md) |
 | Local MCP server | Tool authority | Limit arguments and compare previews before applying an edit. | [Compare a reply and a groove](runbooks/coordinate.md#try-a-different-reply-in-free-play) · [Connect a client](score/stdio.md) |
 | Local model | Inference gateways | Check model identity, validate a structured reply and enforce a deadline. | [Saved take](score/gateway.md) · [Browser preview](planning/local-reply.md) · [Model timings](planning/local-model-trial.md) |
@@ -102,7 +121,7 @@ Keep the terminal open. If the browser stays closed, open [the local studio](htt
 | Python session | Optimistic concurrency | Reject a stale edit by checking snapshot identity and revision. | [Reshape an answer](score/exchange.md) |
 | Arrangement desk | Change scope | Protect a part before merging a proposed rewrite. | [Write a piece](score/sketch.md) |
 | Saved sessions | Idempotency | Retry an accepted edit and recover the same receipt. | [Window Seat sessions](score/session.md) |
-| Soundscapes | Data integrity | Reopen a versioned JSON edit against its original tape. | [Four tapes and source scores](score/soundscapes.md) |
+| Soundscapes | Data integrity | Reopen a versioned JSON edit against its original tape. | [Tapes and source scores](score/soundscapes.md) |
 | Studio rack | State transitions | Preview, commit and undo a change to a draft. | [Tape and dial controls](score/rack.md) |
 
 ### Computer science and design patterns
@@ -121,7 +140,7 @@ Keep the terminal open. If the browser stays closed, open [the local studio](htt
 | Turnaround | Iterator state | Decide whether a rest consumes the next step. | [Iterator and chord](score/arpeggio.md) |
 | Motifs | Dictionaries and immutability | Look up a frozen phrase and transform a copy. | [Phrase catalog](score/motifs.md) |
 | Crossing point | Rational time and least common multiples | Find the next shared beat without accumulating rounding error. | [Phase and meter](score/phase.md) |
-| Free Play | Bit masks and exhaustive testing | Compare the 254 playable calls and find rhythms that produce identical replies. | [Play the drawings](score/freeplay.md#play-the-drawings) · [Arrangement](score/freeplay.md#arrangement) |
+| Free Play | Bit masks and exhaustive testing | Compare the playable calls and find rhythms that produce identical replies. | [Play the drawings](score/freeplay.md#play-the-drawings) · [Arrangement](score/freeplay.md#arrangement) |
 | Afterglow | Indexing and signal mixing | Step through a chord and blend layers on one clock. | [Score and sound palette](score/afterglow.md) |
 
 ### Tutorials and implementation
@@ -141,10 +160,10 @@ Tap a rhythm and choose **Play**. Change the drums, chords or melody with **Quic
 
 ![Loop mixer with keys on an arc and direct drum and reply choices](docs/key-arc.png)
 
-Use the floating record in any of the 26 instruments to [bring a part into Free Play](score/freeplay.md#bring-a-part-from-an-instrument). **Original, then reply** keeps your timing and sound. **Rhythm into Transitions** uses your rhythm for a drop. In [Arrangement](score/freeplay.md#arrangement), edit sections or start from one of eleven [tapes](score/second_wind.md).
+Use the floating record on an instrument to [bring a part into Free Play](score/freeplay.md#bring-a-part-from-an-instrument). **Original, then reply** keeps your timing and sound. **Rhythm into Transitions** uses your rhythm for a drop. In [Arrangement](score/freeplay.md#arrangement), edit sections or start from a [tape](score/second_wind.md).
 
 - **Share a mix.** The [full-view link](score/freeplay.md#send-a-mix) includes musical settings and leaves your written brief in the tab. A local address needs a running local studio.
-- **Exchange a song.** Open **Developer docs → Song files** for a [16-bar example](planning/example-song.json) and its [JSON Schema](planning/song.schema.json).
+- **Exchange a song.** Use the [interactive song-file guide](https://infratone.org/planning/song-guide) for a walkthrough with the [example JSON](planning/example-song.json) and [schema](planning/song.schema.json).
 - **Explore the instruments.** Choose **See tutorial** to follow the live controls, or [play the film studies](score/tapes.md#add-the-original-recordings-and-artwork) and compare them with the original recordings.
 
 ![Instrument cards illustrated with the patterns each player uses](docs/instruments.png)
@@ -178,7 +197,7 @@ uv run --locked python -m score.compose scores/night-train.json
 
 For Window Seat, [save a proposed rhythm](score/session.md) from the command line to compare two full tracks and keep the version you prefer. The local session has its own history, separate from the browser tab.
 
-For a video, use the [six film scores](tools/scores/README.md) or [nine short interludes](tools/bumpers/README.md). Edit the notes, instruments or timing and render a new take offline.
+For a video, use the [film scores](tools/scores/README.md) or [short interludes](tools/bumpers/README.md). Edit the notes, instruments or timing and render a new take offline.
 
 ## Share the studio
 
