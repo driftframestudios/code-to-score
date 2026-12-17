@@ -6,6 +6,7 @@
   const options = select("model-options"),
     mode = select("model-mode");
   const report = (message) => (el("model-status").textContent = message);
+  const emptyCatalog = "Load a chat model in the selected runner, then choose Find models. Use Quick mix to keep composing.";
   const labels = {
     harmony: "Chords",
     bass: "Bass",
@@ -36,7 +37,8 @@
     panel.classList.toggle("busy", value);
     el("model-cancel").hidden = !value;
     for (const control of panel.querySelectorAll("select,button")) {
-      if (control.id !== "model-cancel" && control.id !== "model-offline") control.disabled = value;
+      if (control.id === "model-cancel" || control.id === "model-offline") continue;
+      control.disabled = value || (control instanceof HTMLSelectElement && !control.options.length);
     }
   }
   function stopTest() {
@@ -50,7 +52,7 @@
     clearTakes();
     job = undefined;
     busy(false);
-    report("Stopped. Your arrangement is still available.");
+    report("Request stopped. Your arrangement is still available.");
   }
   function clearTakes() {
     el("model-results").replaceChildren();
@@ -70,7 +72,7 @@
       " · " +
       (runtime.value === "Ollama"
         ? "The studio checks the model’s digital fingerprint and reported memory use."
-        : "The studio checks only the server’s model list. Use a trusted local server with downloaded models and check your available memory.");
+        : "Use a local server you trust. Discovery reads its model list. Check your available memory before testing.");
   }
   function selections() {
     return Object.fromEntries(
@@ -138,7 +140,13 @@
     }
     el("model-build").textContent = mode.value === "compare" ? "Ask for takes" : "Arrange parts";
   }
-  const probe = new AbortController();
+  let connection;
+  function cancelConnection() {
+    if (!connection) return;
+    connection.abort();
+    connection = undefined;
+    busy(false);
+  }
   function activate(available) {
     el("model-session").hidden = !available || saved.length < 2;
     setAI(available);
@@ -156,7 +164,7 @@
   function setup(state) {
     active = state.active;
     saved = state.saved;
-    el("model-name").textContent = state.active.label + (saved.length ? "" : " · reference");
+    el("model-name").textContent = state.active.label + (saved.length ? " · saved choice" : " · reference model");
     ports = state.providers;
     runtime.replaceChildren(...Object.keys(ports).map((name) => new Option(name, name)));
     profile.replaceChildren(
@@ -178,17 +186,17 @@
       mark(demo);
       el("model-demo").hidden = false;
       report(
-        state.active.label +
-          " · " +
+        "Test passed. Saved " + state.active.label +
+          " for local AI on this computer. " +
           state.demo.ms +
-          " ms for one answer · " +
+          " ms for the test reply · " +
           demo.harmony +
           " · " +
           demo.reply +
-          ". Model choice saved on this computer. " +
+          ". " +
           (state.demo.ms > 8000
-            ? "Try arranging first. This test took longer than the duet’s eight-second limit."
-            : "Try a duet or arrange a loop."),
+            ? "Try a loop arrangement first. The duet has an eight-second reply limit."
+            : "Choose Play test bar to hear it."),
       );
     }
   }
@@ -206,6 +214,10 @@
     } catch (error) {
       if (job === token) {
         if (data.action === "scan") checkCatalog(data.provider);
+        if (data.action === "test" && data.provider === active.provider) {
+          // A runner outage affects every model there. An identity change affects one.
+          if (error.code === "offline" || (error.code === "identity" && data.id === active.id)) activate(false);
+        }
         report(proposals.recovery(error));
       }
     } finally {
@@ -215,17 +227,24 @@
       }
     }
   }
-  runtime.onchange = profile.onchange = hints;
+  runtime.onchange = profile.onchange = () => {
+    hints();
+    report("Choose Find models to check this runner and memory profile.");
+  };
   mode.onchange = owners;
   el("model-scan").onclick = () => {
+    if (!runtime.value) {
+      void connect();
+      return;
+    }
     hints();
     const provider = runtime.value;
     void run(
       { action: "scan", provider, profile: profile.value },
-      "Looking for local models…",
+      "Reading the runner’s model list…",
       (result) => {
         matches = result.items;
-        const found = checkCatalog(provider, matches);
+        checkCatalog(provider, matches);
         options.replaceChildren(
           ...matches.map(
             (item, i) =>
@@ -240,9 +259,8 @@
         );
         showChoice(options);
         el("model-pick").hidden = !matches.length;
-        if (!matches.length) report("Start a local chat model in the selected runner, then choose Find models.");
-        else if (found === false) report("The selected model changed or is unavailable. Choose a model and run Test and use.");
-        else report((matches.length === 1 ? "One model ready. " : "Choose a model. ") + "The test sends only the example phrase.");
+        if (!matches.length) report(emptyCatalog);
+        else report("Choose a listed model, then select Test and use to send the example phrase.");
       },
     );
   };
@@ -267,10 +285,11 @@
   el("model-cancel").onclick = stopJob;
   el("model-offline").onclick = () => {
     stopTest();
-    probe.abort();
+    cancelConnection();
     document.dispatchEvent(new Event("score-request"));
     activate(false);
-    report("Use Find models to reconnect.");
+    if (!runtime.value) el("model-scan").textContent = "Reconnect to studio";
+    report(runtime.value ? "Choose Find models to reconnect." : "Choose Reconnect to studio to check for local AI.");
     quick.open = true;
     panel.open = false;
     el("rule").focus();
@@ -406,13 +425,16 @@
   // Status can name the reference model even when its runner is stopped.
   // Check its catalogue once, independently of edits to the current mix.
   async function connect() {
+    cancelConnection();
+    const probe = (connection = new AbortController());
     busy(true);
     el("model-cancel").hidden = true;
-    report("Checking the selected model…");
+    report("Checking the runner’s model list…");
     try {
       const state = await proposals.ready();
-      setup(state);
       if (probe.signal.aborted) return;
+      setup(state);
+      el("model-scan").textContent = "Find models";
       const { provider, profile } = state.active;
       const { items } = await proposals.models(
         { action: "scan", provider, profile },
@@ -420,11 +442,21 @@
       );
       if (probe.signal.aborted) return;
       const found = checkCatalog(provider, items);
-      report(found ? "Ready for your description." : "Use Find models to choose an available model.");
+      if (!items.length) report(emptyCatalog);
+      else if (found) report("The runner lists your selected model. Describe the music to ask for a reply.");
+      else report("Choose Find models to select a model to test.");
     } catch (error) {
-      if (!probe.signal.aborted) report(proposals.recovery(error));
+      if (probe.signal.aborted) return;
+      if (runtime.value) report(proposals.recovery(error));
+      else {
+        el("model-scan").textContent = "Reconnect to studio";
+        report("Start the local studio, then choose Reconnect to studio. Use Quick mix to keep composing.");
+      }
     } finally {
-      busy(false);
+      if (connection === probe) {
+        connection = undefined;
+        busy(false);
+      }
     }
   }
   void connect();

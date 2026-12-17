@@ -44,9 +44,9 @@
       <circle cx="381" cy="200" r="7" fill="#fff5da"/>
     </svg>
     <strong></strong>
-    <p role="status">Opening the score…</p>
-    <progress aria-label="Sound bank transfers and preparations complete" hidden value="0"></progress>
-    <div class="bank-steps" aria-hidden="true"><span>Transfer</span><span>Prepare</span></div>
+    <p role="status">Opening the player…</p>
+    <progress aria-label="Instrument sounds loaded and prepared" hidden value="0"></progress>
+    <div class="bank-steps" aria-hidden="true"><span>Load sounds</span><span>Prepare to play</span></div>
     <button type="button" class="primary" hidden>Try again</button>
   </div>
 </div>
@@ -65,13 +65,13 @@
     function received(event) {
       if (!event.target.matches?.("script[data-bank]")) return;
       progress.value++;
-      label.textContent = "Received " + progress.value + " of " + banks + (banks === 1 ? " bank" : " banks");
+      if (progress.value === banks) label.textContent = "Preparing sounds for playback…";
     }
     if (banks) {
       // Count each transfer and each decode once. The bar measures work, not time.
       progress.max = 2 * banks;
       progress.hidden = false;
-      label.textContent = "Loading " + banks + (banks === 1 ? " sound bank…" : " sound banks…");
+      label.textContent = "Loading instrument sounds…";
       document.addEventListener("load", received, true);
     }
     function failed(message) {
@@ -82,8 +82,8 @@
     }
     panel.addEventListener("bank-error", () =>
       failed(location.protocol === "file:"
-        ? "Keep the sounds folder beside this player, then choose Try again."
-        : "The sounds didn’t load. Check your connection, then choose Try again.")
+        ? "Put the sounds folder beside this player, then choose Try again."
+        : "Check your connection, then choose Try again to load the sounds.")
     );
     // Release the controls immediately. Only the artwork follows the animation.
     function reveal() {

@@ -16,7 +16,7 @@ To let the studio manage Ollama, run `uv run --locked --extra local python -m sc
 
 ## Hear a model before sending a brief
 
-Free Play checks the selected runner’s model list when it opens. If the installed model matches the saved choice or the reference, **Describe the music** appears. The check uses the model list alone. You decide when to ask for music. **Quick mix** works on its own.
+Free Play checks the selected runner’s model list when it opens. If the installed model matches the saved choice or the reference, **Describe the music** appears. This step confirms what the runner lists. Use **Test and use** to send the example phrase and check the reply. You decide when to ask for music. **Quick mix** works on its own.
 
 1. In **Free Play**, expand **Local AI studio**. Choose the runner and **Find models**. This reads the local catalog. The studio leaves downloads and server access settings to you.
 2. Choose an installed chat model you trust. **Test and use** asks for a rising Glass answer to steps 1, 4 and 7. Python checks four decisions against the score. A valid answer saves the selection and the displayed time includes checking the model.
@@ -71,7 +71,7 @@ Test two models to compare their answers. Both receive the same brief, rhythm an
 
 ## Resolve a model setup problem
 
-Read the status in **Local AI studio** after **Find models** or **Test and use**. It describes the check you just made. For a reply from the studio’s active model, use [the local request report](../score/diagnostics.md). It describes the latest active turn and leaves the model idle.
+Read the status in **Local AI studio** after **Find models** or **Test and use**. A listed model is ready to test. A passed test means the model returned a reply the studio can use. For a reply from the studio’s active model, use [the local request report](../score/diagnostics.md). It describes the latest active turn and leaves the model idle.
 
 | What you see | What to try |
 | --- | --- |

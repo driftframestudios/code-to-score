@@ -529,7 +529,7 @@
     document.dispatchEvent(new Event("score-request"));
     const token = new AbortController();
     pending = token;
-    status("Keep playing while you wait. Editing a step cancels the request.", true);
+    status("Your current mix can keep playing. Editing a step cancels this request.", true);
     const timeout = setTimeout(() => token.abort(), 20000);
     try {
       const result = await proposals.send("/compose", JSON.stringify(modelRequest()), token.signal);
