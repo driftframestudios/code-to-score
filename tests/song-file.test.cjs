@@ -23,6 +23,16 @@ const choices = {
   color: ["major", "minor", "suspended"],
 };
 const loop = "call=03&palette=Silk";
+test("New sections play before the pickup while older songs keep its ID", () => {
+  const sections = [
+    { name: "Hook", n: 8, bar: 0 },
+    { name: "Pickup", n: 4, bar: 16 },
+    { name: "Break", n: 8, bar: 8 },
+  ];
+  const song = book.start({ ...tape, sections }, [0, 3]);
+  assert.deepEqual(Array.from(song.order, (id) => song.clips[id].section), [0, 2, 1]);
+});
+
 function saved() {
   const song = book.start(tape, [0, 3]);
   song.order.push(0);

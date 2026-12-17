@@ -17,6 +17,10 @@ const studioSound = (() => {
   const control = document.getElementById("studio-sound");
   const switches = new Set([control]);
   const record = document.querySelector(".quick-record > button");
+  const menu = document.getElementById("record-menu");
+  menu?.addEventListener("toggle", () => {
+    if (menu.matches(":popover-open")) menu.scrollTop = 0;
+  });
   const storageKey = "code-to-score:quiet";
   const origin = location.protocol === "file:" ? "*" : location.origin;
   const query = new URLSearchParams(location.search);

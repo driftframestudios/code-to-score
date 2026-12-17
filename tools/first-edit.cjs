@@ -237,7 +237,12 @@ async function rehearse(engine) {
     await motif.click();
     assert.equal(await motif.getAttribute("aria-label"), "Turn motif, Tide");
     await page.goto(home + "/linked-rack");
-    await page.locator(".quick-record > button").click();
+    const shortcuts = page.locator(".quick-record > button");
+    await shortcuts.click();
+    await page.locator("#record-menu").evaluate((menu) => { menu.scrollTop = menu.scrollHeight; });
+    await page.keyboard.press("Escape");
+    await shortcuts.click();
+    await page.waitForFunction(() => document.getElementById("record-menu").scrollTop === 0);
     await page.locator("#start-mix").click();
     const mix = page.frameLocator("#mix-room iframe");
     await mix.locator("#take-replay").waitFor();
@@ -468,7 +473,8 @@ async function rehearse(engine) {
     await page.waitForFunction((n) => window.entrances.length > n, first);
     assert.ok(await page.evaluate((n) => window.entrances[n][2] > 0, first), "Resume inside the section");
     assert.equal(await song("position").textContent(), "Refrain");
-    await song("stop").click();
+    await page.locator("#mixer-stop").click();
+    assert.equal(await song("play").textContent(), "▶ Play song");
     await song("undo").click();
     assert.equal(await song("play").textContent(), "▶ Play song");
     // A newer kit has a separate groove and seed. Retune the saved reply.

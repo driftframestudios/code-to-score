@@ -279,7 +279,7 @@ function mountEvals(desk, turns, trials = []) {
   get("a").onclick = () => void listen("A");
   get("b").onclick = () => void listen("B");
   get("stop").onclick = stop;
-  document.getElementById("stop")?.addEventListener("click", stop);
+  document.addEventListener("score-stop", stop);
   document.addEventListener("score-play", stop);
 
   let online = false;

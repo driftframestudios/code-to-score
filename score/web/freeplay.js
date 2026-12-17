@@ -677,6 +677,7 @@
   });
   for (const button of playButtons) button.onclick = toggle;
   el("stop").onclick = el("mixer-stop").onclick = () => {
+    document.dispatchEvent(new Event("score-stop"));
     pause();
     deck.seek(0);
     playbackAction("Play");

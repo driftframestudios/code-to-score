@@ -98,6 +98,8 @@ class Counterlight(unittest.TestCase):
         bank, _ = second_wind.render(tape)
         melody, backing, bass, kit = bank["rows"]
         self.assertEqual(len(tape["chords"]), 72)
+        pickup = tape["sections"][7]
+        self.assertEqual((pickup["name"], pickup["bar"]), ("Pickup", 68))
         self.assertEqual(bank["fx"]["arrival"], 32)
         bar = round(bank["rate"] * bank["bar"])
 

@@ -34,6 +34,8 @@ class Song:
     parts: tuple
     instruments: tuple
     color: str
+    # File IDs in playback order. New sections keep earlier saved clips playable.
+    section_ids: tuple[int, ...] = ()
 
     @property
     def bar(self):
@@ -390,6 +392,7 @@ SONGS["counterlight"] = Song(
     ),
     ("Felt & bell", "Keys & pad", "Shadow bass", "Broken kit"),
     "#eeb7ff",
+    section_ids=(0, 1, 2, 3, 4, 5, 6, 8, 9, 7),
 )
 
 
@@ -452,6 +455,10 @@ def catalog():
             for chord in progression(symbols, n):
                 root, notes = H[chord]
                 chords.append({"root": root, "notes": notes})
+        if song.section_ids:
+            if sorted(song.section_ids) != list(range(len(sections))):
+                raise ValueError(f"{song.name} needs one ID per section")
+            sections = [s for _, s in sorted(zip(song.section_ids, sections, strict=True))]
         result.append(
             {
                 "key": key,

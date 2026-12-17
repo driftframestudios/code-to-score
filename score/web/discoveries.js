@@ -23,7 +23,7 @@ function soundBadges(audio) {
   window.addEventListener("pagehide", silence);
   document.addEventListener("visibilitychange", () => { if (document.hidden) silence(); });
   document.addEventListener("score-play", silence);
-  byId("stop").addEventListener("click", silence);
+  document.addEventListener("score-stop", silence);
   /** @param {number[]} notes */
   async function ring(notes) {
     silence();

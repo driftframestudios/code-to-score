@@ -25,6 +25,8 @@ The arrival starts one beat before the change. Harbor plays a short brass pickup
 
 ## Follow the piano through Counterlight
 
+A saved song uses section 7 for **Pickup**. I kept that ID when I added **Acid house** and **Felt reprise**. A new arrangement plays sections in the order of their starting bars.
+
 At 0:31 the piano trades four bars with a half-time kit. Listen for the echo crossing between speakers. A reversed chord and four plucks lead into the phonk refrain at 1:01. At 1:17 the drums drop back to half-time.
 
 In **Return** at 1:24, solo the bass to hear the sweep. The low note holds its pitch as the higher harmonics rise and fall. The [synthesizer](second_wind_voices.py) reduces the overtones to six bits and mixes them with a clean fundamental. Bring back the drums to compare the broken rhythm with the even kicks in **Acid house** at 1:48. By 2:03 the [original piano part](counterlight.py) is back. Five notes fade out, leaving the three accents that lead into **Pickup**.

@@ -386,7 +386,7 @@
   el("restore").addEventListener("click", () => {
     for (const button of el("model-results").children) button.setAttribute("aria-pressed", "false");
   });
-  el("stop").addEventListener("click", stopTest);
+  document.addEventListener("score-stop", stopTest);
   panel.ontoggle = () => {
     if (!panel.open) {
       stopJob();

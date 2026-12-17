@@ -123,7 +123,6 @@ function mountSong(source) {
       if (before) position = before.position;
       else if (ended) position = 0;
       get("play").textContent = "▶ Play song";
-      document.getElementById("stop")?.removeAttribute("title");
       button("return").disabled = true;
       get("now").textContent = "";
       notice(ended ? "Finished." : "Paused.");
@@ -135,7 +134,6 @@ function mountSong(source) {
   function play(work, span, repeat, follow = false) {
     if (!follow) clearBeat();
     get("play").textContent = "Pause";
-    document.getElementById("stop")?.setAttribute("title", "Stop song");
     void player.play(
       structuredClone(work),
       tape(),
@@ -203,7 +201,7 @@ function mountSong(source) {
     if (returning) back();
     else if (player.playing()) run(true);
   };
-  document.getElementById("stop")?.addEventListener("click", () => player.stop());
+  document.addEventListener("score-stop", () => player.stop());
   get("stop").onclick = () => {
     player.stop();
     position = 0;
