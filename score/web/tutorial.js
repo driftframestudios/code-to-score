@@ -16,9 +16,9 @@
     ["wheel", "Play a chord one note at a time", "Choose Tour and press Play. Tap the fourth colored step to change just that note. Double speed plays the pattern twice per bar."],
     ["fill", "Lead into the next phrase", "Choose a drum fill. The marks show the last beat of bars 4 and 8. Listen for the space before the band returns."],
     ["tapes", "Choose a band", "Browse the tapes, then open one to start a song. In Cirrus, mute Reply to hear the call on its own."],
-    ["map", "Build the song", "Pick a section. From selection starts there. Try changing its length, then listen for the next section coming in."],
-    ["turn", "Try a transition", "Exit shapes the end of the previous section. Choose an arrival and press Try the turn to hear both sides."],
-    ["options", "Remix one part", "Choose Drums and Selected section. Shuffle parts gives you three ideas to preview. Keep change adds your pick to the song."],
+    ["map", "Build the song", "Pick a section. Play from selected section starts there. Try changing its length, then listen for the next section coming in."],
+    ["turn", "Try a transition", "Exit shapes the end of the previous section. Choose an arrival and choose Hear the transition to hear both sides."],
+    ["options", "Remix one part", "Choose Drums and Selected section. Shuffle parts gives you three ideas to preview. Apply this preview adds your pick to the song."],
     ["rings", "Hear two answers", "Play A and B. A line joins notes that match on both rings. Choose a rule for B to change the inner ring."],
   ];
   /** @type {Cue[]} */
@@ -66,7 +66,7 @@
     duet: "Record two bars. Choose Make an echo and audition the gold notes against your rhythm.",
     decisions: "Isolate the plucks and compare the recorded offer with your variation.",
     patterns: "Build a loop. Trace a note back to the Python expression that placed it.",
-    soundscapes: "Choose Use playing bar, then Loop passage. Edit the passage while the band plays.",
+    soundscapes: "Choose Edit from the playing bar, then Loop passage. Edit the passage while the band plays.",
     sketch: "Write a preview and compare it with the part you kept. Choose Why here? to trace a choice.",
     "window-seat": "Loop bars 9 and 10. Shift the reply until a pluck meets the guitar.",
     selector: "Switch from Lists to Cubes. Follow the first note out of the collection.",

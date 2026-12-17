@@ -143,7 +143,7 @@ const songBook = (() => {
     for (const [token, colon] of text.matchAll(tokens)) {
       if (token === "{") {
         // The deepest object path is song → clips → clip → change → fit.
-        if (objects.length === 5) throw new SongFileError("Check the layout in the song guide.");
+        if (objects.length === 5) throw new SongFileError("Compare the file with the example in the song-file guide.");
         objects.push(new Set());
       } else if (token === "}") objects.pop();
       else if (colon) {
@@ -163,7 +163,7 @@ const songBook = (() => {
     }
     const song = /** @type {SongProject} */ (JSON.parse(text));
     if (!exact(song, ["version", "tape", "bpm", "order", "clips", "levels"])) throw invalid();
-    if (song.version !== 1) throw new SongFileError("Choose a version 1 song from Save song.");
+    if (song.version !== 1) throw new SongFileError("Open a version 1 file created with Download song JSON.");
     const tape = tapes.find((t) => t.key === song.tape);
     if (
       !tape ||
@@ -268,7 +268,7 @@ const songBook = (() => {
       } catch (error) {
         if (ticket !== revision) return;
         const detail =
-          error instanceof SongFileError ? error.message : "Choose a readable UTF-8 JSON song file.";
+          error instanceof SongFileError ? error.message : "Choose a Code to Score song file in UTF-8 JSON.";
         notice("Your song is unchanged. " + detail);
         return;
       }

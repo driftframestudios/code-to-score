@@ -519,7 +519,7 @@
     }
     if (preview) {
       update(preview);
-      get("message").textContent = "Previewing the saved take. Keep accepts it. Discard restores your take.";
+      get("message").textContent = "Previewing the saved pattern. Choose Keep in this tab to use it or Discard preview to return to your take.";
     }
   }
 

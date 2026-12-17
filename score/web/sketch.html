@@ -31,7 +31,7 @@
             ><span id="instructions">Instructions for local AI</span><textarea id="words" rows="3" maxlength="180"></textarea>
           </label>
         </div>
-        <label>Write for<select id="scope"></select></label>
+        <label>Preview changes for<select id="scope"></select></label>
         <div class="between">
           <label>First bar<select id="first"></select></label
           ><label>Last bar<select id="last"></select></label>
@@ -46,7 +46,7 @@
       <div class="work">
         <section class="ink">
           <h2>Arrangement <small id="version"></small></h2>
-          <p>Choose a bar to edit it. A dot marks a change. Check a track name to protect its notes.</p>
+          <p>Choose a bar to edit it. A dot marks a change. Tick a track’s checkbox to protect its notes.</p>
           <div class="sheet" id="grid"></div>
           <div class="tools">
             <button id="preview">Preview</button><button id="saved">Kept</button
@@ -65,7 +65,7 @@
           <p id="source"></p>
           <p id="diff"></p>
           <div class="tools">
-            <button id="part"></button><button id="keep">Keep all</button
+            <button id="part"></button><button id="keep">Keep all changes</button
             ><button id="discard">Discard preview</button>
           </div>
         </section>

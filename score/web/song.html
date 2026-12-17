@@ -8,7 +8,7 @@
     </div>
   </div>
   <div class="song-library">
-    <p id="song-replace"><span id="song-tape-count"></span>Open a tape to start a song.</p>
+    <p id="song-replace"><span id="song-tape-count"></span>Choose a backing tape to start a song, or start with the loop you made above.</p>
     <div id="song-browse">
       <button id="song-prev-tape" aria-label="Browse previous tape" aria-controls="song-tapes">←</button>
       <select id="song-find-tape" aria-label="Browse tapes" aria-controls="song-tapes"></select>
@@ -20,7 +20,7 @@
     <div class="song-row">
       <button id="song-play" class="primary">▶ Play song</button>
       <button id="song-stop">Stop</button>
-      <button id="song-here">From selection</button>
+      <button id="song-here">Play from selected section</button>
       <label>Loop <select id="song-range"><option>Off</option><option>Song</option><option>Selection</option></select></label>
       <output id="song-clock" aria-live="off"></output>
     </div>
@@ -31,7 +31,7 @@
   <div class="song-row">
     <label>BPM <input id="song-bpm" type="number"></label>
     <button id="song-undo">Undo</button><button id="song-redo">Redo</button>
-    <button id="song-save">Save song</button><button id="song-open">Open song</button>
+    <button id="song-save">Download song JSON</button><button id="song-open">Open song JSON</button>
     <a href="planning/song-guide.html" target="_blank" rel="noopener">Song files &amp; JSON schema <span aria-hidden="true">↗</span></a>
     <input hidden id="song-file" type="file" accept=".json,application/json">
   </div>
@@ -46,7 +46,7 @@
     </div>
     <p id="song-tip"></p>
     <div class="song-row">
-      <button id="song-repeat">Repeat linked</button><button id="song-detach">Detach</button>
+      <button id="song-repeat">Repeat linked section</button><button id="song-detach">Make section independent</button>
       <button id="song-left">← Earlier</button><button id="song-right">Later →</button>
       <button id="song-remove">Remove</button><b id="song-links"></b>
     </div>
@@ -63,9 +63,9 @@
     <div class="song-row">
       <label>Exit <select id="song-exit"></select></label>
       <label>Arrival <select id="song-signal"></select></label>
-      <button id="song-try">▶ Try the turn</button>
-      <label><input type="checkbox" id="song-cycle"> Loop the turn</label>
-      <button id="song-return">Return</button>
+      <button id="song-try">▶ Hear the transition</button>
+      <label><input type="checkbox" id="song-cycle"> Loop the transition</label>
+      <button id="song-return">Return to song</button>
     </div>
     <p id="song-now" role="status"></p>
     <details><summary>When can the pickup still land?</summary>
@@ -74,7 +74,7 @@
     </details>
   </div>
   <div id="directions" class="song-direct">
-    <h2>Three directions</h2>
+    <h2>Preview changes to the arrangement</h2>
     <p id="song-info" hidden></p>
     <div class="song-row">
       <label>Change <select id="song-scope"><option value="All">Band + reply</option><option>Backing</option><option>Drums</option><option>Reply</option></select></label>
@@ -96,7 +96,7 @@
     <div id="song-offers"></div>
     <div class="song-row" id="song-actions" hidden>
       <button id="song-a">▶ A · Current</button><button id="song-b">▶ B · Proposal</button>
-      <button id="song-keep" class="primary">Keep change</button><button id="song-discard">Dismiss</button>
+      <button id="song-keep" class="primary">Apply this preview</button><button id="song-discard">Dismiss preview</button>
     </div>
     <details id="song-manual"><summary>Edit the band and reply</summary>
       <div class="song-row">

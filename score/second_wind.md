@@ -39,13 +39,13 @@ In **Describe the music**, start with “Use Drift phonk. Bell lead, minor, fall
 
 ## Keep the return you like
 
-Select **Refrain**, choose **Repeat linked** and move the repeat later in the piece. Choose **Detach** on the return, then **Drums** and **Shuffle parts**. Play two versions and keep one. Add a separate **Reply**. The drums keep their rhythm while the new instrument answers your call. **Original parts** restores the written backing and reply.
+Select **Refrain**, choose **Repeat linked section** and move the repeat later in the piece. Choose **Make section independent** on the return, then **Drums** and **Shuffle parts**. Play two versions and keep one. Add a separate **Reply**. The drums keep their rhythm while the new instrument answers your call. **Original parts** restores the written backing and reply.
 
 While the song plays, change the tempo or lead, move a section or undo an edit. Playback follows the same occurrence, even when two choruses share their notes. If you shorten a section past the current bar, the player returns to its first bar. Removing the part you hear moves playback to the next section, or the last remaining section at the end. Choose **Loop → Selection** to hear one part while you work on it.
 
-**Try the turn** plays up to two bars on each side of the entrance. Use **Return** to go back early. If you were playing, the song resumes from your earlier position. If you were paused, it stays paused. The first section receives a pickup when the song loops back to it. **From selection** starts on the downbeat.
+**Hear the transition** plays up to two bars on each side of the entrance. Use **Return to song** to go back early. If you were playing, the song resumes from your earlier position. If you were paused, it stays paused. The first section receives a pickup when the song loops back to it. **Play from selected section** starts on the downbeat.
 
-**Save song** stores a small JSON file with the section order, linked edits, sounds, timing and mixer settings. Give your sections names you’re happy to share. The song references studio instruments. Keep the studio to play the file again. A mix link covers the eight-bar loop. The original recording from a floating record stays in the instrument session.
+**Download song JSON** stores a small JSON file with the section order, linked edits, sounds, timing and mixer settings. Give your sections names you’re happy to share. The song references studio instruments. Keep the studio to play the file again. A mix link covers the eight-bar loop. The original recording from a floating record stays in the instrument session.
 
 ## Make one edit
 

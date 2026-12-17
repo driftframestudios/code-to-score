@@ -2,7 +2,7 @@
 
 [Prepare a personal Worker](../runbooks/cloudflare.md) to run the studio in your own account. Start with a local build and dry run, then verify the account, public address and usage allowance with its owner. Read on to see which data each request sends.
 
-Tap a rhythm and describe the sound you want. Choose **Ask Cloudflare AI** to hear backing chords, a beat and a reply to your notes. You can edit the result or choose **Restore arrangement**. In **Write a piece**, select the AI option and choose **Preview with Cloudflare AI** to try a new rhythm before keeping it.
+Tap a rhythm and describe the sound you want. Choose **Ask Cloudflare AI** to hear backing chords, a beat and a reply to your notes. You can edit the result or choose **Restore previous mix**. In **Write a piece**, select the AI option and choose **Preview with Cloudflare AI** to try a new rhythm before keeping it.
 
 Cloudflare uses the settings for the action you choose. If you describe the music, it uses those words too. Try “Add a rising melody over a slow beat.” **Quick mix** in Free Play works in the browser, even after the studio uses its daily AI allowance.
 

@@ -212,7 +212,7 @@
               .sort((a, b) => a - b)
               .map((i) => i + 1)
               .join(", ")
-        : "Original score · save any edits before reloading.",
+        : "Original score. Download edits as JSON to keep them after reloading.",
     );
     paint();
   }
@@ -324,7 +324,7 @@
       refresh();
       write("message", "Opened " + tape.title + " from the saved take.");
     } catch {
-      if (ticket === generation) write("message", "Open an edits file saved from this version of the tape. Your current notes are unchanged.");
+      if (ticket === generation) write("message", "Your current notes are still open. Choose an edits JSON file saved from this version of the tape.");
     }
   };
 

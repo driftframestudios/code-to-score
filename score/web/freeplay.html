@@ -65,7 +65,7 @@
           <fieldset class="choice-pads"><legend>Direction</legend><div id="quick-direction"></div></fieldset>
         </div>
       </details>
-      <button id="restore" type="button" hidden>Restore arrangement</button>
+      <button id="restore" type="button" hidden>Restore previous mix</button>
     </div>
     <div id="ai-wait" hidden></div>
     <div class="feedback">
@@ -87,7 +87,7 @@
         <button id="call-next" aria-label="Next call view">→</button>
       </div>
       <div id="call-gesture" class="instrument-controls"></div>
-      <button id="apply-motif">Use this rhythm</button>
+      <button id="apply-motif">Copy rhythm to your pads</button>
       <div id="turn-controls"></div>
     </section>
     <section id="answer-panel">
@@ -117,13 +117,13 @@
           </div>
           <div class="turn-options">
             <label id="turn-route">Direction<select id="turn-direction"><option>Auto</option></select></label>
-            <label>Bitcrush <output id="turn-amount">0%</output>
+            <label title="Make the drop sound rougher">Bitcrush <output id="turn-amount">0%</output>
               <input type="range" id="turn-crunch" min="0" max="100" step="5" value="0">
             </label>
           </div>
           <label id="turn-run"><input type="checkbox" id="turn-finish"> Arpeggio on the last beat</label>
           <div class="turn-launch">
-            <label class="turn-vary"><input type="checkbox" id="turn-vary" checked> Vary each play</label>
+            <label class="turn-vary"><input type="checkbox" id="turn-vary" checked> Change the variation each time</label>
             <button id="turn-play">Play drop</button>
             <svg id="turn-monitor" viewBox="0 0 640 360" aria-hidden="true"><use/></svg>
           </div>
@@ -180,6 +180,7 @@
     </div>
     <details id="arp-rack" open>
       <summary>Arpeggiator <span id="arp-summary">Off</span></summary>
+      <p>Play the chord one note at a time alongside the reply. Choose a pattern or change the steps.</p>
       <div class="arp-grid">
         <svg viewBox="0 0 640 480" role="img" aria-label="Arpeggio in the current chord, clockwise from the top"></svg>
         <div class="arp-options">

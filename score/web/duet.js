@@ -645,7 +645,7 @@
   offerPhrase(() => {
     if (recording) throw Error("Choose Finish take or Cancel take before sending the duet.");
     if (request) throw Error("Wait for the answer or choose Cancel request before sending the duet.");
-    if (draft) throw Error("Choose Keep answer or Discard before sending the duet.");
+    if (draft) throw Error("Keep the reply in this tab or discard the preview, then send the duet.");
     return player.phrase(
       "Trade phrases · bars 1–4",
       [piece.key, piece.source || "Your take", piece.snap ? "Aligned eighths" : "Played timing",
