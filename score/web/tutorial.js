@@ -53,8 +53,8 @@
     voicing: "Compare Nearest motif and Local rule. Listen for a pitch that both versions hold.",
     interlock: "Switch schedules with the same arrivals. Listen for the first guitar note in bar two.",
     stream: "Compare Stream and Batch. Which notes can start before the whole phrase arrives?",
-    arpeggio: "Follow the lit spoke, then switch to Together to hear all four notes at once.",
-    modulation: "Add a note, then choose Reverse. Watch which end of the queue plays next.",
+    arpeggio: "Press Play and follow the notes around the wheel. Switch to Together to hear the chord all at once.",
+    modulation: "Set Pad control to Filter cutoff. Press Play, choose Reverse mapping, then add items. Listen for the chord to darken as the queue grows.",
     relay: "Choose Join voices. Solo the replies and listen for where the two parts meet.",
     atlas: "Follow one note from the list into the tree. Look for its neighbors in the graph.",
     windows: "Slide the window across the cut at index 8. Listen for the four notes G B D E in order.",
@@ -72,7 +72,7 @@
     selector: "Switch from Lists to Cubes. Follow the first note out of the collection.",
     rack: "Turn the delay dial. Compare Draft and Plain to hear how far the echo trails the note.",
     seven: "Choose One eighth earlier. Listen for the pickup shifting inside the seven-step bar.",
-    "one-space-left": "Add a note to a full queue. Listen for which pitch disappears on the next pass.",
+    "one-space-left": "Compare Wait and Drop newest. Listen for whether the third note plays after a space opens.",
     "one-note-early": "Edit the list while it plays. Listen for when the new pitch first enters the phrase.",
   };
 
@@ -85,7 +85,7 @@
       const room = card.getAttribute("data-room") || "";
       scenes.push(['[data-room="' + room + '"]', name, listeningTips[room] || card.querySelector("p")?.textContent || ""]);
     }
-    scenes.push(["#film-scenes", "Watch six film scenes", "Follow a phrase through a tape cut, a drum roll and a late reply. Each scene pairs two takes with a Python edit."]);
+    scenes.push(["#film-scenes", "Compare takes in the film tour", "Follow a phrase through a tape cut, a drum roll and a late reply. Each scene pairs two takes with a Python edit."]);
     return scenes;
   }
 

@@ -15,9 +15,9 @@
 <main>
   <!-- instruments -->
   <div class="selector">
-    <label>Audible Patterns<select id="film"></select></label>
-    <label>Film arrangement<select id="mix"></select></label>
-    <label>Play the part in<select id="song"></select></label>
+    <label>Audible Patterns study<select id="film"></select></label>
+    <label>Film cut<select id="mix"></select></label>
+    <label>Backing for the study<select id="song"></select></label>
   </div>
   <div class="columns">
     <section aria-labelledby="title">
@@ -46,7 +46,7 @@
         <input type="range" id="seek" value="1" min="1">
         <p>Each bar takes one pass of your part. Pitches follow the chord. The written tracks stay in place.</p>
       </div>
-      <p role="status" id="status">Choose a comparison, then press Play.</p>
+      <p role="status" id="status">Choose a study and press Play. Change the Python choice and listen again.</p>
     </section>
     <section class="ink" aria-labelledby="reference">
       <h2 id="reference">Film reference</h2>
@@ -61,7 +61,7 @@
         <audio controls id="master" preload="metadata" aria-label="Full film soundtrack"></audio>
         <p id="credit"></p>
       </div>
-      <p id="instructions">To add the soundtrack and stills from both camera views, rebuild the player locally with <code>--originals</code>.</p>
+      <p id="instructions">The editable study is ready to play. <a href="https://github.com/driftframestudios/code-to-score/blob/main/score/tapes.md#add-the-original-recordings-and-artwork">Build the film reference</a> with <code>--originals</code> to add the soundtrack and both camera views.</p>
       <p id="sound"></p>
       <nav id="links" aria-label="Original source"></nav>
       <p class="caption">Driftframe Studios · Audible Patterns<br>The editor isolates a phrase with studio voices. The reference keeps the original soundtrack and cue artwork.</p>

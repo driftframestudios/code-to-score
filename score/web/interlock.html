@@ -16,7 +16,7 @@
 <main>
   <!-- instruments -->
   <h1>Who gets the downbeat?</h1>
-  <p class="lede">Switch schedules and listen for the first guitar note in bar two. G5 marks the fifth guitar request.</p>
+  <p class="lede">Play the loop and switch schedules. Round robin takes turns. Earliest deadline first serves the request due soonest. Listen for the first guitar note in bar two.</p>
   <div id="policies" role="group" aria-label="Choose a schedule"></div>
   <p class="caption">Both schedules use the same simulated arrivals. Wait shows the average time a request spent in the queue before dispatch. Longest rest counts missed steps even when the loop starts over.</p>
   <div class="bench">
@@ -24,7 +24,7 @@
       <section class="ink">
         <div class="head"><h2>On the beat</h2><span id="live"></span></div>
         <div id="lines"></div>
-        <p>Guitar on even steps, bell on odd steps. Pick a request to follow it. A dash marks a rest.</p>
+        <p>Guitar on even steps, bell on odd steps. Pick a request to follow it. G5 is the fifth guitar request. A dash marks a rest.</p>
         <div class="mix">
           <button aria-pressed="true" id="band">Backing</button>
           <button aria-pressed="true" id="click">Metronome</button>
