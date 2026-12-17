@@ -325,7 +325,7 @@ SONGS["counterlight"] = Song(
     "Counterlight",
     "4/4",
     125,
-    "Bop / dance",
+    "Phonk / acid house",
     (
         (
             "Felt",
@@ -343,31 +343,43 @@ SONGS["counterlight"] = Song(
             "Trading fours",
             8,
             "Cm9 Fm9 Dm7b5 G7b9",
-            "Four bars of swung piano give way to a drum solo.",
+            "The snare marks beat three. Echoes and rolls answer the piano.",
         ),
         (
             "Still water",
             8,
             "Abmaj9 Ebmaj9 Fm9 Cm9 Abmaj9 Fm9 Dm7b5 G7b9",
-            "A bell answers the piano across a silent rhythm section.",
+            "The bass and drums drop out. A reversed chord swells into four plucked notes.",
         ),
         (
             "Refrain",
             8,
             "Cm9 Abmaj9 Ebmaj9 Bb13 Cm9 Abmaj9 Fm9 G7b9",
-            "The opening figure doubles in speed. An octave melody sings over a steady kick.",
+            "A metallic bell picks up the accents. The piano pattern moves twice as fast on plucked strings.",
         ),
         (
             "Off beat",
             4,
             "Fm9 Bb13 Ebmaj9 G7b9",
-            "A broken kick shifts the accents under the swung line.",
+            "The drums fall into half-time. Low pulses leave space for a climbing arpeggio.",
         ),
         (
             "Return",
             12,
             "Cm9 Abmaj9 Ebmaj9 Bb13 Cm9 Fm9 Dm7b5 G7b9 Abmaj9 Ebmaj9 Fm9 G7b9",
-            "The bell carries the refrain as a second melody climbs through the gaps.",
+            "A bitcrushed bass sweeps under the breakbeat. The bell answers in the gaps.",
+        ),
+        (
+            "Acid house",
+            8,
+            "Cm9 Abmaj9 Ebmaj9 Bb13 Cm9 Abmaj9 Fm9 G7b9",
+            "A kick on every beat. The plucked answer climbs an octave halfway through the section.",
+        ),
+        (
+            "Felt reprise",
+            4,
+            "Cm9 Abmaj9 Fm9 G7b9",
+            "The piano returns at its original pace. The quieter notes fade, leaving three accents.",
         ),
         (
             "Pickup",

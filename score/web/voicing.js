@@ -229,7 +229,7 @@
       gain.gain.value = 0.22;
       preview = ctx.createBufferSource();
       preview.buffer = audio;
-      preview.connect(gain).connect(ctx.destination);
+      preview.connect(gain).connect(studioSound.output(ctx));
       preview.start();
     } catch {
       write("status", "Check browser audio access, then try a note again.");

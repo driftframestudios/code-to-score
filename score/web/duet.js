@@ -198,7 +198,7 @@
         gain = ctx.createGain();
       source.buffer = buffer;
       gain.gain.value = 0.18;
-      source.connect(gain).connect(ctx.destination);
+      source.connect(gain).connect(studioSound.output(ctx));
       source.onended = () => {
         source.disconnect();
         gain.disconnect();
@@ -299,7 +299,7 @@
     const source = ctx.createBufferSource(),
       gain = ctx.createGain();
     source.buffer = audio;
-    source.connect(gain).connect(ctx.destination);
+    source.connect(gain).connect(studioSound.output(ctx));
     source.onended = () => {
       source.disconnect();
       gain.disconnect();

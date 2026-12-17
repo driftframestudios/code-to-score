@@ -53,7 +53,6 @@ function loopWheel(el, patterns, initial, update, paint) {
     path = (on.checked ? value : tour).split("-")[1];
   }
   load(initial);
-  panel.open = on.checked;
   panel.ontoggle = () => {
     if (panel.open) paint();
   };
@@ -117,13 +116,9 @@ function loopWheel(el, patterns, initial, update, paint) {
     selected = value(direction);
     for (const { button, figure } of presets)
       button.setAttribute("aria-pressed", String(on.checked && selected === figure));
-    el("arp-summary").textContent = !on.checked
-      ? "Off"
-      : muted
-        ? "Answer muted"
-        : fast.checked
-          ? "16 steps"
-          : "8 steps";
+    const detail = muted ? "Answer muted" : fast.checked ? "16 steps" : "8 steps";
+    el("arp-summary").textContent = on.checked ? "On · " + detail : "Off";
+    el("arp-state").textContent = on.checked ? "On" : "Off";
     el("arp-hint").textContent = muted
       ? "Turn on Hear answer to hear the arpeggio."
       : "Tap a step to cycle through four notes and a rest.";

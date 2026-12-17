@@ -191,14 +191,29 @@
   const inRoom = params.get("room") === "1" && window.parent !== window;
   const lead = () => (original ? 1 : 0);
   const passage = (/** @type {number} */ bar) => Math.max(0, bar - lead());
+  // Both views operate the same playhead. The deck owns pause, resume and
+  // completion, including interruptions initiated outside the mixer.
+  const playButtons = ["play", "mixer-play"].map(id => /** @type {HTMLButtonElement} */ (el(id)));
+  /** @param {"Play"|"Pause"|"Resume"|"Cancel"} action */
+  function playbackAction(action) {
+    for (const button of playButtons) {
+      button.textContent = action;
+      button.dataset.action = action.toLowerCase();
+    }
+  }
+  /** @param {string} message */
+  function audioMessage(message) {
+    el("audio").textContent = message;
+    el("mixer-audio").textContent = message;
+  }
   const deck = transport(
     song,
     (bar) => ({ bar, patch: readyMix ?? mix, dry: false, solo: false, original: bar === 0 ? original : undefined }),
     (bar, delta) => (bar + delta + song.bars.length) % song.bars.length,
     (playing, message) => {
-      el("play").textContent = playing ? "Ⅱ Pause" : "▶ Play";
+      playbackAction(playing ? "Pause" : deck.position().offset ? "Resume" : "Play");
       if (playing && embedded) parent.postMessage({ kind: "studio-audio" }, "*");
-      el("audio").textContent = message || "";
+      audioMessage(message || "");
       paint();
     },
     0,
@@ -408,6 +423,7 @@
     else {
       readyMix = undefined;
       deck.seek(0);
+      playbackAction("Play");
       // Start the new selection immediately, even if the previous voice stalls.
       if (starting) {
         starting = undefined;
@@ -597,17 +613,17 @@
   async function revise(edit) {
     const names = instruments(edit.parts);
     if (!ready(names)) {
-      el("audio").textContent = "Loading instruments…";
+      audioMessage("Loading instruments…");
       try {
         await bank(names);
       } catch {
         if (edit === mix && deck.playing())
-          el("audio").textContent = "The previous mix is playing. Pause and press Play to retry this edit.";
+          audioMessage("The previous mix is playing. Pause and press Resume to retry this edit.");
         return;
       }
       if (edit !== mix || !deck.playing()) return;
     }
-    el("audio").textContent = "";
+    audioMessage("");
     readyMix = edit;
     deck.revise();
   }
@@ -616,7 +632,6 @@
   function pause() {
     performancePads.cancel();
     starting = undefined;
-    el("play").textContent = "▶ Play";
     el("audio").classList.remove("is-loading");
     deck.stop();
   }
@@ -626,8 +641,8 @@
     if (starting) return starting;
     if (deck.playing()) return Promise.resolve();
     document.dispatchEvent(new CustomEvent("score-play", { detail: "freeplay" }));
-    el("play").textContent = "Cancel";
-    el("audio").textContent = "Loading instruments…";
+    playbackAction("Cancel");
+    audioMessage("Loading instruments…");
     el("audio").classList.add("is-loading");
     const current = mix;
     const gesture = openAudio(current).then(() => {
@@ -638,10 +653,11 @@
     }).catch(() => {
       if (starting !== gesture) return;
       pause();
-      el("audio").textContent =
+      audioMessage(
         location.protocol === "file:"
           ? "Allow audio and keep the Free Play instrument files next to the player. Then press Play again."
-          : "Allow audio and press Play again. If the studio just updated, save your song and reload.";
+          : "Allow audio and press Play again. If the studio just updated, save your song and reload.",
+      );
     }).finally(() => {
       if (starting === gesture) starting = undefined;
     });
@@ -659,12 +675,23 @@
   document.addEventListener("score-play", (event) => {
     if (/** @type {CustomEvent} */ (event).detail !== "freeplay" && (starting || deck.playing())) pause();
   });
-  el("play").onclick = toggle;
-  el("stop").onclick = () => {
+  for (const button of playButtons) button.onclick = toggle;
+  el("stop").onclick = el("mixer-stop").onclick = () => {
     pause();
     deck.seek(0);
+    playbackAction("Play");
     paint();
   };
+  // The transport and live drops observe the original Loop switch.
+  const repeat = input("repeat-pass"), mixerLoop = input("mixer-loop");
+  const showRepeat = () => { mixerLoop.checked = repeat.checked; };
+  repeat.addEventListener("change", showRepeat);
+  window.addEventListener("pageshow", showRepeat);
+  mixerLoop.onchange = () => {
+    repeat.checked = mixerLoop.checked;
+    repeat.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  showRepeat();
   // WebKit can blur the input before delivering a click to a button.
   const ideas = el("ideas");
   brief.onfocus = brief.onclick = () => { ideas.hidden = false; };
@@ -766,6 +793,7 @@
     const chord = document.createElement("button");
     chord.onclick = () => {
       deck.seek(i + lead());
+      if (!deck.playing() && !starting) playbackAction("Play");
       paint();
     };
     el("chords").append(chord);
@@ -865,7 +893,7 @@
     el("take-name").textContent = "Opening your mix…";
     buttonDisabled(true);
     function buttonDisabled(/** @type {boolean} */ disabled) {
-      /** @type {HTMLButtonElement} */ (el("play")).disabled = disabled;
+      for (const button of playButtons) button.disabled = disabled;
     }
     window.addEventListener("message", (event) => {
       if (event.source !== parent || (location.protocol !== "file:" && event.origin !== location.origin))

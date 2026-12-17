@@ -180,9 +180,9 @@
       ? "Keep the home-audio folder beside index.html. "
       : "Check your connection and allow audio on this site. ") + "Press " + action + " to retry.";
   }
-  const audio = new Audio();
+  const audio = studioSound.media(new Audio());
   // One audible preview at a time. Both decks reuse clips the score already owns.
-  const sample = new Audio();
+  const sample = studioSound.media(new Audio());
   const cassette = get("cassette");
   let glass = false;
   let preview = 0,

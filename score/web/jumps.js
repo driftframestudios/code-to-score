@@ -128,22 +128,8 @@ function observeStudioLayout(measure, ...nodes) {
 
   // Only named destinations travel between the page and the mounted player.
   // The brief, arrangement and playback stay in the same document.
-  const shortcuts = ["call-panel", "request", "arrangement", "transitions", "loop-mixer", "arp-rack", "directions", "evals", "discoveries"];
-  // Offer edits in place only where the workbench is mounted.
-  const anchor = menu?.querySelector('[data-section="arrangement"]');
-  for (const [id, label] of [
-    ["loop-mixer", "Change drums and bass"],
-    ["arp-rack", "Play the arpeggiator"],
-    ["directions", "Remix a section or add a drop"],
-    ["evals", "Compare replies in Evals Lab"],
-    ["discoveries", "Sound badges · hear your finds"],
-  ]) {
-    const link = document.createElement("a");
-    link.href = "freeplay.html#" + id;
-    link.dataset.section = id;
-    link.textContent = label;
-    anchor?.before(link);
-  }
+  const shortcuts = new Set(Array.from(menu?.querySelectorAll("a[data-section]") ?? [],
+    (link) => link.getAttribute("data-section")).filter(Boolean));
   const origin = location.protocol === "file:" ? "*" : location.origin;
   let mounted = false;
   studio?.addEventListener("workbench-ready", () => {
@@ -181,14 +167,14 @@ function observeStudioLayout(measure, ...nodes) {
     });
     window.addEventListener("message", (event) => {
       if (event.source !== parent || (origin !== "*" && event.origin !== origin)) return;
-      if (event.data?.kind !== "studio-open" || !shortcuts.includes(event.data.id)) return;
+      if (event.data?.kind !== "studio-open" || !shortcuts.has(event.data.id)) return;
       const section = document.getElementById(event.data.id);
       if (section) jump(section, false);
     });
   }
   for (const link of menu?.querySelectorAll("a[data-section]") ?? []) {
     const id = link.getAttribute("data-section");
-    if (!id || !shortcuts.includes(id)) continue;
+    if (!id) continue;
     if (!studio) link.setAttribute("href", "#" + id);
     else
       link.addEventListener("click", (event) => {

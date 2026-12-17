@@ -242,7 +242,7 @@
       player.loop = mode.value === "loop";
       player.loopStart = begin;
       player.loopEnd = begin + take().duration;
-      player.connect(clock.destination);
+      player.connect(studioSound.output(clock));
       player.onended = () => {
         if (source === player) finish();
       };

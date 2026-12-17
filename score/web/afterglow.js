@@ -169,7 +169,7 @@
       master.gain.value = masterLevel;
       dry.connect(master);
       wet.connect(master);
-      master.connect(ctx.destination);
+      master.connect(studioSound.output(ctx));
       graph = { ctx, dry, wet };
       ctx.onstatechange = () => {
         if (playing && ctx.state !== "running") pause("Audio paused. Press Play to resume.");

@@ -314,7 +314,7 @@
       }
       sampleSource = audio.createBufferSource();
       sampleSource.buffer = buffer;
-      sampleSource.connect(audio.destination);
+      sampleSource.connect(studioSound.output(audio));
       sampleSource.start();
     } catch {
       report("Check browser audio access, then play the test bar again.");

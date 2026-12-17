@@ -385,7 +385,7 @@ function songPlayer(source, display) {
         limiter.threshold.value = -2;
         limiter.knee.value = 3;
         limiter.ratio.value = 12;
-        master.connect(limiter).connect(context.destination);
+        master.connect(limiter).connect(studioSound.output(context));
         const bus = master;
         const pickup = (arrivals = context.createGain());
         pickup.connect(bus);

@@ -30,7 +30,7 @@ function registerTake(read, pause) {
       <button type="button" id="start-mix">Open in Free Play</button>
       <p id="take-detail"></p>
     </div>`;
-  menu.prepend(panel);
+  menu.querySelector("#studio-sound")?.after(panel);
   const get = (/** @type {string} */ id) => /** @type {HTMLElement} */ (panel.querySelector("#" + id));
   const select = (/** @type {string} */ id) => /** @type {HTMLSelectElement} */ (get(id));
   const source = select("take-source"),
@@ -178,8 +178,14 @@ function registerTake(read, pause) {
   const stage = document.createElement("dialog");
   stage.id = "mix-room";
   stage.setAttribute("aria-label", "Free Play");
-  stage.innerHTML = '<button type="button">← Back to instrument</button>';
+  stage.innerHTML = '<button type="button" aria-label="Back to instrument">← Instrument</button>';
   const back = /** @type {HTMLButtonElement} */ (stage.firstElementChild);
+  const toolbar = document.createElement("div");
+  toolbar.className = "room-bar";
+  toolbar.append(back);
+  const sound = studioSound.dialogControl();
+  if (sound) toolbar.append(sound);
+  stage.append(toolbar);
   const opening = document.createElement("div");
   opening.className = "studio-status is-loading";
   opening.setAttribute("role", "status");

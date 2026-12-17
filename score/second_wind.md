@@ -15,13 +15,19 @@ Compare the same five notes in two arrangements. In **Velvet Hours**, the piano 
 | Static Bloom | 112 BPM, 4/4 | A half-time kick opens the verse. Reversed guitar swells answer the breakbeat. |
 | Switchback | 128 BPM, 4/4 | A low trance pulse rolls between kicks. A phonk bell doubles the pluck. The house beat returns after the snare roll. |
 | Lead sounds | 140 BPM, 4/4 | Compare Silk, Sweep, Hollow and Ember. A half-time bridge leads into a keyboard answer. |
-| Counterlight | 125 BPM, 4/4 | The piano groups eight steps into 3, 3 and 2. After a bell breakdown, the refrain plays the figure twice as fast. |
+| Counterlight | 125 BPM, 4/4 | A three-three-two piano figure becomes a phonk hook. A sweeping bass and broken drums lead into eight bars of acid house. |
 
 The six tapes from **Slow Glass** through **Deadline** each run for 64 seconds at their original tempo. In the five songs with a **Call** section, the **Reply** track plays the saved Cloudflare and local MLX responses. You can mute that track, write a new part or restore the original. The tape plays offline. Deadline uses the timing of a simulated stream.
 
 The original film scores keep their short endings. The tapes carry the phrases into new sections and finish with a pickup into the next pass.
 
 The arrival starts one beat before the change. Harbor plays a short brass pickup. Glass swells into the downbeat. Wood divides the pickup into thirds. If the pickup has started or is less than 90 ms away, a tempo change takes effect at the next section. The player tunes the arrival to the incoming bass note. Higher notes release sooner.
+
+## Follow the piano through Counterlight
+
+At 0:31 the piano trades four bars with a half-time kit. Listen for the echo crossing between speakers. A reversed chord and four plucks lead into the phonk refrain at 1:01. At 1:17 the drums drop back to half-time.
+
+In **Return** at 1:24, solo the bass to hear the sweep. The low note holds its pitch as the higher harmonics rise and fall. The [synthesizer](second_wind_voices.py) reduces the overtones to six bits and mixes them with a clean fundamental. Bring back the drums to compare the broken rhythm with the even kicks in **Acid house** at 1:48. By 2:03 the [original piano part](counterlight.py) is back. Five notes fade out, leaving the three accents that lead into **Pickup**.
 
 ## Give the band a groove
 

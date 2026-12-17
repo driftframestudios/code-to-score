@@ -1,6 +1,71 @@
 .bar { gap: clamp(10px, 2vw, 26px); padding-block: 9px; }
 .brand { text-decoration: none; color: inherit; }
-#stop { background: var(--paper); color: var(--ink); }
+/* Keep the playback commands together, with repeat as a separate switch. */
+.free-deck, .mixer-heading {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+}
+.mixer-heading { justify-content:space-between; gap:10px 18px }
+.free-deck button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; padding-inline:12px;
+  background:var(--paper); color:var(--ink); border-radius:10px;
+}
+.free-deck .primary { background:var(--gold); border-radius:24px }
+.free-deck [data-action=pause] { background:var(--mint) }
+.free-deck button::before { content:""; width:.72em; height:.72em; background:currentColor }
+.free-deck :is([data-action=play],[data-action=resume])::before { clip-path:polygon(0 0,100% 50%,0 100%) }
+.free-deck [data-action=pause]::before { background:linear-gradient(to right,currentColor 36%,transparent 36% 64%,currentColor 64%) }
+.free-deck [data-action=cancel]::before {
+  background:none; border-radius:50%; border:2px solid currentColor; border-top-color:transparent;
+  animation:studio-reel .9s linear infinite;
+}
+.free-deck .pass, .tracks .arp-switch {
+  gap:7px; min-height:44px; touch-action:manipulation;
+}
+.free-deck .pass { padding-inline:8px; border-radius:10px; background:#273352 }
+.free-deck .pass:has(:checked) { color:var(--mint) }
+.free-deck .pass input[type=checkbox], #arp-on {
+  appearance:none; width:36px; height:22px; margin:0; flex:none; border-radius:22px;
+  cursor:pointer; color:var(--paper); border:2px solid currentColor; background:var(--ink);
+  display:grid; align-items:center; padding:2px;
+}
+.free-deck .pass input::before, #arp-on::before {
+  content:""; border-radius:50%; background:currentColor; width:14px; height:14px;
+}
+.free-deck .pass input:checked, #arp-on:checked { color:var(--mint) }
+.free-deck .pass :checked::before, #arp-on:checked::before { justify-self:end }
+.free-deck .pass:focus-within, .arp-switch:focus-within {
+  outline:3px solid var(--paper); outline-offset:3px;
+}
+.free-deck .pass input:focus-visible, #arp-on:focus-visible { outline:none; box-shadow:none !important }
+#mixer-audio { color:var(--gold); font-weight:700 }
+#mixer-audio:empty { display:none }
+@media(max-width:600px) {
+  .free-deck { gap:5px }
+  .free-deck .primary { min-width:94px }
+  .free-deck button, .free-deck .pass { font-size:15px; padding-inline:7px; gap:5px }
+  #beat { display:none }
+  body.in-room:has(.quick-record) header .bar { padding-inline-end:12px }
+}
+@media(min-width:400px) {
+  .embedded #beat { display:block }
+}
+@media(max-width:400px) {
+  header .bar:has(a.brand):not(:has(nav)) { padding-inline-start:4px; column-gap:4px }
+}
+@media(max-width:385px) {
+  body:not(.embedded):not(.in-room) header .free-deck .primary { min-width:70px }
+  body:not(.embedded):not(.in-room) header .free-deck button::before { display:none }
+  body:not(.embedded):not(.in-room) header .free-deck :is(button,.pass) { font-size:14px; padding-inline:4px }
+  body:not(.embedded):not(.in-room) header .free-deck .pass input { width:30px }
+}
+@media(max-width:315px) {
+  .free-deck .primary { min-width:70px }
+  .free-deck button::before { display:none }
+}
+@media(forced-colors:active) {
+  .free-deck .pass input::before, #arp-on::before { background:CanvasText }
+  .free-deck .pass:focus-within, .arp-switch:focus-within { outline-color:Highlight }
+}
 body.embedded { min-height: 0; }
 .embedded header .bar a.brand { display: none; }
 main { display: grid; gap: 14px; padding-block: 14px; }
@@ -120,8 +185,7 @@ select { width: 100%; }
 @media (max-width: 560px) {
   .brand { font-size: 0; }
   .brand i { display: block; width: 30px; height: 30px; }
-  #beat { display: none; }
-  .embedded #beat { display: block; }
+  .embedded header .bar { gap:4px }
   #palettes { gap: 7px 4px; }
   #palettes button { font-size: clamp(13px, 3.8vw, 16px); }
   #palettes button[aria-pressed="true"]::before { content: "✓"; }
@@ -170,7 +234,7 @@ select { width: 100%; }
 .instrument-controls label {display:grid;gap:4px;min-width:0}
 .instrument-controls select {min-width:0}
 .instrument-controls a {grid-column:1/-1;color:var(--ink);font-weight:700;min-height:36px;display:flex;align-items:center}
-#track {flex-wrap:wrap}
+#track {flex-wrap:wrap; row-gap:5px}
 #chords button {overflow-wrap:anywhere}
 @media(max-width:1120px) {
   #palettes {grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -369,7 +433,11 @@ select { width: 100%; }
 
 #arp-rack { border-radius:14px; background:#231d55; color:var(--paper); padding-inline:14px }
 #arp-rack summary { cursor:pointer; padding:12px 0; font-size:19px; font-weight:800 }
-#arp-summary { margin-left:8px; color:var(--mint); font-size:16px }
+#arp-summary, #arp-state, #arp-on { color:var(--gold) }
+#arp-rack:has(#arp-on:checked) :is(#arp-summary,#arp-state) { color:var(--mint) }
+#arp-summary { margin-left:6px; font-size:16px }
+#arp-state { min-width:2em; text-align:center }
+.arp-switch { background:var(--ink); border-radius:10px; padding:4px 10px }
 .arp-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); align-items:center; gap:clamp(12px,2vw,35px); padding-bottom:16px }
 .arp-grid svg { width:100%; aspect-ratio:4/3; background:#412397; border-radius:12px; display:block; font-family:var(--sans) }
 .arp-options {display:grid; gap:12px}

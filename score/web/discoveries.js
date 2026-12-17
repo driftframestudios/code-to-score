@@ -33,7 +33,7 @@ function soundBadges(audio) {
       await ctx.resume();
       if (serial !== request || document.hidden) return;
       bus = ctx.createGain();
-      bus.connect(ctx.destination);
+      bus.connect(studioSound.output(ctx));
       const start = ctx.currentTime + .01;
       for (const [i, pitch] of notes.entries()) {
         const at = start + .088 * i;

@@ -1,6 +1,6 @@
 const byId = (id) => document.getElementById(id);
 const { rate, samples, events, stills, scenes, audio } = JSON.parse(byId("data").textContent);
-const player = document.querySelector("audio");
+const player = studioSound.media(document.querySelector("audio"));
 const seek = byId("scrub");
 const play = byId("play");
 const step = samples / rate;
@@ -132,9 +132,11 @@ play.onclick = async () => {
   }
 };
 byId("mute").onclick = () => {
-  player.muted = !player.muted;
-  byId("mute").setAttribute("aria-pressed", String(player.muted));
-  byId("mute").textContent = player.muted ? "Unmute" : "Mute";
+  const button = byId("mute");
+  const muted = button.getAttribute("aria-pressed") !== "true";
+  studioSound.trackMute(player, muted);
+  button.setAttribute("aria-pressed", String(muted));
+  button.textContent = muted ? "Unmute" : "Mute";
 };
 byId("start").onclick = () => move(0);
 byId("prev").onclick = () => {

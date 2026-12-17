@@ -2,7 +2,7 @@
 
 Choose a programming question, then change one thing while the other parts play. Each proposal pairs a musical idea with a check you can hear or see. Use the linked instrument guides to hear what works today.
 
-The twelfth Arrangement tape, [Counterlight](../score/second_wind.md), carries the tour figure into a piano motif, a swung answer and a dance refrain. [Free Play](../score/freeplay.md#play-the-arpeggiator) and [Turnaround](../score/arpeggio.md) share its chord positions.
+The twelfth Arrangement tape, [Counterlight](../score/second_wind.md), carries the tour figure into a piano motif, a half-time breakbeat and a dark phonk refrain. The overdriven bass leads into eight bars of acid house before the piano returns. [Free Play](../score/freeplay.md#play-the-arpeggiator) and [Turnaround](../score/arpeggio.md) share its chord positions.
 
 ## What you can play now
 

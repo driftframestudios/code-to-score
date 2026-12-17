@@ -336,14 +336,43 @@ header .bar a.brand:is(:hover, :focus-visible) {
 #record-menu {
   overscroll-behavior-y: contain;
   position:fixed; inset:auto 14px calc(80px + env(safe-area-inset-bottom)) auto;
-  width:min(315px,calc(100vw - 28px)); max-height:calc(95dvh - 86px); overflow:auto;
+  width:min(354px,calc(100vw - 16px)); max-height:calc(95dvh - 86px); overflow:auto;
   padding:14px; margin:0; border:3px solid var(--ink); background:var(--paper);
   border-radius:18px; box-shadow:0 5px 0 var(--ink); color:var(--ink); text-align:left;
 }
 html:has(meta[name="hosted-ai"][content="cloudflare"]) :is(#setup, #record-menu a[href="developer.html#local-ai"]) {display:none}
 #record-menu strong {display:block;font-size:24px;margin:0 8px 6px}
-#record-menu a {display:block;line-height:1.35;padding:12px 9px;border-radius:8px;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-#record-menu a:first-of-type,#record-menu a:is(:hover,:focus-visible) {background:var(--mint)}
+#record-menu .record-group {
+  display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:4px;
+  margin-top:12px; font:700 15px/1.25 var(--sans);
+}
+#record-menu .record-group strong, #record-menu a[data-section=request] { grid-column:1/-1 }
+#record-menu .record-group strong { margin:2px 0; font-size:17px }
+#record-menu .record-group a {
+  display:flex; align-items:center; padding:6px 9px; min-height:44px; border-radius:8px;
+  color:var(--ink); background:#fffdf4; text-decoration:underline; text-underline-offset:3px;
+}
+#record-menu .record-group a:is(:hover,:focus-visible) { background:var(--mint) }
+.studio-sound {
+  display:flex; align-items:center; justify-content:space-between;
+  width:100%; min-height:46px; padding:6px 10px; border:2px solid var(--ink);
+  font:750 17px/1.25 var(--sans); background:var(--mint); color:var(--ink);
+}
+.studio-sound b {
+  display:flex; gap:8px; align-items:center; justify-content:center; min-width:70px;
+  background:var(--ink); color:var(--paper); padding:5px 8px; border-radius:24px;
+}
+.studio-sound b::after { content:""; width:14px; height:14px; border-radius:50%; background:var(--mint) }
+.studio-sound[aria-checked=false] { background:var(--gold) }
+.studio-sound[aria-checked=false] b::after { order:-1; background:var(--gold) }
+.quick-record > button.quiet { border-color:var(--gold); rotate:none; transform:none }
+.quick-record > button.quiet::before {
+  content:""; position:absolute; left:5%; top:46%; width:90%; height:4px;
+  border-radius:3px; background:var(--gold); box-shadow:0 0 0 2px var(--ink); rotate:-45deg;
+}
+@media (forced-colors:active) {
+  .quick-record > button.quiet::before { background:ButtonText }
+}
 #preparing ~ .quick-record,.embedded .quick-record {display:none}
 @media (max-width:600px) {
   .quick-record {height:0}
@@ -353,7 +382,7 @@ html:has(meta[name="hosted-ai"][content="cloudflare"]) :is(#setup, #record-menu 
 }
 @media (prefers-reduced-motion:no-preference) {
   .quick-record > button {transition:rotate .48s ease-out}
-  .quick-record > button:is(:hover,:focus-visible) {rotate:110deg}
+  .quick-record > button:not(.quiet):is(:hover,:focus-visible) {rotate:110deg}
 }
 
 /* Keep room for the transport next to the home link and floating record. */
@@ -367,9 +396,9 @@ html:has(meta[name="hosted-ai"][content="cloudflare"]) :is(#setup, #record-menu 
   }
   header .bar:not(:has(nav)) a.brand i {display: block; font-size: 22px}
 }
-.quick-record > button.sounding { border-color: var(--tone); box-shadow: 0 0 0 3px var(--ink), 0 0 14px 5px var(--tone); }
+.quick-record > button.sounding:not(.quiet) { border-color: var(--tone); box-shadow: 0 0 0 3px var(--ink), 0 0 14px 5px var(--tone); }
 @media (prefers-reduced-motion: no-preference) {
-  .quick-record > button.sounding::after {
+  .quick-record > button.sounding:not(.quiet)::after {
     content:""; position:absolute; inset:-6px; border:2px solid var(--tone); border-radius:50%;
     pointer-events:none; animation: record-halo 2s ease-in-out infinite alternate;
   }

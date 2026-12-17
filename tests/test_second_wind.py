@@ -97,7 +97,7 @@ class Counterlight(unittest.TestCase):
         tape = next(t for t in second_wind.catalog() if t["key"] == "counterlight")
         bank, _ = second_wind.render(tape)
         melody, backing, bass, kit = bank["rows"]
-        self.assertEqual(len(tape["chords"]), 60)
+        self.assertEqual(len(tape["chords"]), 72)
         self.assertEqual(bank["fx"]["arrival"], 32)
         bar = round(bank["rate"] * bank["bar"])
 
@@ -117,4 +117,20 @@ class Counterlight(unittest.TestCase):
         figure = [(t, p) for t, p in notes(backing, 32) if t % (bar // 16) == 0]
         # The pad and first pluck strike together.
         self.assertEqual(figure[1:9], [(t // 2, p - 12) for t, p in first])
-        self.assertEqual(notes(melody, 59)[-1], (3 * bar // 4, 71))
+        # The second breakdown leaves the last beat to four rising plucks.
+        lift = [(t, p) for t, p in notes(backing, 43) if t >= 3 * bar // 4]
+        self.assertEqual(
+            lift, list(zip(range(3 * bar // 4, bar, bar // 16), [67, 74, 77, 83]))
+        )
+        self.assertTrue(all(t < 3 * bar // 4 for t, _ in notes(kit, 43)))
+
+        # The broken kick becomes a four-on-the-floor pattern for eight bars.
+        dance = [frame for frame in bank["kicks"] if 56 * bar <= frame < 64 * bar]
+        self.assertEqual(dance, list(range(56 * bar, 64 * bar, bar // 4)))
+        for index in range(56, 64):
+            self.assertEqual(
+                [t for t, _ in notes(melody, index)], list(range(0, bar, bar // 16))
+            )
+        self.assertEqual(notes(melody, 64), first)
+        self.assertEqual([t for t, _ in notes(melody, 67)], [0, 3 * bar // 8, 3 * bar // 4])
+        self.assertEqual(notes(melody, 71)[-1], (3 * bar // 4, 71))

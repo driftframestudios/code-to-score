@@ -1,13 +1,28 @@
 <aside class="quick-record" aria-label="Music shortcuts">
   <button type="button" popovertarget="record-menu" title="Make music" aria-label="Make music"></button>
   <nav popover id="record-menu" aria-label="Make music">
-    <strong>Make music</strong>
-    <!-- live request -->
-    <a data-section="call-panel" href="freeplay.html">Write a rhythm in Free Play</a>
-    <a data-section="arrangement" href="freeplay.html#arrangement">Build a song</a>
-    <a data-section="transitions" href="freeplay.html#transitions">Try a transition</a>
-    <a href="duet.html">Record a duet</a>
-    <a href="listening.html">Compare two arrangers</a>
-    <a href="developer.html#local-ai">Set up local AI</a>
+    <button type="button" id="studio-sound" class="studio-sound" role="switch" aria-checked="true" aria-label="Studio sound">Studio sound <b aria-hidden="true">On</b></button>
+    <div class="record-group">
+      <strong>Free Play</strong>
+      <!-- live request -->
+      <a data-section="call-panel" href="freeplay.html#call-panel">Your call</a>
+      <a data-section="loop-mixer" href="freeplay.html#loop-mixer">Loop mixer</a>
+      <a data-section="arp-rack" href="freeplay.html#arp-rack">Arpeggiator</a>
+      <a data-section="live-turn" href="freeplay.html#live-turn">Fills &amp; drops</a>
+    </div>
+    <div class="record-group">
+      <strong>Arrangement</strong>
+      <a data-section="arrangement" href="freeplay.html#arrangement">Build a song</a>
+      <a data-section="transitions" href="freeplay.html#transitions">Transitions</a>
+      <a data-section="directions" href="freeplay.html#directions">Remix a section</a>
+    </div>
+    <div class="record-group">
+      <strong>Explore</strong>
+      <a data-section="evals" href="freeplay.html#evals">Evals Lab</a>
+      <a data-section="discoveries" href="freeplay.html#discoveries">Sound badges</a>
+      <a href="duet.html">Record a duet</a>
+      <a href="listening.html">Compare arrangers</a>
+      <a href="developer.html#local-ai">Set up local AI</a>
+    </div>
   </nav>
 </aside>

@@ -7,9 +7,11 @@
 <header>
   <div class="bar">
     <div class="brand"><i aria-hidden="true"></i>Code to Score</div>
-    <button class="primary" id="play">▶ Play</button>
-    <button id="stop">Stop</button>
-    <label class="pass"><input id="repeat-pass" type="checkbox" checked> Loop</label>
+    <div class="free-deck" role="group" aria-label="Free Play playback">
+      <button class="primary" id="play" data-action="play">Play</button>
+      <button id="stop" title="Stop and return to the start">Stop</button>
+      <label class="pass"><input id="repeat-pass" type="checkbox" role="switch" checked> Loop</label>
+    </div>
     <output id="beat" aria-live="off"></output>
   </div>
 </header>
@@ -149,7 +151,15 @@
     </section>
   </div>
   <section id="loop-mixer" class="mix ink" aria-labelledby="track">
-    <h2 id="track">Loop mixer <span>8 bars · 120 BPM · 4/4</span></h2>
+    <div class="mixer-heading">
+      <h2 id="track">Loop mixer <span>8 bars · 120 BPM · 4/4</span></h2>
+      <div class="free-deck" role="group" aria-label="Loop mixer playback">
+        <button class="primary" id="mixer-play" data-action="play">Play</button>
+        <button id="mixer-stop" title="Stop and return to the start">Stop</button>
+        <label class="pass"><input id="mixer-loop" type="checkbox" role="switch" checked> Loop</label>
+      </div>
+    </div>
+    <p id="mixer-audio" aria-hidden="true"></p>
     <div id="chords" role="group" aria-label="Start at a chord"></div>
     <div class="selects">
       <div class="tonality"><label>Key<select id="tonic"></select></label></div>
@@ -167,13 +177,16 @@
       <label><input id="bass" type="checkbox" checked> Bass</label>
       <label><input id="drums" type="checkbox" checked> Drums</label>
     </div>
-    <details id="arp-rack">
+    <details id="arp-rack" open>
       <summary>Arpeggiator <span id="arp-summary">Off</span></summary>
       <div class="arp-grid">
         <svg viewBox="0 0 640 480" role="img" aria-label="Arpeggio in the current chord, clockwise from the top"></svg>
         <div class="arp-options">
           <div class="tracks">
-            <label><input type="checkbox" id="arp-on"> Layer on answer</label>
+            <label class="arp-switch">
+              <input type="checkbox" id="arp-on" role="switch"> Layer on answer
+              <span id="arp-state" aria-hidden="true">Off</span>
+            </label>
             <label><input type="checkbox" id="arp-fast" checked> Double speed</label>
             <label><input type="checkbox" id="arp-follow"> Follow answer path</label>
           </div>

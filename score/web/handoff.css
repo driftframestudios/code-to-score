@@ -136,14 +136,25 @@
   display: grid;
   grid-template-rows: auto 1fr;
 }
-#mix-room > button {
-  margin: 6px 12px;
+#mix-room .room-bar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  padding:4px;
+  gap:4px;
+}
+#mix-room .studio-sound {width:auto; gap:6px; font-size:14px}
+#mix-room .studio-sound b {min-width:60px}
+#mix-room .room-bar button:first-child {
+  margin: 0;
+  font-size:14px;
   justify-self: start;
   background: var(--mint);
   color: var(--ink);
   font-weight: bold;
   padding: 5px 13px;
-  min-height: 42px;
+  min-height: 44px;
 }
 #mix-room > iframe {
   display: block;

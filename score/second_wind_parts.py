@@ -10,6 +10,7 @@ from tools.scores.palette import bell
 from . import afterglow_voices as ag
 from . import band, soundscapes
 from .afterglow_cues import ARPEGGIO
+from .counterlight import Counterlight
 from .second_wind_score import BRIDGE, LEADS, SONGS, H, progression
 from .second_wind_voices import sample, synth
 
@@ -82,15 +83,14 @@ class Desk(Tracks):
             self.compare()
             return
         if key == "counterlight":
-            # Vary dynamics and placement while sharing the four cymbal samples.
-            self.cymbals = tuple(self.soft("closed hat") for _ in range(4))
-        write = {
-            "counterlight": self.counterlight,
-            "velvet-hours": self.velvet,
-            "static-bloom": self.bloom,
-            "low-orbit": self.orbit,
-            "switchback": self.switch,
-        }[key]
+            write = Counterlight(self).write
+        else:
+            write = {
+                "velvet-hours": self.velvet,
+                "static-bloom": self.bloom,
+                "low-orbit": self.orbit,
+                "switchback": self.switch,
+            }[key]
         for k, (_, n, symbols, _) in enumerate(self.song.parts):
             for j, name in enumerate(progression(symbols, n)):
                 write(k, j, n, *H[name])
@@ -197,8 +197,8 @@ class Desk(Tracks):
             return ((0, 60), (3, 63), (5, 67), (7, 74), (10, 72), (13, 70), (14, 67))
         return ((0, 60), (2, 67), (3, 63), (6, 70), (8, 72), (11, 67), (14, 63))
 
-    def _hat_triplet(self, at, hats):
-        for i, hat in enumerate(hats[::2][:3]):
+    def hat_triplet(self, at, hats):
+        for i, hat in enumerate(hats[:3]):
             self.add(3, at + i / 24, hat, 0.029 + 0.014 * i, 0.55 - i * 0.5, noise=True)
 
     def _bridge(self, bar, root, notes, hats):
@@ -229,7 +229,7 @@ class Desk(Tracks):
         self.place(3, 0.5, self.hard("clap"), 0.165, 0.165)
         for i, hat in enumerate(hats):
             if (bar, i) in ((0, 7), (1, 3), (2, 5), (2, 7)):
-                self._hat_triplet(i / 8, hats)
+                self.hat_triplet(i / 8, hats[::2])
             else:
                 offset = BRIDGE.hat_delay / BAR_SECONDS if i % 2 else 0
                 self.add(
@@ -252,7 +252,7 @@ class Desk(Tracks):
                     1, at, "electric", keys[(tone + 2) % 4] + 12, 0.34, 0.055, 0.36, 0.028
                 )
         if bar == 2:
-            self._hat_triplet(15 / 16 - 1 / 24, hats)
+            self.hat_triplet(15 / 16 - 1 / 24, hats[::2])
 
     def beat(self, at, what, level, pan=0, lag=0):
         hit = (
@@ -860,91 +860,3 @@ class Desk(Tracks):
         if k in (4, 6) and j % 2 == 1:
             for i, a in enumerate((0, 3, 6, 10)):
                 self.play(0, a / 16, "gaze", ch[(3, 2, 1, 2)[i]] + 12, 0.83, 0.156, -0.38)
-
-    def counterlight(self, k, j, n, root, ch):
-        """Recast the opening eight notes in swing and straight time."""
-        if k == 0:
-            for step, degree in enumerate(ARPEGGIO[:8]):
-                accent = step in (0, 3, 6)
-                pitch = ch[degree] + 12
-                self.play(0, step / 8, "felt", pitch, 0.68, 0.37 if accent else 0.20, -0.18)
-                if accent and j > 1:
-                    self.play(0, step / 8, "chime", pitch + 12, 0.72, 0.072, 0.38, 0.014)
-            if j >= 4:
-                self.chord(ch[1:4], 0.041, 0.91, "wash")
-                self.play(2, 0, "round", root, 0.88, 0.29)
-            return
-        if k == 3:
-            self.chord(ch[:4], 0.046, 1.2, "pad")
-            self.play(0, 0, "electric", ch[j % 2], 1.04, 0.31, -0.26)
-            self.play(0, 0.375, "chime", ch[2] + 12, 1.24, 0.15, 0.4)
-            if j % 2:
-                self.play(0, 0.75, "chime", ch[1] + 12, 0.69, 0.11, -0.4)
-            if j == n - 1:
-                self.rise(0.75, 0.17)
-            return
-        if k == 7:
-            self.play(2, 0, "round", root, 0.48, 0.34)
-            self.beat(0, "kick", 0.62)
-            for step, degree in zip((0, 3, 6), (3, 2, 1), strict=True):
-                self.play(0, step / 8, "felt", ch[degree] + 12, 0.68, 0.33)
-            return
-
-        if k in (4, 6):
-            self.counterlight_refrain(j, ch, returning=k == 6)
-            self.trap_bass(root, (0, 4, 7, 10), 0.36)
-            for step in (0, 4, 8, 12):
-                self.beat(step / 16, "*kick", 0.8)
-                if step in (4, 12):
-                    self.beat(step / 16, "*clap", 0.45, -0.12, 0.009)
-        elif k == 2 and j >= 4:
-            # Four-bar trade. The same three accents now belong to the kit.
-            for i in range(3 + j - 4):
-                self.beat((8 + i) / 16, "snare", 0.12 + 0.039 * i, 0.16 * (-1) ** i)
-            for step in (0, 3, 6):
-                self.beat(step / 8, "kick", 0.61)
-        else:
-            self.counterlight_swing(j, root, ch, broken=k == 5)
-
-        for step in range(8):
-            strong = step in (0, 3, 6)
-            late = 0.033 if step % 2 and k in (1, 2, 5) else 0
-            self.add(
-                3,
-                step / 8,
-                self.cymbals[(step + j) % 4],
-                0.081 if strong else 0.043,
-                (-1) ** step * 0.46,
-                late,
-                noise=True,
-            )
-
-    def counterlight_swing(self, j, root, ch, *, broken):
-        """Push the right hand two thirds of the way through each beat."""
-        for i, step in enumerate((0, 2, 3, 5, 6, 8, 9, 11)):
-            degree = ARPEGGIO[7 - i if j % 2 else i]
-            pitch = ch[degree] + 12
-            # Chromatic lower neighbor resolves into the third accent.
-            if i == 5:
-                pitch = ch[1] + 11
-            self.play(0, step / 12, "electric", pitch, 0.34, 0.27 if i % 3 else 0.36, -0.2)
-        for step in (2, 7):
-            self.chord(ch[1:4], 0.11, 0.22, "finger", step / 12)
-        self.trap_bass(root, (0, 5, 9) if broken else (0, 9), 0.34)
-        for step in (0, 5, 10, 13) if broken else (0, 6, 12):
-            self.beat(step / 16, "kick", 0.63)
-        for step in (4, 12):
-            self.beat(step / 16, "snare" if broken else "rim", 0.4, 0.1, 0.016)
-
-    def counterlight_refrain(self, j, ch, *, returning):
-        self.chord(ch[:4], 0.053, 1.07, "pad")
-        for step, degree in enumerate(ARPEGGIO):
-            self.play(1, step / 16, "pluck", ch[degree], 0.32, 0.124, 0.39 * (-1) ** degree)
-        hook = (2, 3, 4, 3, 1) if j % 2 else (0, 1, 2, 4, 3)
-        for step, degree in zip((0, 3, 6, 10, 12), hook, strict=True):
-            pitch = ch[degree] + 12
-            self.play(0, step / 16, "gaze", pitch, 0.62, 0.19, -0.23)
-            self.play(0, step / 16, "chime", pitch - 12, 0.6, 0.18, 0.31, 0.015)
-        if returning:
-            for step, pitch in zip((5, 9, 14), ch[1:4], strict=True):
-                self.play(0, step / 16, "chime", pitch + 24, 0.38, 0.087, 0.48)

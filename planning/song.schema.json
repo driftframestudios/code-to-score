@@ -119,7 +119,7 @@
         "section": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 7
+          "maximum": 9
         },
         "bars": {
           "type": "integer",
@@ -373,6 +373,18 @@
     }
   },
   "allOf": [
+    {
+      "if": { "properties": { "tape": { "const": "counterlight" } } },
+      "else": {
+        "properties": {
+          "clips": {
+            "additionalProperties": {
+              "properties": { "section": { "maximum": 7 } }
+            }
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": {

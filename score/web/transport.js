@@ -259,7 +259,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     const source = ctx.createBufferSource();
     source.buffer = audio;
     const gain = ctx.createGain();
-    source.connect(gain).connect(ctx.destination);
+    source.connect(gain).connect(studioSound.output(ctx));
     source.onended = () => {
       source.disconnect();
       gain.disconnect();

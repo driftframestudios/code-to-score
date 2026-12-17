@@ -2,7 +2,11 @@
 
 Tap a rhythm on **Your call** and hear a second part answer between your notes. Keep the loop playing while you change the sound. When you like a phrase, [build a song around it](#arrangement).
 
-The floating record opens the mixer, section changes, Evals Lab and **Sound badges**. Tap a badge to play its short tune. The shelf lasts for this session. Turn on discovery sounds if you want to hear them as you play.
+Use **Play** or **Pause** at the top or in **Loop mixer**. Both control the same playhead. **Stop** returns to the beginning. Turn off **Loop** to finish the current pass.
+
+For silence while the beat keeps moving, open the floating record and turn **Studio sound** off. Turn it back on to hear the current beat. Your track settings and saved song stay intact.
+
+The record also opens Evals Lab and **Sound badges**. Tap a badge to play its short tune. The shelf lasts for this session. Turn on discovery sounds if you want to hear them as you play.
 
 [Open the studio](../README.md#run-the-studio-locally) for all 26 instruments. For the offline version, run `uv run --locked python -m score.home` at the repository root and open **rehearsals/index.html**. Keep the files together. **Play** loads the instrument sounds on its first press.
 
@@ -39,7 +43,7 @@ The numbered pads show where each phrase starts. A snare roll or echo can contin
 
 ### Play the arpeggiator
 
-An arpeggio sounds a chord one note at a time. Open **Arpeggiator** in the loop mixer or from the floating record. Choose **Tour** for the pattern from the film. The wheel follows the chord in each bar.
+An arpeggio sounds a chord one note at a time. The panel opens with **Loop mixer**. **Layer on answer** turns the pattern on or off. Closing the panel keeps your setting. Choose **Tour** for the pattern from the film. The wheel follows the chord in each bar.
 
 Each colored step plays one of four notes or rests. **Double speed** plays the eight steps twice per bar. **Follow answer path** takes its direction from the mixer, including a reply you accept from AI. It keeps your rests. Editing a step puts you back in control of the pattern.
 
