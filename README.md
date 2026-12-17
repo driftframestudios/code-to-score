@@ -6,7 +6,7 @@ Music makes those decisions visible and audible. Python turns score data and rul
 
 [Open the live interactive site at infratone.org](https://infratone.org/)
 
-[Run locally](#run-the-studio-locally) · [Explore the code](#how-the-system-works) · [Learning map](#find-your-way-around) · [Guide a coding agent](LLMS.md)
+[Run locally](#run-the-studio-locally) · [Explore the code](#how-the-system-works) · [Learning map](#find-your-way-around) · [Developer docs](https://infratone.org/developer) · [Guide a coding agent](LLMS.md)
 
 ![Signal Rack with the current queue depth, filter cutoff and expanded Python mapping](docs/queue-to-chord.png)
 
