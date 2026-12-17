@@ -1,6 +1,7 @@
 """Open every instrument and the optional local arranger at one loopback address."""
 
 import argparse
+import errno
 import os
 import subprocess
 import sys
@@ -8,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 SETUP = (
-    "Install the local tools and start the studio from the repository root:\n"
+    "Start from the repository root. This command installs the local Python packages and starts the local server.\n"
     "uv run --locked --extra local python -m score.live --no-browser --no-runner"
 )
 try:
@@ -107,14 +108,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765, help="Studio loopback port")
     parser.add_argument(
-        "--no-runner", action="store_true", help="Leave model servers to the user"
+        "--no-runner", action="store_true", help="Manage the model runner yourself"
     )
     parser.add_argument(
-        "--no-browser", action="store_true", help="Print the studio address only"
+        "--no-browser", action="store_true", help="Open the printed address yourself"
     )
     args = parser.parse_args()
     if args.port in RUNTIMES.values():
-        parser.error("Choose a studio port separate from the model servers.")
+        parser.error("Choose a studio port separate from the model runner ports, such as 8766.")
     if not 1024 <= args.port <= 65535:
         parser.error("Choose a port between 1024 and 65535.")
     try:
@@ -128,24 +129,38 @@ def main():
     studio = start()
     print("Building Code to Score from the Python scores…", flush=True)
     with TemporaryDirectory(prefix="code-to-score-") as work:
-        subprocess.run(
-            [sys.executable, "-B", "-c", "from score.home import build; build(local=True)"],
-            cwd=work,
-            env={**os.environ, "PYTHONPATH": str(ROOT)},
-            stdout=subprocess.DEVNULL,
-            check=True,
-        )
+        try:
+            subprocess.run(
+                [sys.executable, "-B", "-c", "from score.home import build; build(local=True)"],
+                cwd=work,
+                env={**os.environ, "PYTHONPATH": str(ROOT)},
+                stdout=subprocess.DEVNULL,
+                check=True,
+            )
+        except subprocess.CalledProcessError:
+            sys.exit(
+                "The Python score build stopped. Review the error above, then rerun this command."
+            )
         site = Path(work) / "rehearsals"
         local_pages(site, addresses(EXPORTS))
         app = application(site, studio.lane, studio)
         provider = None if args.no_runner else studio.lane.model.provider
         with local_runner(provider):
             try:
-                run(app, browser=not args.no_browser, first_action="Choose AI Lab to replay an AI decision.")
-            except OSError as exc:
-                sys.exit(
-                    f"Cannot serve the studio on {args.port}. Try another --port. {exc}"
+                run(
+                    app,
+                    browser=not args.no_browser,
+                    first_action=(
+                        "Choose AI Lab for recorded decisions or Quick mix for browser rules."
+                    ),
                 )
+            except OSError as exc:
+                if exc.errno == errno.EADDRINUSE:
+                    alternate = 8767 if args.port == 8766 else 8766
+                    sys.exit(
+                        f"Port {args.port} is in use. Rerun this command with --port {alternate}."
+                    )
+                sys.exit(f"Check the local server settings and rerun this command. {exc}")
 
 
 if __name__ == "__main__":
