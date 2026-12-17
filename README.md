@@ -36,7 +36,8 @@ Open the address printed in the terminal. Choose **AI Lab** to replay a recorded
 ### Add live Qwen
 
 1. Install [Ollama](https://ollama.com/download) and [start it in local-only mode](docs/setup.md#optional-local-arranger). In another terminal, use `ollama list` to see your models. If Qwen is missing, run `ollama pull qwen3:8b`. Check free disk space for the [model download](https://ollama.com/library/qwen3:8b) and available memory before running it.
-2. Use the studio address from the recorded examples step. In **Free Play → Local AI studio**, choose **Ollama → Find models**, select `qwen3:8b`, and choose **Test and use**. **Play test bar** plays the checked reply.
+2. [Start the local studio](#start-with-recorded-examples), or reopen its printed address if it is already running. In an existing checkout, use the last command in that setup block.
+3. In **Free Play → Local AI studio**, choose Ollama as the runner, select **Find models**, and choose `qwen3:8b`. Select **Test and use**, then **Play test bar** to hear the checked reply.
 
 The checkout command installs the Python packages that connect to a runner. Ollama and its model files have their own setup. To let Code to Score manage an installed Ollama, run `uv run --locked --extra local python -m score.live`. Use the [local model guide](docs/local-models.md) for other runners, model identity and memory profiles.
 

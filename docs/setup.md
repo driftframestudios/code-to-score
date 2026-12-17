@@ -10,7 +10,7 @@ cd code-to-score
 uv run --locked --extra local python -m score.live --no-browser --no-runner
 ```
 
-In an existing checkout, run just the last line from the repository root. Open the address printed in the terminal. Choose **AI Lab** for recorded replays or **Signal Rack** to inspect a Python rule. If the port is busy, add `--port 8766` and open the new address. Press Ctrl+C to stop the local server.
+In an existing checkout, run just the last line from the repository root. Open the address printed in the terminal. Choose **AI Lab** for recorded replays or **Signal Rack** to inspect a Python rule. If the port is busy, use the alternate port suggested in the terminal and open the new address. Press Ctrl+C to stop the local server.
 
 ## Play with local AI
 
@@ -23,7 +23,8 @@ Use the [Qwen quickstart](local-models.md#start-with-the-qwen-reference) to inst
 | Git or uv is missing | Follow the [Mac](#mac) or [Windows](#windows) installation steps. Open a fresh terminal and run `git --version` and `uv --version`. |
 | Python or a package needs attention | Start in the directory with `pyproject.toml` and `uv.lock`. Check `uv run --locked python --version` for Python 3.12. Use the `local` extra to start the web studio, `evals` for the recorded evaluation, or `mcp` to start the local tools. Run the chosen command with network access to prepare the cache, then add `--offline` after `uv run` for cached runs. |
 | Search asks for SQLite FTS5 | [Check the Python interpreter and run a sample search](#check-the-interpreter-and-search). |
-| The browser stays closed, the address returns 403, or the port is busy | Open the exact address printed in the terminal. If the port is busy, append `--port 8766` to the startup command and use the new address. |
+| The browser stays closed or the address returns 403 | Open the exact loopback address printed in the terminal while the studio is running. |
+| The terminal says a port is in use | Rerun the startup command with the alternate `--port` value it suggests and open the new printed address. |
 | A portable player opens with missing sounds | Open the generated `index.html` with the sound folders beside it. Choose **Play** or **Resume** and check your audio output. [Work from a portable copy](delivery.md). |
 | Startup asks you to check `models.json` | Stop your studio. Keep a backup of the preferences file before moving it aside, then restart. The studio uses the default selection until you save a new soundcheck. [Restore the model selection](local-models.md#reopen-or-reset). |
 | The studio opens and the model needs attention | Choose **Quick mix** or **AI Lab** while you [check the runner and model](local-models.md#resolve-a-model-setup-problem). |
@@ -100,7 +101,14 @@ $env:OLLAMA_HOST = '127.0.0.1:11434'
 ollama serve
 ```
 
-Open a second terminal at the repository root. Use a shell with `OLLAMA_API_KEY` unset for this loopback session. Follow the [Qwen quickstart](local-models.md#start-with-the-qwen-reference) to check the model and hear its first reply. Press Ctrl+C in the server terminal to stop the process you started.
+Open a second terminal at the repository root. For local Ollama, clear an inherited `OLLAMA_API_KEY` in the shell where you will start the studio.
+
+<a id="start-the-studio-with-a-local-ollama-shell"></a>
+
+- **Mac · Terminal** — `unset OLLAMA_API_KEY`
+- **Windows · PowerShell** — `Remove-Item Env:OLLAMA_API_KEY -ErrorAction SilentlyContinue`
+
+Follow the [Qwen quickstart](local-models.md#start-with-the-qwen-reference) to check the model and hear its first reply. Press Ctrl+C in the server terminal to stop the process you started.
 
 On Apple silicon you can also run [MLX LM directly](local-models.md#start-a-runner-you-trust). The [MLX comparison](mlx.md) measures a specific checkpoint against the Ollama reference.
 

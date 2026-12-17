@@ -39,7 +39,7 @@ The CLI, provider and HTTP checks stop at different points. An earlier provider 
 
 ## Choose a recovery step
 
-Use the [startup checks](../docs/setup.md#fix-local-startup) if the page or audio needs attention. For an empty model list or a failed soundcheck, [check the local runner](../docs/local-models.md#resolve-a-model-setup-problem) before sending another request.
+Use the [startup checks](../docs/setup.md#fix-local-startup) if the page or audio needs attention. For an empty model list or a stopped soundcheck, read the model picker’s status first, then [check the local runner](../docs/local-models.md#resolve-a-model-setup-problem). The request report above describes the studio’s active model.
 
 The proposal endpoints return a short JSON code when a request fails. The studio keeps the earlier arrangement and waits for you to try again.
 

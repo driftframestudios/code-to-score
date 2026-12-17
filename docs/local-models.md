@@ -36,7 +36,7 @@ Listen for the first change you asked for, such as a note in the open gap. To co
 
 ## Start a runner you trust
 
-Keep the inference service on `127.0.0.1`. Use a local model with at least 2,048 tokens of context. Choose local-only settings in the runner and manage model downloads yourself. Loopback identifies the connection from the studio to the runner. The runner’s own settings govern any onward connections. Use local servers that accept loopback requests with credentials kept in their owning service.
+Keep the inference service on `127.0.0.1`. Use a local model with at least 2,048 tokens of context. Choose local-only settings in the runner and manage model downloads yourself. Loopback identifies the connection from the studio to the runner. The runner’s own settings govern any onward connections. Use a runner that accepts unauthenticated loopback requests. Keep credentials in the service that owns them.
 
 | Runner | Port | What to check |
 | --- | --- | --- |
@@ -71,12 +71,13 @@ Test two models to compare their answers. Both receive the same brief, rhythm an
 
 ## Resolve a model setup problem
 
-Read [the local request report](../score/diagnostics.md) for the last active request. Use the address from your terminal with `/diagnostics` added. The report describes the service state and leaves the model idle.
+Read the status in **Local AI studio** after **Find models** or **Test and use**. It describes the check you just made. For a reply from the studio’s active model, use [the local request report](../score/diagnostics.md). It describes the latest active turn and leaves the model idle.
 
 | What you see | What to try |
 | --- | --- |
 | The reference label appears and **Find models** lists nothing | Check the selected runner, its expected port and its model list. With Ollama, `ollama list` shows the files the running service knows about. The reference label describes the starting selection. |
-| `offline` or `auth` | Use the [loopback runner setup](setup.md#optional-local-arranger) and start the studio from a shell with `OLLAMA_API_KEY` unset. Check the existing service’s local-only settings when the studio reuses it. |
+| `offline` | Check the [loopback runner and its port](setup.md#optional-local-arranger). Use **Find models** again once the runner responds. |
+| `auth` | Use a runner that accepts unauthenticated loopback requests. For Ollama, [clear the API key in the studio shell](setup.md#start-the-studio-with-a-local-ollama-shell), then restart the studio. |
 | `identity` or a stale selection | Compare the installed model with the approved digest. For a model update you choose to use, run **Find models → Test and use** again. Reopen the other studio tabs to pick up the saved choice. |
 | `capacity` or `deadline` | Check the context window and available memory, and let the approved model finish loading. `ollama ps` shows resident models. Choose a fitting [memory profile](#start-a-runner-you-trust) or a smaller installed model that supports structured replies, then run the soundcheck. |
 | `busy`, `cooling`, or `exhausted` | Finish or cancel the active turn, respect any retry interval and keep the current take available. Follow [the recovery guide](../score/diagnostics.md#choose-a-recovery-step) before starting a fresh request. |

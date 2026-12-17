@@ -48,17 +48,16 @@ These checks use fixed choices and SQLite. Try changing the call mask in the exa
 
 For your own installation, follow the [personal Cloudflare runbook](../runbooks/cloudflare.md). It keeps the Worker name, rate limit and daily allowance separate from the original installation.
 
-The commands below update the Worker named in `cloudflare/wrangler.jsonc`. Use them only if you manage that installation. Keep its name and migration history. Start from a clean checkout and a fresh output directory. The default configuration looks for `rehearsals/cloud/site`.
+Build from a clean checkout into a fresh output directory. The dry run checks the package against `cloudflare/wrangler.jsonc`, which reads `rehearsals/cloud/site`. For an installation you manage, keep its Worker name and migration history.
 
 ```sh
 uv run --locked python -m score.delivery --release --cloudflare --output rehearsals/cloud
 npx --yes wrangler@4.173.1 deploy --dry-run -c cloudflare/wrangler.jsonc
-npx --yes wrangler@4.173.1 whoami
 ```
 
 The delivery command regenerates the catalog and builds the public players, readings and sound banks. Add `--origin` with the approved HTTPS root for absolute link previews. The ordinary offline and Node releases use their own build and have no remote model path.
 
-Check the account, Worker name, Workers AI access, rate-limit namespace and daily cap. Run `wrangler login` if the account needs fresh authorization. Use Wrangler’s own login store. The Worker uses a platform binding. Browser files, build materials and pull request jobs need no API key.
+For a deployment you manage, confirm the account with `npx --yes wrangler@4.173.1 whoami`, then check the Worker name, Workers AI access, rate-limit namespace and daily cap. Run `wrangler login` if the account needs fresh authorization. Use Wrangler’s own login store. The Worker uses a platform binding. Browser files, build materials and pull request jobs need no API key.
 
 After review and approval, deploy the Worker with the same checkout and assets.
 

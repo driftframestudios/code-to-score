@@ -6,12 +6,23 @@ For a terminal rehearsal, run `uv run --locked --extra local python -m score.liv
 
 ## Inspect before asking
 
+### Check the adapter with fixtures
+
 ```sh
 uv run --locked --extra local python -B -m unittest discover -s tests -p test_inference.py -v
+```
+
+Use this result for a fixture-based adapter check. Continue to the runner when the task calls for local model evidence.
+
+### Check the chosen runner
+
+After you start the owner’s chosen runner, check the selected model’s identity and readiness.
+
+```sh
 uv run --locked --extra local python -m score.gateway ready
 ```
 
-The first command uses fixtures. The second checks the selected model’s identity and readiness at the local runner. Run the browser soundcheck with approved synthetic input when you need evidence of a live reply. Use **Play test bar** for playback. When the musician changes runners in Free Play, reopen other rooms before asking for another take. For a one-command Ollama override, see [Choose another model](../score/gateway.md#choose-another-model).
+Run the browser soundcheck with approved synthetic input when you need evidence of a live reply. Use **Play test bar** for playback. When the musician changes runners in Free Play, reopen other rooms before asking for another take. For a one-command Ollama override, see [Choose another model](../score/gateway.md#choose-another-model).
 
 ### Recover the first blocked step
 
