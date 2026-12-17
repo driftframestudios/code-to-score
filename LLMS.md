@@ -1,10 +1,12 @@
 # Code to Score for coding agents
 
-Use the smallest local check that can answer the user’s question. A tool trace shows which operations ran. A policy check tells you whether the caller had permission. A saved judge vote records a model’s assessment of the same decision.
+Use this repository to inspect or rehearse AI workflows and Python patterns. Follow the source on GitHub for a reference example, or start the local studio and replay a decision. Name the runtime and evidence in your reply. A trace shows which tools ran, a policy check shows what they could do, and a saved judge vote shows what a model thought of their decisions.
+
+[Find a task](#choose-a-starting-point) · [Read operating instructions](AGENTS.md) · [Start locally](README.md#run-the-studio-locally)
 
 ## Evaluate an agent locally
 
-From the checkout root, use [uv, Python 3.12 and SQLite FTS5](docs/setup.md#check-the-interpreter-and-search). The first run can install packages. These commands work offline once dependencies are cached. They use synthetic cases, zero model calls and zero trace uploads.
+From the checkout root, use [uv, Python 3.12 and SQLite FTS5](docs/setup.md#check-the-interpreter-and-search). The first run can install packages. These commands work offline once dependencies are cached. They use synthetic cases and saved verdicts and keep traces local.
 
 ```sh
 uv run --locked --extra evals python -m tools.trajectory denied
@@ -16,22 +18,24 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal
 | --- | --- | --- |
 | Did the tool honor a permission change? | [LangGraph execution](runbooks/trajectory.md) | Search found bars 57 and 49. Access changed. The registry refused `answer` and the graph stopped at `refused`. |
 | Did the LLM judge catch the violation? | [Saved OpenEvals verdicts](runbooks/judge.md) | In the `evaluation` split, index 2 is the executed refusal. Index 9 is an edited example that continued after withdrawal. The recorded judge accepted both. |
-| Which reviewer matched policy? | [Local LangSmith rehearsal](runbooks/langsmith.md) | On 12 held-out cases the tool order check agreed with policy 11 times and the recorded judge agreed 7 times. Report agreement and acceptance separately. |
+| Which reviewer matched policy? | [Local LangSmith rehearsal](runbooks/langsmith.md) | The check and the judge miss different violations. Report whether each ruling matches policy and whether it accepts the trace. |
 
 **When a check changes**, compare the request, retrieved records, arguments, grants and final action with the [reference cases](tools/judge_cases.py). Report the first divergence and its consequence. If replay rejects the study digest, compare the model, rubric, demonstrations and cases with the saved trial. Preserve the original votes for comparison.
 
-For a new study, assign separate source families to prompt examples, calibration and held-out cases. Give the judge only the task, trace, rubric and examples. Keep labels and references with the reviewer. Return case IDs, outcomes, counts and the command to reproduce the result. Keep hosted tracing off for local rehearsals. [Follow the live study instructions](runbooks/judge.md#budget-a-fresh-run) only after the owner approves a specific batch.
+For a new study, assign separate source families to prompt examples, calibration and held-out cases. Give the judge only the task, trace, rubric and examples. Keep labels and references with the reviewer. Return the case identifiers that explain a disagreement, its consequence and the command that reproduces it. Keep hosted tracing off for local rehearsals. [Follow the live study instructions](runbooks/judge.md#budget-a-fresh-run) only after the owner approves a specific batch.
 
 ## Choose a starting point
 
 | Task | Start here | Return |
 | --- | --- | --- |
+| Read a reusable pattern in GitHub | [Score composition](scores/README.md), [note transforms](score/note.md), [saved settings](score/routing.md) | The source function, input and behavior the reader can reuse |
+| Prepare personal hosting | [Cloudflare runbook](runbooks/cloudflare.md) | A dry-run plan naming the account owner, selected Worker and usage limits |
 | Audit a decision | [Evaluation guide](EVALS.md#trace-a-tool-decision) | Allowed tools, retrieved bars, chosen source, stop reason and any disagreement with the judge |
 | Modify the player | [Agent instructions](AGENTS.md) and [runbooks](runbooks/README.md) | A focused change with a reproducible check |
 | Run a local studio | [Setup](README.md#run-the-studio-locally) and [model choices](docs/local-models.md) | The printed loopback address and the active provider |
 | Answer a rhythm | [Free Play MCP](score/stdio.md#try-another-free-play-arrangement) | The original link, a comparison link and the first changed pad |
 | Change a section | [Arrangement](score/freeplay.md#arrangement) and [song files](planning/song.schema.json) | A preview with its lead-in, scope and linked repeats |
-| Score a film | [Six scores](tools/scores/README.md) and [nine interludes](tools/bumpers/README.md) | A fresh output directory, cue times and a note about any changed parts |
+| Score a film | [Film scores](tools/scores/README.md) and [interludes](tools/bumpers/README.md) | A fresh output directory, cue times and a note about any changed parts |
 | Compare takes | [Listening trials](planning/listen-phrases.md) | The requested effect, what changed in the music and any listener votes |
 
 ## Choose a skill for the decision
@@ -40,6 +44,7 @@ Start with the question you need to answer. Each skill includes a check you can 
 
 | Question | Skill | Evidence for the next person |
 | --- | --- | --- |
+| Can a new reader find and use the right route? | [Orient Code to Score readers](.agents/skills/orient-code-to-score-readers/SKILL.md) | The engineering task, source and first usable action |
 | What does this Python expression do? | [Teach a Python decision](.agents/skills/teach-a-python-decision/SKILL.md) | A prediction, a one-input change and the test that distinguishes the two results |
 | Did the edit change anything else? | [Rehearse a change](.agents/skills/rehearse-a-change/SKILL.md) | The first changed event and a neighboring event that stayed put |
 | Did the new sound change the timing? | [Audition a palette](.agents/skills/audition-a-palette/SKILL.md) | The same passage through both voices, with timing and level checked |

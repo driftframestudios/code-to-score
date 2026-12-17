@@ -38,6 +38,8 @@ Use the [bundled film sources](film-sources/README.md) to rebuild a reference. K
 
 ## Choose a check
 
+Use [Orient Code to Score readers](.agents/skills/orient-code-to-score-readers/SKILL.md) when changing README routes, Developer docs or agent guidance. Start with what the reader can run or reuse, then show what the music reveals about the code.
+
 Start a Python review with [one editable docstring](.agents/skills/teach-a-python-decision/SKILL.md) when the result fits a short example. Give the next reviewer the input and command first. Compare predictions, replay the failure in a scratch copy and confirm the original still passes. Move to the caller or full suite when the risk crosses that boundary.
 
 - Use [rehearse-a-change](.agents/skills/rehearse-a-change/SKILL.md) for order, shared state or timing. Preserve the [source handoff](score/reference/README.md) and leave film masters upstream.
