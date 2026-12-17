@@ -36,7 +36,7 @@ small { color: var(--deep); font-size: 14px; }
 .options > * { flex:1 1 auto; }
 label { display:block; }
 input[type=number],select {
-  font:700 16px system-ui,sans-serif;
+  font:700 16px var(--sans);
   display:block; margin-top:4px;
   width:100%; min-height:44px;
   color:var(--ink); background:var(--paper);

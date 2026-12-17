@@ -83,7 +83,7 @@ def guides(site: Path):
                     f"<title>{title} · Code to Score</title>"
                     f"{icon}"
                     "<style>body{background:#fff5da;color:#11182f;line-height:1.6;"
-                    "margin:2rem auto;max-width:74ch;padding:0 1rem;font:18px system-ui}"
+                    "margin:2rem auto;max-width:74ch;padding:0 1rem;font:18px Futura,Century Gothic,system-ui,sans-serif}"
                     "pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.6 monospace}</style>"
                     '<nav><a href="../index.html">Studio</a> · '
                     '<a href="../developer.html">Developer docs</a></nav>'

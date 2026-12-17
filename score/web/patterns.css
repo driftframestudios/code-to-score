@@ -69,10 +69,7 @@ select {
 }
 .choices b {
   display: block;
-  font:
-    600 clamp(13px, 1.2vw, 17px)/1.25 "Avenir Next",
-    system-ui,
-    sans-serif;
+  font: 600 clamp(13px, 1.2vw, 17px)/1.25 var(--sans);
   margin-top: 3px;
 }
 .choices button[aria-pressed="true"] {

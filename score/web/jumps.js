@@ -55,6 +55,7 @@ function observeStudioLayout(measure, ...nodes) {
   /** @param {number} top */
   function move(top) {
     scrollTo({ top, behavior: "instant" });
+    if (studio) document.dispatchEvent(new Event("studio-jump"));
   }
 
   /** @param {number} t */

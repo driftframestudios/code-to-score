@@ -7,8 +7,9 @@
   --blue: #2440ca;
   --deep: #192797;
   --lilac: #b59aff;
+  --sans: Futura, "Century Gothic", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
-  font-family: "Avenir Next", Avenir, system-ui, sans-serif;
+  font-family: var(--sans);
   color: var(--ink);
   background: var(--blue);
 }
@@ -257,7 +258,7 @@ label.pass {
   margin: 0;
   gap: 8px;
   cursor: pointer;
-  font: 700 16px system-ui, sans-serif;
+  font: 700 16px var(--sans);
 }
 label.pass input[type="checkbox"] {
   margin: 0;

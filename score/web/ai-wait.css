@@ -11,7 +11,7 @@
   background: #10162c;
   color: #fff6db;
   text-align: left;
-  font: 600 16px/1.35 system-ui, sans-serif;
+  font: 600 16px/1.35 var(--sans);
 }
 .ai-wait svg {
   display: block;
@@ -56,3 +56,11 @@
 }
 @keyframes cue-reply {from {opacity:.6;transform:translateY(4px)}}
 @keyframes reply-key {0%,45%,100%{transform:scaleY(.36);opacity:.7}20%{transform:scaleY(1);opacity:1}}
+
+[aria-disabled="true"][aria-describedby*="-allowance"] {
+  filter: grayscale(1);
+  opacity: .65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.ai-scope.allowance { flex-basis: 100%; max-width: 48ch; text-align: left; }

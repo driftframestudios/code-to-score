@@ -119,10 +119,11 @@ def application(lane, desk, propose, endpoint, studio=None):
     return app
 
 
-def run(app, *, browser=False):
+def run(app, *, browser=False, first_action=""):
     def ready(_):
         address = f"http://{ADDRESS}/"
-        print(f"Open {address} · Press Ctrl+C to stop.", flush=True)
+        print(f"Open {address} in your browser.")
+        print((first_action + " " if first_action else "") + "Press Ctrl+C to stop.", flush=True)
         if browser:
             from threading import Thread
 

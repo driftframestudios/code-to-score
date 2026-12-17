@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { reserve } from "./quota.mjs";
+import { availability, pause, reserve } from "./quota.mjs";
 import { respond } from "./service.mjs";
 
 const origin = "https://studio.example";
@@ -17,6 +17,7 @@ function request(path, data, source = origin) {
 function studio(cap) {
   const db = new DatabaseSync(":memory:");
   db.exec("CREATE TABLE quota (id INTEGER PRIMARY KEY, day INTEGER, used INTEGER)");
+  db.exec("CREATE TABLE provider_pause (id INTEGER PRIMARY KEY, day INTEGER)");
   db.exec("CREATE TABLE receipts (nonce TEXT PRIMARY KEY, expires INTEGER)");
   const sql = { exec(statement, ...args) {
     const rows = db.prepare(statement).all(...args);
@@ -25,7 +26,11 @@ function studio(cap) {
   const counters = { day: 1, calls: 0 };
   const env = {
     PACE: { limit: async () => ({ success: true }) },
-    BUDGET: { getByName: () => ({ reserve: (n, receipt) => reserve(sql, counters.day, cap, n, receipt, Math.floor(Date.now() / 1000)) }) },
+    BUDGET: { getByName: () => ({
+      reserve: (n, receipt) => reserve(sql, counters.day, cap, n, receipt, Math.floor(Date.now() / 1000)),
+      availability: () => availability(sql, counters.day, cap),
+      pause: () => pause(sql, counters.day),
+    }) },
     AI: {
       run: async (_, options) => {
         counters.calls++;
@@ -46,7 +51,7 @@ test("The last daily place can play a single answer. A comparison needs two plac
   const compare = () => respond(request("/api/compare", { omit: false }), env);
   const single = () => respond(request("/api/compose", part), env);
   assert.equal((await compare()).status, 200);
-  assert.equal((await compare()).status, 429);
+  assert.deepEqual(await (await compare()).json(), { code: "single" });
   const finishes = await Promise.all([single(), single()]);
   assert.deepEqual(finishes.map((r) => r.status).sort(), [200, 429]);
   assert.equal(counters.calls, 3);
@@ -138,7 +143,7 @@ test("Only a signed take can spend the allowance at the relay host, once", async
   let limitChecks = 0;
   env.PACE.limit = async () => ({ success: ++limitChecks < 6 });
   let sent, timing;
-  async function play(secret) {
+  async function play(secret, path = "/api/compose") {
     const relay = musicRelay({ site: origin, worker }, (url, init) => {
       sent = () => new Request(url, init);
       return respond(sent(), env).then((response) => {
@@ -146,8 +151,8 @@ test("Only a signed take can spend the allowance at the relay host, once", async
         return response;
       });
     }, secret);
-    const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(part))]), {
-      url: "/api/compose", complete: true, method: "POST",
+    const req = Object.assign(Readable.from([Buffer.from(path === "/api/availability" ? "{}" : JSON.stringify(part))]), {
+      url: path, complete: true, method: "POST",
       headers: { origin, "content-type": "application/json", "x-studio-signature": "discard" },
     });
     let status;
@@ -169,6 +174,8 @@ test("Only a signed take can spend the allowance at the relay host, once", async
   assert.equal((await respond(sent(), env)).status, 429);
   assert.equal(counters.calls, 1);
   assert.equal(await play(key), 200);
+  assert.equal(counters.calls, 2);
+  assert.equal(await play(key, "/api/availability"), 200);
   assert.equal(counters.calls, 2);
 });
 
@@ -340,4 +347,27 @@ test("A compact reply expands only the offered phrase into the original four deg
   assert.equal(JSON.parse(sent.messages[1].content).tapeStyle, "Cloud rap");
   for (let i = 0; i < 3; i++) assert.equal((await ask()).status, 502);
   assert.equal(calls, 4);
+});
+
+test("Status spends no music calls. Only confirmed exhaustion pauses the studio until UTC rollover", async () => {
+  const { env, counters } = studio(5);
+  const status = async () => (await respond(request("/api/availability", {}), env)).json();
+  const single = () => respond(request("/api/compose", part), env);
+  assert.deepEqual(await status(), { state: "open" });
+  assert.equal((await respond(request("/api/availability", part), env)).status, 400);
+  assert.equal(counters.calls, 0);
+  const run = env.AI.run;
+  env.AI.run = async () => { throw new Error("3040: transient"); };
+  assert.deepEqual(await (await single()).json(), { code: "temporary" });
+  assert.deepEqual(await status(), { state: "open" });
+  env.AI.run = async () => { throw new Error("3036: free allocation exhausted"); };
+  assert.deepEqual(await (await single()).json(), { code: "daily" });
+  env.AI.run = run;
+  assert.deepEqual(await status(), { state: "daily" });
+  assert.equal((await single()).status, 429);
+  assert.equal(counters.calls, 0);
+  counters.day++;
+  assert.deepEqual(await status(), { state: "open" });
+  assert.equal((await single()).status, 200);
+  assert.equal(counters.calls, 1);
 });

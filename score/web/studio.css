@@ -405,7 +405,7 @@ h1 {
 }
 .code h2,
 .code p {
-  font-family: "Avenir Next", system-ui, sans-serif;
+  font-family: var(--sans);
 }
 .code label {
   display: flex;
@@ -522,6 +522,7 @@ h1 {
 }
 .mix input {
   width: 100%;
+  margin: 0;
   height: 24px;
 }
 .mix span:last-child {
@@ -755,9 +756,6 @@ details p {
 .switch {
   display: none;
 }
-:root {
-  font-family: "Avenir Next", system-ui, sans-serif;
-}
 h1,
 h2,
 .brand {
@@ -766,7 +764,7 @@ h2,
 }
 .code p,
 .console p {
-  font-family: system-ui, sans-serif;
+  font-family: var(--sans);
   font-weight: 550;
 }
 @media (min-width: 911px) {
@@ -792,9 +790,6 @@ h2,
   }
   .bar {
     padding-block: 10px;
-  }
-  .mix input {
-    margin: 0;
   }
   .nudge button {
     min-height: 39px;

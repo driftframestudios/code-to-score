@@ -59,7 +59,7 @@ const { studioRelay } = require("./package.json");
 const relay = studioRelay && require("./relay.js").musicRelay(studioRelay);
 const revision = require("./site/release.json").revision ?? "local build";
 if (process.argv.includes("--verify")) {
-  console.log("Verified studio files for", revision);
+  console.log("Packaged files match the build inventory for", revision);
   process.exit(0);
 }
 

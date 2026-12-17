@@ -103,6 +103,7 @@
     const inset = (document.querySelector("header")?.offsetHeight || 0) + 16;
     const available = deck.getBoundingClientRect().top - inset - 16;
     const top = scrollY + rect.top - inset - Math.max(0, (available - rect.height) / 2);
+    document.dispatchEvent(new Event("studio-jump"));
     scrollTo({ top, behavior: reduce.matches ? "instant" : "smooth" });
   }
 

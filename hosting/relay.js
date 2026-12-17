@@ -1,7 +1,7 @@
 // A single, optional server-to-server hop for managed hosts that receive /api/*.
 // Never replay a failed POST. The Worker may have reserved a call already.
 const { createHmac, randomBytes } = require("node:crypto");
-const paths = new Set(["compose", "duet", "arrange", "voicing", "compare"].map(name => "/api/" + name));
+const paths = new Set(["availability", "compose", "duet", "arrange", "voicing", "compare"].map(name => "/api/" + name));
 
 function musicRelay({ site, worker }, send = fetch, key = process.env.STUDIO_RELAY_KEY) {
   const signed = worker === "https://api." + new URL(site).hostname;
