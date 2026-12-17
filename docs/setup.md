@@ -1,14 +1,20 @@
 # Set up Code to Score on Mac or Windows
 
-Have Git and uv? [Play Window Seat](#play-window-seat). The studio runs locally with Python 3.12, NumPy and a browser. A model is optional.
+Install Git and uv for [Mac](#mac) or [Windows](#windows), then run the studio from a checkout. Python builds the players and the browser runs the examples. The first run can download Python 3.12 and the [locked dependencies](../uv.lock).
+
+## Start with recorded examples
+
+```sh
+git clone https://github.com/driftframestudios/code-to-score.git
+cd code-to-score
+uv run --locked --extra local python -m score.live --no-browser --no-runner
+```
+
+In an existing checkout, run just the last line from the repository root. Open the address printed in the terminal. Choose **AI Lab** for recorded replays or **Signal Rack** to inspect a Python rule. If the port is busy, add `--port 8766` and open the new address. Press Ctrl+C to stop the local server.
 
 ## Play with local AI
 
-Run `uv run --locked --extra local python -m score.live` in the checkout. Wait for the terminal to print the studio address. If you need to open the tab yourself, use that address. On macOS the launcher asks the system to open your default browser once.
-
-For a terminal session, append `--no-browser`. If port 8765 is busy, append `--port 8766` and open the new address.
-
-The launcher starts an installed Ollama when selected and available, or reuses your running service. Choose **Local AI studio** in Free Play. [Find a model and hear its first answer](local-models.md). Press Ctrl+C to stop the studio. The offline studio uses the same musical controls.
+Start your chosen [model runner](local-models.md#start-a-runner-you-trust), or omit `--no-runner` to let the launcher start an installed Ollama. In Free Play, choose **Local AI studio → Find models** to inspect the runner’s catalog. Choose **Test and use** to send a short request and check the reply. [Choose a model and hear its first answer](local-models.md).
 
 ## Mac
 

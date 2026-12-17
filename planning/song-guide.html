@@ -112,25 +112,24 @@ footer{border-top:2px solid var(--ink);font-size:.94rem}
 <header><div class="wrap">
 <nav aria-label="Studio"><a href="../developer.html#song-files">← Developer docs</a><a href="../freeplay.html#arrangement">Free Play · Arrangement →</a></nav>
 <div class="split">
-<div><div class="tag">Code to Score · JSON version 1</div>
-<h1>Inside a song file</h1>
-<p>Save a song and send it to a friend. They can turn down the drums, bring the opening back twice and send you their version.</p></div>
+<div><h1>Read and edit a song file</h1>
+<p>Open a working JSON file, change a section or track level, and hear the result in Arrangement. Use the field reference to see which settings the player accepts.</p></div>
 <div class="cover" aria-label="Chimes, Verse, Chimes" role="img"><span>Chimes<b>0</b></span><span>Verse<b>1</b></span><span>Chimes<b>0</b></span></div>
 </div>
-<nav aria-label="Read the guide"><a href="#start">Open a song</a><a href="#canvas">Compare mixes</a><a href="#fields">Read the fields</a><a href="#share">Share an edit</a></nav>
+<nav aria-label="Read the guide"><a href="#start">Open a song</a><a href="#canvas">Compare mixes</a><a href="#fields">Look up a field</a><a href="#share">Share an edit</a></nav>
 </div></header>
 <main>
 <section id="start">
-<div class="tag">01 · Static Bloom</div>
-<h2>Two clips make three sections</h2>
-<p>JSON is a text format for saving named values. In this file, <code>"order": [0, 1, 0]</code> tells the player to play four bars of Chimes, eight bars of Verse, then the same four bars of Chimes. At 120 beats per minute in 4/4, the song runs for 32 seconds.</p>
+<h2>Open the example and change one section</h2>
+<p>JSON saves a song as text. The <code>order</code> list points to the clip settings the player uses at each position. The sample opens with Chimes, plays Verse and returns to the same Chimes clip.</p>
+<pre aria-label="Excerpt from the example song">{ "order": [0, 1, 0] }</pre>
+<p>This excerpt shows the order. Download the complete file to open it in Arrangement.</p>
 <div class="row actions"><a class="action" download="example-song.json" href="example-song.json">Download the example song</a><a href="../freeplay.html#arrangement">Go to Arrangement →</a></div>
 <p>Save your current song first. Choose <strong>Open song</strong>, select <code>example-song.json</code>, then press <strong>Play song</strong>. Listen for the bass and drums at bar 5. The chimes return at bar 13.</p>
 <p>Select Chimes and set Bars to 2. Both appearances change because they share clip 0. To shorten just the ending, start with the example again, select the last Chimes and choose <strong>Detach</strong> before changing <strong>Bars</strong>.</p>
 </section>
 <section id="canvas">
-<div class="tag">02 · Strategy Canvas</div>
-<h2>Which part comes forward?</h2>
+<h2>Compare mix levels</h2>
 <p>Compare the five mixer settings with the original song. A gain of 100 passes the track through at its original level. A gain of 50 halves its signal amplitude. How loud it sounds also depends on the notes and the other parts.</p>
 <div class="row actions" id="presets" hidden>
 <button type="button" aria-pressed="true">Bring out the hook</button>
@@ -178,13 +177,11 @@ footer{border-top:2px solid var(--ink);font-size:.94rem}
 </div>
 </section>
 <section id="fields">
-<div class="tag">03 · Field guide</div>
-<h2>What does each value do?</h2>
-<p>A JSON schema lists the fields a song needs and the values each field accepts. For example, <code>"bars": 4</code> gives the player a number. Adding quotes around the 4 turns it into text. The player also checks how the pieces fit, including whether every number in <code>order</code> points to a clip.</p>
+<h2>Look up a JSON field</h2>
+<p>Use the <a href="song.schema.json">JSON Schema</a> for allowed fields, types and values. For example, write <code>"bars": 4</code> as a number. The player also checks relationships, including whether each entry in <code>order</code> points to a defined clip. For an example of each kind of value, start with the <a href="example-song.json">complete sample</a>.</p>
 <h3>What happens to a drop when I save?</h3>
 <p>In Arrangement, each clip can carry a transition and an arrival sound. The transition shapes the end of the previous clip. A kept drop uses up to four of its bars. The arrival can follow the first chord of the incoming band. The <code>fit</code> field records how the player tunes a kept phrase.</p>
 <p>In Free Play, a drop takes over the answer for one, two or four bars. <strong>Repeat</strong> plays it again during this visit. The song file stores your Arrangement. For a drop you can reopen, choose a transition and an arrival in <a href="../freeplay.html#transitions">Arrangement</a> and save the song.</p>
-<div class="row"><a href="song.schema.json">Read the JSON schema</a><a href="example-song.json">Read the example file</a></div>
 <p>Braces <code>{ }</code> group named fields. Brackets <code>[ ]</code> hold a list in order. Count from zero when you look inside a list. For example, <code>levels[3].gain</code> means the gain of the fourth track, Drums.</p>
 <div id="filters" class="row actions" role="group" aria-label="Show fields for" hidden>
 <button aria-pressed="true">All fields</button><button aria-pressed="false">Song</button><button aria-pressed="false">Clip</button><button aria-pressed="false">Change</button><button aria-pressed="false">Mixer</button>
@@ -240,13 +237,12 @@ footer{border-top:2px solid var(--ink);font-size:.94rem}
 </details>
 </section>
 <section id="share">
-<div class="tag">04 · Work together</div>
 <h2>Send a version someone can play</h2>
-<p>Choose <strong>Save song</strong> in Arrangement. Give the file a name like <code>chimes-take-2.json</code>. Check the section names before sharing. The file contains musical settings and labels. The studio builds the audio when you play it. Your written AI request, solo selection and undo history stay in the current session.</p>
+<p>Choose <strong>Save song</strong> in Arrangement. Give the file a name like <code>chimes-take-2.json</code>. Check the section names before sharing. The file carries musical settings and labels that the studio uses to build the audio on playback. Your written AI request, solo selection and undo history stay in the session.</p>
 <p>Give a collaborator or an AI one change to make and one thing to listen for.</p>
 <blockquote>“Keep the opening and tempo. Add a falling Glass reply to the verse. Keep the hook clear. Send the full song file and tell me which values you changed.”</blockquote>
 <details><summary>If a file fails to open</summary>
-<p>Start with a copy of a working song. Use UTF-8 JSON up to 256 KiB. Use whole numbers written as digits, such as <code>4</code>. Use a minus sign for left pan. Check for repeated keys, missing clips, extra fields or a setting with the wrong spelling. Save the complete object, including its outer braces. When an AI supplies a song, copy just the JSON into a plain text file with the <code>.json</code> extension.</p>
+<p>Start with a copy of a working song. Use UTF-8 JSON up to 256 KiB. Check the field and value in the schema. Confirm that each entry in <code>order</code> names an existing clip. Check for duplicate keys, extra fields or a setting with the wrong spelling. Save the complete object, including its outer braces. When an AI supplies a song, copy just the JSON into a plain text file with the <code>.json</code> extension.</p>
 <p>Open the copy and listen before replacing your saved version. Use <strong>Undo</strong> to return to the prior arrangement after opening a different song.</p>
 </details>
 </section>

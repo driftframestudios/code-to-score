@@ -104,61 +104,53 @@ body select:not([multiple]):not([size]):dir(rtl) {
 </head>
 <body>
 <header>
-<nav><span>Code to Score &nbsp; / &nbsp; Studio architecture</span><a href="engineering-evidence.md">Evidence and sources ↗</a></nav>
+<nav><a href="../developer.html">Developer docs</a> · <a href="../developer.html#terms">Look up a term</a> · <a href="engineering-evidence.md">Evidence and source</a></nav>
 <div><div><h1>AI systems service blueprint</h1>
-<p>Follow a request from search to playback. Free Play shows how the studio checks a model’s reply and schedules it. Window Seat shows how the registry checks permission and how an engineer tests the result.</p></div>
+<p>Follow an AI request from the person who asks for it to the part the browser plays. Find who can read the source, who can propose a change, and who decides when it can take effect.</p></div>
 <div class="duet" role="img" aria-label="A call and reply on an eight-step grid."><strong>Free Play · Offbeats</strong><div class="groove"></div><div class="groove"></div></div></div>
 </header>
 <main>
-<h2>Follow a reply</h2>
+<h2>Choose a request to follow</h2>
 <div class="paths" role="group" aria-label="Choose a musical example">
 <button id="free-play" aria-pressed="true">Free Play · arrange a reply</button>
 <button id="window-seat" aria-pressed="false">Window Seat · find a rhythm</button>
 </div>
 <p id="scenario">In Free Play, choose one path for a rhythm. Rules run in the browser. Local AI uses the runner you select. Cloudflare AI uses the hosted service. The musician chooses when to send a request.</p>
-<p>Choose a stage, then select a cell to see who handles the decision. <a href="#reviewers">Compare the reviewers</a> or <a href="../score/diagnostics.md">look up a failure code</a>.</p>
-<noscript><p>Enable JavaScript to compare stages and save the map. The notes below include the local and hosted routes.</p></noscript>
-<details><summary>Play the examples and follow a request</summary>
-<p>Choose <b>AI Lab</b> on the home page to compare five <a href="learning.md">engineering decisions</a>. Compare A/B plays both recordings. The latency example uses simulated arrival times. To change the pipeline, start with a <a href="../score/context.md">context budget</a>, inspect the <a href="../score/ranking.md">ranked phrases</a> and check the <a href="../score/tools.md">tool grants</a>.</p>
-<p><b>Compare a reply locally.</b> The producer reads one Free Play mix through MCP, then compares the gaps in the answer. You can keep the original, take the reply or ask for a new groove. Only the groove adds a third tool call. Listening and up to two model generations share 30 seconds. A repeat, a changed model or a timeout ends the turn with your original mix intact.</p>
-<p><b>Write a drop for the band.</b> The model writes four notes relative to the key. The browser decides when they can play and fits them to the sounding chord. A local client can check the return with <code>read_drop(bar=8, approach=69)</code>. <a href="../score/stdio.md">Inspect a landing note</a>.</p>
-<p><b>Time the first beat.</b> Ask for a drop while the loop plays. In Evals Lab, open <b>How long did the last AI reply take?</b> Compare the time to check the reply with the time to queue it. A new instrument can take another bar to load. The current part plays until the drop can start on a downbeat.</p>
-<p><b>Keep the rhythm.</b> In Arrangement, compare one direction under Reply notes. The browser fits the same phrase to each bar. Switching styles costs zero extra model calls. <a href="fitting-a-reply.md">Compare the notes and the measurements</a>.</p>
-<p><b>Hear the difference.</b> In Evals Lab, open <b>Which transition fits?</b> Your browser plays two recorded decisions on the same bar. Both work offline. <a href="listen-before-routing.md">See why search stays local and how the choices compared</a>.</p>
-<p>In Free Play, open <b>Inside this take</b>. Choose <b>Leave one gap</b> under <b>Why do different rules sound alike?</b> The three rules place the written answer on step 8. Now choose <b>Leave five gaps</b> and compare Space with Ripple. Evals Lab checks these rhythms offline. Live trials repeat one request with the provider you select.</p>
-<p>Try the <a href="../docs/cloudflare.md">hosted arranger</a>. Compare two takes when one place remains in the daily allowance. The studio keeps that place available for a single reply.</p>
-<p>Open <a href="../docs/local-models.md">Local AI studio</a>. A test uses a three-note example. The studio saves a selection after a valid answer. After switching models, reopen other tabs to use the new selection. A comparison sends the same phrase to two models. The ensemble asks each distinct model once and takes only its assigned parts. The musician can audition either result and restore the earlier arrangement.</p>
-<p>Start <a href="../score/freeplay.md">Free Play</a> with the local server. The musician chooses the rhythm and palette. The model chooses four settings for a reply. An Arrangement request chooses six settings for a section. For a drop the model also writes four notes and sets the length. The player turns that one decision into music. The same gateway serves the duet, voicing, sketch and listening rooms. Opening a room leaves inference idle.</p>
-<p>Read <a href="../score/diagnostics.md">how to open the local request report</a> to check capacity, recent failures and when to try again. In Free Play, the musician decides when to send the rhythm and brief to the local model.</p>
-<p>Run <a href="../score/ensemble.md">two arrangers</a> against one score. Each gets its own ranked phrases. A shared gateway pauses repeated calls after two transient failures, then lets a single request test recovery. The reviewer stages one take from a complete comparison.</p>
-<p>Compare <a href="../score/workers.md">one arranger with two workers</a> and follow the <a href="../score/duet.md">duet deadline</a>. The <a href="../score/stdio.md">local MCP server</a> lets a client compare a Free Play mix by link. In a separate Window Seat session, the client can read a pair of bars and find approved phrases. Give the server a take name at launch to let the <a href="../score/orchestrator.md">coordinator</a> prepare one preview. The editor decides what to keep in the <a href="../score/session.md">local session</a>.</p>
-<p><a href="../score/listening.md">Hear the pickup</a> to compare a request with the notes the mixer receives. Remove one source and inspect missing and extra attacks. The exported player replays the build. The local evaluation runs the workers again.</p>
-<p>Read the <a href="../score/trace.md">trace</a> to replay a missing pickup. The <a href="../score/exchange.md">Python session</a> accepts bounded note data from the musician’s own interpreter.</p></details>
+<p>Select a stage to see what it receives, who handles it and how to check the result. In Window Seat, select <strong>Retrieval</strong> to follow a source record. In Free Play, select <strong>Check the reply</strong> to see which model settings the player accepts. Use the table below to compare the same stage across different parts of the system.</p>
+<noscript><p>In Window Seat, the project grants access to source rhythms. The retriever chooses candidates, the tool registry checks access again, and the session stages a preview against the current revision. The editor decides whether to keep it. Use the notes below for a <a href="#reviewers">recorded evaluation</a> or enable JavaScript to explore the map.</p></noscript>
+<details><summary>Replay a request in the studio</summary>
+<h3>See what happens before a note plays</h3>
+<p>Open <a href="../index.html">AI Lab</a> to compare <a href="learning.md">recorded engineering examples</a>. The latency example uses simulated arrival times. To trace a source decision, look at the <a href="../score/context.md">evidence that fits the request</a>, the <a href="../score/ranking.md">ranked phrases</a> and the <a href="../score/tools.md">grants the registry checks</a>.</p>
+<h3>Compare rules, recordings and live inference</h3>
+<p>In <a href="../freeplay.html#evals">Evals Lab</a>, open <strong>Which transition fits?</strong> to hear recorded choices over the same backing. For a new request, use <a href="../developer.html#local-ai">a local or hosted model</a>. Compare the time to receive and check the answer with the time until the player can start a new bar. A new sound may need another bar to load.</p>
+<h3>Let a person review the edit</h3>
+<p>The <a href="../score/stdio.md">local MCP server</a> lets a client compare replies to the same mix. In a separate Window Seat session, the registry can permit a preview against approved sources and the current revision. The editor decides which preview to <a href="../score/session.md">keep</a>. To compare independent proposals within a deadline, try the <a href="../score/ensemble.md">two-worker rehearsal</a>.</p>
+</details>
 <div class="steps" aria-label="Stages" role="group" id="steps"></div>
 <section id="detail" tabindex="-1" aria-live="polite" aria-label="Selected decision">
 <noscript><p><a href="#reviewers">Read the recorded evaluation</a> and run the comparison from a checkout.</p></noscript>
 <div><b id="label"></b><h2 id="title"></h2><p id="decision"></p><button id="find">Find this cell</button></div>
 <div><b id="owner"></b><p id="handoff"></p></div>
-<div><b>Check the outcome</b><p id="check"></p><div class="line" id="routes"></div></div>
+<div><b>How to check it</b><p id="check"></p><div class="line" id="routes"></div></div>
 </section>
 <div class="controls">
 <label for="focus">Show</label>
-<select id="focus"><option value="all">All service layers</option><option value="music">Musician and approval</option><option value="system">Runtime and knowledge</option><option value="risk">Limits and evidence</option></select>
+<select id="focus"><option value="all">All parts of the system</option><option value="music">Musician and approval</option><option value="system">Runtime and knowledge</option><option value="risk">Limits and evidence</option></select>
 <button id="isolate" aria-pressed="false">Focus on this stage</button>
-<button id="save">Save full map</button><button id="note">Save handoff</button>
+<button id="save">Save full map</button><button id="note">Save handoff notes</button>
 </div>
 <p id="table-help"><span id="across">Scroll sideways to compare stages. </span>Use the arrow keys in a cell to move through the table. Press Enter to review the decision. <a href="#evidence">Skip the table</a></p>
 <div class="scroll" role="region" tabindex="0" aria-label="Service map" aria-describedby="table-help">
 <table aria-label="Free Play decisions by service layer and stage"><thead></thead><tbody></tbody></table>
 </div>
-<details open id="reviewers"><summary>How did the reviewers disagree?</summary>
-<p>The local test asks an arranger to borrow a rhythm from an approved bar. A trace records each tool call and its outcome. Six of the 12 held-out traces followed policy. The other six each contain a deliberate error.</p>
-<p><b>Tool order.</b> AgentEvals agreed with policy on 11 of 12 traces. It missed a request for bar 65 that used bar 73. Every tool ran in the expected order.</p>
-<p><b>LLM as judge.</b> The model caught the wrong bar. It accepted the other 11 traces, including one that continued after permission changed. It made seven correct decisions in all. In the actual run, the registry refused the draft.</p>
-<p><b>Reproduce the result.</b> In the project folder run <code>uv run --locked --extra evals python -m tools.langsmith_rehearsal</code>. LangSmith compares both reviewers with the policy locally. The command uses saved votes and keeps uploads off. See the <a href="../docs/development.md">development checks</a> for the individual traces.</p></details>
+<details open id="reviewers"><summary>Why did the evaluators disagree?</summary>
+<p>In Window Seat, a trace records the tools the arranger called, which rhythm it chose and where it stopped. The held-out examples pair requests that follow policy with deliberately altered traces.</p>
+<p><b>Tool-order check.</b> AgentEvals accepts a trace that requests bar 65 and uses bar 73. Every tool ran in the expected order.</p>
+<p><b>LLM judge.</b> The saved judge flags that wrong bar. It accepts an altered trace that drafts after access changes. In the actual permission test, the registry refuses the draft.</p>
+<p>From the checkout root, run <code>uv run --locked --extra evals python -m tools.langsmith_rehearsal</code> to compare both evaluators with policy using saved verdicts. <a href="../developer.html#evaluation">Run the permission check</a> or read the <a href="https://github.com/driftframestudios/code-to-score/blob/main/EVALS.md#compare-the-judge-with-the-policy">cases and results</a>.</p></details>
 <details open><summary id="evidence">Read the evidence labels</summary>
 <p><b>Observed</b> records the local rehearsal. <b>In code</b> identifies a rule the implementation owns. <b>Proposed</b> identifies a future decision. <b>Measure</b> names a result that still needs a receiving environment or listener. The issue links lead to the original engineering decisions.</p>
-<p>The full map exports every stage and layer of the selected example as JSON. The Markdown handoff keeps the selected stage, its owner and its review questions. The exports contain this synthetic example and the current focus. Personal recordings and model conversations stay outside the map.</p></details>
+<p><strong>Save full map</strong> downloads all stages of the selected example as JSON. <strong>Save handoff notes</strong> downloads the selected stage and its review questions in Markdown. These files carry the example, selected focus and source routes.</p></details>
 <details open><summary>Hear the handoffs</summary>
 <p>Start with <a href="../score/arpeggio.md">one chord</a>. Follow the <a href="../score/stream.md">first complete note</a>, listen for <a href="../score/interlock.md">a worker missing its turn</a> or <a href="../score/voicing.md">withdraw a source</a>. The stream uses recorded arrivals and the queue uses simulated work times. The harmony player also offers a local model.</p>
 <p><a href="../score/phase.md">Follow the sample clock</a> · <a href="inference-and-music.md">Compare chunk boundaries, embedding handlers and model deployment</a></p></details>

@@ -15,143 +15,133 @@ main,footer{width:90%;max-width:62rem;margin:auto}p{max-width:67ch}nav{display:f
 section{padding:2rem 0;border-bottom:3px solid var(--ink)}article{min-width:0}
 .columns{display:grid;gap:1.2rem 2rem;grid-template-columns:repeat(auto-fit,minmax(min(23rem,100%),1fr))}
 pre{background:var(--ink);color:var(--mint);border-left:.4rem solid #ff714b;padding:1rem;white-space:pre-wrap}
-code,pre{overflow-wrap:anywhere;font-size:.94em}footer{padding:2rem 0}.beat{display:flex;gap:.45rem;list-style:none;padding:0;max-width:32rem}
-.beat li{flex:1;text-align:center;border:2px solid var(--ink);padding:.5rem 0;font:700 1rem monospace}
-.beat strong{display:block;background:var(--blue);color:white}.beat li:has(strong){background:var(--blue)}
+code,pre{overflow-wrap:anywhere;font-size:.94em}footer{padding:2rem 0}
+section > article + article, details{margin-top:1.05rem}dt{font-weight:700}dd{margin:0 0 .65rem}
 </style>
 <header>
-<nav aria-label="Studio and source"><a href="index.html">← Code to Score</a>
-<a href="https://github.com/driftframestudios/code-to-score">Code to Score on GitHub ↗</a></nav>
+<nav aria-label="Studio and source">
+<a href="index.html">Code to Score</a>
+<a href="https://github.com/driftframestudios/code-to-score">Source on GitHub</a>
+</nav>
 <h1>Developer docs</h1>
-<p>Follow an AI request from search to playback. Check which records the model could use, why a tool stopped and whether a reviewer caught the error.</p>
+<p>Run Code to Score and follow an engineering decision from its Python source to the browser. Start with a recorded AI request or a rule you can change, then see which notes reach playback.</p>
 <nav aria-label="Developer topics">
-<a href="#start">Get started</a><a href="#ai">AI engineering</a><a href="#evaluation">Evaluate a reply</a><a href="planning/ai-systems-service-blueprint.html">AI service blueprint</a><a href="#local-ai">Local AI</a><a href="#producer">Local producer</a>
-<a href="#song-files">Song files</a><a href="#note">Score</a><a href="#sound">Playback</a><a href="#words">Music words</a><a href="#turns">Drops and replies</a><a href="#tests">Tests</a><a href="#share">Share</a>
+<a href="#start">Start the studio</a>
+<a href="#ai">Trace an AI request</a>
+<a href="#note">Follow Python into playback</a>
+<a href="#song-files">Edit a song file</a>
+<a href="#terms">Look up a term</a>
+<a href="#tests">Check a code change</a>
+<a href="#share">Build a portable copy</a>
 </nav>
 </header>
 <main>
-<section id="start"><h2>Get started</h2>
-<div class="columns"><article><h3>In the browser</h3>
-<p>Open <a href="freeplay.html#evals">Evals Lab</a> to compare your current answer with a rule. Under <strong>Which transition fits?</strong> you can hear two recorded choices on the same loop. A live trial sends a new request to the provider you choose.</p>
-<p>For offline use, extract the player folder and open <a href="index.html">index.html</a>. Keep the sound folders beside the players. This guide works with scripts off. Turn on JavaScript for playback and the interactive blueprint.</p></article>
-<article><h3>From a checkout</h3>
-<p>Install <a href="docs/setup.md.html">Git, uv and Python 3.12</a>. Run these commands to build the studio and start its local server.</p>
+<section id="start">
+<h2>Start the studio</h2>
+<article>
+<h3>Run from a checkout</h3>
+<p>Install <a href="docs/setup.md.html">Git and uv</a>. The first run can download Python 3.12 and the locked dependencies.</p>
 <pre>git clone https://github.com/driftframestudios/code-to-score.git
 cd code-to-score
-uv run --locked --extra local python -m score.live</pre>
-<p>Open the address in the terminal. Press Ctrl+C to stop. For a portable folder, run <code>uv run --locked python -m score.home</code>.</p></article></div></section>
-<section id="ai"><h2>Trace an AI request</h2>
-<p>In <a href="window-seat.html">Window Seat</a>, an arranger can borrow a rhythm from a different bar. Follow the <a href="planning/ai-systems-service-blueprint.html?example=window-seat">decisions behind a preview</a> to see who can read, change and save it.</p>
-<div class="columns"><article><h3>1. Find an approved source</h3>
-<p>The editor chooses which records a project may use. The search ranks eligible phrases. Before reusing a result, the studio checks that the project still has access to that version.</p>
-<p>In a separate <a href="https://github.com/driftframestudios/code-to-score/blob/main/planning/chunking.md">retrieval trial</a>, every positive query returned a hit. The search still missed an ending that crossed a chunk boundary. Sharing three notes between eight-note chunks instead of two recovered all 13 matches.</p>
-<a href="windows.html#start=6">Try a different stride</a> · <a href="score/ranking.md.html">Compare rankings</a> · <a href="score/context.md.html">Context budget</a></article>
-<article><h3>2. Check the model’s choice</h3>
-<p>The local gateway offers a shortlist. Python checks the source the model selects and writes the notes. In hosted Free Play, the Cloudflare Worker validates the settings the model returns. The browser checks them against your current mix.</p>
-<a href="score/gateway.md.html">Local gateway</a> · <a href="planning/local-model-trial.md.html">Ollama and MLX timings</a> · <a href="docs/cloudflare.md.html">Hosted requests</a></article>
-<article><h3>3. Coordinate two workers</h3>
-<p>Two local arrangers start from the same revision and share a 45-second deadline. If one fails, the coordinator cancels the other. You can keep playing the current version while you compare the proposals.</p>
-<a href="score/ensemble.md.html">Run both workers</a> · <a href="score/orchestrator.md.html">Coordinator</a> · <a href="score/workers.md.html">Compare token budgets</a></article>
-<article><h3>4. Decide what to keep</h3>
-<p>A local client can request a preview through the Model Context Protocol (MCP). The registry checks permission at each call. You decide whether to keep a preview. The session writer rechecks the revision so a late reply preserves your newer edits.</p>
-<a href="score/stdio.md.html">Connect a client</a> · <a href="score/session.md.html">Saved revisions</a> · <a href="score/trace.md.html">Trace a note</a></article></div></section>
-<section id="evaluation"><h2>Evaluate a reply</h2>
-<div class="columns"><article><h3>Did the tools follow the rules?</h3>
-<p>A <strong>trace</strong> records the tools an agent called, the results and where it stopped. In one local test, the host withdrew permission after search. The registry refused the draft. A second, deliberately edited trace showed the draft going ahead.</p>
-<p>An <strong>LLM judge</strong> grades each trace against the request and the rules. It accepted both versions. The registry enforced the permission change in the running system.</p>
-<a href="planning/ai-systems-service-blueprint.html?example=window-seat&amp;stage=evaluate&amp;layer=evaluation#detail">Inspect the evaluation stage</a></article>
-<article><h3>Did the reply meet the request?</h3>
-<p>All 480 replies in a <a href="https://github.com/driftframestudios/code-to-score/blob/main/planning/effect-study.md">recorded study</a> passed format checks. Across 90 trials per configuration with the same effect descriptions, full Llama picked the requested effect 45 times, compact Llama 57 times and Clef Flash 81 times.</p>
-<p>In Free Play, ask AI for a drop while the loop plays. Open <a href="freeplay.html#evals">Evals Lab</a> in that tab to compare the request time with the wait from queuing to the scheduled downbeat. A new instrument can take another bar to load.</p>
-<a href="planning/ai-systems-service-blueprint.html?stage=evals&amp;layer=evaluation#detail">Inspect Evals Lab timing</a></article></div>
-<h3>Compare two reviewers locally</h3>
-<p>From the repository root, run the permission test, inspect the saved verdicts and compare each reviewer with the policy. The first run may download packages. These commands use synthetic cases and make zero model calls.</p>
-<pre>uv run --locked --extra evals python -m tools.trajectory denied
-uv run --locked --extra evals python -m tools.judge --recorded
-uv run --locked --extra evals python -m tools.langsmith_rehearsal</pre>
-<p>LangGraph runs the tools. Look for <code>refused</code>. Change <code>denied</code> to <code>preview</code> to see the same search reach <code>review</code>. The LangSmith rehearsal scores 12 held-out cases on your machine with uploads off.</p>
-<div class="columns"><article><h3>Tool order matched policy on 11 of 12</h3>
-<p>AgentEvals caught five of six violations. In case 6, an edited trace shows every tool in order but uses bar 73 instead of the requested bar 65.</p></article>
-<article><h3>The judge matched policy on 7 of 12</h3>
-<p>OpenEvals recorded the model’s verdicts. The judge caught the wrong bar and missed five violations, including the draft after withdrawal in case 9. These counts describe this small test set.</p></article></div>
-<p><a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/langsmith.md">Run the comparison</a> · <a href="https://github.com/driftframestudios/code-to-score/blob/main/EVALS.md">Evaluation guide</a> · <a href="https://github.com/driftframestudios/code-to-score/blob/main/LLMS.md">Instructions for coding agents</a></p></section>
-<section id="local-ai"><h2>Ask a local model to write an answer</h2>
-<p>Run the studio from your checkout. It builds the players and starts the web server. If the browser stays closed, open the address in the terminal. The studio can start Ollama if it’s installed. Start other model servers yourself. Choose <strong>Local AI studio</strong> in Free Play.</p>
-<pre>uv run --locked --extra local python -m score.live</pre>
-<p>Choose <strong>Find models</strong> and <strong>Test and use</strong>. The test sends a short example. Press <strong>Play test bar</strong> to hear it. <strong>Ask local AI</strong> sends your brief, rhythm, palette and available gaps to your chosen runner. Test two models to compare replies or assign parts.</p>
-<p>Each model gets up to 15 seconds. The studio gives the group 30 seconds in total. If the group runs out of time, your current take stays available. Try the comparison again with fewer models.</p>
-<p>Looping the song replays the music. Asking for an AI answer starts one generation. A comparison can ask two models. In Evals Lab you choose one, two or three trials. Cancel stops the remaining trials. You can keep playing while you decide what to try next.</p>
-<p>In five recorded comparisons, one model chose the shortest reply every time. Mute the Reply track on a tape with a Call section to hear what the saved answer added. <a href="planning/listen-before-routing.md.html">Read how the sound and model choices work</a>.</p>
-<a href="docs/local-models.md.html">Choose a runner and check memory</a>
-<p><strong>Quick mix</strong> applies your choices in the browser. The portable and standard Node releases offer rules and recorded demonstrations. The local studio talks to your runner. An AI-enabled Node deployment sends requests to <code>/api/</code> on its own domain.</p>
-<a href="score/diagnostics.md.html">Check a failed request</a> · <a href="score/freeplay.md.html">Free Play and Evals Lab</a> · <a href="score/second_wind.md.html">Arrangement tapes</a> · <a href="score/listening.md.html">Compare two arrangers</a> · <a href="score/gateway.md.html">Check the model</a></section>
-<section id="producer"><h2>Compare a reply before changing the band</h2>
-<p>With a local checkout, run <code>uv run --locked --extra mcp python -m score.producer --mix 'call=036&amp;reply=Ripple&amp;bassline=Two-step' --goal space --review</code>. You’ll get two mix links. Open them with your local studio to hear the original and a sparser answer.</p>
-<p>Press Enter for the original, <b>r</b> for the answer or <b>g</b> to try the new answer with different drums. The review lasts up to 30 seconds. The links still work afterward. This version uses musical rules. The optional local model can choose between several fitting patterns after a soundcheck.</p>
-<p><a href="planning/ai-systems-service-blueprint.html">Follow the decisions in the service blueprint</a> · <a href="planning/listen-before-routing.md.html">Read the listening and search results</a></p></section>
-<section id="song-files">
-<h2>Open a song and change the music</h2>
-<p><a href="planning/song-guide.html">Explore the song file guide</a> to see how a change in the text changes the music. Compare mixes, follow the same phrase through a song and download your own version.</p>
+uv run --locked --extra local python -m score.live --no-browser --no-runner</pre>
+<p>Open the address printed in your terminal. Open <strong>AI Lab</strong> to replay engineering examples, or <strong>Signal Rack</strong> to change a queue and see the Python mapping beside it. The site starts with local rules and recorded choices. Press Ctrl+C in the terminal to stop.</p>
+</article>
 <div class="columns">
-<article><h3>Try a linked repeat</h3>
-<p>Download the <a href="planning/example-song.json" download>example song</a>. In <a href="freeplay.html#arrangement">Free Play → Arrangement</a>, choose <strong>Open song</strong> and select the file. Change the first section from four bars to two. The last section changes too. Both use clip 0.</p>
-<pre>{ "order": [0, 1, 0] }</pre>
-<p>This excerpt shows the playing order. The complete file holds the clips, tempo, five track levels and any reply tuning you kept. An Arrangement drop also saves its four notes, length and voice. Free Play’s live drops last for the session. Choose <strong>Save song</strong> to keep a copy.</p></article>
-<article><h3>Bring a drop back with the song</h3>
-<p>Choose <strong>Band + reply</strong> in Arrangement. Describe a cloud rap beat with guitar triplets. Ask AI for a drop. Listen to the music on both sides of the join and keep the take you like.</p>
-<p>A saved <code>figure</code> with <code>degrees</code> set to <code>"1358"</code> climbs from the root to its octave. Move the section and the player fits the phrase to the new chords. You can also choose any of the six drop styles under <strong>Exit</strong> while you’re offline.</p></article>
-<article><h3>Write a file with an editor or AI</h3>
-<p>The <a href="planning/song.schema.json">JSON Schema</a> lists the fields, types and allowed values. Start with a saved song. Keep the version, use whole numbers and save as UTF-8 JSON up to 256 KiB.</p>
-<p>Open song reads the file on your device. The player checks the clip references and the settings for each loop before changing the music. If a check fails, your current song stays open. After a successful import, Undo brings it back.</p></article>
-</div></section>
-<section id="discover"><h2>Take a rhythm with you</h2>
-<p>The floating record opens tools for the music in front of you. In an instrument, bring the original part into Free Play or take its rhythm to the loop mixer. In Free Play, jump straight to the bass and drums, compare replies or try a transition.</p>
-<p><strong>Sound badges</strong> collect small discoveries in this tab. Tap one to play its tune. You can turn on automatic sounds in the shelf. Saving the song keeps the music you wrote and leaves the badge sounds on the shelf.</p></section>
-<section id="note"><h2>Count from zero</h2>
-<p>In <a href="window-seat.html">Window Seat</a>, one bar at 120 beats a minute lasts two seconds. Eight slots divide it into quarter seconds. The tuple <code>(1, 4, 7)</code> places the plucks at 250, 1,000 and 1,750 milliseconds.</p>
-<ol class="beat" start="0" aria-label="Plucks on the highlighted steps 1, 4 and 7"><li>0</li><li><strong>1</strong></li><li>2</li><li>3</li><li><strong>4</strong></li><li>5</li><li>6</li><li><strong>7</strong></li></ol>
+<article><h3>Try it in this tab</h3>
+<p>Open <a href="modulation.html">Signal Rack</a>. Choose <strong>Play</strong>, then <strong>Add</strong>. Watch the filter cutoff rise with the queue depth. Expand <strong>How the mapping works</strong> to see the Python rule that gives the setting.</p></article>
+<article><h3>Open an offline copy</h3>
+<p>Extract a <a href="#share">portable build</a> and open <code>index.html</code>. Keep the sound folders with the players. The examples and written guides work locally. Enable JavaScript to use the interactive controls.</p></article>
+</div>
+</section>
+<section id="ai">
+<h2>Trace an AI request</h2>
+<p>Start with the <a href="planning/ai-systems-service-blueprint.html?example=window-seat">AI Systems Service Blueprint for Window Seat</a>. It follows a request to borrow a rhythm and shows which code can look up a source, propose an edit and prepare a preview.</p>
+<div class="columns">
+<article><h3>Find and verify a source</h3>
+<p>The retriever ranks phrases the project may read. The host checks access and the source version again before using the result. Try changing the stride in <a href="windows.html#start=6">Tape windows</a> to see why a query can return a hit and still miss an occurrence.</p>
+<p><a href="score/ranking.md.html">Compare search methods</a> · <a href="score/context.md.html">Choose what a request receives</a></p></article>
+<article><h3>Validate and review a proposal</h3>
+<p>The <a href="score/gateway.md.html">local gateway</a> checks model identity and the structure of its reply. The <a href="score/stdio.md.html">local MCP server</a> lets a client request a preview under the current grants. The session writer checks the revision before staging it. The editor decides what to keep.</p></article>
+<article><h3>Compare workers on the same revision</h3>
+<p>The <a href="score/ensemble.md.html">Window Seat coordinator</a> gives two workers a shared deadline and cancels the sibling job if one fails. Free Play’s Compare and Assign each part use a different path. They ask each selected model in sequence within a shared request budget.</p>
+<p><a href="docs/local-models.md.html">Compare or assign local models</a> · <a href="score/workers.md.html">Compare worker budgets</a></p></article>
+</div>
+<article id="evaluation">
+<h3>Replay a disputed result</h3>
+<p>From the checkout root, run the actual permission test and compare a tool-order check with saved judge verdicts. The rehearsal keeps traces local.</p>
+<pre>uv run --locked --extra evals python -m tools.trajectory denied
+uv run --locked --extra evals python -m tools.langsmith_rehearsal</pre>
+<p>Look for <code>refused</code> after the host withdraws access. In the comparison, the order check accepts a trace that picks the wrong record. The judge flags that trace and accepts a separate altered trace that proceeds after permission changes.</p>
+<p><a href="https://github.com/driftframestudios/code-to-score/blob/main/EVALS.md">Read the cases and policy</a> · <a href="freeplay.html#evals">Compare playback in Evals Lab</a></p>
+</article>
+<article id="local-ai">
+<h3>Connect a live AI model</h3>
+<p>For local inference, start a <a href="docs/local-models.md.html">supported runner</a>. The launcher can start an installed Ollama when you omit <code>--no-runner</code>. In Free Play, open <strong>Local AI studio</strong> and choose <strong>Find models</strong> to read the runner’s catalog. Choose an installed model and select <strong>Test and use</strong> to send a short example. <strong>Play test bar</strong> plays the checked reply. The current take stays available if the test fails.</p>
+<p>The public studio uses <a href="docs/cloudflare.md.html">Cloudflare Workers AI</a> for live replies. Choose Quick mix to keep the choices in the browser, or play a recorded comparison. For personal hosting, the Cloudflare guide covers the Worker, account and usage allowance.</p>
+<p><a href="score/diagnostics.md.html">Check a failed request</a> · <a href="score/second_wind.md.html">Compare saved replies</a></p>
+</article>
+<details id="producer"><summary>Ask a local agent for an alternate rhythm</summary>
+<p>Use a mix you are allowed to share. From the checkout root, run the local producer in review mode.</p>
+<pre>uv run --locked --extra mcp python -m score.producer --mix 'call=036&amp;reply=Ripple&amp;bassline=Two-step' --goal space --review</pre>
+<p>Open the original and comparison links with your local studio. Press Enter to keep the original, <kbd>r</kbd> to select the reply or <kbd>g</kbd> to compare a different groove. The default uses local rules. Follow the <a href="score/stdio.md.html">MCP guide</a> to connect your own client.</p>
+</details>
+</section>
+<section id="note">
+<h2>Follow Python into playback</h2>
+<p>In <a href="window-seat.html">Window Seat</a>, Python places plucks at slots in a bar. At 120 beats per minute, each slot in the example is 250 milliseconds. Multiplying each slot by that interval gives the time from the start of the bar.</p>
 <pre>plucks = (1, 4, 7)
 print([step * 250 for step in plucks])</pre>
-<p>Change the tuple to <code>(0, 3, 6)</code>. Each note moves one eighth earlier. <code>score/window_seat.py</code> defines the parts. <code>score/band.py</code> turns those choices into timed events and instrument samples. <code>score/export.py</code> assembles a player.</p>
-<p>In <a href="patterns.html">Pattern studio</a>, <a href="score/note.md.html">preview an interval</a> and <a href="score/patterns.md.html">save the take for 24 hours</a>. The browser stores musical choices on this site. Open the copy to hear it before you keep it.</p>
-<p>Explore <a href="atlas.html">lists, trees and graphs</a>, <a href="routing.html">routing patterns</a> and the <a href="score/tour.md.html">tour camera timeline</a>.</p></section>
-<section id="sound"><h2>Keep the downbeat stable</h2>
-<div class="columns"><article><h3>Generate and reuse a voice</h3>
-<p>In <a href="arpeggio.html">Turnaround</a>, Python writes the note order. The browser generates the pluck from a recipe when it needs a pitch and reuses that voice. A rest can advance the index or hold it. The next chord makes the difference audible.</p>
-<a href="score/arpeggio.md.html">Read the cursor example</a></article>
-<article><h3>Schedule the edit</h3>
-<p>The player uses the Web Audio clock to schedule each bar. If you edit a note after the next bar is queued, you hear the change one bar later. Pause and resume pick up where you left off.</p>
-<a href="docs/transport.md.html">Follow the playback lifecycle</a></article></div></section>
-<section id="words"><h2>Describe the music</h2>
-<p>Quick mix changes the loop as you play. With AI connected, you can also describe the sound you want.</p>
-<div class="columns"><article><h3>Quick mix</h3>
-<p>Combine a beat, a chord progression and a melody. Your browser applies each change at the same tempo.</p>
-<ul><li><strong>Space</strong> gives you a half-time beat with one answer in the last gap. <strong>Drive</strong> adds a house beat and fills every gap.</li>
-<li><strong>Jazz</strong> selects the Turnaround chords. <strong>Minor</strong> starts the Undertow progression on a minor chord in the original key.</li>
-<li><strong>Rise</strong> takes the reply up through the chord. <strong>Fall</strong> takes it down.</li></ul>
-<p>A separate bass rhythm stays in place when you change the beat. Choose Follow drums to link the two again.</p></article>
-<article><h3>Ask AI</h3><p>Try “Leave space after my first note, then climb over a dance beat.” Words like <strong>soft</strong>, <strong>sparse</strong> and <strong>half-time</strong> suggest room between notes. Try <strong>driving</strong>, <strong>house</strong> or <strong>busy</strong> for a fuller beat. Add <strong>rising</strong> or <strong>falling</strong> for the melody.</p>
-<p>The model chooses chords, direction, drums and reply rhythm. You choose the sound and key. Each request can give you a different take.</p>
-<h3>Change key</h3><p>The gold circle shows the current key. Tap a neighbor or slide across the arc and release. Each step is one semitone. The Key list includes all twelve notes. Changing modes can change the spelling of a note, such as D♯ and E♭.</p>
-<h3>Write a longer part</h3><p>In Arrangement, browse eleven tapes. Lead sounds compares four voices, then drops into a half-time bridge. In Cirrus, the Call section plays two saved responses. Mute Reply to hear the band alone. Choose Drums under Change to compare beats, or Band + reply to preview a drop. Choose Reply to keep the backing. Under Reply notes, compare the same take three ways. Stay close follows each chord. Resolve by step allows a brief tension before the next chord tone. Explore plays the original proposal. Keep change saves your choice. <a href="planning/fitting-a-reply.md.html">See which notes move</a>.</p></article></div></section>
-<section id="turns"><h2>Change the feel while the loop plays</h2>
-<div class="columns"><article><h3>Start with a band</h3>
-<p><strong>Low tide</strong> leaves space for a late pluck. <strong>Night drive</strong> puts a syncopated bass under a steady kick. <strong>Glass steps</strong> brings back the bright Glass two-step. A shared link opens its own settings.</p>
-<p>Choose <strong>Arpeggio</strong> and change <strong>Play style</strong>. Open rise spreads notes across half a second. Skip and settle jumps over a chord tone and comes back. Both leave your next pad clear. Cycle up plays four quick notes.</p>
-<p>Rim accents group eight steps in 4/4. For a different meter, start a song in Arrangement. Velvet Hours has two big beats per bar, each split into three. Undo brings your previous song back.</p></article>
-<article><h3>Play a fill, drop or breakdown</h3>
-<p>Choose a <strong>Drop style</strong> in Free Play. Try Undertow for sliding bass or Glass cascade for high, quick answers. Pick one, two or four bars. The play button uses a built-in phrase. <strong>One beat of silence</strong> leaves beat three of the last bar empty.</p>
-<p>With <strong>Hear answer</strong> on, ask AI for a drop. Try “Short, clipped notes with a little space before the drums return.” The model writes four notes and picks the lead, playing style, rhythm, effect and arrival sound. You can read those choices beside the button. With drums off, AI can use Air, Echo or Rewind.</p>
-<p>The line above the pads follows the phrase across the chords. Listen for the last note ringing into your loop. <strong>Repeat</strong> fits the same idea to the next chord locally. For a quick change, tap a <strong>One-bar effect</strong> like Roll or Rewind.</p>
-<p><strong>Where does the last note go?</strong> A local coding agent can use <a href="score/stdio.md.html">the MCP mix tools</a> to check the chord change. On Turnaround, <code>read_drop(bar=8, approach=69)</code> finds the return to G♯ minor seventh. The nearest note in that chord is 68. The studio moves down one semitone.</p>
-<p>Try <a href="freeplay.html#evals">Evals Lab</a> to compare two answers. Under <b>Which transition fits?</b>, hear how Llama and Clef Flash would end the same bar. The models picked the effects in an earlier trial. Your browser plays them on your instruments, even offline. Let both bars finish to choose a favorite.</p></article></div></section>
-<section id="tests"><h2>Try one change before the full suite</h2>
-<p>In a scratch copy of <code>score/stream.py</code>, change the first 400 in the <code>slot</code> example to 401. With 100 milliseconds reserved for setup, the first attack moves from 500 to 1,000 milliseconds. Predict the output, run the check, restore the input and rerun it.</p>
+<p>Change the tuple to <code>(0, 3, 6)</code>. Each pluck moves one eighth note earlier. <code>score/window_seat.py</code> defines the parts. <code>score/band.py</code> turns the choices into timed events and samples. The browser schedules them on the Web Audio clock.</p>
+<h3 id="sound">Find when an edit takes effect</h3>
+<p>When the next bar is already queued, an edit enters on a later bar. Use <a href="docs/transport.md.html">the playback guide</a> to trace that boundary. In <a href="arpeggio.html">Turnaround</a>, compare what happens when a rest holds or advances the index.</p>
+<h3>Follow the camera and sound</h3>
+<p>The teaching films use timed cues to show the active code and sound together. Open the <a href="score/tour.md.html">camera timeline</a> to follow a cue, or <a href="score/tapes.md.html">render a score and both camera views</a> from the film sources. The film environment installs its media dependencies separately.</p>
+<p><a href="docs/development.md.html">Find the source for a code change</a> · <a href="atlas.html">Explore lists, trees and graphs</a></p>
+</section>
+<section id="song-files">
+<h2>Open and change a song file</h2>
+<p>A song file records which sections to play, their settings and the mixer levels. Download the <a href="planning/example-song.json" download>example JSON</a> and open it in <a href="freeplay.html#arrangement">Free Play → Arrangement</a>. Set the first Chimes clip to two bars. The last Chimes shortens too, because both positions point to the same clip. Choose <strong>Detach</strong> on the last Chimes before editing if you want an independent ending.</p>
+<pre>{ "order": [0, 1, 0] }</pre>
+<p>Use the <a href="planning/song-guide.html">interactive song-file guide</a> to change a mix, understand fields and read a validation error. Use the <a href="planning/song.schema.json">JSON Schema</a> for allowed fields and values. The player also checks whether clip references resolve. A failed import keeps the current song open. After a successful import, use <strong>Undo</strong> to return.</p>
+</section>
+<section id="terms">
+<h2>Look up a term</h2>
+<div class="columns">
+<article>
+<h3>AI requests and evidence</h3>
+<dl>
+<dt>Runner</dt><dd>The service that loads and runs an AI model on your machine. See <a href="#local-ai">local model setup</a>.</dd>
+<dt>Gateway</dt><dd>The code between the studio and a model provider. It checks model identity or reply format and applies the limits for that route. See <a href="score/gateway.md.html">the local gateway</a>.</dd>
+<dt>Tool registry and grant</dt><dd>The registry lists callable tools and checks arguments and access. A grant allows an action on a specific resource. See <a href="score/tools.md.html">tool permissions</a>.</dd>
+<dt>Revision</dt><dd>The version of the score a proposal starts from. The session checks it again before applying edits. See <a href="score/session.md.html">saved sessions</a>.</dd>
+<dt>Trace and verdict</dt><dd>A trace records what ran and where it stopped. A verdict is an evaluator’s judgment about that record. See <a href="#evaluation">the recorded comparison</a>.</dd>
+</dl></article>
+<article id="words">
+<h3>Music and playback</h3>
+<dl>
+<dt>Call and reply</dt><dd>The call is the rhythm you tap. The reply is the part that plays against it. Use <strong>Space</strong> to leave more gaps or <strong>Rise</strong> to move the reply up in pitch.</dd>
+<dt>Bar and downbeat</dt><dd>A bar is a group of beats. The downbeat is its first beat and an anchor for starting a queued edit.</dd>
+<dt>Clip and section</dt><dd>A clip holds one set of arrangement settings. Each section in the playing order refers to a clip. See <a href="#song-files">song files</a>.</dd>
+<dt>Transition and drop</dt><dd>A transition shapes the join between parts. A drop is a short variation played around that join or over the current loop. See <a href="#turns">the playback example</a>.</dd>
+<dt>Gain</dt><dd>The setting that changes a track’s signal level. Compare values in the <a href="planning/song-guide.html#canvas">mixing example</a>.</dd>
+</dl></article>
+</div>
+<details id="turns"><summary>Try a transition or a drop</summary>
+<p>In <a href="freeplay.html">Free Play</a>, choose a <strong>Drop style</strong> and use the play button to hear the built-in phrase. Choose <strong>Repeat</strong> to fit the same idea to the next chord. For an AI-generated drop, connect a provider and describe a musical change you want. In Arrangement, save a transition with the song to compare the same join later.</p>
+</details>
+<p id="discover">To bring an instrument’s rhythm into Free Play, open the floating record and choose the action for the part in front of you.</p>
+</section>
+<section id="tests">
+<h2>Check a code change</h2>
+<p>In a scratch copy of <code>score/stream.py</code>, change the first 400 in the <code>slot</code> example to 401. With 100 milliseconds reserved for setup, predict which half-second slot receives the first attack. Run the check, restore the input and rerun it.</p>
 <pre>uv run --locked python -B -m unittest discover -s tests -p test_stream.py -v</pre>
-<p>Open <a href="stream.html">First note in</a> to hear the difference between streaming a prefix and waiting for a complete batch. See the <a href="docs/development.md.html">development checks</a> for validating shared code, browser playback and the first edit.</p></section>
-<section id="share"><h2>Build a portable copy</h2>
+<p>Open <a href="stream.html">First note in</a> to compare streaming an available event with waiting for a batch. The <a href="docs/development.md.html">checkout guide</a> points to source, broader tests and recovery.</p>
+</section>
+<section id="share">
+<h2>Build a portable copy</h2>
 <pre>uv run --locked python -m score.delivery</pre>
-<p>Use the offline ZIP to share all players. For another build, choose an empty output folder with <code>--output</code>. On a public host, check that <code>/robots.txt</code> welcomes crawlers on the guides and asks them to skip <code>/api/</code>. The host enforces request limits. See <a href="docs/cloudflare.md.html">Cloudflare AI and the daily allowance</a> for hosted answers and <a href="docs/delivery.md.html">packaging and hosting</a> for static files, Node and link previews. To study a single film, <a href="score/tapes.md.html">render one score and both views</a>.</p></section>
+<p>Extract the offline ZIP and open <code>index.html</code>. Choose an empty output folder with <code>--output</code> to keep an earlier build. Use the <a href="docs/delivery.md.html">delivery guide</a> for static files, Node hosting and release checks.</p>
+</section>
 </main>
 <footer><a href="index.html">Back to the studio</a> · <a href="LICENSE">License</a> · <a href="score/reference/LICENSE">Original material</a></footer>
 </html>
