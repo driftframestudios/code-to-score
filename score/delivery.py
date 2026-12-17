@@ -189,6 +189,7 @@ def main():
     if any(args.output.iterdir()):
         parser.error("Choose a fresh folder with --output to keep the earlier files.")
     packages = ("node-ai",) if hosted else ("offline", "node")
+    print("Building the Code to Score players and guides…", flush=True)
     target = args.output / "site"
     with TemporaryDirectory(dir=args.output) as tmp:
         stage = Path(tmp)
@@ -223,12 +224,21 @@ def main():
             )
         for item in stage.iterdir():
             item.rename(args.output / item.name)
-    print("Preview the studio at", (target / "index.html").resolve().as_uri())
+    if hosted:
+        print("Studio files are ready in", target)
+        if args.cloudflare:
+            print("Follow docs/cloudflare.md for a Worker package dry run.")
+    else:
+        print("Open the local preview at", (target / "index.html").resolve().as_uri())
     if not static:
+        uses = {
+            "offline": "Share for offline playback",
+            "node": "Use for Node hosting",
+            "node-ai": "Use for Node hosting with Workers AI",
+        }
         for kind in packages:
             package = args.output / f"studio-{kind}.zip"
-            action = "Share for offline playback" if kind == "offline" else "Upload to Node hosting"
-            print(f"{action}: {package} ({package.stat().st_size:,} bytes)")
+            print(f"{uses[kind]} — {package} ({package.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

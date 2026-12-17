@@ -50,17 +50,17 @@ def listening(port):
 def start_ollama():
     port = RUNTIMES["Ollama"]
     if os.environ.get("OLLAMA_API_KEY"):
-        print("Choose Quick mix or restart with OLLAMA_API_KEY unset.")
+        print("Use Quick mix for local rules. For Ollama, start from a shell with OLLAMA_API_KEY unset.")
         return None
     if listening(port):
         print(
-            f"Using the service on 127.0.0.1:{port}. Check its local-only settings before asking."
+            f"Using the service on 127.0.0.1:{port}. Check its local-only settings, then choose Find models."
         )
         return None
     # Pick an installation on PATH, outside the working directory, even on Windows.
     executable = shutil.which("ollama.exe" if os.name == "nt" else "ollama")
     if not executable or Path(executable).resolve().parent == Path.cwd().resolve():
-        print("Choose Quick mix or choose an installed runner in Free Play.")
+        print("Use Quick mix for local rules, or choose an installed runner in Free Play.")
         return None
     env = {
         k: v
@@ -91,13 +91,13 @@ def local_runner(provider):
             while process.poll() is None and monotonic() < until:
                 if listening(RUNTIMES["Ollama"]):
                     print(
-                        "Ollama is ready for installed models. Cloud access is disabled for this launch."
+                        "Ollama is listening in local-only mode. In Free Play, choose Find models."
                     )
                     break
                 sleep(0.1)
             else:
                 print(
-                    "Ollama is still unavailable. Choose Quick mix and try Find models later."
+                    "Use Quick mix. Check the runner, then choose Find models."
                 )
         yield
     finally:

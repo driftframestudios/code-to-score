@@ -151,15 +151,15 @@ def comparisons(*, write_to: Path | None = None):
 
 def introduction(*, local: bool, hosted: bool) -> str:
     """Name the available arranger in the HTML the browser paints first."""
+    basics = (
+        "Tap a rhythm and press Play to hear a rule-based reply. "
+        "Open AI Lab to replay a recorded decision."
+    )
     if hosted:
-        return "Tap a rhythm. Cloudflare AI can add chords, drums and a melody."
+        return basics + " Choose Ask Cloudflare AI when the service is available."
     if local:
-        return (
-            "Tap a rhythm and press Play to hear a rule-based reply. "
-            "Open AI Lab to replay a recorded decision. "
-            "Connect a local model for a fresh reply."
-        )
-    return "Tap a rhythm and hear the band answer."
+        return basics + " Use Local AI studio to test an installed model."
+    return basics
 
 
 def progress(label: str, *, done=False):

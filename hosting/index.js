@@ -60,6 +60,7 @@ const relay = studioRelay && require("./relay.js").musicRelay(studioRelay);
 const revision = require("./site/release.json").revision ?? "local build";
 if (process.argv.includes("--verify")) {
   console.log("Packaged files match the build inventory for", revision);
+  console.log("For a local preview, run npm start.");
   process.exit(0);
 }
 
