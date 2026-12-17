@@ -188,7 +188,7 @@ def build(*, local=False, hosted=False):
     rooms = (*ROOMS, "tour")
     for position, room in enumerate(rooms, 1):
         title, purpose = ROOMS.get(
-            room, ("Studio tour", "Follow the rhythm from a tap to a full arrangement.")
+            room, ("Film tour", "Follow the rhythm from a tap to a full arrangement.")
         )
         reel = "|/-\\"[(position - 1) % 4]
         progress(f"[({reel})==({reel})] {position:2}/{len(rooms)}  {title}")

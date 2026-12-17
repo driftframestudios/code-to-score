@@ -91,7 +91,7 @@ def install_identity(site: Path, origin: str | None = None, *, rooms=None):
     set_preview(site / "index.html", preview(origin, target) if origin else "")
     if origin and rooms:
         tour = (
-            "Studio tour",
+            "Film tour",
             "Follow six Python decisions through the studio and hear each change.",
         )
         for room, (title, description) in {**rooms, "tour": tour}.items():
