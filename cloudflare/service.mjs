@@ -131,7 +131,8 @@ export async function respond(request, env, deadlineMs = 15000) {
     return reply({ code: "input" }, 404);
   // Older studio tabs still use the original unprefixed paths on the full-site Worker.
   const path = url.pathname.startsWith("/api/") ? url.pathname.slice(4) : url.pathname;
-  if (!routes.has(path)) return reply({ code: "input" }, 404);
+  const checking = url.pathname === "/api/availability";
+  if (!checking && !routes.has(path)) return reply({ code: "input" }, 404);
   if (request.method !== "POST") return reply({ code: "input" }, 405);
   const origin = request.headers.get("origin");
   const relay = env.STUDIO_ORIGIN && origin === env.STUDIO_ORIGIN && url.pathname.startsWith("/api/");
@@ -165,6 +166,13 @@ export async function respond(request, env, deadlineMs = 15000) {
     const body = signed ? await readBody(request) : null;
     const receipt = signed ? await authenticate(request, env.STUDIO_RELAY_KEY, body) : undefined;
     const peer = request.headers.get("CF-Connecting-IP") || "local";
+    const budget = env.BUDGET.getByName("studio");
+    if (checking) {
+      if (!(await env.PACE.limit({ key: "availability:" + peer })).success) throw new Failure("rate", 429);
+      const raw = body ?? await readBody(request);
+      if (new TextDecoder().decode(raw) !== "{}") throw new Failure("input", 400);
+      return reply({ state: await budget.availability() });
+    }
     if (!(await measure("pace", () => env.PACE.limit({ key: peer }))).success) throw new Failure("rate", 429);
     const raw = body ?? await readBody(request);
     let play;
@@ -176,13 +184,26 @@ export async function respond(request, env, deadlineMs = 15000) {
     }
     active();
     const cost = path === "/compare" ? 2 : 1;
-    const admitted = await measure("budget", () => env.BUDGET.getByName("studio").reserve(cost, receipt));
-    if (!admitted) throw new Failure("capacity", 429);
+    const admitted = await measure("budget", () => budget.reserve(cost, receipt));
+    if (!admitted) {
+      const state = await budget.availability();
+      throw new Failure(state === "daily" || (cost === 2 && state === "single") ? state : "capacity", 429);
+    }
     let remaining = cost;
     const output = await play(async (...args) => {
       active();
       if (!remaining--) throw new Failure("internal", 503);
-      const result = await measure("model", () => choose(env, ...args));
+      const day = Math.floor(Date.now() / 86400000);
+      let result;
+      try {
+        result = await measure("model", () => choose(env, ...args));
+      } catch (error) {
+        // A temporary rate limit and exhausted free allocation can both be HTTP 429.
+        if (Number(error?.code) === 3040 || /^3040:/.test(error?.message ?? "")) throw new Failure("temporary", 429);
+        if (Number(error?.code) !== 3036 && !/^3036:/.test(error?.message ?? "")) throw error;
+        await budget.pause(day);
+        throw new Failure("daily", 429);
+      }
       active();
       return result;
     });

@@ -248,7 +248,8 @@ select {
     gap: 2px;
     padding: 8px 3px;
     font-size: 15px;
-    align-content: start;
+    flex-flow: column;
+    justify-content: flex-start;
   }
   .routes b {
     font-size: 13px;

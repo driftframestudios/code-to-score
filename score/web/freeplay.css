@@ -45,7 +45,7 @@ section { padding: clamp(12px, 1.5vw, 20px); }
   border: 2px solid var(--ink); border-radius: 12px;
   background: var(--gold); color: var(--ink); font-weight: 700;
 }
-#music-words { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 18px; margin-top:8px }
+#music-words { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px 18px; margin-top:8px }
 #music-words .choice-pads > div { display:grid; grid-template-columns:1fr 1fr; gap:2px }
 #music-words button:first-child { border-radius:10px 0 0 10px }
 #music-words button:last-child { border-radius:0 10px 10px 0 }
@@ -114,7 +114,6 @@ select { width: 100%; }
   .feedback { display: block; }
   #origin { margin-right: 6px; }
   #status { display: inline; }
-  #music-words { grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); }
   #brief { flex-basis: 100%; }
   #request button { flex: auto; padding-inline: 8px; }
 }

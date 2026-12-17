@@ -1,6 +1,7 @@
 """Build an offline starting page and its players in rehearsals/."""
 
 import json
+import os
 import subprocess
 import sys
 from dataclasses import asdict
@@ -153,8 +154,24 @@ def introduction(*, local: bool, hosted: bool) -> str:
     if hosted:
         return "Tap a rhythm. Cloudflare AI can add chords, drums and a melody."
     if local:
-        return "Tap a rhythm. A local model can add chords, drums and a melody."
+        return (
+            "Tap a rhythm and press Play to hear a rule-based reply. "
+            "Open AI Lab to replay a recorded decision. "
+            "Connect a local model for a fresh reply."
+        )
     return "Tap a rhythm and hear the band answer."
+
+
+def progress(label: str, *, done=False):
+    """Replace one terminal row at each build step. Keep piped logs readable."""
+    if not sys.stderr.isatty() or os.environ.get("TERM") == "dumb" or os.environ.get("CI"):
+        return
+    try:
+        width = max(1, min(72, os.get_terminal_size(sys.stderr.fileno()).columns - 1))
+    except (OSError, ValueError):
+        return
+    line = label[:width].ljust(width)
+    print("\r" + line, end="\n" if done else "", file=sys.stderr, flush=True)
 
 
 def build(*, local=False, hosted=False):
@@ -168,7 +185,13 @@ def build(*, local=False, hosted=False):
         "listening": listening.desk,
     }
     path = Path("rehearsals/index.html")
-    for room in (*ROOMS, "tour"):
+    rooms = (*ROOMS, "tour")
+    for position, room in enumerate(rooms, 1):
+        title, purpose = ROOMS.get(
+            room, ("Studio tour", "Follow the rhythm from a tap to a full arrangement.")
+        )
+        reel = "|/-\\"[(position - 1) % 4]
+        progress(f"[({reel})==({reel})] {position:2}/{len(rooms)}  {title}")
         command = {
             "window-seat": ("score", "window-seat"),
             "one-note-early": ("score", "one-note-early"),
@@ -180,14 +203,16 @@ def build(*, local=False, hosted=False):
         elif room in desks:
             publish(player, desks[room](local=live))
         else:
-            subprocess.run([sys.executable, "-B", "-m", *command], check=True)
-        title, purpose = ROOMS.get(room, ("Studio tour", "Follow the rhythm from a tap to a full arrangement."))
+            subprocess.run(
+                [sys.executable, "-B", "-m", *command], check=True, stdout=subprocess.DEVNULL
+            )
         summary = (
             f"<h2>{title}</h2><p>{purpose}</p>"
             '<p>Enable JavaScript to play and edit. <a href="developer.html">Read the studio guide</a>.</p>'
         )
         content = player.read_bytes().replace(b"Enable JavaScript to play this score.", summary.encode(), 1)
         publish(player, link_home(content, local=local, hosted=hosted))
+    progress("Preparing AI Lab and guides…", done=True)
     data = comparisons(write_to=path.parent)
     intro = introduction(local=local, hosted=hosted)
     home = page("home", data).replace(b"<!-- agency -->", intro.encode(), 1)
@@ -200,7 +225,7 @@ def build(*, local=False, hosted=False):
     publish(path, link_home(icon_links(home), local=local, hosted=hosted))
     install_identity(path.parent)
     guides(path.parent)
-    print(path.resolve().as_uri())
+    print("Open the studio at", path.resolve().as_uri())
 
 
 if __name__ == "__main__":

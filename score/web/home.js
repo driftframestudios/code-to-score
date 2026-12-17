@@ -4,6 +4,53 @@
   /** @typedef {{beats:number[],audio:string}} Clip */
   /** @type {{clips:Record<string,Clip>,rooms:Record<string,[string,string]>,arrival:Record<string,string>,guides:Record<string,string>}} */
   const data = JSON.parse(get("data").textContent || "");
+
+  // Only the home navigation moves. Keep the player, record and jump offsets stable.
+  const header = document.querySelector("header");
+  if (header) {
+    const narrow = matchMedia("(max-width: 600px), (max-width: 1000px) and (max-height: 500px)");
+    const tutorial = get("tutorial");
+    const hideAfter = 48, revealAfter = 14;
+    let pivot = 0, limit = 0, height = 0, tucked = false;
+    function showNavigation() {
+      tucked = false;
+      header?.classList.remove("tucked");
+      pivot = Math.max(0, scrollY);
+    }
+    function trackScroll() {
+      const y = Math.max(0, Math.min(limit, scrollY));
+      if (y <= height || !tutorial.hidden || header?.matches(":focus-within")) {
+        if (tucked) showNavigation();
+        pivot = y <= height ? 0 : y;
+      } else if (tucked) {
+        pivot = Math.max(pivot, y);
+        if (pivot - y >= revealAfter) showNavigation();
+      } else {
+        pivot = Math.min(pivot, y);
+        if (y - pivot >= hideAfter) {
+          header?.classList.add("tucked");
+          tucked = true;
+          pivot = y;
+        }
+      }
+    }
+    function listen() {
+      showNavigation();
+      window.removeEventListener("scroll", trackScroll);
+      if (narrow.matches) window.addEventListener("scroll", trackScroll, { passive: true });
+    }
+    const measureHeader = () => {
+      limit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      height = header.offsetHeight;
+    };
+    observeStudioLayout(measureHeader, document.body, header);
+    window.addEventListener("resize", measureHeader);
+    narrow.addEventListener("change", listen);
+    header.addEventListener("focusin", showNavigation);
+    window.addEventListener("pageshow", listen);
+    document.addEventListener("studio-jump", showNavigation);
+    listen();
+  }
   /** @typedef {[name:string, sample:string, result:string]} Option */
   /** @type {{topic:string,title:string,room:string,action:string,task:string,guide:string,options:Option[]}[]} */
   const lessons = [

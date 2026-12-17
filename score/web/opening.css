@@ -9,7 +9,7 @@
   color:#fff5da; text-align:center;
 }
 .pressing-face {display:grid;gap:12px;justify-items:center;width:min(80%,36rem);perspective:900px}
-.pressing strong {font:800 clamp(26px,4.8vw,58px)/1.07 "Avenir Next",system-ui,sans-serif;letter-spacing:-.012em;text-wrap:balance}
+.pressing strong {font:800 clamp(26px,4.8vw,58px)/1.07 var(--sans);letter-spacing:-.012em;text-wrap:balance}
 .pressing p {color:#57e3c8;font:700 clamp(14px,1.8vw,17px)/1.45 var(--mono);margin:0}
 .pressing progress {width:min(100%,17rem);accent-color:#57e3c8}
 .pressing progress[hidden] + .bank-steps {display:none}

@@ -26,7 +26,7 @@ function filmArt(id, changed, active) {
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
   /** @param {string|number} value @param {number} x @param {number} y @param {number} size @param {string} fill */
   const label = (value, x, y, size, fill, mono = false) =>
-    `<text x="${x}" y="${y}" text-anchor="middle" font-family="${mono ? "Menlo, monospace" : "Avenir Next, system-ui, sans-serif"}" font-weight="800" font-size="${size}" fill="${fill}">${value}</text>`;
+    `<text x="${x}" y="${y}" text-anchor="middle" font-family="${mono ? "Menlo, monospace" : "var(--sans)"}" font-weight="800" font-size="${size}" fill="${fill}">${value}</text>`;
   /** @param {number} n @param {number} r @param {string} color */
   function burst(n, r, color) {
     const points = repeat(2 * n, (i) => {

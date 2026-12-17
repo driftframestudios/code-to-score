@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { needsSignature, respond } from "./service.mjs";
-import { reserve } from "./quota.mjs";
+import { availability, pause, reserve } from "./quota.mjs";
 
 export class DailyBudget extends DurableObject {
   constructor(ctx, env) {
@@ -8,7 +8,16 @@ export class DailyBudget extends DurableObject {
     ctx.storage.sql.exec(
       "CREATE TABLE IF NOT EXISTS quota (id INTEGER PRIMARY KEY, day INTEGER, used INTEGER)",
     );
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS provider_pause (id INTEGER PRIMARY KEY, day INTEGER)");
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS receipts (nonce TEXT PRIMARY KEY, expires INTEGER)");
+  }
+
+  availability() {
+    return availability(this.ctx.storage.sql, Math.floor(Date.now() / 86400000), Number(this.env.DAILY_CALLS));
+  }
+
+  pause(day) {
+    if (day === Math.floor(Date.now() / 86400000)) pause(this.ctx.storage.sql, day);
   }
 
   reserve(calls, receipt) {

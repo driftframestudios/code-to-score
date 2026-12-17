@@ -24,6 +24,7 @@ async function rehearse(engine) {
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     if (req.url === "/") return res.end(readFileSync("rehearsals/first-home.html"));
+    if (req.url === "/hosted-room") return res.end(readFileSync("rehearsals/hosted-room.html"));
     if (req.url === "/local-room") return res.end(readFileSync("rehearsals/local-room.html"));
     if (req.url === "/linked-rack") return res.end(readFileSync("rehearsals/linked-rack.html"));
     const { pathname, search } = new URL(req.url, "http://localhost");
@@ -71,6 +72,15 @@ async function rehearse(engine) {
     await room.locator("#taps .playing").first().waitFor();
     assert.equal(await phonePlay.evaluate(() => navigator.audioSession.type), "playback");
     await room.locator("#stop").tap();
+    // Hide only the home navigation. A short upward scroll should bring it back.
+    await phone.evaluate(() => scrollTo(0, 0));
+    await phone.waitForFunction(() => scrollY === 0 && !document.querySelector("header").classList.contains("tucked"));
+    await phone.evaluate(() => scrollTo(0, 420));
+    await phone.waitForFunction(() => document.querySelector("header").getBoundingClientRect().bottom <= 1);
+    const floating = phone.locator(".quick-record > button");
+    await floating.tap({ trial: true });
+    await phone.evaluate(() => scrollBy(0, -20));
+    await phone.waitForFunction(() => document.querySelector("header").getBoundingClientRect().top >= -1);
     const brand = await phone.locator("header .brand").boundingBox();
     const docs = await phone.locator("header .docs").boundingBox();
     const record = await phone.locator(".quick-record > button").boundingBox();
@@ -478,6 +488,23 @@ async function rehearse(engine) {
     await song("name").fill("Draft");
     await page.evaluate(() => window.finishRead());
     assert.equal(await song("name").inputValue(), "Draft");
+    // A shared limit keeps the brief and the manual mix available.
+    let calls = 0;
+    await page.route("**/api/availability", route => route.fulfill({ json: { state: "open" } }));
+    await page.route("**/api/compose", route => {
+      calls++;
+      return route.fulfill({ status: 429, json: { code: "daily" } });
+    });
+    await page.goto(home + "/hosted-room");
+    await page.locator("#brief").fill("Bright jazz");
+    await page.locator("#ask").click();
+    await page.locator("#ask-allowance").filter({ hasText: "Quick mix" }).waitFor();
+    assert.equal(await page.locator("#brief").inputValue(), "Bright jazz");
+    assert.equal(await page.locator("#turn-ask").isDisabled(), true);
+    await page.locator("#rule").click();
+    await page.locator("#music-words").getByText("Drive", { exact: true }).click();
+    assert.equal(await page.locator("#groove").inputValue(), "House");
+    assert.equal(calls, 1);
     assert.deepEqual(errors, []);
   } finally {
     server.close();

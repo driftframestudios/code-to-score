@@ -5,7 +5,7 @@ const { resolve } = require("node:path");
 
 const frame = `<!doctype html><meta charset="utf-8"><style>
 * {box-sizing:border-box}
-body {margin:0; color:#fff5da; padding:62px; font:800 35px/1 "Avenir Next",system-ui;
+body {margin:0; color:#fff5da; padding:62px; font:800 35px/1 Futura,"Century Gothic",system-ui;
  background:linear-gradient(#ffffff18 1px,transparent 1px),linear-gradient(90deg,#ffffff18 1px,transparent 1px),#2440ca;
  background-size:38px 38px}
 header,footer {display:flex;align-items:center;gap:18px}
@@ -18,7 +18,7 @@ section {position:absolute;right:54px;top:75px;width:584px;transform:rotate(-6de
 section svg {display:block;width:100%;border-radius:12px}
 footer {height:100px;padding:16px 26px;margin-top:20px;background:#11182f;border-radius:20px;
  gap:12px;justify-content:space-between}
-footer strong {display:inline-block;color:var(--accent);font:800 30px "Avenir Next",system-ui;white-space:nowrap}
+footer strong {display:inline-block;color:var(--accent);font:800 30px Futura,"Century Gothic",system-ui;white-space:nowrap}
 footer i {width:43px;height:43px;border-radius:8px;background:#2b3c60}
 footer .hit {background:var(--accent);border-radius:50%}
 footer b {display:flex;gap:11px}

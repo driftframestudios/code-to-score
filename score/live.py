@@ -7,7 +7,17 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .freeplay import VOICE_FILES
+SETUP = (
+    "Install the local tools and start the studio from the repository root:\n"
+    "uv run --locked --extra local python -m score.live --no-browser --no-runner"
+)
+try:
+    from .freeplay import VOICE_FILES
+except ModuleNotFoundError as error:
+    if __name__ == "__main__" and error.name == "numpy":
+        sys.exit(SETUP)
+    raise
+
 from .home import ROOMS
 from .identity import ASSETS
 from .inference.models import RUNTIMES
@@ -111,14 +121,12 @@ def main():
         from . import studio_server
         from .studio_server import run, start
     except ModuleNotFoundError:
-        sys.exit(
-            "Use the local studio command in the README to include the optional tools."
-        )
+        sys.exit(SETUP)
 
     studio_server.PORT = args.port
     studio_server.ADDRESS = f"{studio_server.HOST}:{args.port}"
     studio = start()
-    print("Building the studio from the written scores…", flush=True)
+    print("Building Code to Score from the Python scores…", flush=True)
     with TemporaryDirectory(prefix="code-to-score-") as work:
         subprocess.run(
             [sys.executable, "-B", "-c", "from score.home import build; build(local=True)"],
@@ -133,7 +141,7 @@ def main():
         provider = None if args.no_runner else studio.lane.model.provider
         with local_runner(provider):
             try:
-                run(app, browser=not args.no_browser)
+                run(app, browser=not args.no_browser, first_action="Choose AI Lab to replay an AI decision.")
             except OSError as exc:
                 sys.exit(
                     f"Cannot serve the studio on {args.port}. Try another --port. {exc}"

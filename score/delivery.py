@@ -66,17 +66,16 @@ def build(site: Path, origin=None, *, hosted=False):
     print(f"Home page gzip: {entry:,} bytes")
 
 
-def previous_players(site: Path, *, static: bool):
+def previous_players(site: Path):
     """Keep tabs from the single-bank release playable across the next upload."""
     from .freeplay import bank
 
     legacy = bundle((key, 1, raw) for key, raw in bank().items())
     (site / "freeplay-voices-v2.js").write_bytes(legacy)
-    if static:
-        # Node serves these old names from its verified inventory without copies.
-        for source in (site / "sounds").glob("*/*.js"):
-            if source.name.startswith("wind-") or source.name == "patchbay-cloud.js":
-                shutil.copyfile(source, site / source.name)
+    # Node serves these old names from its verified inventory without copies.
+    for source in (site / "sounds").glob("*/*.js"):
+        if source.name.startswith("wind-") or source.name == "patchbay-cloud.js":
+            shutil.copyfile(source, site / source.name)
 
 
 def review_revision() -> str:
@@ -136,7 +135,6 @@ def archive(site, output, node, *, relay=None, origin=None):
     size = output.stat().st_size
     if size >= LIMIT:
         raise ValueError(f"{output.name} reaches the {LIMIT:,} byte upload limit.")
-    print(f"{output.name}: {size:,} bytes")
     with output.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
@@ -190,6 +188,7 @@ def main():
     # A previous export can contain a musician's own recordings. Keep it intact.
     if any(args.output.iterdir()):
         parser.error("Choose a fresh folder with --output to keep the earlier files.")
+    packages = ("node-ai",) if hosted else ("offline", "node")
     target = args.output / "site"
     with TemporaryDirectory(dir=args.output) as tmp:
         stage = Path(tmp)
@@ -201,7 +200,7 @@ def main():
         build(site, args.origin, hosted=hosted)
         static = args.static_only or args.cloudflare
         if static:
-            previous_players(site, static=True)
+            previous_players(site)
         (site / "release.json").write_text(
             json.dumps({"revision": revision}) + "\n", encoding="utf8"
         )
@@ -211,10 +210,7 @@ def main():
             )
         if not (args.static_only or args.cloudflare):
             sums = []
-            packages = ("node-ai",) if hosted else ("offline", "node")
             for kind in packages:
-                if kind != "offline":
-                    previous_players(site, static=False)
                 target_zip = stage / f"studio-{kind}.zip"
                 digest = archive(
                     site, target_zip, kind != "offline", relay=relay, origin=args.origin
@@ -227,7 +223,12 @@ def main():
             )
         for item in stage.iterdir():
             item.rename(args.output / item.name)
-    print((target / "index.html").resolve().as_uri())
+    print("Preview the studio at", (target / "index.html").resolve().as_uri())
+    if not static:
+        for kind in packages:
+            package = args.output / f"studio-{kind}.zip"
+            action = "Share for offline playback" if kind == "offline" else "Upload to Node hosting"
+            print(f"{action}: {package} ({package.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

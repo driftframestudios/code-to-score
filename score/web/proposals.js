@@ -76,7 +76,10 @@ const proposals = (() => {
     ? new Map([
         ["access", "Open this studio on its own site to ask Cloudflare AI."],
         ["rate", "Too many AI requests at once. Please try again in a minute."],
-        ["capacity", "The studio used today’s AI allowance. Try again tomorrow."],
+        ["temporary", "Cloudflare AI is busy. Try again in a moment."],
+        ["capacity", "The studio couldn’t reserve this request. Try again later."],
+        ["daily", "The studio has used today’s shared AI allowance. It resets at midnight UTC."],
+        ["single", "An AI comparison needs two requests. The studio has one left today."],
         ["deadline", "Cloudflare AI took too long. Try another take later."],
       ])
     : new Map([
@@ -105,6 +108,103 @@ const proposals = (() => {
       super(advice + (pause ? ` Retry in ${pause} s.` : ""));
       this.code = code;
     }
+  }
+
+  // A status check is advisory. A later refusal from the studio takes priority.
+  let blocked = "", generation = 0, reset = 0, until = 0;
+  const compare = !!document.getElementById("rules") && !!document.getElementById("ask");
+  /** @param {string} state */
+  function allowance(state) {
+    if (state !== "daily" && !(state === "single" && compare)) return;
+    if (blocked === "daily" || blocked === state) return;
+    generation++;
+    blocked = state;
+    until = (Math.floor(Date.now() / 86400000) + 1) * 86400000;
+    const time = new Date(until).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const why = state === "daily"
+      ? "The studio has used its shared AI allowance. It resets at " + time + ". "
+      : "The studio has one AI request left. A comparison takes two. ";
+    const options = [
+      ["ask", compare ? "Choose Replay rules." : document.getElementById("echo")
+        ? "Choose Make an echo." : "Choose Quick mix to keep composing."],
+      ["turn-ask", "Choose Play drop."],
+      ["song-ask", "Try Shuffle parts."],
+      ["song-drop", ""],
+      ["lab-run", "Compare recorded replies above."],
+      ["model", "Try Recorded example."],
+      ["local", "Clear the AI option and choose Write preview."],
+    ];
+    for (const [id, advice] of options) {
+      const button = document.getElementById(id);
+      if (!(button instanceof HTMLButtonElement || button instanceof HTMLInputElement)) continue;
+      const checkbox = button instanceof HTMLInputElement;
+      // Allow a checked box to be cleared without losing a draft.
+      const noticeId = (advice ? id : "song-ask") + "-allowance";
+      const described = button.getAttribute("aria-describedby") || "";
+      if (!described.split(" ").includes(noticeId))
+        button.setAttribute("aria-describedby", (described + " " + noticeId).trim());
+      if (!checkbox || !button.checked) button.setAttribute("aria-disabled", "true");
+      if (!advice) continue;
+      const note = document.getElementById(noticeId) || document.createElement("p");
+      note.id = noticeId;
+      note.className = "ai-scope allowance";
+      note.textContent = why + (checkbox && !button.checked ? "Choose Write preview." : advice);
+      if (id === "song-ask") document.getElementById("song-drop")?.after(note);
+      else if (checkbox) button.closest("label")?.after(note);
+      else button.after(note);
+    }
+    clearTimeout(reset);
+    reset = window.setTimeout(reopen, until - Date.now() + 100);
+  }
+
+  function reopen() {
+    clearTimeout(reset);
+    blocked = "";
+    for (const button of document.querySelectorAll('[aria-describedby*="-allowance"]')) {
+      button.removeAttribute("aria-disabled");
+      const ids = button.getAttribute("aria-describedby")?.split(" ").filter(id => !id.endsWith("-allowance"));
+      if (ids?.length) button.setAttribute("aria-describedby", ids.join(" "));
+      else button.removeAttribute("aria-describedby");
+    }
+    document.querySelectorAll(".allowance").forEach(note => note.remove());
+    void checkAllowance();
+  }
+
+  async function checkAllowance() {
+    const current = ++generation;
+    try {
+      const response = await fetch("/api/availability", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+        mode: "same-origin", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(3000),
+      });
+      if (response.ok) {
+        const result = await response.json();
+        if (current === generation) allowance(result?.state);
+      }
+    } catch { /* A disconnected or older host can still accept an explicit request. */ }
+  }
+
+  if (hosted && location.protocol !== "file:") {
+    // Sample decoding can finish after pageshow. Start here and recheck on history restoration.
+    void checkAllowance();
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted) return;
+      if (!blocked) void checkAllowance();
+      else if (Date.now() >= until) reopen();
+    });
+    document.getElementById("local")?.addEventListener("change", event => {
+      if (blocked && event.target instanceof HTMLInputElement && !event.target.checked) {
+        event.target.setAttribute("aria-disabled", "true");
+        const note = document.getElementById("local-allowance");
+        if (note) note.textContent = "The studio’s AI allowance is spent for today. Choose Write preview.";
+      }
+    });
+    document.addEventListener("click", event => {
+      if (blocked && event.target instanceof Element && event.target.closest('[aria-disabled="true"][aria-describedby*="-allowance"]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
   }
 
   // Associate timings with the request owner, never the text, notes or a global latest fetch.
@@ -147,6 +247,7 @@ const proposals = (() => {
     }
     const result = await response.json().catch(() => null);
     if (signal.aborted) throw new Notice("deadline");
+    if (hosted && response.status === 429) allowance(result?.code);
     if (!response.ok) throw new Notice(result?.code, result?.retry_after_ms);
     if (!result || typeof result !== "object") throw new Notice("reply");
     if (path === "/compose") {
@@ -179,6 +280,7 @@ const proposals = (() => {
   async function send(path, body, signal, role = rooms[path]) {
     const panel = document.getElementById(role === "drop" ? "turn-wait" : "ai-wait");
     if (!panel || signal.aborted) throw new Notice("studio");
+    if (blocked) throw new Notice(blocked);
     owners.set(panel, signal);
     showAIWait(panel, role);
     const release = () => {

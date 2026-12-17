@@ -18,9 +18,9 @@ def main():
         path.with_name("first-home.html"),
         link_home(page("home", home.comparisons())),
     )
-    publish(
-        path.with_name("local-room.html"), link_home(freeplay.desk(banks, local=True), local=True)
-    )
+    enabled = freeplay.desk(banks, local=True)
+    publish(path.with_name("local-room.html"), link_home(enabled, local=True))
+    publish(path.with_name("hosted-room.html"), link_home(enabled, hosted=True))
 
 
 if __name__ == "__main__":
