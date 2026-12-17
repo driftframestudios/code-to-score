@@ -24,7 +24,7 @@ The portable studio plays rule-based replies and recorded examples. Start the lo
 
 In the local server and Node ZIPs, copy the browser address. For example, `/freeplay?call=136` opens the instrument with its rhythm and `/score/duet` opens its notes. Older links such as `/freeplay.html?call=136` redirect to the same music. The server resolves only the pages in the build. The offline ZIP, static preview and standalone Worker build keep file links such as `seven.html`.
 
-## Check a release
+## Scan a release for secrets
 
 Add `--release` to check a clean build before the files reach the output folder. On macOS or Linux, install Bash, Git, curl, tar, shasum and OpenSSL. The build downloads BetterLeaks from GitHub, checks its pinned digest and scans locally with provider validation off. For an offline preview, use the ordinary build above.
 
@@ -34,9 +34,9 @@ To recheck an original ZIP, use the same Python and compression environment that
 uv run --locked python -m score.release_audit rehearsals/host/studio-node.zip
 ```
 
-The audit reconstructs the ZIP and the shared sound banks byte for byte. It verifies sample lengths, channel order, embedded WAV headers and SHA-256 digests. A fresh build also compares each bank with the digest recorded when Python built it. Keep the original release checksum to establish which artifact you received.
+The audit reconstructs the ZIP and the shared sound banks byte for byte. It verifies sample lengths, channel order, embedded WAV headers and SHA-256 digests. A fresh release also checks each bank against the digest Python recorded while compiling the score. Keep the original release checksum to establish which artifact you received.
 
-BetterLeaks scans the file names, code, sample indexes and other package files. Only verified compressed audio moves to a separate, excluded directory in the temporary copy. The check covers recognizable credential patterns. It cannot establish what someone deliberately encoded into playable samples.
+BetterLeaks scans the filenames, code, sample indexes and companion files. Only verified compressed audio moves to a separate, excluded directory in the temporary copy. The check covers recognizable credential patterns. Review the source and provenance of the samples separately. The check cannot identify data deliberately encoded as playable audio.
 
 If a finding or verification error stops delivery, keep the package private. Check the scanner download and build environment, inspect the affected inputs locally and rebuild from the reviewed checkout. Keep credentials and scanner output out of shared logs.
 

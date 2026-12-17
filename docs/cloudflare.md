@@ -48,7 +48,7 @@ These checks use fixed choices and SQLite. Try changing the call mask in the exa
 
 For your own installation, follow the [personal Cloudflare runbook](../runbooks/cloudflare.md). It keeps the Worker name, rate limit and daily allowance separate from the original installation.
 
-Build from a clean checkout into a fresh output directory. Review the [release audit prerequisites](delivery.md#check-a-release) for the local BetterLeaks check. The dry run checks the package against `cloudflare/wrangler.jsonc`, which reads `rehearsals/cloud/site`. For an installation you manage, keep its Worker name and migration history.
+Build from a clean checkout into a fresh output directory. Review the [release audit prerequisites](delivery.md#scan-a-release-for-secrets) for the local BetterLeaks check. The dry run checks the package against `cloudflare/wrangler.jsonc`, which reads `rehearsals/cloud/site`. For an installation you manage, keep its Worker name and migration history.
 
 ```sh
 uv run --locked python -m score.delivery --release --cloudflare --output rehearsals/cloud

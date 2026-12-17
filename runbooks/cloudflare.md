@@ -20,7 +20,7 @@ Confirm whether the musician wants a dry run, a new public installation or an up
 
 ## 2. Build and check the score
 
-Use Git, uv, Python 3.12 and Node 22.18 or later. See [setup instructions](../docs/setup.md) for platform setup. Run each command from the repository root. Use a clean, reviewed checkout and a fresh output directory. Keep previous builds and personal configurations intact. Follow the [release audit](../docs/delivery.md#check-a-release) and stop before deployment if the scan fails. Report the affected scope and keep findings private.
+Use Git, uv, Python 3.12 and Node 22.18 or later. See [setup instructions](../docs/setup.md) for platform setup. Run each command from the repository root. Use a clean, reviewed checkout and a fresh output directory. Keep previous builds and personal configurations intact. Follow the [release audit](../docs/delivery.md#scan-a-release-for-secrets) and stop before deployment if the scan fails. Report the affected scope and keep findings private.
 
 ```sh
 git status --short
