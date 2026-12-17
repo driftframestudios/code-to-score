@@ -1,0 +1,12 @@
+title = "Studio release audit"
+
+# Only the verifier can write this sibling of scan/package. Every file
+# supplied by the package, including a lookalike directory, stays in scope.
+prefilter = '''
+matchesAny(attributes["path"], [
+  `^scan/verified-pcm/[0-9a-f]{64}\.b64$`
+])
+'''
+
+[extend]
+useDefault = true

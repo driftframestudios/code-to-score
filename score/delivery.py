@@ -11,13 +11,14 @@ import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZipFile
 
 from .compact import bundle, compact
 from .freeplay import VOICE_FILES
 from .home import ROOMS
 from .identity import install_identity, public_origin
 from .reading import approved, guides
+from .release_zip import write_member
 from .routes import addresses, served_page
 from .second_wind_score import TAPE_KEYS
 
@@ -58,12 +59,13 @@ def build(site: Path, origin=None, *, hosted=False):
         shutil.copyfile(ROOT / "cloudflare/headers.txt", site / "_headers")
     home = site / "index.html"
     install_identity(site, origin, rooms=ROOMS)
-    compact(site)
+    bank_digests = compact(site)
     guides(site)
     entry = len(gzip.compress(home.read_bytes(), mtime=0))
     if entry > ENTRY_BUDGET:
         raise ValueError("Check the opening page for embedded sound or unnecessary data.")
     print(f"Home page gzip: {entry:,} bytes")
+    return bank_digests
 
 
 def previous_players(site: Path):
@@ -98,12 +100,6 @@ def archive(site, output, node, *, relay=None, origin=None):
         else {}
     )
 
-    def write(name, data):
-        # The host may run the server under a different account after extraction.
-        entry = ZipInfo(name)
-        entry.external_attr = 0o100644 << 16
-        bundle.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=6)
-
     with ZipFile(output, "x") as bundle:
         for item in sorted(site.rglob("*")):
             if item.is_file():
@@ -113,12 +109,12 @@ def archive(site, output, node, *, relay=None, origin=None):
                 data = item.read_bytes()
                 if "/" + relative in paths:
                     data = served_page(data, relative, paths, origin)
-                write(("site/" if node else "") + relative, data)
+                write_member(bundle, ("site/" if node else "") + relative, data)
                 if node:
                     inventory[relative] = hashlib.sha256(data).hexdigest()
         if node:
-            write("inventory.json", json.dumps(inventory))
-            write("routes.json", json.dumps(paths))
+            write_member(bundle, "inventory.json", json.dumps(inventory))
+            write_member(bundle, "routes.json", json.dumps(paths))
             for name in (
                 "index.js",
                 "package.json",
@@ -130,8 +126,8 @@ def archive(site, output, node, *, relay=None, origin=None):
                     package = json.loads(data)
                     package["studioRelay"] = relay
                     data = json.dumps(package, indent=2).encode()
-                    write("relay.js", approved("hosting/relay.js"))
-                write(name, data)
+                    write_member(bundle, "relay.js", approved("hosting/relay.js"))
+                write_member(bundle, name, data)
     size = output.stat().st_size
     if size >= LIMIT:
         raise ValueError(f"{output.name} reaches the {LIMIT:,} byte upload limit.")
@@ -150,7 +146,7 @@ def main():
     parser.add_argument(
         "--release",
         action="store_true",
-        help="Identify the clean Git checkout in release.json.",
+        help="Stamp a clean revision and verify audio and secrets before delivery.",
     )
     modes.add_argument(
         "--cloudflare", action="store_true", help="Build the Workers AI site."
@@ -198,7 +194,7 @@ def main():
             from .cloud_music import write_catalog
 
             write_catalog()
-        build(site, args.origin, hosted=hosted)
+        banks = build(site, args.origin, hosted=hosted)
         static = args.static_only or args.cloudflare
         if static:
             previous_players(site)
@@ -218,6 +214,11 @@ def main():
                 )
                 sums.append(f"{digest}  {target_zip.name}\n")
             (stage / "SHA256SUMS").write_text("".join(sums), encoding="ascii")
+        if revision:
+            from .release_audit import audit_release
+
+            print("Verifying audio and scanning the release with BetterLeaks…", flush=True)
+            audit_release(stage, expected=banks)
         if revision and review_revision() != revision:
             raise ValueError(
                 "The checkout moved during the build. Rebuild the requested commit."

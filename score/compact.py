@@ -95,7 +95,9 @@ def address_companions(folder: Path, desk: dict, patchbay: dict):
     patchbay["cloudUrl"] = paths[patchbay["cloudUrl"]]
 
 
-def compact(folder: Path):
+def compact(folder: Path) -> set[str]:
+    """Write the shared banks and return their full digests for release verification."""
+    digests = set()
     scores, pages = {}, {}
     for page in sorted(folder.glob("*.html")):
         source = page.read_text(encoding="utf8")
@@ -112,7 +114,9 @@ def compact(folder: Path):
     address_companions(folder, scores["freeplay"], scores["patchbay"])
     for rooms, samples in group(scores).items():
         content = bundle(samples)
-        name = hashlib.sha256(content).hexdigest()[:24] + ".js"
+        digest = hashlib.sha256(content).hexdigest()
+        digests.add(digest)
+        name = digest[:24] + ".js"
         (banks / name).write_bytes(content)
         for room in rooms:
             scripts[room].append(f'<script data-bank src="sounds/{name}"></script>')
@@ -132,3 +136,4 @@ def compact(folder: Path):
         (folder / f"{room}.html").write_text(
             head + DATA + data + "</script>" + body, encoding="utf8"
         )
+    return digests
