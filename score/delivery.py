@@ -227,7 +227,7 @@ def main():
     if hosted:
         print("Studio files are ready in", target)
         if args.cloudflare:
-            print("Follow the Cloudflare guide to preview the Worker-backed site.")
+            print("Follow docs/cloudflare.md for a Worker package dry run.")
     else:
         print("Open the local preview at", (target / "index.html").resolve().as_uri())
     if not static:
