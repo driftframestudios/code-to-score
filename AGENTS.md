@@ -22,11 +22,11 @@ For a Node site, use the [signed relay checklist](runbooks/cloudflare.md#set-up-
 
 ## Check startup from a terminal
 
-Run `uv run --locked --extra local python -m score.live --no-browser --no-runner`. Wait for the printed loopback URL. Check that it serves Free Play, then follow [the local model runbook](runbooks/local-models.md) for a model check. Report page delivery, browser launch and model replies separately. Stop the server you started.
+Run `uv run --locked --extra local python -m score.live --no-browser --no-runner` in the checkout. Open the printed address and use AI Lab or Quick mix for a recorded or rule-based check. [Check local startup](docs/setup.md#fix-local-startup) if the page needs attention. Report page delivery and playback separately. Stop the server you started.
 
 ## Choose a local model
 
-Use [the local model runbook](runbooks/local-models.md) and [Soundcheck a model](.agents/skills/soundcheck-a-model/SKILL.md). Start with fixtures. The musician chooses the runner, installation, model and material to share. The studio remembers a successful test outside Git. Keep the model choice, palette routing and audio acceptance separate. When reviewing an adapter, distinguish the runner's catalog from a digest of its weights. Compare the same brief, call and palette. Report whose choice reached each part and whether Restore returned to the original.
+Use [the local model runbook](runbooks/local-models.md) and [Soundcheck a model](.agents/skills/soundcheck-a-model/SKILL.md). Start with fixtures. The owner chooses the runner, installation and model download. The musician chooses the material to share. For an authorized live check, inspect the runner catalog, verify readiness, then use the synthetic soundcheck. Follow [request recovery](score/diagnostics.md#choose-a-recovery-step) for the first blocked step. The studio remembers a successful test outside Git. Keep the model choice, palette routing and audio acceptance separate. When reviewing an adapter, distinguish the runner's catalog from a digest of its weights. Compare the same brief, call and palette. Report whose choice reached each part and whether Restore returned to the original.
 
 ## Coordinate one change
 

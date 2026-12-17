@@ -67,10 +67,10 @@ Use the [notebook example](../planning/local-reply.md#use-a-notebook-or-async-se
 
 ## Local playback and recovery
 
-- **First run** — Run from the folder containing [pyproject.toml](../pyproject.toml) and [uv.lock](../uv.lock). If automatic Python downloads are disabled, install Python 3.12 and run `uv sync --locked`. With the environment prepared, add `--offline` after `uv run` to use cached packages.
+- **First run** — Run from the folder containing [pyproject.toml](../pyproject.toml) and [uv.lock](../uv.lock). If your environment manages Python separately, install Python 3.12 and run the [startup command with the local extra](setup.md#start-with-recorded-examples). Add `--offline` after `uv run` when the packages are cached. [Fix local startup](setup.md#fix-local-startup).
 - **Page opens as text** — Open the generated HTML under `rehearsals/` directly in your browser. Files in [score/web](../score/web) are templates that need the generated score and player.
 - **Sound stops** — Return to the player tab, check the output device and press **Resume** or **Play**. To inspect timing silently, run `uv run --locked python -m score --trace`.
-- **Model unavailable** — The regular player runs independently. [Try the fixed reply](../planning/local-reply.md#hear-the-example-first) to inspect the proposed edit.
+- **Model unavailable** — [Try the fixed reply](../planning/local-reply.md#hear-the-example-first) while you [check the runner and model](local-models.md#resolve-a-model-setup-problem).
 - **Export interrupted** — Check the destination and available space. The writer stages a complete file beside its destination before replacement. Repeat with a new filename to compare takes.
 
 When you add a playable area, update the [area table](../README.md#find-your-way-around), put its detailed instructions beside the implementation and verify the command in a fresh checkout.

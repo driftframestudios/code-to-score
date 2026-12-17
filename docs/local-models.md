@@ -1,16 +1,18 @@
 # Choose a local model
 
-Open a terminal in your checkout and run the studio. The first run installs the optional Python packages. You choose which models to install.
+Use the [recorded examples and local rules](setup.md#start-with-recorded-examples) while you set up a live model. The checkout installs the Python packages for talking to a runner. You choose the runner and its model files.
+
+## Start with the Qwen reference
+
+1. [Install and start Ollama in local-only mode](setup.md#optional-local-arranger). The studio finds Ollama on `127.0.0.1:11434`. An existing service keeps its own settings.
+2. In a second terminal on the same computer, run `ollama list`. If you choose the reference model and it is missing, download it with `ollama pull qwen3:8b`. The [model listing](https://ollama.com/library/qwen3:8b) gives the download size. Check space for the files and available memory for playback and inference.
+3. From the checkout root, run the command below. Open the printed address and follow the soundcheck in Free Play.
 
 ```sh
-uv run --locked --extra local python -m score.live
+uv run --locked --extra local python -m score.live --no-browser --no-runner
 ```
 
-The command builds the players, starts the local web server and requests a browser tab. You can open the printed address while the terminal stays open. If another studio uses port 8765, append `--port 8766`. Use `--no-browser` to open the printed address yourself. After uv has cached the packages, add `--offline` after `run` to use that cache. Press Ctrl+C to stop the studio. [Set up Python and a runner](setup.md) for your operating system.
-
-With Ollama selected, the launcher reuses the service on port 11434 or starts an installed copy with cloud access disabled. It keeps your model directory and stops its own child on exit. Check the settings of an existing service yourself. Use `--no-runner` to manage the process yourself. For other providers, start the runner you want before choosing **Find models**.
-
-For the [Qwen3 8B reference](../score/gateway.md#check-your-machine), you can download the model once in a second terminal with `ollama pull qwen3:8b` while the service runs. You can also use an installed model or play with **Quick mix**.
+To let the studio manage Ollama, run `uv run --locked --extra local python -m score.live` with Ollama as the selected runner. The launcher starts an installed Ollama with cloud features disabled, or reuses the process already listening on its port. Ctrl+C stops the studio and any runner it started. You can [start a different runner](#start-a-runner-you-trust) and choose it in the same picker.
 
 ## Hear a model before sending a brief
 
@@ -21,11 +23,20 @@ Free Play checks the selected runner’s model list when it opens. If the instal
 3. Press **Play test bar**. Gold marks your example call and mint marks the reply. The test plays one bar alongside the loop. **Stop** ends both. Your arrangement stays intact.
 4. Enter your own brief. **Ask local AI** sends your words, palette, steps and permitted replies to the selected runner. **Quick mix** runs in your browser. You choose when to ask a model again.
 
-A valid response can still sound wrong. Listen for a note in the gap you wanted. Try the same request twice to see whether the choice changes. A cold start may take longer. Duet and Voicing allow eight seconds. Free Play allows fifteen per model. A single short test measures that request alone.
+<details>
+<summary>Recognize a successful Qwen soundcheck</summary>
+
+![The Qwen soundcheck shows a saved model choice and the Play test bar button](qwen-soundcheck.png)
+
+**Play test bar** appears after the studio validates the reply. This capture used an isolated test port. A standard Ollama setup uses port `11434`.
+
+</details>
+
+Listen for the first change you asked for, such as a note in the open gap. To compare variation, keep the brief and starting mix fixed. A cold start may take longer. Duet and Voicing allow eight seconds. Free Play allows fifteen per model. A single short test measures that request alone.
 
 ## Start a runner you trust
 
-Keep the inference service on `127.0.0.1`. Use a local model with at least 2,048 tokens of context. Disable remote forwarding and automatic downloads in the runner. A loopback address identifies the next hop. The studio cannot inspect the runner's own network activity. Keep credentials in the service that owns them. These adapters target locally managed servers that accept requests without authentication.
+Keep the inference service on `127.0.0.1`. Use a local model with at least 2,048 tokens of context. Choose local-only settings in the runner and manage model downloads yourself. Loopback identifies the connection from the studio to the runner. The runner’s own settings govern any onward connections. Use a runner that accepts unauthenticated loopback requests. Keep credentials in the service that owns them.
 
 | Runner | Port | What to check |
 | --- | --- | --- |
@@ -57,6 +68,20 @@ Test two models to compare their answers. Both receive the same brief, rhythm an
 - **Assign each part** sends one request per distinct model. Assign bass to one model and drums to another. Listen for the split between the two rhythms. The credits identify which choice each model supplied.
 
 **Save setup for this sound** stores role IDs and the session mode for the current palette in this browser. **Recall setup** restores the assignments for review. A shared mix link carries musical settings. Requests, names and preferences stay on this computer.
+
+## Resolve a model setup problem
+
+Read the status in **Local AI studio** after **Find models** or **Test and use**. It describes the check you just made. For a reply from the studio’s active model, use [the local request report](../score/diagnostics.md). It describes the latest active turn and leaves the model idle.
+
+| What you see | What to try |
+| --- | --- |
+| The reference label appears and **Find models** lists nothing | Check the selected runner, its expected port and its model list. With Ollama, `ollama list` shows the files the running service knows about. The reference label describes the starting selection. |
+| `offline` | Check the [loopback runner and its port](setup.md#optional-local-arranger). Use **Find models** again once the runner responds. |
+| `auth` | Use a runner that accepts unauthenticated loopback requests. For Ollama, [clear the API key in the studio shell](setup.md#start-the-studio-with-a-local-ollama-shell), then restart the studio. |
+| `identity` or a stale selection | Compare the installed model with the approved digest. For a model update you choose to use, run **Find models → Test and use** again. Reopen the other studio tabs to pick up the saved choice. |
+| `capacity` or `deadline` | Check the context window and available memory, and let the approved model finish loading. `ollama ps` shows resident models. Choose a fitting [memory profile](#start-a-runner-you-trust) or a smaller installed model that supports structured replies, then run the soundcheck. |
+| `busy`, `cooling`, or `exhausted` | Finish or cancel the active turn, respect any retry interval and keep the current take available. Follow [the recovery guide](../score/diagnostics.md#choose-a-recovery-step) before starting a fresh request. |
+| The local model is unavailable and you want to keep working | Use **Quick mix** for browser rules or **AI Lab** to replay a recorded decision. |
 
 ## Reopen or reset
 

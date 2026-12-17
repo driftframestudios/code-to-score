@@ -1,6 +1,6 @@
 # Check a local arrangement request
 
-Keep the current take playing. In a second tab, open `http://127.0.0.1:8765/diagnostics` while [the local studio](../README.md) is running. Refresh to see what changed. Reading this report leaves the model idle.
+Keep the current take playing. In a second tab, open `http://127.0.0.1:8765/diagnostics` while [the local studio](../README.md#run-the-studio-locally) is running. Use the port from your terminal if you chose a different one. Refresh to see what changed. Reading this report leaves the model idle.
 
 - `availability` shows whether the shared runner can take a request. `pending` includes the active request and any waiter.
 - `last_outcome` and `last_ms` describe the last active turn and its duration in milliseconds, after queueing. An invalid browser request can leave both unchanged.
@@ -38,6 +38,8 @@ For one deliberate change, open `score/inference/replies.py` in a scratch copy. 
 The CLI, provider and HTTP checks stop at different points. An earlier provider refusal can carry just the category. The browser gets a category and retry interval. Use the local report for additional detail. Keep counts and synthetic case names separate from prompts and replies.
 
 ## Choose a recovery step
+
+Use the [startup checks](../docs/setup.md#fix-local-startup) if the page or audio needs attention. For an empty model list or a stopped soundcheck, read the model picker’s status first, then [check the local runner](../docs/local-models.md#resolve-a-model-setup-problem). The request report above describes the studio’s active model.
 
 The proposal endpoints return a short JSON code when a request fails. The studio keeps the earlier arrangement and waits for you to try again.
 

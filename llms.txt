@@ -17,6 +17,11 @@ The checkout supports recorded rehearsals and local rules. A fresh model reply r
 - [Connect a local MCP client](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/score/stdio.md): inspect a mix or ask for a preview under scoped permissions.
 - [Prepare personal Cloudflare hosting](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/runbooks/cloudflare.md): owner-controlled Workers AI setup, dry run, allowance and rollback. The shipped phrase search runs locally.
 
+## Setup and recovery
+
+- [Start locally and recover setup](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/docs/setup.md): recorded examples, Python packages, startup and audio recovery.
+- [Check a local model](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/runbooks/local-models.md): runner selection, readiness, an approved soundcheck and what to report.
+
 ## Optional
 
 - [Developer docs](https://infratone.org/developer): interactive studio, system blueprint, glossary and song-file guide.

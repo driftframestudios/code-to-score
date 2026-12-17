@@ -38,10 +38,10 @@ For public link previews, include `--origin` with the final HTTPS site root when
 
 1. Extract `studio-node.zip` in an empty folder. At its root, run `npm ci --omit=dev`, `npm run build` and `npm start`. The build checks every packaged asset against its digest. With PORT unset open http://localhost:3000/release.json and compare the full revision with `git rev-parse HEAD` in the source checkout. An ordinary local build reports a null revision.
 2. In Node Hosting choose the Node 22 runtime and upload **studio-node.zip** directly to Preview. Keep `package.json`, `index.js`, `routes.json`, `inventory.json`, `.airo/config.json` and `site/` at the ZIP root. The server has zero runtime dependencies outside Node. This rules-only package runs with the port supplied by the host. The [signed AI relay](cloudflare.md#when-the-node-host-receives-the-api-request) uses a separate ZIP and one secret in the host environment. There is one ZIP for first install and updates.
-3. Confirm the build log reports verified files and the runtime log names the listening port and revision. If the dashboard retains a previous app’s commands, choose `npm run build` and `npm start`. Open the Preview root in a new tab. Check `/release.json`, open Developer docs, play a listening example and reload `/arpeggio` directly. Choose Arpeggio, press Play and change Direction to Down. Listen for the descending notes on the next bar.
+3. Look for the build message that says the packaged files match the inventory. The runtime log gives the listening port and revision. If the dashboard retains a previous app’s commands, choose `npm run build` and `npm start`. Open the Preview root in a new tab. Check `/release.json`, open Developer docs, play a listening example and reload `/arpeggio` directly. Choose Arpeggio, press Play and change Direction to Down. Listen for the descending notes on the next bar.
 4. After publication repeat the check on the final domain. Keep the previous Node ZIP and checksum. For rollback, upload that exact archive and check its earlier revision. Browser storage belongs to its origin. Preview and the final domain can show different saves.
 
-A successful clean extraction establishes the local result. Record the Preview revision and playback check separately once the host receives the ZIP.
+The local build checks that package files match the inventory. In Preview, verify the deployed revision and play a listening example to check delivery through the host.
 
 ### Check a returning listener’s browser
 

@@ -1,6 +1,6 @@
 # Render the film scores
 
-Use Python and NumPy to render the same backing with or without a recorded model’s reply. You can inspect the note events before listening or change the source and rerender. The locked dependencies support offline rendering after setup.
+Use Python and NumPy to render the full score and a backing-only comparison. You can inspect the note events before listening or change the source and rerender. The locked dependencies support offline rendering after setup.
 
 ## Render the original and backing
 

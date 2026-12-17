@@ -21,6 +21,12 @@ The draft uses the action-first opening and draws on the other three where each 
 
 For the Developer surface, prioritize the task over the previous section order. Link to the glossary from the blueprint so it can serve readers who land there directly. Keep the field-by-field JSON reference in the song-file guide, where readers can open the corresponding sample and try a change.
 
+## Choose and verify a setup path
+
+Put recorded examples and live Qwen beside one another at the first-run boundary. The checkout command installs Python packages. The runner and model files have their own setup. Use task headings for the two paths, keep platform commands in the setup guide, and put recovery beside the first failing observation. The agent route follows page delivery, catalog, readiness, validated reply and playback as separate checks.
+
+[Semantic Attractor Design](https://kindlight.systems/human-ai-collaboration-field-guide/semantic-attractor-design-negation-aware-instructions) guides the wording of each next action. For example, a catalog result shows that a runner lists a model. The soundcheck answers whether it supplied a usable reply to a particular request.
+
 ## Evidence that shaped the decision
 
 - GitHub’s README guidance places purpose, usefulness and getting started in the entry document. The root README answers those questions and links to stable owners for details. [About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)

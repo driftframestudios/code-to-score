@@ -19,7 +19,9 @@ In [Signal Rack](https://infratone.org/modulation), filling a queue raises the f
 
 ## Run the studio locally
 
-Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). The first run can download Python 3.12 and the locked dependencies. This command starts the local site for Python exercises, rule-based music and recorded AI examples. It leaves model setup to you.
+Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). The first run can download Python 3.12 and the locked Python packages. Use the same checkout for both paths.
+
+### Start with recorded examples
 
 ```sh
 git clone https://github.com/driftframestudios/code-to-score.git
@@ -27,26 +29,28 @@ cd code-to-score
 uv run --locked --extra local python -m score.live --no-browser --no-runner
 ```
 
-Open the loopback address printed in the terminal. Try **Signal Rack** to follow the queue example or **AI Lab** to replay an AI decision. Keep the terminal open while you use the studio. Press Ctrl+C to stop.
+Open the address printed in the terminal. Choose **AI Lab** to replay a recorded decision, **Signal Rack** to inspect a Python rule, or **Quick mix** in Free Play to hear a rule-based reply. Press Ctrl+C to stop the server. For a portable copy, run `uv run --locked python -m score.home` and open `rehearsals/index.html`.
 
-### Choose where to run a model
+<a id="choose-where-to-run-a-model"></a>
 
-| Mode | What you can do |
-| --- | --- |
-| Recorded examples and local rules | Start with the command above, or run `uv run --locked python -m score.home` and open `rehearsals/index.html` as a portable site. After setup, add `--offline` after `uv run` to use cached packages. |
-| A live AI model on your machine | Start a [supported runner](docs/local-models.md) and choose **Local AI studio → Find models** in Free Play. To have the launcher start an installed Ollama, rerun the studio command without `--no-runner`. |
-| A live AI model in the cloud | The [hosted studio](https://infratone.org/) uses Cloudflare Workers AI for fresh replies. Use the [Cloudflare setup guide](docs/cloudflare.md) if you want to configure your own Worker and daily allowance. |
+### Add live Qwen
+
+1. Install [Ollama](https://ollama.com/download) and [start it in local-only mode](docs/setup.md#optional-local-arranger). In another terminal, use `ollama list` to see your models. If Qwen is missing, run `ollama pull qwen3:8b`. Check free disk space for the [model download](https://ollama.com/library/qwen3:8b) and available memory before running it.
+2. [Start the local studio](#start-with-recorded-examples), or reopen its printed address if it is already running. In an existing checkout, use the last command in that setup block.
+3. In **Free Play → Local AI studio**, choose Ollama as the runner, select **Find models**, and choose `qwen3:8b`. Select **Test and use**, then **Play test bar** to hear the checked reply.
+
+The checkout command installs the Python packages that connect to a runner. Ollama and its model files have their own setup. To let Code to Score manage an installed Ollama, run `uv run --locked --extra local python -m score.live`. Use the [local model guide](docs/local-models.md) for other runners, model identity and memory profiles.
 
 <details>
 <summary>See where to choose a local runner</summary>
 
 ![Free Play model picker showing the runner, memory profile, and Find models button before a runner connects](docs/local-model-picker.png)
 
-This local capture shows the picker before connecting a runner. **Find models** reads the selected runner’s catalog. **Test and use** sends a short check after you choose an installed model.
+This capture shows the picker before a runner connects. **Find models** reads the runner’s list. **Test and use** sends a short check after you choose an installed model.
 
 </details>
 
-[Mac and Windows setup](docs/setup.md) · [Check SQLite FTS5](docs/setup.md#check-the-interpreter-and-search) · [Practice with a local AI model](runbooks/local-models.md)
+If the studio address or audio gives you trouble, [check local startup](docs/setup.md#fix-local-startup). If the page works and a model needs attention, [check the runner and soundcheck](docs/local-models.md#resolve-a-model-setup-problem). For live cloud replies, the [hosted studio](https://infratone.org/) uses its own Workers AI service.
 
 ## How the system works
 
@@ -139,7 +143,7 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal
 | Night Train | Composite pattern | Build an event tree with sequential and parallel parts. | [Editable score and renderer](scores/README.md) |
 | Turnaround | Iterator state | Decide whether a rest consumes the next step. | [Iterator and chord](score/arpeggio.md) |
 | Motifs | Dictionaries and immutability | Look up a frozen phrase and transform a copy. | [Phrase catalog](score/motifs.md) |
-| Crossing point | Rational time and least common multiples | Find the next shared beat without accumulating rounding error. | [Phase and meter](score/phase.md) |
+| Crossing point | Rational time and least common multiples | Use exact fractions to find the next shared beat. | [Phase and meter](score/phase.md) |
 | Free Play | Bit masks and exhaustive testing | Compare the playable calls and find rhythms that produce identical replies. | [Play the drawings](score/freeplay.md#play-the-drawings) · [Arrangement](score/freeplay.md#arrangement) |
 | Afterglow | Indexing and signal mixing | Step through a chord and blend layers on one clock. | [Score and sound palette](score/afterglow.md) |
 
