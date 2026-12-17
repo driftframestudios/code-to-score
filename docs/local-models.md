@@ -23,6 +23,15 @@ Free Play checks the selected runner’s model list when it opens. If the instal
 3. Press **Play test bar**. Gold marks your example call and mint marks the reply. The test plays one bar alongside the loop. **Stop** ends both. Your arrangement stays intact.
 4. Enter your own brief. **Ask local AI** sends your words, palette, steps and permitted replies to the selected runner. **Quick mix** runs in your browser. You choose when to ask a model again.
 
+<details>
+<summary>Recognize a successful Qwen soundcheck</summary>
+
+![The Qwen soundcheck shows a saved model choice and the Play test bar button](qwen-soundcheck.png)
+
+**Play test bar** appears after the studio validates the reply. This capture used an isolated test port. A standard Ollama setup uses port `11434`.
+
+</details>
+
 Listen for the first change you asked for, such as a note in the open gap. To compare variation, keep the brief and starting mix fixed. A cold start may take longer. Duet and Voicing allow eight seconds. Free Play allows fifteen per model. A single short test measures that request alone.
 
 ## Start a runner you trust
