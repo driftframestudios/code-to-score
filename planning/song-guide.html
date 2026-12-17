@@ -195,7 +195,7 @@ footer{border-top:2px solid var(--ink);font-size:.94rem}
 <tr><th scope="row"><small>Song</small><code>tape</code></th><td>"static-bloom"</td><td>The source for the meter, sections and instruments.</td><td>Save a different tape to see its key and its own section numbers.</td></tr>
 <tr><th scope="row"><small>Song</small><code>bpm</code></th><td>120</td><td>Beats per minute, in whole numbers. The range depends on the tape. Static Bloom allows 56 to 200.</td><td>At 96 BPM the same 16 bars last 40 seconds.</td></tr>
 <tr><th scope="row"><small>Song</small><code>order</code></th><td>[0, 1, 0]</td><td>Play 1 to 32 sections. Each entry points to a clip by its ID, a whole number from 0 to 65535.</td><td>Try <code>[0, 1, 1, 0]</code> to play Verse twice.</td></tr>
-<tr><th scope="row"><small>Song</small><code>clips</code></th><td>An object with keys <code>"0"</code> and <code>"1"</code></td><td>One definition for each distinct ID in the order. JSON object keys use quotes.</td><td>Select Verse and choose Repeat linked section. Look for the number 1 twice in the list.</td></tr>
+<tr><th scope="row"><small>Song</small><code>clips</code></th><td>An object with keys <code>"0"</code> and <code>"1"</code></td><td>One definition for each distinct ID in the order. JSON object keys use quotes.</td><td>Select Verse and choose Repeat linked section. Download the song and look for <code>[0, 1, 1, 0]</code> in <code>order</code>.</td></tr>
 <tr><th scope="row"><small>Song</small><code>levels</code></th><td>Five mixer entries</td><td>Always Hook, Chords, Bass, Drums, Reply, in that order.</td><td>Mute Drums and look at the fourth entry.</td></tr>
 </tbody>
 <tbody>

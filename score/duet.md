@@ -30,7 +30,7 @@ Follow the [model setup](gateway.md), then run the optional player and open `htt
 uv run --locked --extra local python -m score.duet --local
 ```
 
-**Ask local model** sends the musical direction, key, selected bars, reply settings and call positions to the loopback service. The model chooses one of four shapes. Repeat follows the original pads, Mirror flips the five pads around the middle, and Rise or Fall shifts each successive attack another step around those pads. The player sets the final notes and release times. **Make an echo** uses Repeat locally.
+**Ask local AI** sends the musical direction, key, selected bars, reply settings and call positions to the loopback service. The model chooses one of four shapes. Repeat follows the original pads, Mirror flips the five pads around the middle, and Rise or Fall shifts each successive attack another step around those pads. The player sets the final notes and release times. **Make an echo** uses Repeat locally.
 
 Enable **Jam once during playback** to let a timely suggestion play on a separate lane. The player reserves 90 ms before the target bar for scheduling. A late answer waits for **Audition**. **Cancel request** withdraws the turn. The timing readout compares the written onset with the first nonzero sample in the scheduled buffer. Device and speaker latency come after that measurement.
 
