@@ -96,7 +96,7 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal
 | --- | --- | --- | --- |
 | AI Lab | AI system tradeoffs | Vary retrieval, token budgets, deadlines and tool grants in recorded scenarios. | [Listening guide](planning/learning.md) · [Interactive service blueprint](https://infratone.org/planning/ai-systems-service-blueprint) |
 | AI evaluation | Trajectory evaluation | Check tool order, source arguments and stop state against policy. | [Compare model choices](planning/listen-phrases.md) · [Find the ending](planning/chunking.md) · [Replay the judge](runbooks/judge.md) |
-| Evals Lab · Inside this take | Evaluation design | Compare task success, response time and listener preference separately. | [Evals Lab](score/freeplay.md#inside-this-take) |
+| Compare replies · Evals Lab | Evaluation design | Compare task success, response time and listener preference separately. | [Evals Lab](score/freeplay.md#inside-this-take) |
 | Arrangement · Second Wind | Controlled model comparison | On a tape with a Call section, toggle Reply to hear what saved Cloudflare and MLX responses add to the same backing. | [Songs and lead sounds](score/second_wind.md) |
 | Two arrangers | Multi-agent orchestration | Give two workers the same revision and a shared deadline. Test sibling cancellation. | [Compare two takes](score/ensemble.md) · [Hear the pickup](score/listening.md) |
 | Local MCP server | Tool authority | Limit arguments and compare previews before applying an edit. | [Compare a reply and a groove](runbooks/coordinate.md#try-a-different-reply-in-free-play) · [Connect a client](score/stdio.md) |
@@ -160,7 +160,7 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal
 
 ![Free Play with a starting mix, numbered call pads and a separate answer display](docs/free-play.png)
 
-Tap a rhythm and choose **Play**. Change the drums, chords or melody with **Quick mix**. Open **Inside this take** to compare two responses against the same input. You can keep a response, change it by hand and replay the saved song offline.
+Tap a rhythm and choose **Play**. Change the drums, chords or melody with **Quick mix**. Open **Compare replies** to hear the current reply and an alternative against the same rhythm. You can keep a response, change it by hand and replay the saved song offline.
 
 ![Loop mixer with keys on an arc and direct drum and reply choices](docs/key-arc.png)
 

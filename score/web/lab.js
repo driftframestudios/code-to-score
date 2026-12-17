@@ -477,7 +477,7 @@ function mountEvals(desk, turns, trials = []) {
       source === "Rules" ? "Your edit · " + plan.reply : source,
       desk.read().bassline,
     );
-    get("listen").textContent = "B is now in Free Play.";
+    get("listen").textContent = plan.reply + " is now the current reply (A).";
   };
   function clear() {
     const hadRun = running || get("log").childElementCount;

@@ -152,8 +152,8 @@ def comparisons(*, write_to: Path | None = None):
 def introduction(*, local: bool, hosted: bool) -> str:
     """Name the available arranger in the HTML the browser paints first."""
     basics = (
-        "Tap a rhythm and press Play to hear a rule-based reply. "
-        "Open AI Lab to replay a recorded decision."
+        "Tap a rhythm and press Play to hear the browser’s reply. "
+        "In AI Lab, replay an AI decision and hear which notes it changes."
     )
     if hosted:
         return basics + " Choose Ask Cloudflare AI when the service is available."
