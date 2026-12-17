@@ -45,6 +45,8 @@
   const mask = (/** @type {number[]} */ taps) => taps.reduce((bits, i) => bits | (1 << i), 0);
   const embedded = params.has("embed") && parent !== window;
 
+  const wheel = loopWheel(el, song.arpShapes, seed.get("arp") || "", manual, paint);
+
   // Each pad owns just its part of the mix. Keep the legacy brief links as complete presets.
   const words = {
     Space: { groove: "Half-time", reply: "Space" },
@@ -76,6 +78,7 @@
       bassline,
       pulse: field("pulse").value,
       fill: field("fill").value,
+      arp: wheel.read(select("direction").value),
       harmony: select("harmony").value,
       direction: select("direction").value,
       groove: select("groove").value,
@@ -115,9 +118,9 @@
         for (const [at, , left, right] of low.bass)
           stems[1].push([at, "bass-" + (written ? symbol : root), left, right]);
       }
+      const fill = bar % 4 === 3 && mute[2] === "0" ? song.fills[state.fill] : [];
       if (mute[2] === "0") {
-        stems[2].push(...rhythm.drums, ...song.accents[state.pulse]);
-        if (bar % 4 === 3) stems[2].push(...song.fills[state.fill]);
+        stems[2].push(...rhythm.drums, ...song.accents[state.pulse], ...fill);
       }
       /** @param {3|4} lane @param {number[]} steps @param {number[]} order */
       function phrase(lane, steps, order) {
@@ -161,7 +164,18 @@
       }
       const lead = phrase(3, taps, [0, 2, 1, 3, 2, 0, 3]);
       const response = phrase(4, answer, song.paths[direction]);
-      return { chord, voicing: {root, notes: tones}, scale, call: lead, answer: response, stems, hits: stems.flat() };
+      const arp = state.arp || "";
+      if (arp && mute[4] === "0") {
+        for (const {at, pitch} of loopFigure.notes(arp, tones)) {
+          const gain = (at % 4 === 0 ? 0.26 : 0.18) * (response[Math.floor(at / 2)] ? 0.76 : 1);
+          const pan = 0.32 * Math.sin(at * 0.7);
+          stems[4].push([Math.round(at * song.rate / 8), "Afterglow-" + pitch, gain * (1-pan), gain * (1+pan)]);
+        }
+      }
+      const spelling = song.spelling[mode][shift + 6];
+      const labels = tones.map(n => spelling[n % 12]);
+      return { chord, arp, spelling, tones:labels, voicing: {root, notes: tones}, scale, call: lead, answer: response,
+        stems, hits: stems.flat(), fill, path: direction, groove };
     });
     return { parts, plan, author, guitar: taps, plucks: answer, branch: "if", level: 0, attack: 0 };
   }
@@ -177,14 +191,29 @@
   const inRoom = params.get("room") === "1" && window.parent !== window;
   const lead = () => (original ? 1 : 0);
   const passage = (/** @type {number} */ bar) => Math.max(0, bar - lead());
+  // Both views operate the same playhead. The deck owns pause, resume and
+  // completion, including interruptions initiated outside the mixer.
+  const playButtons = ["play", "mixer-play"].map(id => /** @type {HTMLButtonElement} */ (el(id)));
+  /** @param {"Play"|"Pause"|"Resume"|"Cancel"} action */
+  function playbackAction(action) {
+    for (const button of playButtons) {
+      button.textContent = action;
+      button.dataset.action = action.toLowerCase();
+    }
+  }
+  /** @param {string} message */
+  function audioMessage(message) {
+    el("audio").textContent = message;
+    el("mixer-audio").textContent = message;
+  }
   const deck = transport(
     song,
     (bar) => ({ bar, patch: readyMix ?? mix, dry: false, solo: false, original: bar === 0 ? original : undefined }),
     (bar, delta) => (bar + delta + song.bars.length) % song.bars.length,
     (playing, message) => {
-      el("play").textContent = playing ? "Ⅱ Pause" : "▶ Play";
+      playbackAction(playing ? "Pause" : deck.position().offset ? "Resume" : "Play");
       if (playing && embedded) parent.postMessage({ kind: "studio-audio" }, "*");
-      el("audio").textContent = message || "";
+      audioMessage(message || "");
       paint();
     },
     0,
@@ -310,14 +339,14 @@
   }
 
   function paint() {
-    const { bar: position, slot, take } = deck.position();
+    const { bar: position, slot, take, progress } = deck.position();
     const bar = passage(position);
     const active = /** @type {Mix} */ (take.patch);
     const playing = deck.playing();
     const key = [position, slot, playing, active === mix].join("/");
     if (previous !== key) {
       previous = key;
-      const drop = performancePads.paint(slot);
+      const drop = performancePads.paint();
       const tone = playing ? song.palettes.indexOf(active.plan.palette) + 1 : 0;
       if (tone !== lastTone) {
         lastTone = tone;
@@ -341,6 +370,9 @@
       }
       el("pending").hidden = active === mix;
     }
+    const line = turns.lines.get(take);
+    wheel.draw(active.parts[bar], progress, playing, !!take.original || !!line, active !== mix, line);
+    performancePads.motion();
     if (playing) deck.draw(paint);
   }
 
@@ -369,6 +401,7 @@
     field("bass-pattern").value = bassline;
     syncKeys();
     for (const sync of syncPads) sync();
+    wheel.sync(select("direction").value, !input("answer").checked);
     mix = arrange(origin);
     const current = encode();
     for (const button of el("openings").querySelectorAll("button"))
@@ -390,6 +423,7 @@
     else {
       readyMix = undefined;
       deck.seek(0);
+      playbackAction("Play");
       // Start the new selection immediately, even if the previous voice stalls.
       if (starting) {
         starting = undefined;
@@ -579,17 +613,17 @@
   async function revise(edit) {
     const names = instruments(edit.parts);
     if (!ready(names)) {
-      el("audio").textContent = "Loading instruments…";
+      audioMessage("Loading instruments…");
       try {
         await bank(names);
       } catch {
         if (edit === mix && deck.playing())
-          el("audio").textContent = "The previous mix is playing. Pause and press Play to retry this edit.";
+          audioMessage("The previous mix is playing. Pause and press Resume to retry this edit.");
         return;
       }
       if (edit !== mix || !deck.playing()) return;
     }
-    el("audio").textContent = "";
+    audioMessage("");
     readyMix = edit;
     deck.revise();
   }
@@ -598,7 +632,6 @@
   function pause() {
     performancePads.cancel();
     starting = undefined;
-    el("play").textContent = "▶ Play";
     el("audio").classList.remove("is-loading");
     deck.stop();
   }
@@ -608,8 +641,8 @@
     if (starting) return starting;
     if (deck.playing()) return Promise.resolve();
     document.dispatchEvent(new CustomEvent("score-play", { detail: "freeplay" }));
-    el("play").textContent = "Cancel";
-    el("audio").textContent = "Loading instruments…";
+    playbackAction("Cancel");
+    audioMessage("Loading instruments…");
     el("audio").classList.add("is-loading");
     const current = mix;
     const gesture = openAudio(current).then(() => {
@@ -620,10 +653,11 @@
     }).catch(() => {
       if (starting !== gesture) return;
       pause();
-      el("audio").textContent =
+      audioMessage(
         location.protocol === "file:"
           ? "Allow audio and keep the Free Play instrument files next to the player. Then press Play again."
-          : "Allow audio and press Play again. If the studio just updated, save your song and reload.";
+          : "Allow audio and press Play again. If the studio just updated, save your song and reload.",
+      );
     }).finally(() => {
       if (starting === gesture) starting = undefined;
     });
@@ -641,12 +675,24 @@
   document.addEventListener("score-play", (event) => {
     if (/** @type {CustomEvent} */ (event).detail !== "freeplay" && (starting || deck.playing())) pause();
   });
-  el("play").onclick = toggle;
-  el("stop").onclick = () => {
+  for (const button of playButtons) button.onclick = toggle;
+  el("stop").onclick = el("mixer-stop").onclick = () => {
+    document.dispatchEvent(new Event("score-stop"));
     pause();
     deck.seek(0);
+    playbackAction("Play");
     paint();
   };
+  // The transport and live drops observe the original Loop switch.
+  const repeat = input("repeat-pass"), mixerLoop = input("mixer-loop");
+  const showRepeat = () => { mixerLoop.checked = repeat.checked; };
+  repeat.addEventListener("change", showRepeat);
+  window.addEventListener("pageshow", showRepeat);
+  mixerLoop.onchange = () => {
+    repeat.checked = mixerLoop.checked;
+    repeat.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  showRepeat();
   // WebKit can blur the input before delivering a click to a button.
   const ideas = el("ideas");
   brief.onfocus = brief.onclick = () => { ideas.hidden = false; };
@@ -748,6 +794,7 @@
     const chord = document.createElement("button");
     chord.onclick = () => {
       deck.seek(i + lead());
+      if (!deck.playing() && !starting) playbackAction("Play");
       paint();
     };
     el("chords").append(chord);
@@ -826,6 +873,7 @@
     if (state.mode !== "Original") query.set("mode", state.mode);
     if (state.pulse !== "Plain") query.set("pulse", state.pulse);
     if (state.fill !== "Brush") query.set("fill", state.fill);
+    if (state.arp) query.set("arp", state.arp);
     return query.toString();
   }
   function linkMix() {
@@ -846,7 +894,7 @@
     el("take-name").textContent = "Opening your mix…";
     buttonDisabled(true);
     function buttonDisabled(/** @type {boolean} */ disabled) {
-      /** @type {HTMLButtonElement} */ (el("play")).disabled = disabled;
+      for (const button of playButtons) button.disabled = disabled;
     }
     window.addEventListener("message", (event) => {
       if (event.source !== parent || (location.protocol !== "file:" && event.origin !== location.origin))
@@ -937,6 +985,7 @@
       groove: get("groove"),
       harmony: get("harmony"),
       bassline: get("bassline"),
+      arp: get("arp"),
       pulse: get("pulse") || "Plain",
       fill: get("fill") || "Brush",
       tonic: get("tonic") || "Fs",
@@ -947,6 +996,7 @@
       Object.hasOwn(song.gallery, view) && (!effect || song.gallery[view].slice(2).includes(effect));
     if (
       encode(state) !== encoded ||
+      (state.arp && !loopFigure.valid(state.arp)) ||
       !/^[0-7]{1,7}$/.test(taps) ||
       state.call.some((s, i) => i && s <= state.call[i - 1]) ||
       !/^[01]{5}$/.test(state.mute) ||
@@ -996,6 +1046,7 @@
           harmony: plan.harmony,
           groove: plan.groove,
           direction: plan.direction,
+          arp: wheel.read(plan.direction),
           reply: plan.reply,
           bassline: bass,
         }).parts[0],
@@ -1022,6 +1073,7 @@
     call = state.call;
     palette = state.palette;
     bassline = state.bassline;
+    wheel.load(state.arp);
     choose(state);
     for (const id of /** @type {const} */ (["tonic", "mode", "pulse", "fill"])) field(id).value = state[id];
     voices.forEach((voice, i) => { input(voice).checked = state.mute[i] === "0"; });
@@ -1040,7 +1092,7 @@
   }
   el("start-strip").hidden = inRoom;
   const fresh = !seed.size && !params.has("brief") && !params.has("room");
-  const selected = shared || [...fields, ...Object.keys(ornaments)].some((id) => seed.has(id));
+  const selected = shared || seed.has("arp") || [...fields, ...Object.keys(ornaments)].some((id) => seed.has(id));
   if (fresh && openings.length) loadOpening(...openings[0]);
   else {
     update(selected ? "Linked mix" : "Rules");

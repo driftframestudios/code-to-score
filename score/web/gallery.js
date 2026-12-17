@@ -2,11 +2,11 @@
 /**
  * @typedef {{harmony:string,direction:string,groove:string,reply:string}} LoopChoices
  * @typedef {LoopChoices & {palette:string}} LoopPlan
- * @typedef {{hits:Hit[], call:(number|null)[], answer:(number|null)[], chord:string, voicing:{root:number,notes:number[]}, scale:number[], stems:Hit[][]}} LoopPart
- * @typedef {{call:number[], bassline:string, pulse:string, fill:string, mute:string, camera:string, display:string,
+ * @typedef {{hits:Hit[], call:(number|null)[], answer:(number|null)[], chord:string, voicing:{root:number,notes:number[]}, scale:number[], stems:Hit[][], fill:Hit[], tones:string[], spelling:string[], arp:string, path:string, groove:string}} LoopPart
+ * @typedef {{call:number[], bassline:string, pulse:string, fill:string, arp?:string, mute:string, camera:string, display:string,
  *   callFx:string, answerFx:string, callLead:string, answerLead:string, tonic:string, mode:string} & LoopPlan} LoopSettings
  * @typedef {{gallery:Record<string,string[]>, gestures:Record<string,[string,...[number,number,number,string][]]>,
- *   modes:Record<string,Record<string,{root:number,notes:number[],quality:string}>>,
+ *   arpShapes:Record<string,string>, modes:Record<string,Record<string,{root:number,notes:number[],quality:string}>>,
  *   tonics:string[], spelling:Record<string,string[][]>, rooms:Record<string,string>, families:Record<string,string>,
  *   harmonics:number[], pickups:PickupBank, palettes:string[], local:boolean, replies:Record<string,number[][]>,
  *   choices:Record<keyof LoopChoices,string[]>,synthesize?:(key:string)=>Float32Array} & Score} GalleryScore

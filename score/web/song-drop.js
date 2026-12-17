@@ -154,6 +154,21 @@ const songDrop = (() => {
     return {a,b,c,d,lead,articulation,rhythm,transition,accent};
   }
 
+  /** @param {ReturnType<typeof tapesBank.signals>} signal @param {PickupBank} pickups
+   * @param {AudioBuffer} out @param {DropPlan} plan @param {Pick<DropBar,"voicing">} next */
+  function arrival(signal, pickups, out, plan, next) {
+    if (plan.accent === "none") return;
+    const bar = out.length / 2;
+    const { root } = next.voicing;
+    const { start, length } = tapesBank.arrivalWindow(bar, bar / 4, bar);
+    const cue = signal(plan.accent, ((root + 6) % 12) - 6, pickups.beat * out.sampleRate / (bar / 4),
+      midi => songHarmony.nearest(midi, chordOf(next)), length);
+    for (let c = 0; c < 2; c++) {
+      const wave = cue.getChannelData(c), mix = out.getChannelData(c);
+      for (let i = 0; i < wave.length; i++) mix[start + i] += wave[i];
+    }
+  }
+
   /** @param {PickupBank} pickups @param {ColorSample} sample */
   function instrument(pickups, sample) {
     const signal = tapesBank.signals(pickups);
@@ -207,16 +222,7 @@ const songDrop = (() => {
       }
       if (part.stems) rhythmSection(part.stems[1].length ? play : null, part.stems[2].length ? play : null,
         step, stage, part.voicing.root, seed);
-      if (index === bars - 1 && plan.accent !== "none") {
-        const { root } = next.voicing;
-        const { start, length } = tapesBank.arrivalWindow(bar, step * 4, bar);
-        const cue = signal(plan.accent, ((root + 6) % 12) - 6, pickups.beat * out.sampleRate / (step * 4),
-          midi => songHarmony.nearest(midi, target), length);
-        for (let c = 0; c < 2; c++) {
-          const wave = cue.getChannelData(c), mix = out.getChannelData(c);
-          for (let i = 0; i < wave.length; i++) mix[start + i] += wave[i];
-        }
-      }
+      if (index === bars - 1) arrival(signal, pickups, out, plan, next);
       return events;
     };
   }
@@ -226,5 +232,5 @@ const songDrop = (() => {
     if (style === "Double tide" && bars > 1) selection.push("Silk");
     return selection;
   }
-  return { styles: Object.keys(colors), colors, phrase, instrument, preset, rhythmSection, voices };
+  return { styles: Object.keys(colors), colors, phrase, instrument, arrival, preset, rhythmSection, voices };
 })();

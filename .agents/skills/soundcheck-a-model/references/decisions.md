@@ -40,3 +40,9 @@ Compare the request, available records, selected record, order, permissions and 
 For [saved model choices](../../../../EVALS.md#replay-the-five-films), compare reply positions, pitches and drums independently. Matching note counts can conceal a different rhythm. For a [transition](../../../../EVALS.md#check-a-composed-drop), hold the seed and starting mix steady. Compare the proposed notes with the notes the player fitted to the chords. Check the previous section, the release crossing the bar and the return to the original.
 
 For a [deadline](../../../../EVALS.md#what-fits-before-the-next-bar), separate cold and warm runs. At 120 beats per minute in 4/4 the bar lasts 2,000 ms. From beat one the player has 1,910 ms before it commits the next bar. Count only entries available to the player. Report failures, cancellations and manual repeats separately. [Rehearse a change](../../rehearse-a-change/SKILL.md) for a difference in scheduled sound.
+
+## Hear a live drop resolve
+
+Hold the mix, call, starting bar and seed fixed. Compare the four relative notes and five choices first. Auto can ask for a tenth field, the direction. Confirm that a fixed route stays fixed and each attempt makes one model call. Record the chosen route and the first audible difference.
+
+For a reserved arpeggio ending, send the current musical query to the local MCP server. Compare the final beat from `read_drop` with the scheduled notes and the incoming chord. A written rest advances the clock. A silent answer keeps its lane quiet. If the model fails, preserve the loop and offer the built-in phrase. [Rehearse the return](../../../../EVALS.md#check-a-composed-drop).

@@ -23,7 +23,7 @@ function soundBadges(audio) {
   window.addEventListener("pagehide", silence);
   document.addEventListener("visibilitychange", () => { if (document.hidden) silence(); });
   document.addEventListener("score-play", silence);
-  byId("stop").addEventListener("click", silence);
+  document.addEventListener("score-stop", silence);
   /** @param {number[]} notes */
   async function ring(notes) {
     silence();
@@ -33,7 +33,7 @@ function soundBadges(audio) {
       await ctx.resume();
       if (serial !== request || document.hidden) return;
       bus = ctx.createGain();
-      bus.connect(ctx.destination);
+      bus.connect(studioSound.output(ctx));
       const start = ctx.currentTime + .01;
       for (const [i, pitch] of notes.entries()) {
         const at = start + .088 * i;

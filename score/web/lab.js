@@ -247,7 +247,7 @@ function mountEvals(desk, turns, trials = []) {
       const node = ctx.createBufferSource();
       node.buffer = turn ? turns.make(pair[side], 11).apply(buffer, part) : buffer;
       const gain = ctx.createGain();
-      node.connect(gain).connect(ctx.destination);
+      node.connect(gain).connect(studioSound.output(ctx));
       const at = ctx.currentTime + 0.03;
       gain.gain.setValueAtTime(1, at + buffer.duration - 0.012);
       gain.gain.linearRampToValueAtTime(0, at + buffer.duration);
@@ -279,7 +279,7 @@ function mountEvals(desk, turns, trials = []) {
   get("a").onclick = () => void listen("A");
   get("b").onclick = () => void listen("B");
   get("stop").onclick = stop;
-  document.getElementById("stop")?.addEventListener("click", stop);
+  document.addEventListener("score-stop", stop);
   document.addEventListener("score-play", stop);
 
   let online = false;

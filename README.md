@@ -141,11 +141,11 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal
 | Double Take | Decorator pattern | Swap a gate and a delay to hear which echoes survive. | [Structural patterns](score/patchbay.md) |
 | Who gets the fill? | Chain of Responsibility, Observer and Mediator | Send one trigger to different recipients and trace each delivery. | [Behavioral patterns](score/routing.md) |
 | Night Train | Composite pattern | Build an event tree with sequential and parallel parts. | [Editable score and renderer](scores/README.md) |
-| Turnaround | Iterator state | Decide whether a rest consumes the next step. | [Iterator and chord](score/arpeggio.md) |
+| Turnaround | Iterator state | Follow a chord around the tour wheel. Decide whether a rest consumes the next step. | [Iterator and chord](score/arpeggio.md) |
 | Motifs | Dictionaries and immutability | Look up a frozen phrase and transform a copy. | [Phrase catalog](score/motifs.md) |
 | Crossing point | Rational time and least common multiples | Use exact fractions to find the next shared beat. | [Phase and meter](score/phase.md) |
-| Free Play | Bit masks and exhaustive testing | Compare the playable calls and find rhythms that produce identical replies. | [Play the drawings](score/freeplay.md#play-the-drawings) · [Arrangement](score/freeplay.md#arrangement) |
-| Afterglow | Indexing and signal mixing | Step through a chord and blend layers on one clock. | [Score and sound palette](score/afterglow.md) |
+| Free Play | Bit masks and exhaustive testing | Compare replies, edit an [arpeggio](score/freeplay.md#play-the-arpeggiator) and hear how a drop resolves. | [Play the drawings](score/freeplay.md#play-the-drawings) · [Arrangement](score/freeplay.md#arrangement) |
+| Afterglow | Indexing and signal mixing | Rearrange five songs from the same bank of coded instruments. | [Score and sound palette](score/afterglow.md) |
 
 ### Tutorials and implementation
 

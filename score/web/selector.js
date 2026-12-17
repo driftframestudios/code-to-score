@@ -31,7 +31,7 @@
       };
     }
   }
-  const tap = new Audio();
+  const tap = studioSound.media(new Audio());
   let selected = choices.Tide.Queue;
   /** @type {Choice|undefined} */
   let previous;

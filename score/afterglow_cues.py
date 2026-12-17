@@ -32,7 +32,18 @@ MELODIES = (
 
 @dataclass(frozen=True)
 class Note:
-    voice: Literal["bass", "pluck", "muted", "open", "pad", "pulsing pad"]
+    voice: Literal[
+        "bass",
+        "pluck",
+        "muted",
+        "open",
+        "pad",
+        "pulsing pad",
+        "wobble",
+        "glide",
+        "bell",
+        "felt",
+    ]
     pitch: int
     duration: float
     detune: int = 0

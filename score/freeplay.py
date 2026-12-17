@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .afterglow_cues import ARPEGGIO
 from .afterglow_voices import voice as afterglow
 from .arpeggio import indices
 from .band import event, kit
@@ -45,6 +46,13 @@ OPENINGS = {
     },
 }
 
+TOUR_FIGURE = "16-" + "".join(map(str, ARPEGGIO[:8]))
+ARP_SHAPES = {
+    "Tour": TOUR_FIGURE,
+    "Lift": "8-0x13x213",
+    "Cascade": "16-321x2101",
+    "Sway": "8-02x130x2",
+}
 PALETTES = ("Glass", "Halo", "Velvet", "Acid", "Afterglow", "Plain")
 # Bass and four close-position lead tones. The pad doubles the leads an octave down.
 CHORDS = {
@@ -263,6 +271,7 @@ def desk(banks, *, local=False):
         {
             "local": local,
             "openings": OPENINGS,
+            "arpShapes": ARP_SHAPES,
             "turnTrials": directions.TURN_TRIALS,
             "drumTurns": directions.DRUM_TURNS,
             **banks,

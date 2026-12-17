@@ -7,9 +7,11 @@
 <header>
   <div class="bar">
     <div class="brand"><i aria-hidden="true"></i>Code to Score</div>
-    <button class="primary" id="play">▶ Play</button>
-    <button id="stop">Stop</button>
-    <label class="pass"><input id="repeat-pass" type="checkbox" checked> Loop</label>
+    <div class="free-deck" role="group" aria-label="Free Play playback">
+      <button class="primary" id="play" data-action="play">Play</button>
+      <button id="stop" title="Stop playback and reset the Free Play loop">Stop</button>
+      <label class="pass"><input id="repeat-pass" type="checkbox" role="switch" checked> Loop</label>
+    </div>
     <output id="beat" aria-live="off"></output>
   </div>
 </header>
@@ -18,6 +20,7 @@
   <div class="intro">
     <h1>Free Play</h1>
     <p>Tap the numbered pads, then press Play to hear a reply between your notes.</p>
+    <a class="song-jump" href="#arp-rack">Arpeggiator ↓</a>
     <a class="song-jump" href="#arrangement">Arrangement ↓</a>
     <a class="song-jump" href="#song-tapes">Backing bands ↓</a>
     <a class="song-jump" href="#directions">Remix &amp; drops ↓</a>
@@ -90,13 +93,15 @@
       <h2><span id="answer-title">Rule-based answer</span> <label><input id="answer" type="checkbox" checked> Hear answer</label></h2>
       <div class="stage-art">
         <div id="answer-art" class="art" aria-hidden="true"></div>
-        <div id="turn-flare" hidden aria-hidden="true"><i></i><i></i><i></i><b></b>
-          <svg id="turn-line" viewBox="0 0 320 76"></svg>
+        <div id="turn-flare" hidden aria-hidden="true">
+          <svg id="turn-line" viewBox="0 0 640 360"><g id="turn-picture"></g></svg>
         </div>
       </div>
       <div id="reply-taps" class="steps" role="group" aria-label="Answer rhythm"></div>
       <div id="live-turn">
-        <b id="turn-title">One-bar effects</b>
+        <div class="turn-heading">
+          <b id="turn-title">One-bar effects</b>
+        </div>
         <div id="turn-pads" role="group" aria-labelledby="turn-title"></div>
         <div id="turn-rack">
           <div class="turn-top">
@@ -109,7 +114,18 @@
             <label><input type="radio" name="turn-bars" value="2" checked>Drop <span>2 bars</span></label>
             <label><input type="radio" name="turn-bars" value="4">Breakdown <span>4 bars</span></label>
           </div>
-          <button id="turn-play">Play drop</button>
+          <div class="turn-options">
+            <label id="turn-route">Direction<select id="turn-direction"><option>Auto</option></select></label>
+            <label>Bitcrush <output id="turn-amount">0%</output>
+              <input type="range" id="turn-crunch" min="0" max="100" step="5" value="0">
+            </label>
+          </div>
+          <label id="turn-run"><input type="checkbox" id="turn-finish"> Arpeggio on the last beat</label>
+          <div class="turn-launch">
+            <label class="turn-vary"><input type="checkbox" id="turn-vary" checked> Vary each play</label>
+            <button id="turn-play">Play drop</button>
+            <svg id="turn-monitor" viewBox="0 0 640 360" aria-hidden="true"><use/></svg>
+          </div>
         </div>
         <div id="turn-ai" hidden>
           <button id="turn-ask">Ask AI for a drop</button>
@@ -135,7 +151,15 @@
     </section>
   </div>
   <section id="loop-mixer" class="mix ink" aria-labelledby="track">
-    <h2 id="track">Loop mixer <span>8 bars · 120 BPM · 4/4</span></h2>
+    <div class="mixer-heading">
+      <h2 id="track">Loop mixer <span>8 bars · 120 BPM · 4/4</span></h2>
+      <div class="free-deck" role="group" aria-label="Loop mixer playback">
+        <button class="primary" id="mixer-play" data-action="play">Play</button>
+        <button id="mixer-stop" title="Stop playback and reset the Free Play loop">Stop</button>
+        <label class="pass"><input id="mixer-loop" type="checkbox" role="switch" checked> Loop</label>
+      </div>
+    </div>
+    <p id="mixer-audio" aria-hidden="true"></p>
     <div id="chords" role="group" aria-label="Start at a chord"></div>
     <div class="selects">
       <div class="tonality"><label>Key<select id="tonic"></select></label></div>
@@ -153,6 +177,27 @@
       <label><input id="bass" type="checkbox" checked> Bass</label>
       <label><input id="drums" type="checkbox" checked> Drums</label>
     </div>
+    <details id="arp-rack" open>
+      <summary>Arpeggiator <span id="arp-summary">Off</span></summary>
+      <div class="arp-grid">
+        <svg viewBox="0 0 640 480" role="img" aria-label="Arpeggio in the current chord, clockwise from the top"></svg>
+        <div class="arp-options">
+          <div class="tracks">
+            <label class="arp-switch">
+              <input type="checkbox" id="arp-on" role="switch"> Layer on answer
+              <span id="arp-state" aria-hidden="true">Off</span>
+            </label>
+            <label><input type="checkbox" id="arp-fast" checked> Double speed</label>
+            <label><input type="checkbox" id="arp-follow"> Follow answer path</label>
+          </div>
+          <div id="arp-shapes" role="group" aria-label="Arpeggio shapes"></div>
+          <div class="arp-caption"><b>Pattern</b> <span id="arp-now"></span></div>
+          <div id="arp-steps" role="group" aria-label="Arpeggio steps"></div>
+          <p id="arp-hint"></p>
+          <a href="arpeggio.html" target="_top">Explore Turnaround →</a>
+        </div>
+      </div>
+    </details>
     <a id="mix-link" target="_top" href="freeplay.html">Open this mix in Free Play</a>
   </section>
   <details id="discoveries">

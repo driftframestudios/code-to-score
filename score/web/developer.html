@@ -134,9 +134,15 @@ print([step * 250 for step in plucks])</pre>
 <dt>Gain</dt><dd>The setting that changes a track’s signal level. Compare values in the <a href="planning/song-guide.html#canvas">mixing example</a>.</dd>
 </dl></article>
 </div>
+<details id="wheel"><summary>How does the arpeggiator follow a chord?</summary>
+<p>In <a href="arpeggio.html">Turnaround</a>, an iterator steps through eight positions. Change the second step to a rest. Holding the position saves that note for later. Skipping it advances the iterator. Compare both paths in the wheel and piano roll.</p>
+<p>In <a href="freeplay.html?call=036&amp;harmony=Sunrise&amp;arp=16-01213212#arp-rack">Free Play</a>, the same positions follow each chord. The link stores <code>arp=16-01213212</code>. The first number gives the steps per bar. Each digit after the dash picks a chord tone from 0 to 3. Use <code>x</code> for a rest. <strong>Add current loop</strong> carries this pattern into a saved song.</p>
+</details>
 <details id="turns"><summary>Try a transition or a drop</summary>
+<p>Each of six sounds has four directions for the later bars. Choose one or let Auto suggest a direction. For a two-bar drop or four-bar breakdown, <strong>Arpeggio on the last beat</strong> reserves that beat for the wheel. The last note moves to the closest pitch in the next chord. <a href="score/stdio.md.html">Inspect the landing with a local agent</a>.</p>
 <p>In <a href="freeplay.html">Free Play</a>, choose a <strong>Drop style</strong> and use the play button to hear the built-in phrase. Choose <strong>Repeat</strong> to fit the same idea to the next chord. For an AI-generated drop, connect a provider and describe a musical change you want. In Arrangement, save a transition with the song to compare the same join later.</p>
 </details>
+<p>In Free Play, the top controls and Loop mixer share one playhead. Pause holds your place. Stop returns to the beginning. The floating record’s <strong>Studio sound</strong> switch silences playback while the playhead keeps moving. Saved songs retain their individual track levels.</p>
 <p id="discover">To bring an instrument’s rhythm into Free Play, open the floating record and choose the action for the part in front of you.</p>
 </section>
 <section id="tests">

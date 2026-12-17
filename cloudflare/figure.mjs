@@ -1,3 +1,4 @@
+import { turnGuide } from "./music.mjs";
 import { ranked } from "./rank.mjs";
 import music from "./catalog.json" with { type: "json" };
 
@@ -51,11 +52,13 @@ export function compactInstruction(evidence) {
   return "Choose a four-digit phrase, 1 low to 8 high. Fit the call and select the transition. " +
     (evidence.song.tape
       ? "Length is in bars. " + music.compose.song.studioInstruction
-      : "Call and replySteps use eighths. Each bar gives the bass then four MIDI pitches.");
+      : "Call and replySteps use eighths. Each bar gives the bass then four MIDI pitches." +
+        (evidence.song.turn ? " " + turnGuide(evidence.song.turn) : ""));
 }
 
 const guidance = {
   transition: "Which transition matches the requested change?",
+  route: "Which musical direction fits the brief, available parts and suggested view?",
   phrase: "Which four degrees (1 low, 8 high) form the best response to the call?",
   length: "How many bars should the drop last?",
   contour: "How should the next hook move?",
@@ -69,11 +72,14 @@ export function decision(evidence, options) {
   for (const [field, values] of Object.entries(options)) {
     const criteria = {};
     values.forEach((value, i) => {
-      criteria["v" + i] = field === "transition" ? transitions[value] : String(value);
+      criteria["v" + i] = field === "transition" ? transitions[value] :
+        field === "route" ? value + " — " + music.compose.drop.roles[evidence.song.turn.bars][value] : String(value);
     });
+    const prompt = guidance[field] ?? "Which " + field + " best fits this musical request?";
+    const ending = field === "phrase" && evidence.song.turn?.arp;
     questions[field] = {
       type: "choice", criteria,
-      instructions: guidance[field] ?? "Which " + field + " best fits this musical request?",
+      instructions: ending ? prompt + " " + music.compose.drop.arpGuide : prompt,
     };
   }
   return { model: "clef-flash", state: state(evidence), questions };

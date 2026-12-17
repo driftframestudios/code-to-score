@@ -297,7 +297,7 @@
       for (const source of nodes) source.stop();
       throw Error("The notes missed their cue. Choose Offline mix and press Audition again.");
     }
-    output.connect(ctx.destination);
+    output.connect(studioSound.output(ctx));
     return { nodes, start: at, end: at + tape.span, output, tape };
   }
   /** @param {Pass} pass */

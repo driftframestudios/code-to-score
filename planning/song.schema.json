@@ -22,6 +22,7 @@
         "low-orbit",
         "switchback",
         "lead-sounds",
+        "counterlight",
         "slow-glass",
         "night-dye",
         "cirrus",
@@ -118,7 +119,7 @@
         "section": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 7
+          "maximum": 9
         },
         "bars": {
           "type": "integer",
@@ -128,7 +129,7 @@
         "loop": {
           "type": "string",
           "maxLength": 512,
-          "description": "Empty for a tape. For a Free Play loop use the exact settings string from Save song."
+          "description": "Empty for a tape. For a Free Play loop use the exact settings string from Save song. An optional arp setting stores the step rate and eight chord positions, with x for a rest."
         },
         "call": {
           "type": "array",
@@ -373,6 +374,18 @@
   },
   "allOf": [
     {
+      "if": { "properties": { "tape": { "const": "counterlight" } } },
+      "else": {
+        "properties": {
+          "clips": {
+            "additionalProperties": {
+              "properties": { "section": { "maximum": 7 } }
+            }
+          }
+        }
+      }
+    },
+    {
       "if": {
         "properties": {
           "tape": {
@@ -513,6 +526,24 @@
             "type": "integer",
             "minimum": 50,
             "maximum": 120
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tape": {
+            "const": "counterlight"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bpm": {
+            "type": "integer",
+            "minimum": 63,
+            "maximum": 200
           }
         }
       }

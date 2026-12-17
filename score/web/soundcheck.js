@@ -314,7 +314,7 @@
       }
       sampleSource = audio.createBufferSource();
       sampleSource.buffer = buffer;
-      sampleSource.connect(audio.destination);
+      sampleSource.connect(studioSound.output(audio));
       sampleSource.start();
     } catch {
       report("Check browser audio access, then play the test bar again.");
@@ -386,7 +386,7 @@
   el("restore").addEventListener("click", () => {
     for (const button of el("model-results").children) button.setAttribute("aria-pressed", "false");
   });
-  el("stop").addEventListener("click", stopTest);
+  document.addEventListener("score-stop", stopTest);
   panel.ontoggle = () => {
     if (!panel.open) {
       stopJob();

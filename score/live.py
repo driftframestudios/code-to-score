@@ -151,7 +151,8 @@ def main():
                     app,
                     browser=not args.no_browser,
                     first_action=(
-                        "Choose AI Lab for recorded decisions or Quick mix for browser rules."
+                        "Startup help: https://github.com/driftframestudios/code-to-score/"
+                        "blob/main/docs/setup.md#fix-local-startup"
                     ),
                 )
             except OSError as exc:

@@ -4,7 +4,9 @@
   /** @param {string} id */
   const el = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
   /** @param {string} id */
-  const value = (id) => /** @type {HTMLSelectElement} */ (el(id)).value;
+  const select = (id) => /** @type {HTMLSelectElement} */ (el(id));
+  /** @param {string} id */
+  const value = (id) => select(id).value;
   /** @typedef {[voice:"plain"|"pluck", hz:number, frames:number]} Tone */
   /** @typedef {{chords:number[][],source:string,lines:Record<string,Point[]>}} Phrase */
   /** @type {Score & Phrase & {tones:Record<string,Tone>,harmonics:number[]}} */
@@ -40,6 +42,12 @@
   }
   const form = /** @type {HTMLFormElement} */ (document.querySelector("form"));
   const path = /** @type {HTMLFieldSetElement} */ (el("path"));
+  const wheel = el("wheel");
+  const drawing = /** @type {SVGSVGElement} */ (wheel.querySelector("svg"));
+  /** @type {string[]} */
+  let pitches = [];
+  /** @type {(number|null)[]} */
+  let figure = [];
   /** @param {number} note */
   const name = (note) =>
     ["C", "C♯", "D", "D♯", "E", "E♯", "F♯", "G", "G♯", "A", "A♯", "B"][note % 12] +
@@ -121,10 +129,21 @@
       }
       roll.append(col);
     }
-    const pitches = Array.from({ length: part.size }, (_, i) =>
+    const labels = Array.from({ length: part.size }, (_, i) =>
       name(song.chords[bar][i % 4] + 12 * Math.floor(i / 4)),
     );
-    el("tones").textContent = pitches.map((p, i) => i + "·" + p).join("   ");
+    el("tones").textContent = labels.map((p, i) => i + "·" + p).join("   ");
+    pitches = part.size === 4 ? labels.map((p) => p.slice(0, -1)) : labels;
+    figure = part.held
+      ? [0, 1, 2, 3]
+      : part.points.slice(bar * part.steps, (bar + 1) * part.steps).map((point) => point[1]);
+    const link = /** @type {HTMLAnchorElement} */ (el("send-wheel"));
+    link.hidden = part.held || part.size !== 4 || part.steps < 8;
+    if (!link.hidden) {
+      const first = figure.slice(0, 8).map(k => k ?? "x").join("");
+      const query = new URLSearchParams({ call:"036", harmony:"Drift", arp:part.steps + "-" + first });
+      link.href = studioPage("freeplay.html") + "?" + query + "#arp-rack";
+    }
     el("call").textContent = part.call;
     for (const [i, id] of ["first", "second"].entries())
       el(id).setAttribute("aria-pressed", String(bar === i));
@@ -148,6 +167,7 @@
       const columns = el("roll").children;
       columns[cursor]?.classList.remove("active");
       columns[slot].classList.add("active");
+      if (!wheel.hidden) drawing.innerHTML = figureWheel(pitches, figure, slot, part.steps);
       cursor = slot;
       const pos = bar * part.steps + slot;
       const [, i, pitch] = part.points[pos];
@@ -159,6 +179,7 @@
           "   →   " +
           (ending ? "end" : following.held ? "together" : next === null ? "rest" : "next [" + next + "]");
     }
+    if (!wheel.hidden) turnFigure(drawing, progress);
     if (part !== draft) el("status").textContent = "Change queued for the next available bar.";
     else if (deck.playing())
       el("status").textContent = part.held
@@ -179,6 +200,30 @@
     }
     paint();
   }
+  /** @param {boolean} useWheel */
+  function view(useWheel) {
+    el("roll").hidden = useWheel;
+    wheel.hidden = !useWheel;
+    el("roll-view").setAttribute("aria-pressed", String(!useWheel));
+    el("wheel-view").setAttribute("aria-pressed", String(useWheel));
+    shown = undefined;
+  }
+  for (const id of ["roll-view", "wheel-view"])
+    el(id).onclick = () => {
+      view(id === "wheel-view");
+      paint();
+    };
+  function tourFigure() {
+    select("order").value = "encore";
+    select("span").value = "1";
+    select("steps").value = "16";
+    select("silence").value = "play";
+    select("phase").value = "carry";
+    view(true);
+    edit(false);
+  }
+  el("tour-figure").onclick = tourFigure;
+  figureMotion.addEventListener("change", paint);
   el("source").textContent = song.source;
   form.reset();
   form.onchange = () => edit(draft.held);
@@ -194,9 +239,9 @@
     deck.stop();
     form.reset();
     deck.seek(0);
-    edit(true);
+    tourFigure();
   };
-  edit(true);
+  tourFigure();
 
   offerPhrase(() => deck.phrase(
     "Turnaround",

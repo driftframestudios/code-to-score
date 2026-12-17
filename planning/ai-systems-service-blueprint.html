@@ -368,10 +368,10 @@ const freePlay=[
  cells:[
  "c Play a one-bar fill, two-bar drop or four-bar breakdown. An optional rest clears beat three of the final bar.",
  "c The answer shows the effect, lead, articulation, rhythm and any arrival sound. The current bar shows its target chord.",
- "c The musician owns the call and the mutes. A new edit cancels a pending request.",
- "c Local /compose and hosted /api/compose accept the drop intent. A separate read_drop lookup runs in the local MCP client.",
+ "c The musician sets the mutes and can reserve the last beat for an arpeggio. The browser fits its last note to the next chord. A new edit cancels a pending request.",
+ "c Local /compose and hosted /api/compose accept the drop intent. Local MCP tools read_mix and read_drop trace the written steps, rests and final pitch across the loop boundary.",
  "c Both routes use the same eight voiced chords and the reply steps for the current call. The model writes four degrees and chooses five musical settings.",
- "c The servers and player check all nine fields. With drums muted the model can choose Air, Echo or Rewind.",
+ "c The servers and player check nine fields. When the model chooses a direction, a tenth field must match one of four routes. With drums muted the model can choose Air, Echo or Rewind.",
  "c One drop uses one model call. The default asks Llama for four notes. In trials, compact Llama and Clef Flash choose from eight phrases. The player fits the notes locally. Repeat costs zero calls.",
  "o In the complete phrase trial, Flash matched six of six target effects. Each Llama format matched three. One full Llama call timed out. Compare the pitches and landing by ear before changing the default.",
  "c Check the 90 ms scheduling guard, a mute before the downbeat and the return from bar eight to bar one."

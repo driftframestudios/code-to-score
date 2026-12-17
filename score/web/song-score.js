@@ -61,11 +61,14 @@ const songBook = (() => {
     const clips = loop
       ? [clip("Call", 0, 4, call, loop), clip("Return", 0, 8, call, loop)]
       : tape.sections.map((s, i) => clip(s.name, i, s.n, call));
+    // Saved files address sections by ID. New projects play them in score order.
+    const order = clips.map((_, i) => i);
+    if (!loop) order.sort((a, b) => tape.sections[a].bar - tape.sections[b].bar);
     return {
       version: 1,
       tape: tape.key,
       bpm: loop ? 120 : tape.bpm,
-      order: clips.map((_, i) => i),
+      order,
       clips: Object.fromEntries(clips.entries()),
       levels: tracks.map(() => ({ gain: 100, pan: 0, mute: false })),
     };

@@ -16,6 +16,25 @@ def sample(t):
     return round(t * R)
 
 
+def driven_bass(pitch, duration):
+    """Open the filter over one held bass note. Crush the overtones in parallel."""
+    t = ag.clock(duration)
+    # Integrate a short entry bend, then hold the root under a slowly detuned saw.
+    phase = ag.TAU * np.cumsum(ag.hz(pitch + 2.5 * np.exp(-24 * t))) / R
+    cutoff = 2 + 14 * np.sin(np.pi * t / duration) ** 2
+    buzz = sum(
+        (np.sin(phase * i) + 0.63 * np.sin(phase * i * 1.006))
+        / (i * (1 + (i / cutoff) ** 4))
+        for i in range(2, 21)
+    )
+    drive = np.tanh(2.6 * buzz)
+    # Six-bit sample and hold. Smooth each edge before blending with the dry sub.
+    grit = np.repeat(np.rint(31 * drive[::9]) / 31, 9)[: len(t)]
+    grit = np.convolve(grit, [0.125, 0.25, 0.25, 0.25, 0.125], mode="same")
+    body = 0.74 * np.sin(phase) + 0.16 * drive + 0.31 * grit
+    return np.tanh(1.36 * body) * ease(t / 0.024) * ag.release(t, 0.068)
+
+
 @lru_cache(490)
 def synth(voice, p, dur):
     if voice == "electric":
@@ -42,6 +61,10 @@ def synth(voice, p, dur):
             )
             x = np.tanh((1.13 + 0.81 * np.exp(-11 * t)) * x)
         x = x * ease(t / 0.009) * np.exp(-4.7 * t)
+    elif voice == "drive":
+        x = driven_bass(p, dur)
+    elif voice == "phonk":
+        x = ag.bell(p, dur)
     elif voice == "sub":
         t = ag.clock(dur)
         f = ag.hz(p) * 2 ** ((0.5 * np.exp(-18 * t) + 7 * np.exp(-t * 52)) / 12)

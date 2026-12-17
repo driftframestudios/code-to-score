@@ -360,7 +360,7 @@
       }
     };
     node.connect(volume);
-    volume.connect(context.destination);
+    volume.connect(studioSound.output(context));
     const offset = live && live.span === buffer.duration ? (at - live.start) % live.span : 0;
     fade(at);
     volume.gain.setValueAtTime(0, at);

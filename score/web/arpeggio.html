@@ -17,11 +17,17 @@
  <!-- instruments -->
  <section class="ink">
   <h1>One chord, one note at a time</h1>
-  <p>Press Play, then switch from Together to Arpeggio to hear the chord one note at a time.</p>
+  <p>Follow the eight notes around the wheel. Switch to Together to hear the same chord in one stroke.</p>
   <div id="tabs"><button id="first">1 · F♯maj7</button><button id="second">2 · D♯m7</button></div>
+  <div id="views" role="group" aria-label="Note display">
+    <button id="roll-view">Roll</button><button id="wheel-view">Wheel</button>
+    <button id="tour-figure">Use tour figure</button>
+  </div>
   <div id="roll" aria-hidden="true"></div>
+  <div id="wheel" hidden><svg viewBox="0 0 640 480" role="img" aria-label="Chord notes clockwise from the top"></svg></div>
   <p id="tones"></p><p id="trace" aria-live="off"></p>
   <p id="status" role="status"></p>
+  <a id="send-wheel" hidden href="freeplay.html">Play the first eight steps in Free Play →</a>
  </section>
  <section>
   <h2>Play the chord</h2>
@@ -29,7 +35,7 @@
   <form>
    <label>Instrument<select id="voice"><option value="pluck">Afterglow pluck</option><option value="plain">Plain sine</option></select></label>
    <fieldset id="path">
-   <label>Direction<select id="order"><option value="up">Up</option><option value="down">Down</option><option value="bounce">Up then down</option><option value="repeat">Repeat both turns</option></select></label>
+   <label>Direction<select id="order"><option value="up">Up</option><option value="down">Down</option><option value="bounce">Up then down</option><option value="repeat">Repeat both turns</option><option value="encore">Encore</option></select></label>
    <label>Octaves<select id="span"><option>1</option><option>2</option></select></label>
    <label>Grid<select id="steps"><option value="4">¼ · 500 ms</option><option value="8" selected>⅛ · 250 ms</option><option value="16">1/16 · 125 ms</option></select></label>
    <label>Note length<select id="length"><option value="100">100 ms</option><option value="350">350 ms</option></select></label>

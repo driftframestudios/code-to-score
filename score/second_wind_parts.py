@@ -10,6 +10,7 @@ from tools.scores.palette import bell
 from . import afterglow_voices as ag
 from . import band, soundscapes
 from .afterglow_cues import ARPEGGIO
+from .counterlight import Counterlight
 from .second_wind_score import BRIDGE, LEADS, SONGS, H, progression
 from .second_wind_voices import sample, synth
 
@@ -70,6 +71,7 @@ class Desk(Tracks):
                 "low-orbit": 602,
                 "switchback": 603,
                 "lead-sounds": 604,
+                "counterlight": 605,
             }[key]
         )
 
@@ -80,12 +82,15 @@ class Desk(Tracks):
         if key == "lead-sounds":
             self.compare()
             return
-        write = {
-            "velvet-hours": self.velvet,
-            "static-bloom": self.bloom,
-            "low-orbit": self.orbit,
-            "switchback": self.switch,
-        }[key]
+        if key == "counterlight":
+            write = Counterlight(self).write
+        else:
+            write = {
+                "velvet-hours": self.velvet,
+                "static-bloom": self.bloom,
+                "low-orbit": self.orbit,
+                "switchback": self.switch,
+            }[key]
         for k, (_, n, symbols, _) in enumerate(self.song.parts):
             for j, name in enumerate(progression(symbols, n)):
                 write(k, j, n, *H[name])
@@ -192,8 +197,8 @@ class Desk(Tracks):
             return ((0, 60), (3, 63), (5, 67), (7, 74), (10, 72), (13, 70), (14, 67))
         return ((0, 60), (2, 67), (3, 63), (6, 70), (8, 72), (11, 67), (14, 63))
 
-    def _hat_triplet(self, at, hats):
-        for i, hat in enumerate(hats[::2][:3]):
+    def hat_triplet(self, at, hats):
+        for i, hat in enumerate(hats[:3]):
             self.add(3, at + i / 24, hat, 0.029 + 0.014 * i, 0.55 - i * 0.5, noise=True)
 
     def _bridge(self, bar, root, notes, hats):
@@ -224,7 +229,7 @@ class Desk(Tracks):
         self.place(3, 0.5, self.hard("clap"), 0.165, 0.165)
         for i, hat in enumerate(hats):
             if (bar, i) in ((0, 7), (1, 3), (2, 5), (2, 7)):
-                self._hat_triplet(i / 8, hats)
+                self.hat_triplet(i / 8, hats[::2])
             else:
                 offset = BRIDGE.hat_delay / BAR_SECONDS if i % 2 else 0
                 self.add(
@@ -247,7 +252,7 @@ class Desk(Tracks):
                     1, at, "electric", keys[(tone + 2) % 4] + 12, 0.34, 0.055, 0.36, 0.028
                 )
         if bar == 2:
-            self._hat_triplet(15 / 16 - 1 / 24, hats)
+            self.hat_triplet(15 / 16 - 1 / 24, hats[::2])
 
     def beat(self, at, what, level, pan=0, lag=0):
         hit = (

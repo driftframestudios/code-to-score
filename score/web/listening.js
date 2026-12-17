@@ -71,7 +71,7 @@
       next.buffer = buffer;
       next.loop = checked("loop");
       next.loopEnd = duration();
-      next.connect(context.destination);
+      next.connect(studioSound.output(context));
       const time = context.currentTime;
       const offset = source && !restart ? (time - started) % duration() : 0;
       if (source) {

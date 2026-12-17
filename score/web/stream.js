@@ -217,7 +217,7 @@
     }
     const gain = ctx.createGain();
     gain.gain.value = keyGain;
-    gain.connect(ctx.destination);
+    gain.connect(studioSound.output(ctx));
     keys = attacks.map((ms, i) => {
       const wave = sample(String(notes[i]));
       const buffer = ctx.createBuffer(1, wave.length, song.rate);
@@ -276,7 +276,7 @@
       bed.buffer = track;
       const bus = ctx.createGain();
       bus.gain.value = bedGain;
-      bed.connect(bus).connect(ctx.destination);
+      bed.connect(bus).connect(studioSound.output(ctx));
       bed.onended = () => {
         if (turn !== id) return;
         playing = false;

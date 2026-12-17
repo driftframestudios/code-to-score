@@ -71,9 +71,32 @@ async function rehearse(engine) {
     await phonePlay.tap();
     await room.locator("#taps .playing").first().waitFor();
     assert.equal(await phonePlay.evaluate(() => navigator.audioSession.type), "playback");
-    await room.locator("#stop").tap();
+    // The mixer owns the same transport. Studio sound leaves the song running.
+    assert.equal(await room.locator("#mixer-play").innerText(), "Pause");
+    const sound = phone.locator("#studio-sound");
+    await phone.locator(".quick-record > button").tap();
+    await sound.tap();
+    await room.locator('#studio-sound[aria-checked="false"]').waitFor({state:"attached"});
+    assert.equal(await phonePlay.innerText(), "Pause");
+    await sound.tap();
+    await phone.locator('#record-menu [data-section="arp-rack"]').tap();
+    assert.equal(await room.locator("#arp-rack").evaluate(panel => panel.open), true);
+    assert.equal(await room.locator("#arp-state").innerText(), "Off");
+    await room.locator(".arp-switch").tap();
+    assert.equal(await room.locator("#arp-state").innerText(), "On");
+    await room.locator("#mixer-loop").uncheck();
+    assert.equal(await room.locator("#repeat-pass").isChecked(), false);
+    await room.locator("#mixer-stop").tap();
+    assert.equal(await phonePlay.innerText(), "Play");
     // Hide only the home navigation. A short upward scroll should bring it back.
-    await phone.evaluate(() => scrollTo(0, 0));
+    // Deliver the scroll back to the top before simulating a new gesture.
+    // Otherwise WebKit can coalesce both positions into one upward scroll.
+    await phone.evaluate(async () => {
+      if (scrollY === 0) return;
+      const atTop = new Promise(resolve => window.addEventListener("scroll", () => resolve(), { once: true }));
+      scrollTo(0, 0);
+      await atTop;
+    });
     await phone.waitForFunction(() => scrollY === 0 && !document.querySelector("header").classList.contains("tucked"));
     await phone.evaluate(() => scrollTo(0, 420));
     await phone.waitForFunction(() => document.querySelector("header").getBoundingClientRect().bottom <= 1);
@@ -214,7 +237,12 @@ async function rehearse(engine) {
     await motif.click();
     assert.equal(await motif.getAttribute("aria-label"), "Turn motif, Tide");
     await page.goto(home + "/linked-rack");
-    await page.locator(".quick-record > button").click();
+    const shortcuts = page.locator(".quick-record > button");
+    await shortcuts.click();
+    await page.locator("#record-menu").evaluate((menu) => { menu.scrollTop = menu.scrollHeight; });
+    await page.keyboard.press("Escape");
+    await shortcuts.click();
+    await page.waitForFunction(() => document.getElementById("record-menu").scrollTop === 0);
     await page.locator("#start-mix").click();
     const mix = page.frameLocator("#mix-room iframe");
     await mix.locator("#take-replay").waitFor();
@@ -243,7 +271,10 @@ async function rehearse(engine) {
     assert.equal(original[0], 4);
     assert.equal(answer[0], 2);
     assert.ok(answer[1] > 0, "The first answer should sound in the last gap");
-    await page.locator("#mix-room > button").click();
+    await page.locator("#mix-room .studio-sound").click();
+    await mix.locator('#studio-sound[aria-checked="false"]').waitFor({state:"attached"});
+    await page.locator("#mix-room .studio-sound").click();
+    await page.getByRole("button", {name:"Back to instrument"}).click();
     await page.locator("#expand").waitFor();
     // A successful soundcheck must change the next request as well as the displayed name.
     const active = { label: "Ollama · keys", provider: "Ollama", profile: "Standard", id: "keys" };
@@ -270,6 +301,7 @@ async function rehearse(engine) {
       return route.fulfill({ json: {
         transition: "Echo", lead: "Velvet", articulation: "Arpeggio", rhythm: "Syncopated",
         a: "3", b: "6", c: "5", d: "8", accent: "glass",
+        ...(body.song.turn.route === "Auto" ? {route: "Split time"} : {}),
       } });
     });
     const voices = [];
@@ -345,14 +377,18 @@ async function rehearse(engine) {
     await page.locator("#turn-pads .sounding").waitFor({ state: "hidden" });
     // The musical choices stay readable after the second bar hands back to the loop.
     await page.locator("#taps .playing:nth-child(-n+4)").waitFor();
+    await page.locator("#turn-finish").check();
+    const requested = page.waitForRequest(home + "/compose");
     await page.locator("#turn-ask").click();
+    assert.equal((await requested).postDataJSON().song.turn.arp, "16-01213212");
     await page.locator("#turn-wait").waitFor();
     assert.ok(await page.locator("#ai-wait").isHidden());
     answerDrop();
     await page.locator("#turn-status").filter({ hasText: "Bar 2 of 2" }).waitFor();
+    assert.equal(await page.locator("#turn-line [data-label]").textContent(), "Bar 2 of 2");
     await page.locator("#turn-line").waitFor({ state: "hidden" });
     assert.equal(await page.locator("#turn-phrase").innerText(),
-      "Echo · Velvet · Arpeggio · Syncopated · Reverse glass");
+      "Split time · Echo · Velvet · Arpeggio · Syncopated · Arpeggio finish · Reverse glass");
     assert.equal(await page.locator("#mix-link").getAttribute("href"), shared);
     // A fresh soundcheck of the same weights starts a separate timing sample.
     const timing = page.locator("#lab-timing");
@@ -437,7 +473,8 @@ async function rehearse(engine) {
     await page.waitForFunction((n) => window.entrances.length > n, first);
     assert.ok(await page.evaluate((n) => window.entrances[n][2] > 0, first), "Resume inside the section");
     assert.equal(await song("position").textContent(), "Refrain");
-    await song("stop").click();
+    await page.locator("#mixer-stop").click();
+    assert.equal(await song("play").textContent(), "▶ Play song");
     await song("undo").click();
     assert.equal(await song("play").textContent(), "▶ Play song");
     // A newer kit has a separate groove and seed. Retune the saved reply.

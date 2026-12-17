@@ -1,0 +1,29 @@
+.cs-topic {
+  grid-column: 1 / -1;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #fff5da66;
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+.cs-topic h2 {
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: start;
+  gap: 5px 16px;
+  font: 700 18px/1.25 var(--sans);
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+.cs-topic span {
+  color: var(--mint);
+  font: 700 14px/1.4 var(--mono);
+}
+.cs-topic p {
+  margin: 5px 0 0;
+  font: 16px/1.45 var(--sans);
+  text-wrap: pretty;
+}
+@media (min-width: 601px) {
+  body:has(.quick-record) .cs-topic { padding-inline-end: 70px; }
+}

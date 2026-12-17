@@ -34,6 +34,8 @@ class Song:
     parts: tuple
     instruments: tuple
     color: str
+    # File IDs in playback order. New sections keep earlier saved clips playable.
+    section_ids: tuple[int, ...] = ()
 
     @property
     def bar(self):
@@ -308,6 +310,92 @@ SONGS["lead-sounds"] = Song(
 )
 
 
+# Counterlight stays in C minor. Close voicings keep the piano moving by
+# a step or two as the bass changes roots. G7b9 brings B back up to C.
+H.update(
+    {
+        "Cm9": (36, (55, 58, 62, 63, 67)),
+        "Abmaj9": (32, (55, 58, 60, 63, 68)),
+        "Fm9": (41, (55, 56, 60, 63, 65)),
+        "Bb13": (34, (56, 60, 62, 67, 70)),
+        "Ebmaj9": (39, (55, 58, 62, 65, 67)),
+        "Dm7b5": (38, (56, 60, 62, 65, 68)),
+        "G7b9": (31, (55, 59, 62, 65, 68)),
+    }
+)
+SONGS["counterlight"] = Song(
+    "Counterlight",
+    "4/4",
+    125,
+    "Phonk / acid house",
+    (
+        (
+            "Felt",
+            8,
+            "Cm9 Abmaj9 Fm9 G7b9",
+            "The piano groups eight notes into three, three and two. A bell picks up the accents.",
+        ),
+        (
+            "Shadow",
+            8,
+            "Cm9 Fm9 Bb13 Ebmaj9 Abmaj9 Dm7b5 G7b9 G7b9",
+            "The bass follows the accents. The keys slide behind the beat.",
+        ),
+        (
+            "Trading fours",
+            8,
+            "Cm9 Fm9 Dm7b5 G7b9",
+            "The snare marks beat three. Echoes and rolls answer the piano.",
+        ),
+        (
+            "Still water",
+            8,
+            "Abmaj9 Ebmaj9 Fm9 Cm9 Abmaj9 Fm9 Dm7b5 G7b9",
+            "The bass and drums drop out. A reversed chord swells into four plucked notes.",
+        ),
+        (
+            "Refrain",
+            8,
+            "Cm9 Abmaj9 Ebmaj9 Bb13 Cm9 Abmaj9 Fm9 G7b9",
+            "A metallic bell picks up the accents. The piano pattern moves twice as fast on plucked strings.",
+        ),
+        (
+            "Off beat",
+            4,
+            "Fm9 Bb13 Ebmaj9 G7b9",
+            "The drums fall into half-time. Low pulses leave space for a climbing arpeggio.",
+        ),
+        (
+            "Return",
+            12,
+            "Cm9 Abmaj9 Ebmaj9 Bb13 Cm9 Fm9 Dm7b5 G7b9 Abmaj9 Ebmaj9 Fm9 G7b9",
+            "A bitcrushed bass sweeps under the breakbeat. The bell answers in the gaps.",
+        ),
+        (
+            "Acid house",
+            8,
+            "Cm9 Abmaj9 Ebmaj9 Bb13 Cm9 Abmaj9 Fm9 G7b9",
+            "A kick on every beat. The plucked answer climbs an octave halfway through the section.",
+        ),
+        (
+            "Felt reprise",
+            4,
+            "Cm9 Abmaj9 Fm9 G7b9",
+            "The piano returns at its original pace. The quieter notes fade, leaving three accents.",
+        ),
+        (
+            "Pickup",
+            4,
+            "Cm9 Abmaj9 Dm7b5 G7b9",
+            "The last three piano notes descend to B. The first bar answers on C minor.",
+        ),
+    ),
+    ("Felt & bell", "Keys & pad", "Shadow bass", "Broken kit"),
+    "#eeb7ff",
+    section_ids=(0, 1, 2, 3, 4, 5, 6, 8, 9, 7),
+)
+
+
 TAPE_KEYS = (*SONGS, *SCORES)
 
 FILM_COLORS = {
@@ -367,6 +455,10 @@ def catalog():
             for chord in progression(symbols, n):
                 root, notes = H[chord]
                 chords.append({"root": root, "notes": notes})
+        if song.section_ids:
+            if sorted(song.section_ids) != list(range(len(sections))):
+                raise ValueError(f"{song.name} needs one ID per section")
+            sections = [s for _, s in sorted(zip(song.section_ids, sections, strict=True))]
         result.append(
             {
                 "key": key,

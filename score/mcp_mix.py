@@ -5,8 +5,8 @@ import re
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from . import directions
+from .freeplay import ARP_SHAPES, FILLS, MIX_HARMONIES, PULSES, TOUR_FIGURE, answer
 from .freeplay import CHOICES as MODEL_CHOICES
-from .freeplay import FILLS, MIX_HARMONIES, PULSES, answer
 from .gallery import GALLERY, LEADS, SCALES, TONICS
 from .inference.replies import choice_schema
 from .mix_trace import drop_chords, trace
@@ -50,7 +50,7 @@ def _query(text):
             raise ValueError(BAD_LINK)
         text = url.query
     pairs = parse_qsl(
-        text, strict_parsing=True, max_num_fields=len(OPTIONS) + 4, keep_blank_values=True
+        text, strict_parsing=True, max_num_fields=len(OPTIONS) + 5, keep_blank_values=True
     )
     values = dict(pairs)
     if len(values) != len(pairs):
@@ -81,6 +81,8 @@ def parse_mix(text):
             raise ValueError(BAD_LINK)
     call = values.pop("call", "")
     mute = values.pop("mute", "00000")
+    if "arp" in values and not re.fullmatch(directions.ARP_PATTERN, values["arp"]):
+        raise ValueError(BAD_LINK)
     if (
         not re.fullmatch("[0-7]{1,7}", call)
         or sorted(set(call)) != list(call)
@@ -88,7 +90,7 @@ def parse_mix(text):
         or any(
             value not in OPTIONS.get(key, ())
             for key, value in values.items()
-            if key not in ("callFx", "answerFx")
+            if key not in ("callFx", "answerFx", "arp")
         )
     ):
         raise ValueError(BAD_LINK)
@@ -113,6 +115,32 @@ def describe(mix):
         "link": "freeplay.html?" + urlencode(mix),
         "answer_slots": list(answer(taps, mix["reply"])),
         "written": trace(mix),
+    }
+
+
+def read_mix(original, args):
+    """Try one pattern over the same chords. Keep the musician's link intact.
+
+    >>> original = describe(parse_mix("call=036"))
+    >>> trial = read_mix(original, {"arp": "Lift"})
+    >>> trial["mix"]["arp"], "arp" in original["mix"]
+    ('8-0x13x213', False)
+    >>> [(n["ms"], n["pitch"]) for n in trial["written"]["arp"][:2]]
+    [(0, 66), (500, 68)]
+    """
+    if not args:
+        return {**original, "choices": dict(CHOICES)}
+    if args.keys() != {"arp"} or not isinstance(args["arp"], str):
+        raise ValueError("Choose one arpeggio name or pattern.")
+    pattern = ARP_SHAPES.get(args["arp"], args["arp"])
+    if not re.fullmatch(directions.ARP_PATTERN, pattern):
+        raise ValueError("Choose a listed shape or eight steps with at least one note.")
+    mix = original["mix"] | {"arp": pattern}
+    return {
+        **describe(mix),
+        "choices": dict(CHOICES),
+        "original_link": original["link"],
+        "chords": drop_chords(mix, 1, length=2)["passage"],
     }
 
 
@@ -189,12 +217,34 @@ def read_arrangement(args):
 
 
 def read_drop(mix, args):
+    """Find the pickup in the last bar of a turn, even across the loop seam.
+
+    >>> mix = parse_mix("call=036")
+    >>> def landing(length):
+    ...     move = read_drop(mix, {"bar": 8, "bars": length, "approach": 69})
+    ...     return move["following"]["bar"], move["landing"]["pitch"]
+    >>> landing(1), landing(4)
+    ((1, 68), (4, 70))
+    """
     bar, approach = args.get("bar"), args.get("approach")
-    if args.keys() - {"bar", "approach"} or type(bar) is not int or not 1 <= bar <= 8:
+    length = args.get("bars", 1)
+    finish = args.get("finish", False)
+    if type(length) is not int or length not in directions.TURN_FIELDS["bars"]:
+        raise ValueError("Choose a length of 1, 2 or 4 bars.")
+    if type(finish) is not bool or (finish and length == 1):
+        raise ValueError("Use finish=true on a 2- or 4-bar turn to read the last beat.")
+    if (
+        args.keys() - {"bar", "bars", "approach", "finish"}
+        or type(bar) is not int
+        or not 1 <= bar <= 8
+    ):
         raise ValueError("Choose a bar from 1 to 8 and an optional approach note.")
     if "approach" in args and (type(approach) is not int or not 0 <= approach <= 127):
         raise ValueError("Use a whole MIDI pitch from 0 to 127 for the approach.")
-    return drop_chords(mix, bar, approach)
+    result = drop_chords(mix, bar, approach, length=length, finish=finish)
+    if length > 1:
+        result["directions"] = dict(directions.TURN_ROLES[length])
+    return result
 
 
 def mix_server(query):
@@ -209,9 +259,32 @@ def mix_server(query):
     tools = [
         types.Tool(
             name="read_mix",
-            description="Read the mix and choices. Written notes give (eighth, MIDI) for two bars before effects. Kick and snare slots repeat each bar.",
+            description=(
+                "Read the mix and choices. To compare one arpeggio against the original "
+                "link, supply a shape name or pattern. The trial includes both links "
+                "and the first two chords. Written notes give (eighth, MIDI) for two "
+                "bars before effects. Kick and snare slots repeat each bar. Optional "
+                "written.arp lists attacks by bar, zero-based sixteenth step, ms from "
+                "the bar start, chord index and MIDI pitch. Muting the answer silences the arp."
+            ),
             annotations=annotations,
-            inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "arp": {
+                        "type": "string",
+                        "description": (
+                            "A listed shape or 8- or 16- followed by eight chord indices "
+                            "(0 to 3) or rests (x), including at least one note."
+                        ),
+                        "anyOf": [
+                            {"enum": list(ARP_SHAPES)},
+                            {"pattern": f"^{directions.ARP_PATTERN}$"},
+                        ],
+                    }
+                },
+                "additionalProperties": False,
+            },
         ),
         types.Tool(
             name="read_arrangement",
@@ -226,15 +299,24 @@ def mix_server(query):
         types.Tool(
             name="read_drop",
             description=(
-                "Read a bar and its next chord, including the bass root and upper "
-                "MIDI pitches. Add an approach note to find its closest landing."
+                "Choose the first bar and optionally a length in bars (default 1). "
+                "Read the final chord and next downbeat. For 2 or 4 bars, see the "
+                "full progression and available directions. Set finish=true on those "
+                f"turns to read the final beat of the shared arp (default {TOUR_FIGURE}) "
+                "with its last sounding note tuned to the next chord. Add an approach "
+                "pitch for a separate landing preview."
             ),
             annotations=annotations,
             inputSchema={
                 "type": "object",
                 "properties": {
                     "bar": {"type": "integer", "minimum": 1, "maximum": 8},
+                    "bars": {
+                        "type": "integer",
+                        "enum": list(directions.TURN_FIELDS["bars"]),
+                    },
                     "approach": {"type": "integer", "minimum": 0, "maximum": 127},
+                    "finish": {"type": "boolean"},
                 },
                 "required": ["bar"],
                 "additionalProperties": False,
@@ -261,8 +343,8 @@ def mix_server(query):
         args = params.arguments or {}
         failed = False
         try:
-            if params.name == "read_mix" and not args:
-                result = {**original, "choices": CHOICES}
+            if params.name == "read_mix":
+                result = read_mix(original, args)
             elif params.name == "read_arrangement":
                 result = read_arrangement(args)
             elif params.name == "read_drop":

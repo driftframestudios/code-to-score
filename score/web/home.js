@@ -180,9 +180,9 @@
       ? "Keep the home-audio folder beside index.html. "
       : "Check your connection and allow audio on this site. ") + "Press " + action + " to retry.";
   }
-  const audio = new Audio();
+  const audio = studioSound.media(new Audio());
   // One audible preview at a time. Both decks reuse clips the score already owns.
-  const sample = new Audio();
+  const sample = studioSound.media(new Audio());
   const cassette = get("cassette");
   let glass = false;
   let preview = 0,
@@ -477,7 +477,9 @@
   /** @param {HTMLElement} art */
   function drawRoom(art) {
     const room = art.dataset.roomArt || "";
-    if (Object.hasOwn(camera, room))
+    if (room === "arpeggio") {
+      art.innerHTML = '<svg viewBox="0 0 640 480">' + figureWheel(["F♯","A♯","C♯","E♯"], [0,1,2,1,3,2,1,2], 4) + "</svg>";
+    } else if (Object.hasOwn(camera, room))
       art.innerHTML = roomArt(room, groups.All.indexOf(room)).svg;
   }
   const pictures = typeof IntersectionObserver === "function" ? new IntersectionObserver((items, observer) => {

@@ -1,6 +1,6 @@
 const el = (id) => document.getElementById(id);
 const { takes, audio, step, bounded, delayed, cancel } = JSON.parse(el("data").textContent);
-const track = document.querySelector("audio");
+const track = studioSound.media(document.querySelector("audio"));
 const sequence = Object.values(takes);
 const length = sequence[0].beats.length;
 const end = length * sequence.length - 1;
@@ -105,9 +105,11 @@ el("again").onclick = () => {
 el("prev").onclick = () => inspect(position - 1);
 el("next").onclick = () => inspect(position + 1);
 el("mute").onclick = () => {
-  track.muted = !track.muted;
-  el("mute").textContent = track.muted ? "Unmute" : "Mute";
-  el("mute").setAttribute("aria-pressed", String(track.muted));
+  const button = el("mute");
+  const muted = button.getAttribute("aria-pressed") !== "true";
+  studioSound.trackMute(track, muted);
+  button.setAttribute("aria-pressed", String(muted));
+  button.textContent = muted ? "Unmute" : "Mute";
 };
 const loop = el("loop");
 loop.onchange = () => {

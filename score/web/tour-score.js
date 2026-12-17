@@ -1,29 +1,7 @@
 /** @param {string} scene @param {boolean} changed @param {number} index */
 function secondAct(scene, changed, index) {
-  const ink = "#10162c",
-    paper = "#fff6db",
-    gold = "#ffc743",
-    mint = "#4fe5cc",
-    coral = "#ff7649",
-    pink = "#ff92ba",
-    violet = "#ba9efc",
-    blue = "#233aca";
+  const { ink, paper, gold, mint, coral, pink, violet, many, type, rect, dot, polar } = figureArt;
   const swatches = [mint, gold, pink, violet, coral];
-  /** @param {number} n @param {(i:number)=>string} draw */
-  const many = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join("");
-  /** @param {number} x @param {number} y @param {string|number} text @param {string} color */
-  const type = (x, y, text, color = ink, size = 24) =>
-    `<text text-anchor="middle" x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="800">${text}</text>`;
-  /** @param {number} x @param {number} y @param {number} w @param {number} h @param {string} fill */
-  const rect = (x, y, w, h, fill, r = 10) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
-  /** @param {number} x @param {number} y @param {number} r @param {string} fill */
-  const dot = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
-  /** @param {number} x @param {number} y @param {number} r @param {number} i @param {number} total */
-  const polar = (x, y, r, i, total) => [
-    x + r * Math.sin((i * 2 * Math.PI) / total),
-    y - r * Math.cos((i * 2 * Math.PI) / total),
-  ];
   /** @param {number} x @param {number} y @param {string} color */
   function spool(x, y, color) {
     return (
@@ -101,52 +79,5 @@ function secondAct(scene, changed, index) {
       })
     );
   }
-  // Each spoke represents one scheduled pluck. Radius follows the chord index.
-  const figure = [0, 1, 2, changed ? 3 : 1, 3, 2, 1, 2];
-  const color = [mint, gold, pink, violet];
-  const pitch = ["F♯", "A♯", "C♯", "E♯"];
-  const x = 320,
-    y = 223,
-    tone = figure[Math.max(0, index) % 8];
-  const gems = many(16, (i) => {
-    const degree = figure[i % 8],
-      active = index === i,
-      r = 116 + degree * 21;
-    const [a, b] = polar(x, y, r, i, 16),
-      [m, n] = polar(x, y, 192, i, 16);
-    return (
-      `<path d="M ${x} ${y} L ${a} ${b}" stroke="${color[degree]}" stroke-width="${active ? 8 : 3}"/>` +
-      dot(a, b, active ? 24 : 14, active ? paper : color[degree]) +
-      dot(a, b, 6, ink) +
-      (i % 8 === 3 ? dot(m, n, 6, paper) : "")
-    );
-  });
-  return (
-    many(72, (i) => {
-      const [a, b] = polar(x, y, 201, i, 72);
-      return dot(a, b, i % 3 ? 2 : 4, i % 3 ? violet : paper);
-    }) +
-    gems +
-    dot(x, y, 90, ink) +
-    `<g data-turn="320 223">` +
-    many(12, (i) => {
-      const [a, b] = polar(x, y, 65, i, 12);
-      return dot(a, b, 16, color[i % 4]);
-    }) +
-    "</g>" +
-    dot(x, y, 53, paper) +
-    type(x, y + 12, pitch[tone], ink, 43) +
-    many(
-      4,
-      (i) =>
-        rect(i < 2 ? 16 : 536, 146 + ((i + 1) % 2) * 79, 88, 60, color[i]) +
-        type(i < 2 ? 60 : 580, 185 + ((i + 1) % 2) * 79, i + " " + pitch[i], ink, 24),
-    ) +
-    many(
-      8,
-      (i) =>
-        rect(72 + 63 * i, 435, 55, 36, index >= 0 && i === index % 8 ? paper : color[figure[i]], 7) +
-        type(99 + 63 * i, 461, figure[i]),
-    )
-  );
+  return figureWheel(["F♯", "A♯", "C♯", "E♯"], [0, 1, 2, changed ? 3 : 1, 3, 2, 1, 2], index);
 }

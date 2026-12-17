@@ -18,7 +18,7 @@
   const pressed = (el, value) => el.setAttribute("aria-pressed", String(value));
   /** @type {{bank:Score["bank"], rate:number, rules:Score["rules"], drive:number, films:Record<string,Film>, tapes:Song[], initialFilm:string|null}} */
   const book = JSON.parse(get("data").textContent ?? "");
-  const master = /** @type {HTMLAudioElement} */ (get("master"));
+  const master = studioSound.media(/** @type {HTMLAudioElement} */ (get("master")));
   const frame = /** @type {HTMLImageElement} */ (get("frame"));
   const seek = /** @type {HTMLInputElement} */ (get("seek"));
   const films = select("film"),

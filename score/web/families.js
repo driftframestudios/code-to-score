@@ -114,7 +114,7 @@
     gain.gain.setValueAtTime(0, at);
     gain.gain.linearRampToValueAtTime(hit.level, at + hit.attack);
     source.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(studioSound.output(ctx));
     source.start(at);
     return { source, gain };
   }

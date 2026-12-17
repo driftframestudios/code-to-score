@@ -12,7 +12,7 @@ def main():
     selector.main()
     path = Path("rehearsals/rack.html")
     banks = freeplay.publish_banks(path.parent)
-    publish(path.with_name("freeplay.html"), freeplay.desk(banks))
+    publish(path.with_name("freeplay.html"), link_home(freeplay.desk(banks)))
     publish(path.with_name("linked-rack.html"), link_home(path.read_bytes()))
     publish(
         path.with_name("first-home.html"),
