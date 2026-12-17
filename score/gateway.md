@@ -15,7 +15,7 @@ uv run --locked python -m score.session status
 uv run --locked --extra local python -B -m unittest discover -s tests -p test_gateway.py
 ```
 
-For the reference route, start [Ollama in local-only mode](../docs/setup.md#optional-local-arranger) on loopback. In another terminal run `ollama list`. The default is [Qwen3 8B](https://ollama.com/library/qwen3:8b) at the [reviewed digest](inference/models.py). If you choose to install it, `ollama pull qwen3:8b` downloads about 5.2 GB. Check the model license and available memory first. A tag can change. Use the full digest of the version you reviewed.
+For the reference route, start [Ollama in local-only mode](../docs/setup.md#optional-local-arranger) on loopback. In another terminal run `ollama list`. The default is [Qwen3 8B](https://ollama.com/library/qwen3:8b) at the [reviewed digest](inference/models.py). Use the [Qwen quickstart](../docs/local-models.md#start-with-the-qwen-reference) for model download, storage and memory. A tag can change. Use the full digest of the version you reviewed.
 
 Disconnect from the network for an offline trial. The following commands use cached packages. **Ready** checks the installed model before loading weights. **Sparse** starts inference. Use a fresh name and the revision from status.
 

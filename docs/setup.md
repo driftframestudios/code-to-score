@@ -14,7 +14,19 @@ In an existing checkout, run just the last line from the repository root. Open t
 
 ## Play with local AI
 
-Start your chosen [model runner](local-models.md#start-a-runner-you-trust), or omit `--no-runner` to let the launcher start an installed Ollama. In Free Play, choose **Local AI studio → Find models** to inspect the runner’s catalog. Choose **Test and use** to send a short request and check the reply. [Choose a model and hear its first answer](local-models.md).
+Use the [Qwen quickstart](local-models.md#start-with-the-qwen-reference) to install Ollama, choose a local model and make a checked reply. For LM Studio, llama.cpp, MLX LM or vLLM, start your [supported runner](local-models.md#start-a-runner-you-trust) and use the same picker in Free Play.
+
+## Fix local startup
+
+| What you see | What to try |
+| --- | --- |
+| Git or uv is missing | Follow the [Mac](#mac) or [Windows](#windows) installation steps. Open a fresh terminal and run `git --version` and `uv --version`. |
+| Python or a package needs attention | Start in the directory with `pyproject.toml` and `uv.lock`. Check `uv run --locked python --version` for Python 3.12. Use the `local` extra to start the web studio, `evals` for the recorded evaluation, or `mcp` to start the local tools. Run the chosen command with network access to prepare the cache, then add `--offline` after `uv run` for cached runs. |
+| Search asks for SQLite FTS5 | [Check the Python interpreter and run a sample search](#check-the-interpreter-and-search). |
+| The browser stays closed, the address returns 403, or the port is busy | Open the exact address printed in the terminal. If the port is busy, append `--port 8766` to the startup command and use the new address. |
+| A portable player opens with missing sounds | Open the generated `index.html` with the sound folders beside it. Choose **Play** or **Resume** and check your audio output. [Work from a portable copy](delivery.md). |
+| Startup asks you to check `models.json` | Stop your studio. Keep a backup of the preferences file before moving it aside, then restart. The studio uses the default selection until you save a new soundcheck. [Restore the model selection](local-models.md#reopen-or-reset). |
+| The studio opens and the model needs attention | Choose **Quick mix** or **AI Lab** while you [check the runner and model](local-models.md#resolve-a-model-setup-problem). |
 
 ## Mac
 
@@ -70,9 +82,9 @@ Expect Python **3.12** and your architecture. On 64-bit Windows, look for `win-a
 
 ## Optional local arranger
 
-Try the [recorded arranger](../score/context.md) first. For a live reply, install [Ollama for Mac](https://docs.ollama.com/macos) or [Ollama for Windows](https://docs.ollama.com/windows). Ollama supports CPU and GPU on Apple silicon and CPU on Intel Macs. Check the vendor’s current system requirements before choosing a model.
+Install [Ollama for Mac](https://docs.ollama.com/macos) or [Ollama for Windows](https://docs.ollama.com/windows). Check the vendor’s system requirements before choosing a model.
 
-For the usual setup, [launch the studio](#play-with-local-ai). For manual control, add `--no-runner` to the studio command. Quit the Ollama background app from the menu bar or system tray before starting your own [local-only server](https://docs.ollama.com/faq) in a dedicated terminal.
+Use the running Ollama service if it already listens on loopback with cloud features disabled. To start a dedicated server, first close the background app that owns its port. Run the matching command in a separate terminal. The local-only setting applies to the process you start.
 
 **Mac · Terminal**
 
@@ -88,7 +100,7 @@ $env:OLLAMA_HOST = '127.0.0.1:11434'
 ollama serve
 ```
 
-Open a second terminal at the repository root with `OLLAMA_API_KEY` unset. Follow the [gateway guide](../score/gateway.md) to check the local model, its digest and the optional Python dependencies before asking for a take. A first model download needs network access and disk space. Press Ctrl+C in the server terminal to stop it.
+Open a second terminal at the repository root. Use a shell with `OLLAMA_API_KEY` unset for this loopback session. Follow the [Qwen quickstart](local-models.md#start-with-the-qwen-reference) to check the model and hear its first reply. Press Ctrl+C in the server terminal to stop the process you started.
 
 On Apple silicon you can also run [MLX LM directly](local-models.md#start-a-runner-you-trust). The [MLX comparison](mlx.md) measures a specific checkpoint against the Ollama reference.
 

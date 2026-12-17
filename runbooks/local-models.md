@@ -2,7 +2,7 @@
 
 Start with [the soundcheck](../docs/local-models.md). Identify the runner the musician wants, the approved model, the phrase you may share, the tracks you may edit and the starting revision. Keep installation, inference and accepting a take separate. Use synthetic inputs until the musician chooses a phrase.
 
-For a terminal rehearsal, use `uv run --locked --extra local python -m score.live --no-browser --no-runner`. The studio still builds and serves the players. Leave off `--no-runner` when the musician wants the launcher to manage an installed Ollama. Check the printed address before opening a player. Stop only the session you started.
+For a terminal rehearsal, run `uv run --locked --extra local python -m score.live --no-browser --no-runner`. Open the printed address and try a recorded example or Quick mix. For live inference, follow the owner’s [runner setup](../docs/local-models.md#start-with-the-qwen-reference). If the owner chooses launcher-managed Ollama, run `uv run --locked --extra local python -m score.live`. Stop the session you started.
 
 ## Inspect before asking
 
@@ -11,7 +11,15 @@ uv run --locked --extra local python -B -m unittest discover -s tests -p test_in
 uv run --locked --extra local python -m score.gateway ready
 ```
 
-The first command uses fixtures. The second checks the selected runner's listing. A passing lookup establishes availability. A soundcheck adds an actual model reply. When the musician changes runners in Free Play, reopen other rooms before asking for another take. For an explicit one-command Ollama override, see [Choose another model](../score/gateway.md#choose-another-model).
+The first command uses fixtures. The second checks the selected model’s identity and readiness at the local runner. Run the browser soundcheck with approved synthetic input when you need evidence of a live reply. Use **Play test bar** for playback. When the musician changes runners in Free Play, reopen other rooms before asking for another take. For a one-command Ollama override, see [Choose another model](../score/gateway.md#choose-another-model).
+
+### Recover the first blocked step
+
+- **Page delivery** — Open the exact printed address on the studio machine. Use the [startup checks](../docs/setup.md#fix-local-startup) for a port conflict, a missing Python extra or silent playback.
+- **Runner and model** — Check the local runner and its catalog. Use the owner’s selected model, verify its identity and let it finish loading. Follow the [model recovery steps](../docs/local-models.md#resolve-a-model-setup-problem) for authentication, capacity or a changed selection.
+- **Reply and playback** — Read the [request code](../score/diagnostics.md#choose-a-recovery-step) and record the first blocked stage. Respect any retry interval. Retry an approved synthetic soundcheck after the stage recovers, or use the recorded example and keep the existing arrangement.
+
+Return the command, the evidence it produced and any remaining question about playback. Keep private input and raw logs on the owner’s machine.
 
 ## Arrange a controlled comparison
 

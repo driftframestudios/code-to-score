@@ -32,7 +32,7 @@ Follow the mechanism with what a person can see or hear. For a queue, connect th
 
 ### Name the actor and execution path
 
-Identify what Python computes, what the browser schedules, which tool enforces access and who can accept an edit. Explain a saved preference in terms of what it remembers and whose session owns it. Name the runtime for each example — recorded, local rules, a local AI runner, or a hosted provider. Put provider and account prerequisites beside the step that needs them. Use the [Cloudflare guide](../../../docs/cloudflare.md) to distinguish Workers AI from the optional Vectorize experiment.
+Identify what Python computes, what the browser schedules, which tool enforces access and who can accept an edit. Explain a saved preference in terms of what it remembers and whose session owns it. Name the runtime for each example — recorded, local rules, a local AI runner, or a hosted provider. Put provider and account prerequisites beside the step that needs them. Give recorded playback and live setup separate first actions. Say what the checkout command installs, who starts the runner, and which check establishes a live reply. Use the [Cloudflare guide](../../../docs/cloudflare.md) to distinguish Workers AI from the optional Vectorize experiment.
 
 ### Put detail with the decision it changes
 

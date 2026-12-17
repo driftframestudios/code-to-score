@@ -12,11 +12,19 @@ Use this repository to inspect or rehearse AI workflows and Python patterns. Fol
 | Prepare personal hosting | [Cloudflare runbook](runbooks/cloudflare.md) | A dry-run plan naming the account owner, selected Worker and usage limits |
 | Audit a decision | [Evaluation guide](EVALS.md#trace-a-tool-decision) | Allowed tools, retrieved bars, chosen source, stop reason and any disagreement with the judge |
 | Modify the player | [Agent instructions](AGENTS.md) and [runbooks](runbooks/README.md) | A focused change with a reproducible check |
-| Run a local studio | [Setup](README.md#run-the-studio-locally) and [model choices](docs/local-models.md) | The printed loopback address and the active provider |
+| Run recorded examples or local rules | [Start locally](README.md#start-with-recorded-examples) | The printed address, the page you opened and the example that played |
+| Check an approved local model | [Runner setup](docs/local-models.md#start-with-the-qwen-reference) and [agent rehearsal](runbooks/local-models.md#inspect-before-asking) | The runner, model identity, readiness and validated reply you observed |
+| Recover local setup | [Startup checks](docs/setup.md#fix-local-startup) and [request codes](score/diagnostics.md#choose-a-recovery-step) | The first blocked step, the observed code and the available fallback |
 | Answer a rhythm | [Free Play MCP](score/stdio.md#try-another-free-play-arrangement) | The original link, a comparison link and the first changed pad |
 | Change a section | [Arrangement](score/freeplay.md#arrangement) and [song files](planning/song.schema.json) | A preview with its lead-in, scope and linked repeats |
 | Score a film | [Film scores](tools/scores/README.md) and [interludes](tools/bumpers/README.md) | A fresh output directory, cue times and a note about any changed parts |
 | Compare takes | [Listening trials](planning/listen-phrases.md) | The requested effect, what changed in the music and any listener votes |
+
+## Check the path the user chose
+
+Start with the [recorded path](README.md#start-with-recorded-examples) for a playback or code check. For a model question, confirm the owner’s chosen runner, model and test material. Use the [local model runbook](runbooks/local-models.md) to check the page, runner, model identity, validated reply and playback in order. Stop at the observation that answers the request. A catalog entry establishes availability; a soundcheck exercises generation and validation.
+
+Run commands on the machine that hosts the studio or runner. A loopback address inside a container or remote shell reaches that environment. Use the printed address through an approved local browser route. Keep credentials, raw provider logs and private briefs on the owner’s machine.
 
 ## Prepare an owner’s hosting plan
 

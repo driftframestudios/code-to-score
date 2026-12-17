@@ -43,19 +43,21 @@ section > article + article, details{margin-top:1.05rem}dt{font-weight:700}dd{ma
 <section id="start">
 <h2>Start the studio</h2>
 <article>
-<h3>Run from a checkout</h3>
-<p>Install <a href="https://git-scm.com/downloads">Git</a> and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. The first run can download Python 3.12 and the locked dependencies. See the <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md">platform setup guide</a> for macOS and Windows.</p>
+<h3>Run recorded examples and local rules</h3>
+<p>Install <a href="https://git-scm.com/downloads">Git</a> and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. The first run can download Python 3.12 and the locked Python packages.</p>
 <pre>git clone https://github.com/driftframestudios/code-to-score.git
 cd code-to-score
 uv run --locked --extra local python -m score.live --no-browser --no-runner</pre>
-<p>Open the address printed in your terminal, usually <code>http://127.0.0.1:8765/</code>. Choose <strong>AI Lab</strong> to replay engineering examples, or <strong>Signal Rack</strong> to change a queue and see the Python mapping beside it. The site starts with local rules and recorded choices. Press Ctrl+C in the terminal to stop.</p>
+<p>Open the address printed in your terminal, usually <code>http://127.0.0.1:8765/</code>. Choose <strong>AI Lab</strong> to replay an AI decision or <strong>Signal Rack</strong> to see a Python queue change an audio setting. Press Ctrl+C to stop the studio.</p>
 </article>
 <div class="columns">
-<article><h3>Try Signal Rack</h3>
-<p>Open <a href="modulation.html">Signal Rack</a>. Choose <strong>Play</strong>, then <strong>Add</strong>. Watch the filter cutoff rise with the queue depth. Expand <strong>How the mapping works</strong> to see the Python rule that gives the setting.</p></article>
+<article><h3 id="setup-qwen">Add live Qwen</h3>
+<p><a href="https://ollama.com/download">Install Ollama</a> and start its local-only service on <code>127.0.0.1:11434</code>. Use <code>ollama list</code> to check for <code>qwen3:8b</code>. If you choose Qwen and it is missing, run <code>ollama pull qwen3:8b</code>. Return to the local studio for the <a href="#local-ai">Free Play soundcheck</a>.</p>
+<p>The checkout command installs the Python connection libraries. Ollama and its model files have their own setup. <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md#optional-local-arranger">Start a local-only runner on Mac or Windows</a>.</p></article>
 <article><h3>Open an offline copy</h3>
-<p>Extract a <a href="#share">portable build</a> and open <code>index.html</code>. Keep the sound folders with the players. The examples and written guides work locally. Enable JavaScript to use the interactive controls.</p></article>
+<p>Extract a <a href="#share">portable build</a> and open <code>index.html</code>. Keep the sound folders with the players. Try <a href="modulation.html">Signal Rack</a>. Choose <strong>Play</strong>, then <strong>Add</strong>. Expand <strong>How the mapping works</strong> to see the Python rule.</p></article>
 </div>
+<p id="setup-help">If the port is busy, add <code>--port 8766</code> and open the new printed address. For interpreter, browser or audio help, use the <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md#fix-local-startup">startup checks</a> or read the <a href="docs/setup.md.html">bundled setup notes</a>.</p>
 </section>
 <section id="ai">
 <h2>Trace an AI request</h2>
@@ -80,7 +82,8 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal</pre>
 </article>
 <article id="local-ai">
 <h3>Connect a live AI model</h3>
-<p>For local inference, start a <a href="docs/local-models.md.html">supported runner</a>. The launcher can start an installed Ollama when you omit <code>--no-runner</code>. In Free Play, open <strong>Local AI studio</strong> and choose <strong>Find models</strong> to read the runner’s catalog. Choose an installed model and select <strong>Test and use</strong> to send a short example. <strong>Play test bar</strong> plays the checked reply. The current take stays available if the test fails.</p>
+<p>After <a href="#setup-qwen">setting up Qwen</a> or a <a href="docs/local-models.md.html">supported runner</a>, open Free Play on your local studio. Choose <strong>Local AI studio → Find models</strong> to read the runner’s list. Select an installed model and choose <strong>Test and use</strong> to send a short example. <strong>Play test bar</strong> plays the checked reply.</p>
+<p>For an empty model list, check the runner and its port. Keep your take and choose <strong>Quick mix</strong> while you <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/local-models.md#resolve-a-model-setup-problem">check model setup</a>. The <a href="score/diagnostics.md.html">bundled request guide</a> explains the codes the local studio reports.</p>
 <p>The public studio uses <a href="docs/cloudflare.md.html">Cloudflare Workers AI</a> for live replies. Choose Quick mix to keep the choices in the browser, or play a recorded comparison. For personal hosting, the Cloudflare guide covers the Worker, account and usage allowance.</p>
 <p><a href="score/diagnostics.md.html">Check a failed request</a> · <a href="score/second_wind.md.html">Compare saved replies</a></p>
 </article>
