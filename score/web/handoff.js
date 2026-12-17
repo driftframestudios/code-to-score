@@ -21,13 +21,13 @@ function registerTake(read, pause) {
       <label>Part<select id="take-source"></select></label>
       <p id="take-info"></p>
       <svg id="take-wave" viewBox="0 0 320 56" aria-hidden="true"></svg>
-      <label>Use<select id="take-mode"><option value="original">Original, then reply</option><option value="rhythm">Rhythm only</option><option value="loop-mixer">Build a beat from this rhythm</option><option value="transitions">Add a transition</option></select></label>
+      <label>Bring into Free Play<select id="take-mode"><option value="original">Original recording and rhythm</option><option value="rhythm">Rhythm only</option><option value="loop-mixer">Build a beat from this rhythm</option><option value="transitions">Add a transition</option></select></label>
       <label id="guide-picker">Rhythm source<select id="take-guide"></select></label>
-      <div class="guide-title"><b>Reply guide</b><button type="button" id="reset-guide">Reset</button></div>
+      <div class="guide-title"><b>Rhythm for the reply</b><button type="button" id="reset-guide">Reset rhythm</button></div>
       <div role="group" aria-label="Edit the reply guide" id="take-steps"></div>
       <p id="guide-result" role="status"></p>
       <label>Rule-based reply<select id="take-answer"><option value="Space">One note in the last gap</option><option value="Offbeats">Offbeats</option><option value="Ripple">Fill the gaps</option></select></label>
-      <button type="button" id="start-mix">Open in Free Play</button>
+      <button type="button" id="start-mix">Bring this part to Free Play</button>
       <p id="take-detail"></p>
     </div>`;
   menu.querySelector("#studio-sound")?.after(panel);
@@ -91,12 +91,12 @@ function registerTake(read, pause) {
         ? "Open a step for the reply. Your original stays intact."
         : "● Call · ◆ Reply · Tap to change the guide.";
     get("take-detail").textContent = original
-      ? "Hear the original at its own speed. The eight pads guide the new arrangement."
+      ? "Hear the original at its own speed in Free Play. The pad rhythm guides the new reply."
       : mode.value === "transitions"
-        ? "Try a transition between two sections built from this guide. The recording stays in the instrument."
+        ? "Free Play uses this rhythm to build two sections and a transition. The recording stays here."
         : mode.value === "loop-mixer"
           ? "Your pad pattern goes to the loop mixer. Choose drums and bass there. The original audio stays here."
-          : "Free Play sets the pitches and plays your rhythm at 120 BPM.";
+          : "Free Play carries over the rhythm and supplies pitches at 120 BPM.";
     drafts.delete(key);
     drafts.set(key, { steps: [...steps], reply: response.value, mode: mode.value });
     if (drafts.size > 32) drafts.delete(drafts.keys().next().value ?? "");
@@ -240,7 +240,7 @@ function registerTake(read, pause) {
       retry.hidden = true;
       reminder = window.setTimeout(() => {
         opening.classList.remove("is-loading");
-        message.textContent = "Free Play is still loading. You can wait or try again.";
+        message.textContent = "Your part is ready. Wait for Free Play or choose Try again.";
         retry.hidden = false;
       }, 5000);
       frame.src = studioPage("freeplay.html") + "?" + query + destination;

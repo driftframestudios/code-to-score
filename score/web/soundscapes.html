@@ -43,10 +43,10 @@
     <section id="edit" aria-labelledby="editor">
       <h2 id="editor">Edit the answer</h2>
       <div class="options">
-        <label>Starting bar
+        <label>First bar to edit
           <input id="from" type="number" min="1" required inputmode="numeric">
         </label>
-        <label>Passage
+        <label>Bars to edit
           <select id="length">
             <option value="1">1 bar</option>
             <option value="2">2 bars</option>
@@ -54,23 +54,23 @@
             <option value="8">8 bars</option>
           </select>
         </label>
-        <button id="here">Use playing bar</button>
+        <button id="here">Edit from the playing bar</button>
       </div>
       <button id="loop" aria-pressed="false">Loop passage</button>
       <p id="scope"></p>
       <div id="pads" role="group" aria-label="Change an eighth note"></div>
-      <p id="instructions">Tap a numbered pad to add or remove a note in the answer. Choose Loop to repeat just the selected bars.</p>
+      <p id="instructions">Tap a numbered pad to add or remove a note in the answer. Choose Loop passage to repeat just the selected bars.</p>
       <div class="options">
         <button id="empty">Start empty</button>
-        <button id="restore">Restore bar</button>
+        <button id="restore">Restore written notes</button>
       </div>
       <div class="python">
         <strong>Python · eighths from zero</strong>
         <pre id="code"></pre>
       </div>
       <div class="options">
-        <button id="save">Save edits</button>
-        <button id="open">Open edits</button>
+        <button id="save">Download edits JSON</button>
+        <button id="open">Open edits JSON</button>
         <input hidden id="file" type="file" accept=".json,application/json">
       </div>
       <p id="status"></p>

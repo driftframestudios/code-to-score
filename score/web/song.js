@@ -421,13 +421,13 @@ function mountSong(source) {
       const id = project.order[selected];
       project.order.splice(++selected, 0, id);
       appearances.splice(selected, 0, fresh());
-    }, "Changes to either section now apply to both.");
+    }, "These sections share one clip. Edits to the clip affect each place it plays.");
   get("detach").onclick = () =>
     edit(() => {
       const next = structuredClone(clip());
       project.order.splice(selected, 1);
       book.insert(project, selected, next);
-    }, "Edits to this section now leave the others unchanged.");
+    }, "This section now has its own clip.");
   for (const [i, key] of ["left", "right"].entries())
     get(key).onclick = () =>
       edit(() => {
@@ -467,7 +467,7 @@ function mountSong(source) {
       if (!Number.isInteger(n) || !field.validity.valid) {
         field.value = String(key === "bpm" ? project.bpm : clip().bars);
         const unit = key === "bpm" ? "BPM" : "bars";
-        notice("Enter a whole number from " + field.min + " to " + field.max + " " + unit + ".");
+        notice("Enter a whole number from " + field.min + " to " + field.max + " " + unit + ". Your previous value is back.");
         return;
       }
       if (n === (key === "bpm" ? project.bpm : clip().bars)) return;
@@ -509,7 +509,7 @@ function mountSong(source) {
     link.download = "second-wind.json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 2000);
-    notice("Keep the downloaded file. Choose “Open song” to load it again.");
+    notice("Use Open song JSON to load your downloaded file again.");
   };
   const imports = book.importer(tapes, directions, source, (song) => openSong(song, 0), notice);
   // Text fields and faders can change before the browser fires change on blur.
@@ -709,7 +709,7 @@ function mountSong(source) {
       ? c.figure.lead + " · " + c.figure.degrees.split("").join(" – ") + " · " + spanLabel(c.figure, project)
       : "";
     get("apply").textContent = menu("span").selectedIndex ? "Apply to whole song" : "Apply to selection";
-    get("links").textContent = links > 1 ? links + " linked appearances" : "Independent";
+    get("links").textContent = links > 1 ? "Edits affect all sections linked to this clip." : "This section has its own clip.";
     const tip = c.loop
       ? `Free Play · ${new URLSearchParams(c.loop).get("palette")} · Pads ${c.call.map((i) => i + 1).join(", ")}`
       : t.sections[c.section].tip;

@@ -63,8 +63,8 @@
       </div>
       <div class="row history">
         <button id="undo">↶ Undo</button>
-        <button id="discard">Discard</button>
-        <button id="keep">Keep</button>
+        <button id="discard">Discard preview</button>
+        <button id="keep">Keep in this tab</button>
       </div>
     </div>
     <p id="how"></p>
@@ -111,8 +111,8 @@
     <div id="storage" role="group" aria-label="Saved pattern">
       <div class="row">
         <button id="save-pattern" disabled>Save for 24 hours</button>
-        <button id="open-pattern" disabled>Open</button>
-        <button id="forget-pattern" disabled>Forget</button>
+        <button id="open-pattern" disabled>Preview saved pattern</button>
+        <button id="forget-pattern" disabled>Remove saved pattern</button>
       </div>
       <p id="saved-pattern" role="status"></p>
       <div class="row" id="replace-pattern" hidden>
@@ -120,8 +120,7 @@
         <button id="replace-saved">Replace saved pattern</button>
         <button id="cancel-save">Cancel</button>
       </div>
-      <p>Keep a take before saving. Finish or discard changes before you open a saved copy. This browser stores one copy for this site
-        and clears it on the first check after expiry. Storage for files opened directly varies by browser.</p>
+      <p>Keep the preview in this tab before saving it for a later visit. A saved pattern lives in this browser and expires after 24 hours. Finish or discard your preview before opening the saved pattern.</p>
     </div>
     <details id="exchange">
       <summary>Reshape the answer in your own Python session</summary>

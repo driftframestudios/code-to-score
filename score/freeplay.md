@@ -37,7 +37,7 @@ Use the arrows beside **Your view** and **Answer view** to try the 23 film drawi
 
 **Open rise**, **Open fall** and **Skip and settle** use the gaps before the next note on the same part. Each extra note must start before the next pad or bar line. Leave pads 2 and 3 open after a note on 1, then add a note on 3 to hear the difference.
 
-**Single notes** gives you the original attacks. **Use this rhythm** copies the film’s first audible variation onto your call pads. A chord takes one pad. When a film fills all eight pads, the studio reserves the last one for the answer. **Follow the reply** lets the reply rule, groove and lead select the drawing.
+**Single notes** gives you the original attacks. **Copy rhythm to your pads** copies the film’s first audible variation onto your call pads. A chord takes one pad. When a film fills all eight pads, the studio reserves the last one for the answer. **Follow the reply** lets the reply rule, groove and lead select the drawing.
 
 The numbered pads show where each phrase starts. A snare roll or echo can continue through another pad. To hear just one part, turn off the other part and clear **Chords**, **Bass** and **Drums** in the mixer.
 
@@ -100,13 +100,13 @@ Choose **Build a beat from this rhythm** on the floating record to open the mixe
 
 **Lead sounds** compares four voices over the same 140 BPM band, then shifts to half-time. **Cirrus** has two saved responses on the Reply track. Mute that track to hear the call alone. Choose **Reply** under **Change** to keep the band. Choose **Band + reply** to fit both parts around your hook. Harbor brass, Reverse glass and Wooden keys follow the first chord of a fitted band. A reply or drum edit keeps that entrance in place.
 
-Under **Reply notes**, **Resolve by step** can keep one offbeat note per bar that steps back into the chord. **Stay close** uses only chord tones. **Explore** plays the suggestion as proposed. Switch while previewing to hear the same rhythm and voice with different pitches. The browser handles each comparison locally. **Keep change** saves the choice. **Undo** restores the previous take. Open fitted songs in a player with Reply notes. [See how the notes are chosen](../planning/fitting-a-reply.md).
+Under **Reply notes**, **Resolve by step** can keep one offbeat note per bar that steps back into the chord. **Stay close** uses only chord tones. **Explore** plays the suggestion as proposed. Switch while previewing to hear the same rhythm and voice with different pitches. The browser handles each comparison locally. **Apply this preview** saves the choice. **Undo** restores the previous take. Open fitted songs in a player with Reply notes. [See how the notes are chosen](../planning/fitting-a-reply.md).
 
 Choose **Add current loop** to turn the eight bars into a section. Name it, repeat it and listen to the join. Each saved loop keeps its own call. When you edit a written tape, the pads above guide a new reply. A linked repeat shares edits with its source. Detach the repeat before changing just the return. Try bringing the drums back with the answer on that last section.
 
-The mixer separates hook, chords, bass, drums and reply. In a loop you wrote, your call plays the hook. Solo one part to check its timing, then listen to the full arrangement. **Undo** takes you back one edit. **Save song** writes the arrangement to a file. Use **Open song** to continue on another visit.
+The mixer separates hook, chords, bass, drums and reply. In a loop you wrote, your call plays the hook. Solo one part to check its timing, then listen to the full arrangement. **Undo** takes you back one edit. **Download song JSON** writes the arrangement to a file. Use **Open song JSON** to continue on another visit.
 
-To exchange a song with another musician or an AI, start with the [example file](../planning/example-song.json) and [JSON Schema](../planning/song.schema.json). In Developer docs, open **Song files** to compare mixes. Open song reads UTF-8 JSON locally, up to 256 KiB. A linked section keeps its clip ID wherever it plays. A saved song carries musical settings. The studio supplies the instruments when you play it.
+To exchange a song with another musician or an AI, start with the [example file](../planning/example-song.json) and [JSON Schema](../planning/song.schema.json). In Developer docs, open **Song files** to compare mixes. Open song JSON reads UTF-8 JSON locally, up to 256 KiB. A linked section keeps its clip ID wherever it plays. A saved song carries musical settings. The studio supplies the instruments when you play it.
 
 To start with a complete piece, choose a [Second Wind tape](second_wind.md). Try **Low Orbit**. The band leaves a short silence just before bar 25. Listen again with a different transition.
 
@@ -122,13 +122,13 @@ Open **Quick mix** to change one part at a time. **Drive** fills every gap over 
 
 When a model is available, use **Describe the music** to ask for a new backing and reply.
 
-**Ask local AI** uses the [model you selected](../docs/local-models.md). **Ask Cloudflare AI** uses your description and musical settings to suggest a backing track and a reply. Press **Play** to hear them together. **Restore arrangement** brings back the previous choices.
+**Ask local AI** uses the [model you selected](../docs/local-models.md). **Ask Cloudflare AI** uses your description and musical settings to suggest a backing track and a reply. Press **Play** to hear them together. **Restore previous mix** brings back the previous choices.
 
 The request includes your brief, sound family and eight-step call. The player includes your key and playing styles when they fit alongside your brief. Silk, Hollow, Ember and Sweep share the Acid family in the request. Your selected voices play in the browser. Cancel the request or edit a step to keep working on your current loop.
 
 In **Three directions**, the model suggests a band and a reply. The studio adds two variations. Listen to **A · Current** and **B · Proposal** before you keep one. For a smoky, slower feel, describe dark R&B with the electric piano. For a sharper attack, try a bell over drift phonk.
 
-**Ask AI for a drop** writes four notes and chooses one, two or four bars. **Double tide** rolls the hats. **Undertow** bends the bass. **Pressure wave** builds a snare roll. **Glass cascade** plays triplets. **Velvet trails** lets the notes echo. **Afterimage** reverses a chord into the change. A short section uses the bars it has. **Keep change** stores the phrase with the section you’re entering. **Save song** lets you play it again offline.
+**Ask AI for a drop** writes four notes and chooses one, two or four bars. **Double tide** rolls the hats. **Undertow** bends the bass. **Pressure wave** builds a snare roll. **Glass cascade** plays triplets. **Velvet trails** lets the notes echo. **Afterimage** reverses a chord into the change. A short section uses the bars it has. **Apply this preview** stores the phrase with the section you’re entering. **Download song JSON** lets you play it again offline.
 
 ## Inside this take
 
@@ -140,7 +140,7 @@ In **Which transition fits?**, compare the effects Llama and Clef Flash picked f
 
 ## Send a mix
 
-Copy the browser address after an edit. **Full view** on Home opens the same mix on its own. A link carries the call, lead sounds, playing styles, views, key, mode, arrangement choices and mutes. The link leaves out your brief and the original recording. Use **Save song** for a sequence of sections.
+Copy the browser address after an edit. **Open Free Play** on Home opens the same mix on its own. A link carries the call, lead sounds, playing styles, views, key, mode, arrangement choices and mutes. The link leaves out your brief and the original recording. Use **Download song JSON** for a sequence of sections.
 
 With an offline copy, share the portion beginning with `freeplay.html?`. A collaborator can open it relative to their own studio folder. For example, `freeplay.html?palette=Silk&call=036&camera=arpeggio&callFx=up&answerLead=Hollow` puts a Silk arpeggio on pads 1, 4 and 7. Links count from zero.
 
