@@ -1,16 +1,21 @@
 # Code to Score
 
-Use Code to Score to learn how AI systems search for records, check tool access, coordinate workers and evaluate their decisions. Run the examples, follow the Python and reuse the parts you need. The same repository gives you working examples of queues, shared state, scheduling and design patterns.
+Code to Score gives you working Python code for building, running and evaluating AI workflows. Trace how a request finds its evidence, what tools can change and how workers share a deadline. Reuse those components or study the queues, shared state and scheduling in smaller examples.
 
 Music makes those decisions visible and audible. Python turns score data and rules into timed notes, NumPy helps synthesize and mix audio, and the browser schedules playback with Web Audio. Change one rule and compare what reaches the player against the same backing.
 
 [Open the live interactive site at infratone.org](https://infratone.org/)
 
-[Run locally](#run-the-studio-locally) · [Explore the code](#how-the-system-works) · [Learning map](#find-your-way-around) · [Guide a coding agent](LLMS.md)
+[Run locally](#run-the-studio-locally) · [Explore the code](#how-the-system-works) · [Learning map](#find-your-way-around) · [Developer docs](https://infratone.org/developer) · [Guide a coding agent](LLMS.md)
+
+<details>
+<summary>See how a Python queue changes a chord</summary>
 
 ![Signal Rack with the current queue depth, filter cutoff and expanded Python mapping](docs/queue-to-chord.png)
 
-In [Signal Rack](score/modulation.md), filling a queue raises the filter cutoff. Read the Python beside the controls, then watch the cutoff and hear the chord brighten as the queue fills.
+In [Signal Rack](https://infratone.org/modulation), filling a queue raises the filter cutoff. Open **How the mapping works** to see the Python rule. Watch the cutoff and hear the chord brighten as the queue fills. [Read the source guide](score/modulation.md).
+
+</details>
 
 ## Run the studio locally
 
@@ -32,11 +37,20 @@ Open the loopback address printed in the terminal. Try **Signal Rack** to follow
 | A live AI model on your machine | Start a [supported runner](docs/local-models.md) and choose **Local AI studio → Find models** in Free Play. To have the launcher start an installed Ollama, rerun the studio command without `--no-runner`. |
 | A live AI model in the cloud | The [hosted studio](https://infratone.org/) uses Cloudflare Workers AI for fresh replies. Use the [Cloudflare setup guide](docs/cloudflare.md) if you want to configure your own Worker and daily allowance. |
 
+<details>
+<summary>See where to choose a local runner</summary>
+
+![Free Play model picker showing the runner, memory profile, and Find models button before a runner connects](docs/local-model-picker.png)
+
+This local capture shows the picker before connecting a runner. **Find models** reads the selected runner’s catalog. **Test and use** sends a short check after you choose an installed model.
+
+</details>
+
 [Mac and Windows setup](docs/setup.md) · [Check SQLite FTS5](docs/setup.md#check-the-interpreter-and-search) · [Practice with a local AI model](runbooks/local-models.md)
 
 ## How the system works
 
-Start with a recorded request or use the source directly. The [service blueprint](planning/ai-systems-service-blueprint.html) follows a request from the evidence it can read to the edit a person can hear and keep.
+Start with a recorded request or use the source directly. The [interactive service blueprint](https://infratone.org/planning/ai-systems-service-blueprint?example=window-seat) follows a request from the evidence it can read to the edit a person can hear and keep. [Read the blueprint source](planning/ai-systems-service-blueprint.html).
 
 | Engineering question | What you can inspect or reuse |
 | --- | --- |
@@ -76,7 +90,7 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal
 
 | Area | What you learn | What you can test | Guide |
 | --- | --- | --- | --- |
-| AI Lab | AI system tradeoffs | Vary retrieval, token budgets, deadlines and tool grants in recorded scenarios. | [Listening guide](planning/learning.md) · [AI systems service blueprint](planning/ai-systems-service-blueprint.html) |
+| AI Lab | AI system tradeoffs | Vary retrieval, token budgets, deadlines and tool grants in recorded scenarios. | [Listening guide](planning/learning.md) · [Interactive service blueprint](https://infratone.org/planning/ai-systems-service-blueprint) |
 | AI evaluation | Trajectory evaluation | Check tool order, source arguments and stop state against policy. | [Compare model choices](planning/listen-phrases.md) · [Find the ending](planning/chunking.md) · [Replay the judge](runbooks/judge.md) |
 | Evals Lab · Inside this take | Evaluation design | Compare task success, response time and listener preference separately. | [Evals Lab](score/freeplay.md#inside-this-take) |
 | Arrangement · Second Wind | Controlled model comparison | On a tape with a Call section, toggle Reply to hear what saved Cloudflare and MLX responses add to the same backing. | [Songs and lead sounds](score/second_wind.md) |
@@ -149,7 +163,7 @@ Tap a rhythm and choose **Play**. Change the drums, chords or melody with **Quic
 Use the floating record on an instrument to [bring a part into Free Play](score/freeplay.md#bring-a-part-from-an-instrument). **Original, then reply** keeps your timing and sound. **Rhythm into Transitions** uses your rhythm for a drop. In [Arrangement](score/freeplay.md#arrangement), edit sections or start from a [tape](score/second_wind.md).
 
 - **Share a mix.** The [full-view link](score/freeplay.md#send-a-mix) includes musical settings and leaves your written brief in the tab. A local address needs a running local studio.
-- **Exchange a song.** Open **Developer docs → Song files** for a [16-bar example](planning/example-song.json) and its [JSON Schema](planning/song.schema.json).
+- **Exchange a song.** Use the [interactive song-file guide](https://infratone.org/planning/song-guide) for a walkthrough with the [example JSON](planning/example-song.json) and [schema](planning/song.schema.json).
 - **Explore the instruments.** Choose **See tutorial** to follow the live controls, or [play the film studies](score/tapes.md#add-the-original-recordings-and-artwork) and compare them with the original recordings.
 
 ![Instrument cards illustrated with the patterns each player uses](docs/instruments.png)
