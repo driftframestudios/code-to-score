@@ -9,6 +9,7 @@ from .export import WEB, publish
 from .identity import icon_links
 
 ROOT = WEB.parents[1]
+REPOSITORY = "https://github.com/driftframestudios/code-to-score/blob/main"
 SONG_GUIDE = "planning/song-guide.html"
 SONG_EXAMPLE = "planning/example-song.json"
 SONG_SCHEMA = "planning/song.schema.json"
@@ -70,7 +71,9 @@ def guides(site: Path):
     for folder, names in READINGS.items():
         for name in names:
             title = escape(name.replace("-", " ").replace("_", " ").capitalize())
-            text = escape(approved(f"{folder}/{name}.md").decode())
+            reading = f"{folder}/{name}.md"
+            text = escape(approved(reading).decode())
+            source = escape(f"{REPOSITORY}/{reading}", quote=True)
             publish(
                 site / folder / (name + ".md.html"),
                 (
@@ -83,7 +86,8 @@ def guides(site: Path):
                     "pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.6 monospace}</style>"
                     '<nav><a href="../index.html">Studio</a> · '
                     '<a href="../developer.html">Developer docs</a></nav>'
-                    "<p>Source notes in Markdown. File paths refer to the checkout.</p>"
+                    '<p>Source notes in Markdown. File paths refer to the checkout. '
+                    f'<a href="{source}">Read the current guide on GitHub</a>.</p>'
                     f"<main><pre>{text}</pre></main></html>"
                 ).encode(),
             )

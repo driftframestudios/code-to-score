@@ -40,14 +40,14 @@ section > article + article, details{margin-top:1.05rem}dt{font-weight:700}dd{ma
 <h2>Start the studio</h2>
 <article>
 <h3>Run from a checkout</h3>
-<p>Install <a href="docs/setup.md.html">Git and uv</a>. The first run can download Python 3.12 and the locked dependencies.</p>
+<p>Install <a href="https://git-scm.com/downloads">Git</a> and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. The first run can download Python 3.12 and the locked dependencies. See the <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md">platform setup guide</a> for macOS and Windows.</p>
 <pre>git clone https://github.com/driftframestudios/code-to-score.git
 cd code-to-score
 uv run --locked --extra local python -m score.live --no-browser --no-runner</pre>
-<p>Open the address printed in your terminal. Open <strong>AI Lab</strong> to replay engineering examples, or <strong>Signal Rack</strong> to change a queue and see the Python mapping beside it. The site starts with local rules and recorded choices. Press Ctrl+C in the terminal to stop.</p>
+<p>Open the address printed in your terminal, usually <code>http://127.0.0.1:8765/</code>. Choose <strong>AI Lab</strong> to replay engineering examples, or <strong>Signal Rack</strong> to change a queue and see the Python mapping beside it. The site starts with local rules and recorded choices. Press Ctrl+C in the terminal to stop.</p>
 </article>
 <div class="columns">
-<article><h3>Try it in this tab</h3>
+<article><h3>Try Signal Rack</h3>
 <p>Open <a href="modulation.html">Signal Rack</a>. Choose <strong>Play</strong>, then <strong>Add</strong>. Watch the filter cutoff rise with the queue depth. Expand <strong>How the mapping works</strong> to see the Python rule that gives the setting.</p></article>
 <article><h3>Open an offline copy</h3>
 <p>Extract a <a href="#share">portable build</a> and open <code>index.html</code>. Keep the sound folders with the players. The examples and written guides work locally. Enable JavaScript to use the interactive controls.</p></article>

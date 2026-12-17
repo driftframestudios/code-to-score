@@ -2,7 +2,7 @@
 
 Start with the [local checkout setup](setup.md#start-with-recorded-examples). The live server rebuilds the studio on launch. Individual render commands write files and exit. After changing Python, CSS or JavaScript, rerun the relevant command and reload its output. Use a new filename to preserve a comparison.
 
-Open **Developer docs** (**Docs** on a phone) to trace an AI request, find a term or follow a score into playback. The source is [the Developer template](../score/web/developer.html). Inspect the [blueprint](../planning/ai-systems-service-blueprint.html) and [song-file guide](../planning/song-guide.html) through the built site, then [build the portable players](delivery.md) when the reading needs to work from an archive.
+Open **Developer docs** (**Docs** on a phone) to trace an AI request, find a term or follow a score into playback. The source is [the Developer template](../score/web/developer.html). Use the [interactive blueprint](https://infratone.org/planning/ai-systems-service-blueprint?example=window-seat) to trace a request and the [interactive song-file guide](https://infratone.org/planning/song-guide) to check fields. [Build the portable players](delivery.md) to use both guides in a local archive.
 
 ## Follow a note through the code
 
@@ -26,6 +26,14 @@ Open **Developer docs** (**Docs** on a phone) to trace an AI request, find a ter
 | A browser suggestion | [Retriever and receiver](../answer.py) → [instrument](../score/web/studio.js) | Compare a fixed proposal with the original. Replay the wrong-source case in the [receiver tests](../tests/test_reply.py). |
 
 Python supplies both the displayed condition and the outcomes for each combination of guitar and pluck membership. JavaScript reads those outcomes and schedules samples on the browser audio clock. The tuple fields accept slot numbers as data. The Python renderer produces a reference mix for comparison.
+
+### Examine an AI decision in the blueprint
+
+In **Window Seat → Retrieval**, choose the **Runtime** cell. Read how the phrase index ranks eligible records, then follow **How to check it** to see how revoking access changes the next lookup.
+
+![Window Seat retrieval decision showing the runtime, phrase index and suggested access check](blueprint-retrieval.png)
+
+[Read the blueprint source](../planning/ai-systems-service-blueprint.html).
 
 ## Check a change
 
