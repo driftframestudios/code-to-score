@@ -3,9 +3,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Vikrant Varun Kudesia">
-<title>Code to Score · Play and write music</title>
+<title>Code to Score · Interactive music and the code behind it</title>
 <meta name="application-name" content="Code to Score">
-<meta name="description" content="Play a song, change its Python score and hear how AI decisions affect the music.">
+<meta name="description" content="Change a rhythm, hear what a Python rule does and replay an AI decision in the browser.">
 <meta name="theme-color" content="#11182f">
 <link rel="icon" href="identity/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="identity/favicon.svg" type="image/svg+xml" sizes="any">
@@ -30,11 +30,11 @@
     <h1>Free Play</h1>
     <button data-tutorial="song" aria-label="See tutorial for Free Play and Arrangement" hidden>See tutorial</button>
     <p id="agency"><!-- agency --></p>
-    <a id="full-play" href="freeplay.html">Full view</a>
+    <a id="full-play" href="freeplay.html">Open Free Play</a>
   </div>
   <div id="studio-window"><!-- workbench --><iframe id="instrument" title="Free Play · your rhythm and the reply" height="930"></iframe></div>
 </div>
-<div class="welcome"><h2>Play and write music</h2><button data-tutorial="lab" aria-label="See tutorial for AI Lab and Python" hidden>See tutorial</button><a id="film-scenes" href="tour.html" target="_blank" rel="noopener">Watch six film scenes ↗</a></div>
+<div class="welcome"><h2>Hear how a choice changes the music</h2><button data-tutorial="lab" aria-label="See tutorial for AI Lab and Python" hidden>See tutorial</button><a id="film-scenes" href="tour.html" target="_blank" rel="noopener">Compare takes in the film tour ↗</a></div>
 <noscript>
   <style>
     #free-play, a[href="#free-play"], .quick-record, #preparing, #preparing + noscript, .bench, .note, #rooms, #filters, #players,
@@ -42,8 +42,8 @@
     #preparing ~ header, #preparing ~ main { display: block }
   </style>
   <section class="direct-listen">
-    <h2>Write a song and see the Python behind it</h2>
-    <p>Free Play pairs your rhythm with a second melody. Quick mix changes the beat, chords or melody on your device. A connected model can suggest parts from your description. Arrangement lets you build sections, compare transitions and save a song as JSON.</p>
+    <h2>Hear a recorded reply</h2>
+    <p>Play the recordings below to hear what changes when the arranger chooses a different rhythm. Enable JavaScript to make your own changes in Free Play.</p>
     <p>Read the <a href="developer.html#words">music word guide</a> or <a href="developer.html#song-files">explore song files</a>. These two recordings play with browser audio controls.</p>
     <h2>Hear the pickup</h2>
     <p>Listen for the last pluck before the second bar. The first answer leaves that slot empty. The second fills it.</p>
@@ -51,7 +51,7 @@
     <audio controls preload="none" src="home-audio/49.wav"></audio>
     <p>Bar 57 · Steps 1, 2, 5 and 7</p>
     <audio controls preload="none" src="home-audio/57.wav"></audio>
-    <p>Enable JavaScript to edit the parts or <a href="developer.html#note">read how the score works</a>.</p>
+    <p><a href="developer.html#note">Follow the notes from Python into playback</a>.</p>
   </section>
 </noscript>
 <div class="bench">
@@ -77,12 +77,12 @@
 <div id="options" role="group" aria-label="Change the input"></div>
 <div id="roll" aria-hidden="true"></div>
 <div class="flex"><p id="beat"></p><span id="timing"></span></div>
-<div class="flex compare"><button id="play" class="primary">▶ Play</button><button id="alternate" aria-pressed="false">Compare A/B</button><label class="pass"><input type="checkbox" id="cycle"> Loop</label></div>
+<div class="flex compare"><button id="play" class="primary">▶ Play</button><button id="alternate" aria-pressed="false">Play both versions</button><label class="pass"><input type="checkbox" id="cycle"> Loop</label></div>
 <div id="result" class="studio-status" role="status"></div>
 <div class="flex"><a id="guide">Read the Python guide</a><a id="practice"></a></div>
 </section>
 </div>
-<p class="note"><a id="eval-link" href="freeplay.html#evals">Compare your own rhythm in Evals Lab →</a></p>
+<p class="note"><a id="eval-link" href="freeplay.html#evals">Compare replies to your own rhythm in Evals Lab →</a></p>
 <div class="welcome"><h2 id="rooms">All instruments</h2><button data-tutorial="rooms" aria-label="See tutorial for all instruments" hidden>See tutorial</button></div>
 <div id="filters" role="group" aria-label="Filter instruments"></div>
 <nav id="players" aria-label="Studio players"></nav>

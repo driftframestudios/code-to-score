@@ -76,7 +76,7 @@
       room: "listening",
       action: "Compare recorded takes",
       guide: "context",
-      task: "The studio saves room for a reply. Try a smaller limit for the examples it can send.",
+      task: "Choose how much source material fits in the prompt. Listen for how that changes the answer.",
       options: [
         [
           "Both sources",
@@ -121,7 +121,7 @@
       room: "freeplay",
       action: "Arrange your own reply",
       guide: "workers",
-      task: "One arranger chose both rhythm and melody. Two workers split the job. Listen for the reply after four seconds.",
+      task: "Compare one arranger choosing both parts with two workers splitting the job. Listen for the reply after four seconds.",
       options: [
         [
           "One arranger",
@@ -354,8 +354,8 @@
       (twoBars() ? "Plucks each bar" : "Reply from bar 3") + " · " + (clip.beats.join(", ") || "rest");
     get("timing").textContent = twoBars() ? "4 s" : "8 s";
     get("alternate").textContent = lesson.options.length > 2
-      ? "Compare A/B · " + lesson.options[0][0] + " / " + lesson.options[other][0]
-      : "Compare A/B";
+      ? "Play both versions · " + lesson.options[0][0] + " / " + lesson.options[other][0]
+      : "Play both versions";
     if (playing) void start();
   }
   get("play").onclick = () => (audio.paused ? void start() : stop());

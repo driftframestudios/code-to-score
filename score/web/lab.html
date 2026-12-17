@@ -1,24 +1,24 @@
 <details id="evals">
-  <summary>Evals Lab · Inside this take <span id="lab-cue"></span></summary>
+  <summary>Compare replies · Evals Lab <span id="lab-cue"></span></summary>
   <div class="lab-board">
     <div class="lab-record ink">
-      <div class="lab-row"><b>A · This take</b><b>B · Alternative</b></div>
+      <div class="lab-row"><b>A · Current reply</b><b>B · Alternate reply</b></div>
       <svg id="lab-rings" viewBox="0 0 324 308" aria-hidden="true"></svg>
       <div class="lab-row">
-        <button id="lab-a">▶ A</button>
-        <button id="lab-b">▶ B</button>
+        <button id="lab-a">▶ Play A</button>
+        <button id="lab-b">▶ Play B</button>
         <button id="lab-stop">Stop</button>
       </div>
       <p id="lab-listen" role="status"></p>
     </div>
     <div class="lab-work">
-      <h2>Compare two answers</h2>
-      <p>Play A and B to compare the first bar. The outer ring shows your current answer. Choose a rule for B on the inner ring. A line connects matching notes on the same step.</p>
+      <h2>Compare with a rule</h2>
+      <p>Play A to hear your current reply. Choose a rule and play B to hear what it changes in the first bar. Lines join notes that match.</p>
       <div id="lab-options" class="lab-row" role="group" aria-label="Choose a rule for B"></div>
       <p id="lab-a-notes"></p>
       <p id="lab-b-notes"></p>
       <b id="lab-difference"></b>
-      <div class="lab-row"><button class="primary" id="lab-keep">Use B in Free Play</button></div>
+      <div class="lab-row"><button class="primary" id="lab-keep">Use reply B in Free Play</button></div>
       <details>
         <summary>Why do different rules sound alike?</summary>
         <p>These pads also change your call in Free Play. Leave a step open for the answer.</p>
@@ -36,8 +36,8 @@
   </div>
   <section id="lab-turns" hidden aria-labelledby="lab-turn-title">
     <div>
-      <h3 id="lab-turn-title">Which transition fits?</h3>
-      <p>Llama and Clef Flash picked different transitions for these prompts. Hear both choices on the first bar of your mix. These recorded choices play offline.</p>
+      <h3 id="lab-turn-title">Hear recorded transitions</h3>
+      <p>Hear how Llama and Clef Flash answered the same prompt. The studio plays their recorded choices over the first bar of your mix.</p>
       <div class="lab-row" id="lab-prompts" role="group" aria-label="Choose a prompt"></div>
       <b id="lab-prompt"></b>
     </div>
@@ -60,7 +60,7 @@
     <p>The total includes the round trip and browser check. The relay time includes the Worker. The Worker time includes the rate check, budget and model. Playback can wait for a downbeat.</p>
   </details>
   <div id="lab-trials" hidden>
-    <h3>Try a model</h3>
+    <h3>Run a live trial</h3>
     <p>Repeat a request to see how often the model makes the same choices. The studio turns its harmony, groove, direction and reply rule into notes.</p>
     <p id="lab-data"></p>
     <div class="lab-row">
@@ -81,5 +81,5 @@
     <p id="lab-progress" role="status"></p>
     <div id="lab-log"></div>
   </div>
-  <p id="lab-offline">To try a new prompt with a model, <a href="developer.html#local-ai" target="_top">start the studio with local AI</a>.</p>
+  <p id="lab-offline">Use a recorded transition or a rule here. To send a fresh request from your computer, <a href="developer.html#local-ai" target="_top">connect a local model</a>.</p>
 </details>

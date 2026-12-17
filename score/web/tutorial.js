@@ -25,7 +25,7 @@
   const lab = [
     ["#cassette", "Hear the reference", "Choose a tape and press Listen. In Glass reply, listen for the space between the guitar and the plucks."],
     ["#topics", "Trace a recorded decision", "Select Retrieval. The search picks a phrase for the band. Listen for the pluck just before the next bar."],
-    ["#alternate", "Compare the takes", "Compare A/B plays both versions. Checking the notes brings back a pluck at 1.75 seconds in Retrieval."],
+    ["#alternate", "Compare the takes", "Play both versions to hear the difference. Checking the notes brings back a pluck at 1.75 seconds in Retrieval."],
     ["#topics", "Simulate a late reply", "Choose Latency, then try 3.80 s and 3.91 s. At the cutoff the band carries on alone. Both examples use recordings."],
     ["#guide", "Read the Python", "The guide follows the selected example. In Latency, see why the player reserves 90 milliseconds before bar three."],
     ["rings", "Test your own rhythm", "Play A for your current reply. Play B for the alternative. Compare the outer and inner rings on the first bar."],
@@ -79,7 +79,7 @@
   // A gallery follows the current filter, including its original ordering.
   function gallery() {
     /** @type {Cue[]} */
-    const scenes = [["#filters", "Find an instrument", "Choose a group to explore. Next follows the instruments in that group. Open a card to play it."]];
+    const scenes = [["#filters", "Find an instrument", "Choose a group to explore. Use Next to browse that group. Open a card to play it."]];
     for (const card of document.querySelectorAll("#players a[data-room]")) {
       const name = Array.from(card.childNodes).find(n => n.nodeType === Node.TEXT_NODE)?.textContent?.replace(" →", "") || "";
       const room = card.getAttribute("data-room") || "";
