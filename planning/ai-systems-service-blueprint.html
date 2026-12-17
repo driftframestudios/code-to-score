@@ -31,11 +31,15 @@ thead th:first-child{z-index:3}
 tbody th{background:#e9e9ed;border-right:2px solid var(--ink);padding:12px}
 thead th:not(:first-child),td{scroll-snap-align:none start}
 thead th em{display:block;color:var(--gold);font:600 .82rem var(--mono);margin-bottom:4px}
-td{background:var(--tint);height:1px}
-td button{padding:12px;height:100%;width:100%;display:flex;align-items:start;gap:8px;flex-direction:column;font-weight:550;line-height:1.4;text-align:left;background:transparent;border-radius:0;border:0;font-size:.95rem}
+/* Let the text size the row. Extend only the hit area to the full cell. */
+td{background:var(--tint);position:relative}
+td:has(button[aria-current=true]){background:var(--blue)}
+td button::after{content:"";position:absolute;inset:0}
+td button{padding:12px;width:100%;display:flex;align-items:start;gap:8px;flex-direction:column;font-weight:550;line-height:1.4;text-align:left;background:transparent;border-radius:0;border:0;font-size:.95rem}
 td button span{max-width:100%;overflow-wrap:anywhere}
-td button:hover,td button:focus-visible{outline:3px solid var(--blue);outline-offset:-4px}
-td button[aria-current=true]:is(:hover,:focus-visible){outline-color:var(--gold)}
+td button:focus-visible{outline:none}
+td button:is(:hover,:focus-visible)::after{outline:3px solid var(--blue);outline-offset:-4px}
+td button[aria-current=true]:is(:hover,:focus-visible)::after{outline-color:var(--gold)}
 td button small{font:700 .78rem var(--mono);border:1px solid currentColor;padding:3px 6px;border-radius:6px}
 td button[aria-current=true] small::before,.steps button[aria-pressed=true]::before{content:"✓ "}
 #table-help{margin-bottom:1rem}#table-help a{white-space:nowrap}
@@ -69,10 +73,10 @@ footer{padding-top:0;font-size:14px}
 }
 @media(forced-colors:active){
   button[aria-current=true],button[aria-pressed=true]{border:2px solid Highlight}
-  td button:focus-visible{outline-color:Highlight}
+  td button:is(:hover,:focus-visible)::after{outline-color:Highlight}
 }
 @media print{
-  .controls,.steps,.duet,#find,#table-help{display:none}
+  .controls,.steps,.duet,#find,#table-help,td button::after{display:none}
   .scroll{overflow:visible;border:0}table{table-layout:auto;width:100%!important}thead th{transform:none!important}
   th,td,td button,tbody th,thead th,thead th:first-child{position:static;font-size:8pt;color:#111!important;background:white!important;width:auto;padding:2px}
   header{color:#111;background:#fff}

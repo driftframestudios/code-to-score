@@ -94,6 +94,18 @@ The browser chooses whether to retain a page. The check reports a real restorati
 
 When adding a player, build it through [the exporter](../score/export.py). Keep the data ahead of the module, register helper code before the player and finish binding controls and drawing the score before the module returns. Add another browser case when a new lifecycle can lose a different edit or play a stale note.
 
+## Check the Blueprint and Afterglow
+
+Use Node.js 22 and the Playwright installation above. Build Afterglow and run the [reading layout check](../tools/reading-layout.cjs) from the repository root.
+
+```sh
+uv run --locked python -m score.afterglow
+node rehearsals/node_modules/playwright/cli.js install --no-shell chromium firefox webkit
+node tools/reading-layout.cjs
+```
+
+Firefox, Chromium and WebKit check that each decision fits its row, the arrow keys reveal the next decision and clicking below a short description selects the cell. On narrow screens, the tempo should sit clear of the Afterglow title.
+
 ## Match the check to the edit
 
 The source workflow scans history on each run and checks pull request whitespace. It skips the Python environment for a verified documentation-only difference. An unavailable base or a manual run gets the full Python check. The browser workflow builds the three instruments above when their source, shared dependencies or the rehearsal change. Update its paths when introducing a new dependency. For compact delivery, use the [release check](delivery.md#check-a-release) against the actual ZIPs.
