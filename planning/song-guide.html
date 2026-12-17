@@ -113,7 +113,7 @@ footer{border-top:2px solid var(--ink);font-size:.94rem}
 <nav aria-label="Studio"><a href="../developer.html#song-files">← Developer docs</a><a href="../freeplay.html#arrangement">Free Play · Arrangement →</a></nav>
 <div class="split">
 <div><h1>Read and edit a song file</h1>
-<p>Open a working JSON file, change a section or track level, and hear the result in Arrangement. Use the field reference to see which settings the player accepts.</p></div>
+<p>Open the example song in Arrangement. Change a section or track level, then listen to how it plays. Look up a field when you need to edit the JSON directly.</p></div>
 <div class="cover" aria-label="Chimes, Verse, Chimes" role="img"><span>Chimes<b>0</b></span><span>Verse<b>1</b></span><span>Chimes<b>0</b></span></div>
 </div>
 <nav aria-label="Read the guide"><a href="#start">Open a song</a><a href="#canvas">Compare mixes</a><a href="#fields">Look up a field</a><a href="#share">Share an edit</a></nav>
@@ -125,8 +125,8 @@ footer{border-top:2px solid var(--ink);font-size:.94rem}
 <pre aria-label="Excerpt from the example song">{ "order": [0, 1, 0] }</pre>
 <p>This excerpt shows the order. Download the complete file to open it in Arrangement.</p>
 <div class="row actions"><a class="action" download="example-song.json" href="example-song.json">Download the example song</a><a href="../freeplay.html#arrangement">Go to Arrangement →</a></div>
-<p>Save your current song first. Choose <strong>Open song</strong>, select <code>example-song.json</code>, then press <strong>Play song</strong>. Listen for the bass and drums at bar 5. The chimes return at bar 13.</p>
-<p>Select Chimes and set Bars to 2. Both appearances change because they share clip 0. To shorten just the ending, start with the example again, select the last Chimes and choose <strong>Detach</strong> before changing <strong>Bars</strong>.</p>
+<p>To keep your current song, choose <strong>Download song JSON</strong> first. Choose <strong>Open song JSON</strong>, select <code>example-song.json</code>, then press <strong>Play song</strong>. Listen for the bass and drums at bar 5. The chimes return at bar 13.</p>
+<p>Select Chimes and set Bars to 2. Both Chimes sections change because they share clip 0. To shorten just the ending, start with the example again, select the last Chimes and choose <strong>Make section independent</strong> before changing <strong>Bars</strong>.</p>
 </section>
 <section id="canvas">
 <h2>Compare mix levels</h2>
@@ -169,10 +169,10 @@ footer{border-top:2px solid var(--ink);font-size:.94rem}
 <p id="tip">The Reply track starts empty. Raising its gain alone leaves it silent.</p>
 <div id="export" hidden>
 <div class="row actions"><button class="action" id="save">Download this song</button></div>
-<p>Open the downloaded file in Arrangement to hear the edit. The sliders here change this example only.</p>
+<p>Choose Open song JSON in Arrangement to hear the edit. These sliders change the example on this page.</p>
 <details><summary>Inspect the complete JSON</summary><pre id="json"></pre></details>
 </div>
-<noscript><p>To try this mix, change the five levels in Arrangement to match the chart and choose <strong>Save song</strong>.</p></noscript>
+<noscript><p>To try this mix, change the five levels in Arrangement to match the chart and choose <strong>Download song JSON</strong>.</p></noscript>
 </div>
 </div>
 </section>
@@ -195,12 +195,12 @@ footer{border-top:2px solid var(--ink);font-size:.94rem}
 <tr><th scope="row"><small>Song</small><code>tape</code></th><td>"static-bloom"</td><td>The source for the meter, sections and instruments.</td><td>Save a different tape to see its key and its own section numbers.</td></tr>
 <tr><th scope="row"><small>Song</small><code>bpm</code></th><td>120</td><td>Beats per minute, in whole numbers. The range depends on the tape. Static Bloom allows 56 to 200.</td><td>At 96 BPM the same 16 bars last 40 seconds.</td></tr>
 <tr><th scope="row"><small>Song</small><code>order</code></th><td>[0, 1, 0]</td><td>Play 1 to 32 sections. Each entry points to a clip by its ID, a whole number from 0 to 65535.</td><td>Try <code>[0, 1, 1, 0]</code> to play Verse twice.</td></tr>
-<tr><th scope="row"><small>Song</small><code>clips</code></th><td>An object with keys <code>"0"</code> and <code>"1"</code></td><td>One definition for each distinct ID in the order. JSON object keys use quotes.</td><td>Select Verse and choose Repeat linked. Look for the number 1 twice in the list.</td></tr>
+<tr><th scope="row"><small>Song</small><code>clips</code></th><td>An object with keys <code>"0"</code> and <code>"1"</code></td><td>One definition for each distinct ID in the order. JSON object keys use quotes.</td><td>Select Verse and choose Repeat linked section. Look for the number 1 twice in the list.</td></tr>
 <tr><th scope="row"><small>Song</small><code>levels</code></th><td>Five mixer entries</td><td>Always Hook, Chords, Bass, Drums, Reply, in that order.</td><td>Mute Drums and look at the fourth entry.</td></tr>
 </tbody>
 <tbody>
 <tr><th scope="row"><small>Clip</small><code>name</code></th><td>"Verse"</td><td>The section label. Use visible text up to 36 UTF-16 units. Most letters take one unit.</td><td>Rename Verse to “First light”. Its notes stay the same.</td></tr>
-<tr><th scope="row"><small>Clip</small><code>section</code></th><td>1</td><td>The position on the original tape, starting at 0. The clip ID identifies your edit separately.</td><td>Detach the last Chimes. It gets a fresh ID and still draws from section 0.</td></tr>
+<tr><th scope="row"><small>Clip</small><code>section</code></th><td>1</td><td>The position on the original tape, starting at 0. The clip ID identifies your edit separately.</td><td>Choose Make section independent on the last Chimes. The new clip has its own ID and still draws from tape section 0.</td></tr>
 <tr><th scope="row"><small>Clip</small><code>bars</code></th><td>8</td><td>Whole bars to play, from 1 to 16. Short clips cut the source early. Longer clips repeat it.</td><td>Set Verse to 4. The final Chimes now starts at bar 9.</td></tr>
 <tr><th scope="row"><small>Clip</small><code>loop</code></th><td>""</td><td>An empty string uses the tape. A saved Free Play loop carries the rhythm, sounds and views as one encoded string.</td><td>Choose Add current loop and save. Keep the player’s spelling and order of settings together.</td></tr>
 <tr><th scope="row"><small>Clip</small><code>call</code></th><td>[0, 3, 6]</td><td>One to seven distinct pad positions in increasing order from 0 to 7. A generated reply can use the gaps.</td><td>These are pads 1, 4 and 7. In a saved loop the same positions appear as <code>call=036</code>.</td></tr>
@@ -233,12 +233,13 @@ footer{border-top:2px solid var(--ink);font-size:.94rem}
 </div>
 <details><summary>What travels inside a saved loop?</summary>
 <p>The player packs up to 512 characters into the loop string. It stores <code>palette</code> and <code>call</code>, the call and reply views (<code>camera</code> and <code>display</code>), plus <code>direction</code>, <code>harmony</code>, <code>groove</code> and <code>reply</code> for the music.</p>
-<p>Optional settings cover a separate <code>bassline</code>, instrument overrides (<code>callLead</code>, <code>answerLead</code>), gestures (<code>callFx</code>, <code>answerFx</code>), key (<code>tonic</code>) and <code>mode</code>. The loop’s <code>mute</code> digits follow the Free Play controls in order of Chords, Bass, Drums, Call and Answer. The clip’s <code>muted</code> digits follow the Arrangement mixer instead.</p>
+<p>An optional <code>arp</code> setting carries the arpeggiator pattern into the song. In <code>16-01213212</code>, 16 gives the number of steps per bar and each digit chooses one of the four notes from the current chord. Use <code>x</code> for a rest.</p>
+<p>Other settings cover a separate <code>bassline</code>, instrument overrides (<code>callLead</code>, <code>answerLead</code>), gestures (<code>callFx</code>, <code>answerFx</code>), key (<code>tonic</code>) and <code>mode</code>. The loop’s <code>mute</code> digits follow the Free Play controls in order of Chords, Bass, Drums, Call and Answer. The clip’s <code>muted</code> digits follow the Arrangement mixer instead.</p>
 </details>
 </section>
 <section id="share">
 <h2>Send a version someone can play</h2>
-<p>Choose <strong>Save song</strong> in Arrangement. Give the file a name like <code>chimes-take-2.json</code>. Check the section names before sharing. The file carries musical settings and labels that the studio uses to build the audio on playback. Your written AI request, solo selection and undo history stay in the session.</p>
+<p>Choose <strong>Download song JSON</strong> in Arrangement. Give the file a name like <code>chimes-take-2.json</code>. Check the section names before sharing. The file carries section names, musical settings and mixer levels. The studio uses them to play the song. Your written AI request, solo selection and undo history stay in the session.</p>
 <p>Give a collaborator or an AI one change to make and one thing to listen for.</p>
 <blockquote>“Keep the opening and tempo. Add a falling Glass reply to the verse. Keep the hook clear. Send the full song file and tell me which values you changed.”</blockquote>
 <details><summary>If a file fails to open</summary>

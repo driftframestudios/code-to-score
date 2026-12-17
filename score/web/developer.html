@@ -28,12 +28,12 @@ section > article + article, details{margin-top:1.05rem}dt{font-weight:700}dd{ma
 </svg></a>
 </nav>
 <h1>Developer docs</h1>
-<p>Run Code to Score and follow an engineering decision from its Python source to the browser. Start with a recorded AI request or a rule you can change, then see which notes reach playback.</p>
+<p>Run a Python rule or replay a recorded AI decision, then follow the code that turns it into notes. Start here to run the studio, trace a request or edit a song file.</p>
 <nav aria-label="Developer topics">
 <a href="#start">Start the studio</a>
 <a href="#ai">Trace an AI request</a>
 <a href="#note">Follow Python into playback</a>
-<a href="#song-files">Edit a song file</a>
+<a href="#song-files">Open and change a song file</a>
 <a href="#terms">Look up a term</a>
 <a href="#tests">Check a code change</a>
 <a href="#share">Build a portable copy</a>
@@ -43,7 +43,7 @@ section > article + article, details{margin-top:1.05rem}dt{font-weight:700}dd{ma
 <section id="start">
 <h2>Start the studio</h2>
 <article>
-<h3 id="start-recorded">Run recorded examples and local rules</h3>
+<h3 id="start-recorded">Start with recordings and browser rules</h3>
 <p>Install <a href="https://git-scm.com/downloads">Git</a> and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. The first run can download Python 3.12 and the locked Python packages.</p>
 <pre>git clone https://github.com/driftframestudios/code-to-score.git
 cd code-to-score
@@ -53,8 +53,8 @@ uv run --locked --extra local python -m score.live --no-browser --no-runner</pre
 <div class="columns">
 <article><h3 id="setup-qwen">Add live Qwen</h3>
 <p><a href="https://ollama.com/download">Install Ollama</a> and start its local-only service on <code>127.0.0.1:11434</code>. Use <code>ollama list</code> to check for <code>qwen3:8b</code>. If you choose Qwen and it is missing, run <code>ollama pull qwen3:8b</code>. </p>
-<p><a href="#start-recorded">Start the local studio</a> from the checkout or reopen its printed address. Then follow the <a href="#local-ai">Free Play soundcheck</a>.</p>
-<p>The checkout command installs the Python connection libraries. Ollama and its model files have their own setup. <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md#optional-local-arranger">Start a local-only runner on Mac or Windows</a>.</p></article>
+<p><a href="#start-recorded">Start the local studio</a> from the checkout or reopen its printed address. Then <a href="#local-ai">test the model in Free Play</a>.</p>
+<p>The checkout command installs the Python packages that connect the studio to Ollama. Install Ollama and download the model separately. <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md#optional-local-arranger">Start a local-only runner on Mac or Windows</a>.</p></article>
 <article><h3>Open an offline copy</h3>
 <p>Extract a <a href="#share">portable build</a> and open <code>index.html</code>. Keep the sound folders with the players. Try <a href="modulation.html">Signal Rack</a>. Choose <strong>Play</strong>, then <strong>Add</strong>. Expand <strong>How the mapping works</strong> to see the Python rule.</p></article>
 </div>
@@ -64,13 +64,13 @@ uv run --locked --extra local python -m score.live --no-browser --no-runner</pre
 <h2>Trace an AI request</h2>
 <p>Start with the <a href="planning/ai-systems-service-blueprint.html?example=window-seat">AI Systems Service Blueprint for Window Seat</a>. It follows a request to borrow a rhythm and shows which code can look up a source, propose an edit and prepare a preview.</p>
 <div class="columns">
-<article><h3>Find and verify a source</h3>
+<article><h3>Find and check a source</h3>
 <p>The retriever ranks phrases the project may read. The host checks access and the source version again before using the result. Try changing the stride in <a href="windows.html#start=6">Tape windows</a> to see why a query can return a hit and still miss an occurrence.</p>
 <p><a href="score/ranking.md.html">Compare search methods</a> · <a href="score/context.md.html">Choose what a request receives</a></p></article>
-<article><h3>Validate and review a proposal</h3>
-<p>The <a href="score/gateway.md.html">local gateway</a> checks model identity and the structure of its reply. The <a href="score/stdio.md.html">local MCP server</a> lets a client request a preview under the current grants. The session writer checks the revision before staging it. The editor decides what to keep.</p></article>
+<article><h3>Check and review a proposed edit</h3>
+<p>The <a href="score/gateway.md.html">code that connects to the model (the gateway)</a> checks its identity and reply format. The <a href="score/stdio.md.html">local MCP server</a> lets a client request a preview under the current grants. The session writer checks the revision before staging it. The editor decides what to keep.</p></article>
 <article><h3>Compare workers on the same revision</h3>
-<p>The <a href="score/ensemble.md.html">Window Seat coordinator</a> gives two workers a shared deadline and cancels the sibling job if one fails. Free Play’s Compare and Assign each part use a different path. They ask each selected model in sequence within a shared request budget.</p>
+<p>The <a href="score/ensemble.md.html">Window Seat coordinator</a> gives two workers a shared deadline and cancels the sibling job if one fails. Free Play’s Compare A and B and Assign each part run the models in turn. Both options share a request budget.</p>
 <p><a href="docs/local-models.md.html">Compare or assign local models</a> · <a href="score/workers.md.html">Compare worker budgets</a></p></article>
 </div>
 <article id="evaluation">
@@ -83,10 +83,10 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal</pre>
 </article>
 <article id="local-ai">
 <h3>Connect a live AI model</h3>
-<p>After <a href="#setup-qwen">setting up Qwen</a> or a <a href="docs/local-models.md.html">supported runner</a>, open Free Play on your local studio. Choose <strong>Local AI studio → Find models</strong> to read the runner’s list. Select an installed model and choose <strong>Test and use</strong> to send a short example. <strong>Play test bar</strong> plays the checked reply.</p>
-<p>For an empty model list or a stopped soundcheck, start with the picker’s status. Keep your take and choose <strong>Quick mix</strong> while you <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/local-models.md#resolve-a-model-setup-problem">check model setup</a>. The <a href="score/diagnostics.md.html">bundled request guide</a> explains the codes the local studio reports.</p>
+<p>After <a href="#setup-qwen">setting up Qwen</a> or a <a href="docs/local-models.md.html">supported runner</a>, <!-- local model link -->open Free Play from the local address printed in your terminal and expand <strong>Local AI studio</strong><!-- /local model link -->. Choose <strong>Find models</strong> to read the runner’s list. Select a listed model and choose <strong>Test and use</strong> to send a short example and check the reply. When the test passes, choose <strong>Play test bar</strong> to hear it.</p>
+<p>Read the model status if the list is empty or a test stops. Choose <strong>Quick mix</strong> to keep editing with browser rules while you <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/local-models.md#resolve-a-model-setup-problem">check model setup</a>. The <a href="score/diagnostics.md.html">bundled request guide</a> explains the codes the local studio reports.</p>
 <p>The public studio uses <a href="docs/cloudflare.md.html">Cloudflare Workers AI</a> for live replies. Choose Quick mix to keep the choices in the browser, or play a recorded comparison. For personal hosting, the Cloudflare guide covers the Worker, account and usage allowance.</p>
-<p><a href="score/diagnostics.md.html">Check a failed request</a> · <a href="score/second_wind.md.html">Compare saved replies</a></p>
+<p><a href="score/diagnostics.md.html">Look up a request error</a> · <a href="score/second_wind.md.html">Compare saved replies</a></p>
 </article>
 <details id="producer"><summary>Ask a local agent for an alternate rhythm</summary>
 <p>Use a mix you are allowed to share. From the checkout root, run the local producer in review mode.</p>
@@ -108,7 +108,7 @@ print([step * 250 for step in plucks])</pre>
 </section>
 <section id="song-files">
 <h2>Open and change a song file</h2>
-<p>A song file records which sections to play, their settings and the mixer levels. Download the <a href="planning/example-song.json" download>example JSON</a> and open it in <a href="freeplay.html#arrangement">Free Play → Arrangement</a>. Set the first Chimes clip to two bars. The last Chimes shortens too, because both positions point to the same clip. Choose <strong>Detach</strong> on the last Chimes before editing if you want an independent ending.</p>
+<p>A song file records which sections to play, their settings and the mixer levels. Download the <a href="planning/example-song.json" download>example JSON</a> and choose <strong>Open song JSON</strong> in <a href="freeplay.html#arrangement">Free Play → Arrangement</a>. Set the first Chimes clip to two bars. The last Chimes shortens too, because both positions point to the same clip. Choose <strong>Make section independent</strong> on the last Chimes before editing if you want an independent ending.</p>
 <pre>{ "order": [0, 1, 0] }</pre>
 <p>Use the <a href="planning/song-guide.html">interactive song-file guide</a> to change a mix, understand fields and read a validation error. Use the <a href="planning/song.schema.json">JSON Schema</a> for allowed fields and values. The player also checks whether clip references resolve. A failed import keeps the current song open. After a successful import, use <strong>Undo</strong> to return.</p>
 </section>
@@ -120,9 +120,11 @@ print([step * 250 for step in plucks])</pre>
 <dl>
 <dt>Runner</dt><dd>The service that loads and runs an AI model on your machine. See <a href="#local-ai">local model setup</a>.</dd>
 <dt>Gateway</dt><dd>The code between the studio and a model provider. It checks model identity or reply format and applies the limits for that route. See <a href="score/gateway.md.html">the local gateway</a>.</dd>
-<dt>Tool registry and grant</dt><dd>The registry lists callable tools and checks arguments and access. A grant allows an action on a specific resource. See <a href="score/tools.md.html">tool permissions</a>.</dd>
+<dt>Tool registry</dt><dd>The list of tools a request can call and the code that checks arguments and access. See <a href="score/tools.md.html">tool permissions</a>.</dd>
+<dt>Grant</dt><dd>Permission to take a specific action on a particular resource, such as reading a source rhythm.</dd>
 <dt>Revision</dt><dd>The version of the score a proposal starts from. The session checks it again before applying edits. See <a href="score/session.md.html">saved sessions</a>.</dd>
-<dt>Trace and verdict</dt><dd>A trace records what ran and where it stopped. A verdict is an evaluator’s judgment about that record. See <a href="#evaluation">the recorded comparison</a>.</dd>
+<dt>Trace</dt><dd>A record of the tools that ran, what they used and where the request stopped.</dd>
+<dt>Verdict</dt><dd>An evaluator’s judgment about that record. <a href="#evaluation">Replay a case where evaluators disagree</a>.</dd>
 </dl></article>
 <article id="words">
 <h3>Music and playback</h3>
@@ -139,11 +141,11 @@ print([step * 250 for step in plucks])</pre>
 <p>In <a href="freeplay.html?call=036&amp;harmony=Sunrise&amp;arp=16-01213212#arp-rack">Free Play</a>, the same positions follow each chord. The link stores <code>arp=16-01213212</code>. The first number gives the steps per bar. Each digit after the dash picks a chord tone from 0 to 3. Use <code>x</code> for a rest. <strong>Add current loop</strong> carries this pattern into a saved song.</p>
 </details>
 <details id="turns"><summary>Try a transition or a drop</summary>
-<p>Each of six sounds has four directions for the later bars. Choose one or let Auto suggest a direction. For a two-bar drop or four-bar breakdown, <strong>Arpeggio on the last beat</strong> reserves that beat for the wheel. The last note moves to the closest pitch in the next chord. <a href="score/stdio.md.html">Inspect the landing with a local agent</a>.</p>
-<p>In <a href="freeplay.html">Free Play</a>, choose a <strong>Drop style</strong> and use the play button to hear the built-in phrase. Choose <strong>Repeat</strong> to fit the same idea to the next chord. For an AI-generated drop, connect a provider and describe a musical change you want. In Arrangement, save a transition with the song to compare the same join later.</p>
+<p>Choose a <strong>Drop style</strong>, then choose a direction or let <strong>Auto</strong> pick one. For a drop or breakdown, <strong>Arpeggio on the last beat</strong> plays the wheel pattern at the end and moves its last note to the closest pitch in the next chord. <a href="score/stdio.md.html">Inspect the landing with a local agent</a>.</p>
+<p>In <a href="freeplay.html#live-turn">Free Play</a>, choose <strong>Play drop</strong> to hear the built-in phrase. Choose <strong>Repeat</strong> to fit the same idea to the next chord. For an AI-generated drop, connect a provider and describe a musical change you want. In Arrangement, save a transition with the song to compare the same join later.</p>
 </details>
-<p>In Free Play, the top controls and Loop mixer share one playhead. Pause holds your place. Stop returns to the beginning. The floating record’s <strong>Studio sound</strong> switch silences playback while the playhead keeps moving. Saved songs retain their individual track levels.</p>
-<p id="discover">To bring an instrument’s rhythm into Free Play, open the floating record and choose the action for the part in front of you.</p>
+<p>Free Play and its Loop mixer share a playhead. Pause holds your place. Stop returns to the beginning. Open <strong>Make music</strong> and turn off <strong>Studio sound</strong> to let the playhead run quietly. The switch leaves saved track levels in place.</p>
+<p id="discover">To bring an instrument’s rhythm into Free Play, open <strong>Make music</strong> from the floating record and choose <strong>Bring this part to Free Play</strong>.</p>
 </section>
 <section id="tests">
 <h2>Check a code change</h2>

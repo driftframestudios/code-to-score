@@ -66,7 +66,7 @@ def approved(name: str) -> bytes:
     return source.read_bytes()
 
 
-def guides(site: Path):
+def guides(site: Path, *, local=False):
     """Keep the reading room usable offline, including the blueprint links."""
     icon = icon_links(b'<link rel="icon" href="../identity/favicon.svg">').decode()
     for folder, names in READINGS.items():
@@ -87,9 +87,11 @@ def guides(site: Path):
                     "pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.6 monospace}</style>"
                     '<nav><a href="../index.html">Studio</a> · '
                     '<a href="../developer.html">Developer docs</a></nav>'
-                    '<p>Source notes in Markdown. File paths refer to the checkout. '
-                    f'<a href="{source}">Read the current guide on GitHub</a>.</p>'
-                    f"<main><pre>{text}</pre></main></html>"
+                    f"<main><h1>{title}</h1>"
+                    '<p>This copy includes the guide and its examples in Markdown. '
+                    'Use the paths in your checkout or '
+                    f'<a href="{source}">open the formatted guide on GitHub</a>.</p>'
+                    f"<pre>{text}</pre></main></html>"
                 ).encode(),
             )
     blueprint = "planning/ai-systems-service-blueprint.html"
@@ -105,6 +107,14 @@ def guides(site: Path):
     tag = f'<script id="sample" type="application/json">{data}</script>'
     guide = approved(SONG_GUIDE).replace(b"<!-- example-song -->", tag.encode())
     publish(site / SONG_GUIDE, guide)
-    publish(site / "developer.html", icon_links(approved("score/web/developer.html")))
+    developer = approved("score/web/developer.html")
+    if local:
+        developer = re.sub(
+            rb"<!-- local model link -->.*?<!-- /local model link -->",
+            b'<a href="freeplay.html#soundcheck">open Local AI studio in Free Play</a>',
+            developer,
+            count=1,
+        )
+    publish(site / "developer.html", icon_links(developer))
     for name in (AGENT_INDEX, "LICENSE", "score/reference/LICENSE"):
         publish(site / name, approved(name))

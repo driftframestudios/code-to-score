@@ -88,7 +88,7 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal
 
 [AI engineering](#ai-engineering-and-evaluation) · [Concurrency and data governance](#concurrency-and-data-governance) · [Computer science and design patterns](#computer-science-and-design-patterns) · [Tutorials](#tutorials-and-implementation)
 
-**AI Lab** replays recorded examples. **Inside this take** also supports fresh trials when you connect a provider. The guides link each instrument or command to an experiment you can repeat.
+**AI Lab** replays recorded examples. **Compare replies** also supports fresh trials when you connect a provider. The guides link each instrument or command to an experiment you can repeat.
 
 ### AI engineering and evaluation
 

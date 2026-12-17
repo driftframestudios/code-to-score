@@ -146,7 +146,8 @@ class PortableStudio(unittest.TestCase):
             self.assertEqual(guide.count("</script>"), 1)
             self.assertIn(r"\u003c/script>", guide)
             page = (site / "score/guide.md.html").read_text()
-            self.assertIn("<main><pre>score/guide.md</pre></main>", page)
+            self.assertIn("<main><h1>Guide</h1>", page)
+            self.assertIn("<pre>score/guide.md</pre></main>", page)
             self.assertIn(
                 'href="https://github.com/driftframestudios/code-to-score/blob/main/score/guide.md"',
                 page,

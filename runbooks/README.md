@@ -36,10 +36,10 @@ Before an edit, name the track and bars you can change, what should stay fixed a
 
 [Review a reply in the terminal](coordinate.md#try-a-different-reply-in-free-play) to keep the original, take a sparser rhythm or try the rhythm with a new groove. [Compare recorded transition choices](../EVALS.md#hear-a-transition-on-your-own-mix) to hear both versions offline.
 
-1. Open **Inside this take**. Set the call to steps 1, 4 and 7 and choose **Offbeats** for the current reply. The written answer lands on steps 2, 6 and 8. Choose **Ripple** for B. The first new note lands on step 3. Listen to A and B from the start of bar one.
+1. Open **Compare replies**. Set the call to steps 1, 4 and 7 and choose **Offbeats** for the current reply. The written answer lands on steps 2, 6 and 8. Choose **Ripple** for B. The first new note lands on step 3. Listen to A and B from the start of bar one.
 2. Open **Why do different rules sound alike?** Choose **Leave one gap**. All three rules now use step 8. The browser uses the Python score to compare the rules. **Leave five gaps** restores the starting call and gives the rules space to diverge.
 3. For a live trial, review the exact input, provider and count with the musician first. Use an approved synthetic brief. Choose one to three requests. The **Check the answer** field grades the written notes locally. Include the goal in the brief to ask the model for it. Each hosted request draws on the shared allowance.
-4. Report each round trip in milliseconds, playable replies, matches and distinct arrangements. Keep stopped or failed trials separate. Select a trial for B and listen. The musician can choose **Use the rule reply in Free Play** and then **Restore arrangement** before a manual edit.
+4. Report each round trip in milliseconds, playable replies, matches and distinct arrangements. Keep stopped or failed trials separate. Select a trial for B and listen. The musician can choose **Use reply B in Free Play** and then **Restore previous mix** before a manual edit.
 
 The home **AI Lab** plays recorded comparisons, including a simulated timing decision. Use the local [model soundcheck](local-models.md) for comparisons between installed models. Evals Lab repeats the same brief with one provider.
 

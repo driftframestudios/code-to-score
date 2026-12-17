@@ -170,7 +170,7 @@ Keep a two-bar Glass cascade and save the song. Reopen it offline. Check the fou
 
 ## Hear a transition on your own mix
 
-Open **Free Play → Inside this take → Which transition fits?** Llama and Clef Flash chose different effects on three prompts. The player uses each recorded choice on the first bar of your current mix. The notes, tempo and random seed stay fixed. Turn on Drums to hear both versions. Listen all the way through, then choose a model or **Either**. Your picks stay in this tab until you change the mix or reload. A stopped preview leaves that side available to finish.
+Open **Free Play → Compare replies → Hear recorded transitions** Llama and Clef Flash chose different effects on three prompts. The player uses each recorded choice on the first bar of your current mix. The notes, tempo and random seed stay fixed. Turn on Drums to hear both versions. Listen all the way through, then choose a model or **Either**. Your picks stay in this tab until you change the mix or reload. A stopped preview leaves that side available to finish.
 
 Llama chose a fake entrance where the brief asked for fading drums. Clef Flash chose Air. Someone writing a breakdown might prefer the fake entrance. Count request matches, audible differences and listener choices separately. For a blind comparison, have a second person play the takes in both orders with the labels out of view.
 

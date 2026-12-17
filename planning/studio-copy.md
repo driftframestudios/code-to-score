@@ -12,6 +12,12 @@ Start with what someone can do, then name the change they can hear. In Signal ra
 | Waiting or editing | Say what is loading and whether the current loop keeps playing. Announce a result once. | Listen with the status updates enabled. Keep the playhead out of the announcement stream. |
 | Recovering | State the allowed input or the action that recovers the current work. | Enter 17 bars. The field restores the previous length and states the 1 to 16 range. Block a recording, then retry. A hosted visitor can check their connection. A file user can restore the missing folder. |
 
+## Name the result where the action happens
+
+Use the same visible name in a control, its tutorial cue and the guide that sends a reader there. Explain the first unfamiliar term alongside its audible effect. For example, a pickup is a note just before the next bar.
+
+Give a recorded replay, a browser rule and a live request their own verbs. When a model is listed, say what was found and how to test it. Say where the work lives after Keep, Save or Download. Put the affected part or section next to the action that changes it.
+
 ## What informed these choices
 
 People often scan a page for the next meaningful heading. [Nielsen Norman Group’s early web reading study](https://www.nngroup.com/articles/how-users-read-on-the-web/) informed the short first lines. Its results describe that study’s participants. We still need musicians to tell us which cues they understand on first use.

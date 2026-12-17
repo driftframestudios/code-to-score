@@ -102,7 +102,7 @@ Choose **Build a beat from this rhythm** on the floating record to open the mixe
 
 Under **Reply notes**, **Resolve by step** can keep one offbeat note per bar that steps back into the chord. **Stay close** uses only chord tones. **Explore** plays the suggestion as proposed. Switch while previewing to hear the same rhythm and voice with different pitches. The browser handles each comparison locally. **Apply this preview** saves the choice. **Undo** restores the previous take. Open fitted songs in a player with Reply notes. [See how the notes are chosen](../planning/fitting-a-reply.md).
 
-Choose **Add current loop** to turn the eight bars into a section. Name it, repeat it and listen to the join. Each saved loop keeps its own call. When you edit a written tape, the pads above guide a new reply. A linked repeat shares edits with its source. Detach the repeat before changing just the return. Try bringing the drums back with the answer on that last section.
+Choose **Add current loop** to turn the eight bars into a section. Name it, repeat it and listen to the join. Each saved loop keeps its own call. When you edit a written tape, the pads above guide a new reply. A linked repeat shares edits with its source. Choose **Make section independent** before editing just the return. Try bringing the drums back with the answer on that last section.
 
 The mixer separates hook, chords, bass, drums and reply. In a loop you wrote, your call plays the hook. Solo one part to check its timing, then listen to the full arrangement. **Undo** takes you back one edit. **Download song JSON** writes the arrangement to a file. Use **Open song JSON** to continue on another visit.
 
@@ -132,11 +132,11 @@ In **Three directions**, the model suggests a band and a reply. The studio adds 
 
 ## Inside this take
 
-Open **Inside this take** to compare the first bar in **Evals Lab**. A is your current arrangement. Choose a rule for B, listen to both, then choose **Use B in Free Play** if you prefer it. Try leaving just one gap. All three reply rules now reach the same pad.
+Open **Compare replies** to hear the first bar in **Evals Lab**. A is the current reply. Choose a rule for B and listen to both. Choose **Use reply B in Free Play** to apply B. Try leaving just one gap. All three reply rules now reach the same pad.
 
 With a model connected, choose a target and run one to three requests. Each request uses the selected provider. The check scores the written answer. Include the target in the brief if you want the model to see it. Listen separately for how the answer works with the band.
 
-In **Which transition fits?**, compare the effects Llama and Clef Flash picked for the same description. Both play over your first bar with the same variation. The choices came from a recorded trial, so this works offline. Your preference stays with that prompt until you edit the mix or reload. [See which choices matched the descriptions](../EVALS.md#hear-a-transition-on-your-own-mix).
+In **Hear recorded transitions**, compare the effects Llama and Clef Flash picked for the same description. Both play over your first bar with the same variation. The choices came from a recorded trial, so this works offline. Your preference stays with that prompt until you edit the mix or reload. [See which choices matched the descriptions](../EVALS.md#hear-a-transition-on-your-own-mix).
 
 ## Send a mix
 

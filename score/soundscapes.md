@@ -20,9 +20,9 @@ Choose a tape and press **Play**. Each arrangement repeats until you pause it or
 1. Select **Night Ferry**, choose **Solo answer** and loop bars 47–48. The answer is the melody you control. Each numbered pad plays one eighth note position, starting at zero.
 2. Turn off pads 1 and 4 in bar 48. The display now reads `answer[48] = (2, 5)`. Listen for the two remaining notes against the same bass and drums in **Full mix**. Edits enter at the next available bar.
 3. Choose **Plain answer** to hear the pitches and echoes with a simple tone. Switch back to compare the electric piano.
-4. Choose **Save edits**, then **Restore passage**. **Open edits** brings the shorter answer back. You can also reopen the page, select Night Ferry and load the file there.
+4. Choose **Download edits JSON**, then **Restore passage**. **Open edits JSON** brings the shorter answer back. You can also reopen the page, select Night Ferry and load the file there.
 
-**Use playing bar** moves the editor to the music. Select one, two, four or eight bars, up to the end of the tape. **Start empty** clears the answer in that passage. **Restore passage** returns it to the written score. Choose a section to leave a loop and jump to that part of the song.
+**Edit from the playing bar** moves the editor to the music. Select one, two, four or eight bars, up to the end of the tape. **Start empty** clears the answer in that passage. **Restore passage** returns it to the written score. Choose a section to leave a loop and jump to that part of the song.
 
 Switching tapes keeps each draft in this tab. Reloading starts from the written arrangements. Save each tape separately before leaving. The JSON file records the tape title, edition and changed bars. The player checks those fields and each note position before replacing any edits. File indices count bars from zero, so bar 48 appears as 47.
 
