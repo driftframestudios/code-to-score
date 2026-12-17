@@ -9,7 +9,6 @@ from .export import WEB, publish
 from .identity import icon_links
 
 ROOT = WEB.parents[1]
-REPOSITORY = "https://github.com/driftframestudios/code-to-score/blob/main"
 SONG_GUIDE = "planning/song-guide.html"
 SONG_EXAMPLE = "planning/example-song.json"
 SONG_SCHEMA = "planning/song.schema.json"
@@ -56,6 +55,7 @@ READINGS = {
     ],
     "docs": ["local-models", "setup", "transport", "development", "delivery", "cloudflare"],
 }
+GUIDE_SOURCE = "https://github.com/driftframestudios/code-to-score/blob/main"
 
 
 def approved(name: str) -> bytes:
@@ -73,7 +73,7 @@ def guides(site: Path):
             title = escape(name.replace("-", " ").replace("_", " ").capitalize())
             reading = f"{folder}/{name}.md"
             text = escape(approved(reading).decode())
-            source = escape(f"{REPOSITORY}/{reading}", quote=True)
+            source = escape(f"{GUIDE_SOURCE}/{reading}", quote=True)
             publish(
                 site / folder / (name + ".md.html"),
                 (
