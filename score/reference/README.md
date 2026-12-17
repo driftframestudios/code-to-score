@@ -1,20 +1,20 @@
 # Rehearse One note early
 
-The player uses [the original Python lesson and stereo mix](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/84e2493842a883d54a33909728300f8b938a4bbc/audible-patterns) from Audible Patterns by Driftframe Studios. Choose **Give take a new list**, then **Remove the last note**. Listen to the last offbeat of each first bar. With sound off, follow the dot above the drums.
+Compare assigning a new list with editing the list a player already holds. Use the fixed drum pulse to mark the first note that changes. The player uses [the original Python lesson and stereo mix](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/84e2493842a883d54a33909728300f8b938a4bbc/audible-patterns) from Audible Patterns by Driftframe Studios.
 
 To reuse a rhythm in a song, open the [Free Play gallery](../freeplay.md#play-the-drawings) and choose [Arrangement](../freeplay.md#arrangement). The reference here preserves the original listening comparison.
 
 ## Repeat the comparison
 
-From the repository root, use [uv](https://docs.astral.sh/uv/) with CPython 3.12. The first run prepares NumPy 2.5.5. Later runs can use the prepared environment offline. For the score alone, use Python 3.12 directly.
+Use [uv](https://docs.astral.sh/uv/) from the repository root. The first run prepares Python 3.12 and the locked dependencies.
 
 ```sh
 uv run --locked python -m score
 uv run --locked python -m score -o rehearsals/take.wav
-python3 -m score --trace
+uv run --locked python -m score --trace
 ```
 
-The HTML file includes the entire score and a stereo PCM mix. Open the printed address in a browser. Check **Loop** to repeat all four takes. Clear it to finish the current pass. The slider moves one eighth at a time with the arrow keys. **Restart** returns to the original list. A reader can also open the transcript and find the note by time. Choose a fresh output name to keep another version. Each export stages a sibling file and replaces its destination after the write closes.
+The HTML includes the score and a stereo mix. Open the printed file in a browser. Choose **Give take a new list**, then **Remove the last note**. Listen to the last offbeat of each first bar, or follow the dot above the drums with sound off. Check **Loop** to repeat the comparison. Clear it to finish the current pass. The slider moves one eighth at a time with the arrow keys. **Restart** returns to the original list. A reader can also open the transcript and find the note by time. Choose a fresh output name to keep another version. Each export stages a sibling file and replaces its destination after the write closes.
 
 ## Compare the film and the player
 
@@ -30,9 +30,13 @@ Every scene starts from the same tuple. The player takes its snapshot after the 
 
 Select **Before · 425** and **Repeat · 426** to hold either frame. The first shows C♯ at index 6. One frame later the dot lands on F♯ at index 0 and the drum triangle advances to slot 7. Open **Follow the change without sound** and choose a time to pause at the start of that note. The transcript highlights its row. Use the arrows to step by eighths.
 
+### Why one frame matters
+
 The player draws both stills from the score. It finds the last note that started at or before the selected film frame. The comparison uses the film’s 24 fps clock, independent of browser repaint timing. A one-frame delay at the repeat would leave C♯ sounding at frame 426. The test checks both sides of this boundary against the decoded mix.
 
 Indices, frames and slots start at zero. In the film the underline marks the same drum slot. The quarter-note kick continues under the half-time snare. The underlying mix uses seed 307 and a peak of 0.86. The WAV export rounds that mix to signed 16-bit samples.
+
+### How the film and player show the code
 
 The original camera puts the source beside the note columns in landscape and above them in portrait. It uses Avenir Next and Menlo on macOS, with DejaVu Sans and DejaVu Sans Mono as alternatives. The local player uses installed fonts and stacks the sounding notes above the source on small screens.
 

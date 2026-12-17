@@ -1,12 +1,12 @@
-# Film sources
+# Rebuild the teaching films
 
-[Render one film or the complete set of soundtracks and cue pictures](../score/tapes.md#add-the-original-recordings-and-artwork) from this checkout. The everyday studio uses only NumPy. The optional film build installs the camera and media libraries in a separate uv environment.
+[Render a soundtrack and its cue pictures](../score/tapes.md#add-the-original-recordings-and-artwork) from the source pinned here. The film build installs the camera and media libraries in a separate uv environment. Open the [Free Play gallery](../score/freeplay.md#play-the-drawings) if you want to play a film’s drawing with your own rhythm in the browser.
+
+## Trace an original source
 
 Driftframe Studios wrote these Python files for [Audible Patterns](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/96c029a75800728fdcc8c503709299e085560ea6/audible-patterns) and its [movie clock and writer](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/96c029a75800728fdcc8c503709299e085560ea6/collaboration/impact-map-visual-variants/movie). The copies retain the upstream [Apache 2.0 license](LICENSE). The files keep their original bytes. Code to Score supplies the [capture adapter](../score/tape_capture.py) separately.
 
 [The index](pins.json) lists each revision’s files and SHA-256 digests. Identical files share a copy. The earlier guitar, artwork and sliding bass have separate files in `earlier/`. The renderer reconstructs one revision at a time in a temporary directory. Change the [study](../score/tape_parts.py) to try a new musical idea while keeping the recording available for comparison.
-
-To play a film’s visual with your own rhythm, open the [Free Play gallery](../score/freeplay.md#play-the-drawings). The drawings follow your notes in the browser. Film rendering is optional.
 
 ## Refresh a film
 

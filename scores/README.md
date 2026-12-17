@@ -1,6 +1,6 @@
 # Arrange a piece from named phrases
 
-To hear a complete piece from a file, run these commands at the repository root. To edit a loop in your browser, [start the studio](../README.md#run-the-studio-locally). The first prints the written lead attacks in performance order. The second renders the whole song, including the backing.
+Compose a timed score from reusable phrases. The compiler follows the Composite pattern. A phrase can play on its own, follow another phrase or play alongside it. From the repository root, first print the ordered note events, then render the whole song with its backing.
 
 ```sh
 uv run --locked python -m score.compose scores/night-train.json --trace
@@ -9,7 +9,7 @@ uv run --locked python -m score.compose scores/night-train.json
 
 Open **rehearsals/night-train.wav**. The guitar calls at the opening. The first glass pluck answers at 2.25 seconds, an eighth after bar two starts. At eight seconds the same parts play together. In the [editable score](night-train.json), `platform` plays the two parts in sequence. `duet` starts them on the same beat.
 
-For an editable song with a track mixer, use [Arrangement](../score/freeplay.md#arrangement). Open its saved JSON with **Open song**. The commands below read named phrases from the composer format.
+The commands here read the composer format for named phrases. To edit a song in the browser mixer, [open an Arrangement song file](../score/freeplay.md#arrangement). That format stores clips, playing order and track levels.
 
 ## Change the signal order
 
@@ -30,7 +30,7 @@ uv run --locked python -m score.compose rehearsals/alternate.json
 
 ## Write a score
 
-Use a UTF-8 JSON object with three fields. **parts** names expressions, **form** selects or combines them, and **backing** supplies one style per bar. Choose `bare` for just the authored parts, `warm` for syncopation and `half` for half-time. The backing owns the bass and runs through a four-bar progression in F♯ major. The clock counts eighths from zero, at 120 quarter notes per minute in 4/4.
+Use a UTF-8 JSON object with `parts`, `form` and `backing`. **parts** names expressions, **form** selects or combines them, and **backing** supplies one style per bar. Choose `bare` for just the authored parts, `warm` for syncopation and `half` for half-time. The backing owns the bass and runs through a four-bar progression in F♯ major. The clock counts eighths from zero, at 120 quarter notes per minute in 4/4.
 
 | Expression | Result |
 | --- | --- |
@@ -42,6 +42,8 @@ Use a UTF-8 JSON object with three fields. **parts** names expressions, **form**
 | `{"echo":"answer","after":3}` | Repeat each attack once at 45% gain three eighths later, within the original passage. |
 
 The [compiler](../score/compose.py) walks the form as a tree of operations. Named references can share a phrase. A reference back to a current ancestor would create a cycle. One traversal produces the same ordered attacks for the trace and the [stereo mixer](../score/accompaniment.py). Tied events keep their written order. The trace gives absolute eighths, MIDI pitches, voice and gain for the authored parts. The backing is listed by bar.
+
+### Check limits before rendering
 
 Use up to 64 bars and 2,048 authored attacks. The compiler limits input to 64 KiB, nesting to 32 levels and expansion to 4,096 visited expressions. It rejects an oversized arrangement before allocating the audio buffer. A failed render leaves an earlier WAV available.
 

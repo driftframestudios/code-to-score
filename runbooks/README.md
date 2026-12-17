@@ -1,6 +1,8 @@
 # Rehearse with a coding agent
 
-[Agent quick start](../LLMS.md) · [Evaluation examples](../EVALS.md)
+Choose the job and the evidence you want to bring back. These runbooks cover starting the studio, testing access and model decisions, and previewing a musical change. [Agent quick start](../LLMS.md) and [operating instructions](../AGENTS.md) define the starting boundaries.
+
+## Open a local copy
 
 Start in the project root. Use a fresh directory for a second arrangement. [Set up Python and uv](../docs/setup.md) if the first command needs them.
 
@@ -10,14 +12,16 @@ uv run --locked python -m score.home
 
 Open `rehearsals/index.html`. Choose **Afterglow** to hear a full arrangement. **Note Atlas** traces a repeated note to its source. **Who plays next?** lets you delay a worker. **Signal rack** turns the number of waiting items into a filter sweep. Each player works offline. Choose **Developer docs** for a trace from the score to the speakers. [Build a compact copy](../docs/delivery.md) for a listener or [render one film](../score/tapes.md#add-the-original-recordings-and-artwork) from the same checkout.
 
-| What the musician wants | Where to start | Bring back |
+## Choose a task and an expected result
+
+| Task | Start here | Bring back |
 | --- | --- | --- |
 | A running studio | [Check startup](../AGENTS.md#check-startup-from-a-terminal) | The listening address and a player that opened. |
 | A new local model or an A/B comparison | [Soundcheck a model](local-models.md) | Runner, identity evidence, elapsed time and first changed step |
 | A check on the AI reply | [Compare replies in Free Play](#compare-replies-in-free-play) | The provider or rule, first changed step, request count and musician’s choice |
-| Three directions for a song | [Review the section request](#review-a-song-request) | One validated decision, the alternatives built in the browser and the section the musician chose |
+| Alternatives for a song section | [Review the section request](#review-a-song-request) | One validated decision, the alternatives built in the browser and the section the musician chose |
 | A different figure over the same beat | [Arrange and compare](arrange.md) | A reference, a variation and the time of the first changed attack |
-| Two possible answers to a guitar part | [Coordinate the players](coordinate.md) | Two named proposals, the accepted revision and a way to replay each answer |
+| Compare answers to a guitar part | [Coordinate the players](coordinate.md) | Two named proposals, the accepted revision and a way to replay each answer |
 | Two versions of the same transition | [Blind listening](../planning/listen-phrases.md) | A matched pair, any stopped requests and the listener’s pick |
 | A check on tool access | [Run the graph](trajectory.md) and [review the judge](judge.md) | The selected source, the last permitted step and a verdict checked against the rule |
 | An offline evaluation | [Compare reviewers in LangSmith](langsmith.md) | Agreement with policy and the failure types each reviewer missed |
@@ -32,7 +36,7 @@ Before an edit, name the track and bars you can change, what should stay fixed a
 [Review a reply in the terminal](coordinate.md#try-a-different-reply-in-free-play) to keep the original, take a sparser rhythm or try the rhythm with a new groove. [Compare recorded transition choices](../EVALS.md#hear-a-transition-on-your-own-mix) to hear both versions offline.
 
 1. Open **Inside this take**. Set the call to steps 1, 4 and 7 and choose **Offbeats** for the current reply. The written answer lands on steps 2, 6 and 8. Choose **Ripple** for B. The first new note lands on step 3. Listen to A and B from the start of bar one.
-2. Open **Why do different rules sound alike?** Choose **Leave one gap**. All three rules now use step 8. The browser checks 254 calls using the Python score. Eight calls give a single rhythm. **Leave five gaps** restores the three starting taps.
+2. Open **Why do different rules sound alike?** Choose **Leave one gap**. All three rules now use step 8. The browser uses the Python score to compare the rules. **Leave five gaps** restores the starting call and gives the rules space to diverge.
 3. For a live trial, review the exact input, provider and count with the musician first. Use an approved synthetic brief. Choose one to three requests. The **Check the answer** field grades the written notes locally. Include the goal in the brief to ask the model for it. Each hosted request draws on the shared allowance.
 4. Report each round trip in milliseconds, playable replies, matches and distinct arrangements. Keep stopped or failed trials separate. Select a trial for B and listen. The musician can choose **Use B in Free Play** and then **Restore arrangement** before a manual edit.
 
@@ -46,6 +50,6 @@ For a question about a particular bar, [inspect its two chords](../score/stdio.m
 
 Ask which section the musician wants to vary. Confirm the call, palette, brief and starting style. Include the section’s bars, tempo, meter, intent and seed. A direction or transition uses a single model response. The browser turns the decision into musical alternatives. A seed can guide variation. Keep the resulting choices for a replay.
 
-For a fixture check, run `uv run --locked python -B -m unittest discover -s tests -p test_freeplay.py -v`. In a scratch copy of [the section example](../score/directions.py), change 17 bars to 16. The request now fits and the example expecting a refusal fails. Restore 17 and run the check again. This exercise uses zero model calls.
+For a fixture check, run `uv run --locked python -B -m unittest discover -s tests -p test_freeplay.py -v`. In a scratch copy of [the section example](../score/directions.py), change 17 bars to 16. The request now fits and the example expecting a refusal fails. Restore 17 and run the check again. This exercise uses local fixtures.
 
 [Agent instructions](../AGENTS.md) · [Studio map](../README.md)
