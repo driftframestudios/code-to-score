@@ -37,6 +37,14 @@ Use the arrows beside **Your view** and **Answer view** to try the 23 film drawi
 
 The numbered pads show where each phrase starts. A snare roll or echo can continue through another pad. To hear just one part, turn off the other part and clear **Chords**, **Bass** and **Drums** in the mixer.
 
+### Play the arpeggiator
+
+An arpeggio sounds a chord one note at a time. Open **Arpeggiator** in the loop mixer or from the floating record. Choose **Tour** for the pattern from the film. The wheel follows the chord in each bar.
+
+Each colored step plays one of four notes or rests. **Double speed** plays the eight steps twice per bar. **Follow answer path** takes its direction from the mixer, including a reply you accept from AI. It keeps your rests. Editing a step puts you back in control of the pattern.
+
+**Hear answer** mutes or restores the arpeggio with the answer. Share the mix link or use **Add current loop** in Arrangement and save the song. Both store the notes, rests and speed you hear. You can choose to follow future replies again in Free Play.
+
 ### Play a drop or flourish
 
 Choose a **Drop style**, then play a one-bar fill, a two-bar drop or a four-bar breakdown. **Play drop** uses the studio’s own phrase. Each bar follows the chord beneath it. The last note rings into your loop.
@@ -50,9 +58,13 @@ Choose a **Drop style**, then play a one-bar fill, a two-bar drop or a four-bar 
 | Pressure wave | A snare roll gathers speed under clipped notes. |
 | Afterimage | A reversed chord swells into the last beat. |
 
+On a two-bar drop or four-bar breakdown, use **Direction** to shape what follows the first bar. **Low tide** leaves room for the bass. **Trading places** answers the call in the gaps. **Split time** puts two melodies on different rhythms. **Reverse bloom** swells into the next chord. **Auto** uses the current view to suggest a direction. Clear **Vary each play** to keep the variation as you change chords. **Bitcrush** adds grain to the new part.
+
+**Arpeggio on the last beat** gives the final beat to your pattern. The studio fits the last sounding note to the incoming chord. Rests keep their place. With the layer off, you get the tour pattern. The same ending works with an AI drop.
+
 For a clean break, turn on **One beat of silence**. The band rests on beat three of the last bar and comes back on beat four.
 
-With **Hear answer** on, ask local or Cloudflare AI for a drop. Try “Slide down over half-time drums and bring the beat back with brass.” The model gets your description, musical settings and the pitches in all eight bars. It writes four relative notes and chooses the lead, playing style, rhythm, effect and arrival sound. The studio shows those choices beside the request. Editing the mix while you wait cancels the request.
+With **Hear answer** on, ask local or Cloudflare AI for a drop. Try “Slide down over half-time drums and bring the beat back with brass.” The model gets your description, musical settings, any reserved ending and the pitches in all eight bars. It writes four relative notes and chooses the lead, playing style, rhythm, effect and arrival sound. The studio shows those choices beside the request. Editing the mix while you wait cancels the request.
 
 When the band is playing, the phrase starts on the next available downbeat. When the band is stopped, use the named Play button. **Repeat** fits the same take to the next chord on your device. Ask again for a new take. With drums muted, the model chooses Air, Echo or Rewind.
 
@@ -80,7 +92,7 @@ Choose **Build a beat from this rhythm** on the floating record to open the mixe
 
 ## Arrangement
 
-**Backing bands** takes you to [eleven tapes](second_wind.md). On a phone, swipe or use the arrows to browse. Tap a cassette to load it. Undo brings your previous song back.
+**Backing bands** takes you to [twelve tapes](second_wind.md). On a phone, swipe or use the arrows to browse. Tap a cassette to load it. Undo brings your previous song back.
 
 **Lead sounds** compares four voices over the same 140 BPM band, then shifts to half-time. **Cirrus** has two saved responses on the Reply track. Mute that track to hear the call alone. Choose **Reply** under **Change** to keep the band. Choose **Band + reply** to fit both parts around your hook. Harbor brass, Reverse glass and Wooden keys follow the first chord of a fitted band. A reply or drum edit keeps that entrance in place.
 

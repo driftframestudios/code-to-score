@@ -15,6 +15,7 @@ Compare the same five notes in two arrangements. In **Velvet Hours**, the piano 
 | Static Bloom | 112 BPM, 4/4 | A half-time kick opens the verse. Reversed guitar swells answer the breakbeat. |
 | Switchback | 128 BPM, 4/4 | A low trance pulse rolls between kicks. A phonk bell doubles the pluck. The house beat returns after the snare roll. |
 | Lead sounds | 140 BPM, 4/4 | Compare Silk, Sweep, Hollow and Ember. A half-time bridge leads into a keyboard answer. |
+| Counterlight | 125 BPM, 4/4 | The piano groups eight steps into 3, 3 and 2. After a bell breakdown, the refrain plays the figure twice as fast. |
 
 The six tapes from **Slow Glass** through **Deadline** each run for 64 seconds at their original tempo. In the five songs with a **Call** section, the **Reply** track plays the saved Cloudflare and local MLX responses. You can mute that track, write a new part or restore the original. The tape plays offline. Deadline uses the timing of a simulated stream.
 

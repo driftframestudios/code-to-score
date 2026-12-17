@@ -308,6 +308,79 @@ SONGS["lead-sounds"] = Song(
 )
 
 
+# Counterlight stays in C minor. Close voicings keep the piano moving by
+# a step or two as the bass changes roots. G7b9 brings B back up to C.
+H.update(
+    {
+        "Cm9": (36, (55, 58, 62, 63, 67)),
+        "Abmaj9": (32, (55, 58, 60, 63, 68)),
+        "Fm9": (41, (55, 56, 60, 63, 65)),
+        "Bb13": (34, (56, 60, 62, 67, 70)),
+        "Ebmaj9": (39, (55, 58, 62, 65, 67)),
+        "Dm7b5": (38, (56, 60, 62, 65, 68)),
+        "G7b9": (31, (55, 59, 62, 65, 68)),
+    }
+)
+SONGS["counterlight"] = Song(
+    "Counterlight",
+    "4/4",
+    125,
+    "Bop / dance",
+    (
+        (
+            "Felt",
+            8,
+            "Cm9 Abmaj9 Fm9 G7b9",
+            "The piano groups eight notes into three, three and two. A bell picks up the accents.",
+        ),
+        (
+            "Shadow",
+            8,
+            "Cm9 Fm9 Bb13 Ebmaj9 Abmaj9 Dm7b5 G7b9 G7b9",
+            "The bass follows the accents. The keys slide behind the beat.",
+        ),
+        (
+            "Trading fours",
+            8,
+            "Cm9 Fm9 Dm7b5 G7b9",
+            "Four bars of swung piano give way to a drum solo.",
+        ),
+        (
+            "Still water",
+            8,
+            "Abmaj9 Ebmaj9 Fm9 Cm9 Abmaj9 Fm9 Dm7b5 G7b9",
+            "A bell answers the piano across a silent rhythm section.",
+        ),
+        (
+            "Refrain",
+            8,
+            "Cm9 Abmaj9 Ebmaj9 Bb13 Cm9 Abmaj9 Fm9 G7b9",
+            "The opening figure doubles in speed. An octave melody sings over a steady kick.",
+        ),
+        (
+            "Off beat",
+            4,
+            "Fm9 Bb13 Ebmaj9 G7b9",
+            "A broken kick shifts the accents under the swung line.",
+        ),
+        (
+            "Return",
+            12,
+            "Cm9 Abmaj9 Ebmaj9 Bb13 Cm9 Fm9 Dm7b5 G7b9 Abmaj9 Ebmaj9 Fm9 G7b9",
+            "The bell carries the refrain as a second melody climbs through the gaps.",
+        ),
+        (
+            "Pickup",
+            4,
+            "Cm9 Abmaj9 Dm7b5 G7b9",
+            "The last three piano notes descend to B. The first bar answers on C minor.",
+        ),
+    ),
+    ("Felt & bell", "Keys & pad", "Shadow bass", "Broken kit"),
+    "#eeb7ff",
+)
+
+
 TAPE_KEYS = (*SONGS, *SCORES)
 
 FILM_COLORS = {

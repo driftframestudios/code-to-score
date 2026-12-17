@@ -10,7 +10,7 @@ h1 {
   line-height: 1;
 }
 .heading span,
-#source,
+#style,
 #bar,
 .scope b,
 #knobs span {
@@ -55,7 +55,7 @@ select {
   color: var(--ink);
   background: var(--paper);
 }
-#source {
+#style {
   color: var(--mint);
 }
 .scope {
@@ -229,15 +229,46 @@ pre {
   #bar {
     font-size: 13px;
   }
+  .line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
   .line label:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
     max-width: none;
-    flex-basis: 100%;
+  }
+  .line .loop {
+    gap: 4px;
+    font-size: 16px;
+  }
+  #edition {
+    width: 100%;
+    font-size: 16px;
+    padding-inline-start: 8px;
+  }
+  #style {
+    grid-column: 1 / -1;
+    font-size: 14px;
   }
 }
 #home {
   font-size: 20px;
   padding-inline: 9px;
   box-shadow: inset 0 0 0 2px #8494bd;
+}
+@media (max-width: 368px) {
+  .line label:first-child {
+    grid-area: 1 / 1 / 2 / -1;
+    padding-top: 10px;
+    gap: 14px;
+  }
+  .line .loop {
+    grid-area: 1 / 2;
+    align-self: start;
+  }
 }
 @media (max-width: 420px) {
   #parts button {
@@ -261,3 +292,5 @@ pre {
   height: 20px;
   accent-color: var(--mint);
 }
+
+#style { flex-basis: 100%; }

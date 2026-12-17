@@ -1,6 +1,14 @@
 # Turnaround
 
-Run `uv run --locked python -m score.arpeggio` and open `rehearsals/arpeggio.html`. Press **Play**. Switch from **Together** to **Arpeggio**. The bass and drums keep a two-second bar. The top part moves through the same four chord tones one at a time.
+Run `uv run --locked python -m score.arpeggio` and open `rehearsals/arpeggio.html`. Press **Play** for the tour figure. Compare **Together** and **Arpeggio**. The bass and drums keep a two-second bar. The top part moves through the same four chord tones one at a time.
+
+## Play the tour wheel
+
+Choose **Use tour figure** to return to the opening pattern. The wheel follows the eight chord indices from Encore, `0 1 2 1 3 2 1 2`, twice per bar. Follow the spokes clockwise from the top. In bar 1 the fourth pluck lands on A♯ at 375 ms and the fifth on E♯ at 500 ms. The same indices pick notes from D♯m7 in bar 2.
+
+**Roll** and **Wheel** change only the view. Try **Rest · hold index** and watch for the dash. With two octaves, the second pass through the figure starts an octave higher. Choose **Encore** under **Direction** to use the pattern with your own grid.
+
+With one octave and an eighth or sixteenth note grid, **Play the first eight steps in Free Play** carries the current bar’s first eight positions and rests to the loop mixer. The mixer repeats those positions over the two chords. The floating record carries the original performance with its full timing and sound.
 
 ## Predict the return
 

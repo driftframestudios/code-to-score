@@ -272,6 +272,70 @@ test("A drop writes a phrase over the transposed loop in one call", async () => 
   assert.equal((await ask()).status, 429);
 });
 
+test("Only Auto grants the model a choice of direction. Reject malformed turns before spending.", async () => {
+  const { env, counters } = studio(3);
+  const song = {
+    intent: "drop", style: "Half-time", meter: "4/4", bars: 8, bpm: 120, seed: 42,
+    tonic: "F", mode: "Original", harmony: "Sunrise", direction: "up", reply: "Offbeats", drums: false,
+  };
+  const context = {
+    version: 1, bars: 4, sound: "Double tide", route: "Auto", pulse: "3-3-2",
+    fill: "Triplet", suggested: "Low tide", bass: true, callOn: true, silence: false,
+  };
+  const ask = (turn) => respond(request("/api/compose", { ...part, song: { ...song, turn } }), env);
+  for (const bad of [{bars: 1}, {route: "Solo"}, {bass: 0}, {version: 2}]) {
+    assert.equal((await ask({...context, ...bad})).status, 400);
+  }
+  assert.equal(counters.calls, 0);
+  const auto = await (await ask(context)).json();
+  assert.equal(auto.route, "Low tide");
+  const {route, ...motif} = auto;
+  assert.deepEqual(await (await ask({...context, route: "Split time"})).json(), motif);
+  env.AI.run = async () => ({response: auto});
+  assert.equal((await ask({...context, route: "Split time"})).status, 502);
+});
+
+test("A reserved arpeggio ending leaves every motif choice available in one call", async () => {
+  const { cases, fixture } = await import("../tools/figure-study.mjs");
+  const { input } = cases.find(x => x.id === "echo");
+  const turn = {
+    version: 1, bars: 4, sound: "Double tide", route: "Auto", pulse: "3-3-2",
+    fill: "Triplet", suggested: "Low tide", bass: true, callOn: true, silence: true,
+  };
+  for (const route of ["llama", "compact", "clef-flash"]) {
+    const { env } = studio(3);
+    env.DROP_ROUTE = route;
+    const calls = [];
+    env.AI.run = async (_, body) => {
+      calls.push(body);
+      return fixture(body);
+    };
+    const ask = (turn) => respond(request("/compose", { ...input, song: { ...input.song, turn } }), env);
+    for (const arp of [null, 8, ["8-01213212"], "4-01213212", "16-xxxxxxx", "8-xxxxxxxx",
+      "8-012132124", "16-xxxxxxx4", "8-01213212\n", "8-0121321X"]) {
+      assert.equal((await ask({ ...turn, arp })).status, 400);
+    }
+    assert.equal((await ask({ ...turn, bars: 1, route: "Fill", arp: "8-01213212" })).status, 400);
+    assert.equal(calls.length, 0);
+    for (const selected of [turn, { ...turn, arp: "16-01213212" },
+      { ...turn, bars: 2, route: "Low tide", arp: "8-xxxxxxx0" }]) {
+      const reply = await ask(selected);
+      assert.equal(reply.status, 200);
+      const result = await reply.json();
+      assert.equal(Object.keys(result).length, selected.route === "Auto" ? 10 : 9);
+      assert.equal(Object.hasOwn(result, "route"), selected.route === "Auto");
+      assert.equal(Object.hasOwn(result, "arp"), false);
+      const sent = calls.at(-1);
+      const guide = sent.questions?.phrase.instructions ?? sent.messages[0].content;
+      assert.equal(guide.includes("final beat is reserved"), Boolean(selected.arp));
+      assert.equal(guide.includes("Respect all silences"), Boolean(selected.arp));
+      const state = sent.state ?? JSON.parse(sent.messages[1].content);
+      assert.deepEqual(state.song.turn, selected);
+    }
+    assert.equal(calls.length, 3);
+  }
+});
+
 test("A single Clef call honors drum mutes and pinned grooves. Open briefs stay on Llama.", async () => {
   const { cases, fixture } = await import("../tools/figure-study.mjs");
   const { env } = studio(4);

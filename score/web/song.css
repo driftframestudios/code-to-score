@@ -8,7 +8,7 @@
   color: var(--mint);
   padding-block: 10px;
 }
-#arrangement, #loop-mixer, #directions, #song-tapes, #transitions, #call-panel, #request, details#evals {
+#arrangement, #arp-rack, #loop-mixer, #directions, #song-tapes, #transitions, #call-panel, #request, details#evals {
   scroll-margin-top: var(--jump-inset, 8rem);
 }
 #arrangement {
@@ -122,6 +122,12 @@
     width: 100%;
     padding-inline-start: 8px;
     background-color: var(--paper);
+  }
+}
+/* Keep the pulse independent of the selection tilt and hover rotation. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  #song-tapes.running .cassette[aria-pressed="true"] {
+    scale: var(--beat-scale, 1);
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

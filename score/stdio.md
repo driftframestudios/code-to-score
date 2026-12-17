@@ -36,6 +36,14 @@ The client controls its own repetition. For one rhythm request, read the mix onc
 
 The mix tools return `written.notes` as pairs of zero-based eighth and MIDI pitch for the first two bars. `written.kick` and `written.snare` list attacks within one repeating bar. Muted parts return empty lists. These values describe the basic pattern before fills, echoes and live drops. With a sparse rising answer to `036` over Turnaround, the first two notes are 66 and 68 on steps 7 and 15. Switch to a falling line and the same steps play 75 and 71. Open the links to hear the difference.
 
+### Compare one arpeggio on the same backing
+
+Ask for `read_mix(arp="Lift")` on the Turnaround mix above. Open `original_link` and `link` to compare the two takes. Lift plays MIDI 66, leaves a rest, then plays 68 at 500 ms. The server returns the first two `chords` and each attack in `written.arp` with its bar, zero-based sixteenth step, milliseconds from the bar start, chord index and MIDI pitch. Muting the answer silences the arpeggio too.
+
+Choose one of Tour, Lift, Cascade or Sway, or try `read_mix(arp="8-0121323x")`. The rate before the hyphen gives 8 or 16 steps per bar. Each digit chooses one of the current chord’s four upper notes, starting at 0. An `x` leaves a rest. Write eight steps with at least one note. At rate 16, the pattern plays twice per bar.
+
+The server computes one comparison locally. Subsequent calls still use the original mix. To use the trial in another lookup, start a new session with the query from its `link`.
+
 ### Choose a sound for an Arrangement section
 
 Ask for `read_arrangement(tape="slipstream", intent="directions")` to see which grooves and voices you can use. Slipstream starts in drift phonk. You can keep its hook and try a cloud rap backing.
@@ -49,6 +57,10 @@ The tool reads the local catalog. You choose what to play in Arrangement.
 Ask the client for `read_drop(bar=8, approach=69)` on the Turnaround mix above. The last bar plays F♯maj7. When the loop returns to G♯m7 at bar one, the closest chord tone to MIDI note 69 is 68. Moving down one semitone gives the pickup a place to land.
 
 Choose a bar from 1 to 8. The result gives both chord names, bass roots and four upper pitches in the shared key and mode. These are the written chords even when a track is muted. Leave out `approach` to read just the chords. With a MIDI pitch from 0 to 127, the tool also returns the nearest playable pitch and the move in semitones. Ties go to the lower pitch. One local lookup completes the comparison. You can play the drop in Free Play.
+
+Start a session with `--mix 'call=036&arp=8-0121323x'` and try `read_drop(bar=8, bars=2, finish=true)`. The passage starts in bar 8 and ends in bar 1. The tool returns the available directions and the last beat in `finish.notes`. At 1,500 ms the final attack keeps index 3 but moves from MIDI 75 to 73 to meet C♯7 in bar 2. The trailing rest stays clear. Compare `finish.landing` with the separate `landing` you get by adding `approach=69`.
+
+The finish works on two- and four-bar turns. It uses `16-01213212` when the link omits the arpeggio. A muted answer or a final beat of rests gives an empty list with no landing for the arpeggio. The lookup leaves the shared loop unchanged.
 
 ## Hear a proposed Window Seat change
 

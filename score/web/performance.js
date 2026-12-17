@@ -5,7 +5,8 @@
 function liveTurn(song, part) {
   const sample = samplesFor(song);
   const perform = songDrop.instrument(song.pickups, sample);
-  /** @type {WeakMap<Take,{events:ReturnType<typeof songDrop.phrase>,target:string,notes:(number|null)[],release:AudioBuffer,ai:boolean}>} */
+  const signal = tapesBank.signals(song.pickups);
+  /** @type {WeakMap<Take,{events:ReturnType<typeof songDrop.phrase>,target:string,notes:(number|null)[],release:AudioBuffer,ai:boolean,finish?:string,direction:string,call:(number|null)[]}>} */
   const lines = new WeakMap();
 
   // Use the same lane order as Arrangement. Skip a displaced answer at
@@ -87,7 +88,7 @@ function liveTurn(song, part) {
   }
 
   /** @param {string} name @param {number} seed @param {DropPlan} [plan]
-   * @param {Omit<DropStage,"index">} [options] @param {boolean} [ai] */
+   * @param {Omit<DropStage,"index"> & {choice?:TurnChoice}} [options] @param {boolean} [ai] */
   function make(name, seed, plan, options = {style:"Double tide", bars:2, hardStop:false}, ai = false) {
     const bars = plan ? options.bars : 1;
     // The lab compares one-bar manual pads on the same clean input.
@@ -103,10 +104,33 @@ function liveTurn(song, part) {
       const stop = final && options.hardStop;
       const next = part(take, 1);
       const answer = new AudioBuffer({length: dry.length * 2, sampleRate: dry.sampleRate, numberOfChannels: 2});
-      const events = perform(answer, plan, seed, current, next, {...options, index});
+      const {choice} = options;
+      const stage = {...options, index};
+      // Only the opening bar goes through the original full-band effect.
+      // Later bars own their orchestration, including any deliberate rests.
+      const turn = choice && index ? turnScore.develop(answer, sample, plan, seed, current, next, stage, choice) : null;
+      const events = turn?.events ?? perform(answer, plan, seed, current, next, stage);
+      if (choice?.crunch) turnScore.crush(answer, choice.crunch);
+      if (turn && final) songDrop.arrival(signal, song.pickups, answer, plan, next);
       const notes = Array(8).fill(null);
       for (const {at, pitch} of events) notes[Math.floor(at / 2)] ??= pitch;
-      lines.set(take, { events, target: next.chord, notes, release: answer, ai });
+      const call = current.stems[3].length ? current.call : current.call.map(() => null);
+      lines.set(take, {events, target: next.chord, notes, release: answer, ai, call,
+        finish: final ? choice?.finish : undefined, direction: choice?.direction ?? "Fill"});
+      if (turn) {
+        // Preserve the released answer on lane four. Ramp the backing at
+        // both boundaries so seeking and a live replacement stay continuous.
+        turn.gains.forEach((level, lane) => {
+          const buffer = parts[lane];
+          if (!buffer || level === 1) return;
+          for (let c = 0; c < 2; c++) {
+            const wave = buffer.getChannelData(c);
+            for (let i = 0; i < wave.length; i++)
+              wave[i] *= 1 + (level - 1) * Math.min(1, i / 960, (wave.length - 1 - i) / 960);
+          }
+        });
+        return mix(dry, parts, parts, answer, 1, stop);
+      }
       // Develop the motif over the original rhythm, then bring in the
       // requested exit. A soft fake-out leaves a pulse under the break.
       const wet = songExit(parts, shape, name, seed, sample);
@@ -124,9 +148,14 @@ function liveTurn(song, part) {
       const { stems } = part(take);
       return !plan || (!!stems[4].length && (!!stems[2].length || !song.drumTurns.includes(name)));
     }
-    const label = plan ? [name, plan.lead, plan.articulation, plan.rhythm].join(" · ") : name;
-    const voices = plan ? songDrop.voices(options.style, plan.lead, bars) : [];
-    return { name, bars, render, apply, accepts, plan, voices, label, release: plan ? release : undefined,
+    const label = plan ? [name, plan.lead, plan.articulation, plan.rhythm, options.choice?.finish ? "Arpeggio finish" : ""].filter(Boolean).join(" · ") : name;
+    // Only the opening uses the original arrangement when a direction is present.
+    const voices = plan ? songDrop.voices(options.style, plan.lead, options.choice ? 1 : bars) : [];
+    if (plan && options.choice && bars > 1) {
+      voices.push(...turnScore.banks(options.choice, plan, bars, options.hardStop));
+      if (options.choice.finish && loopFigure.hasPickup(options.choice.finish)) voices.push("Afterglow");
+    }
+    return { name, seed, direction: options.choice?.direction, bars, render, apply, accepts, plan, voices: [...new Set(voices)], label, release: plan ? release : undefined,
       discard: (/** @type {Take} */ take) => lines.delete(take) };
   }
   /** @param {string} name @param {string} mute */
@@ -176,14 +205,27 @@ function dropRack(get, changed) {
   }
   /** @param {HTMLElement} group */
   const choice = group => /** @type {HTMLInputElement} */ (group.querySelector(":checked")).value;
+  const route = /** @type {HTMLSelectElement} */ (get("direction"));
+  const finish = /** @type {HTMLInputElement} */ (get("finish"));
+  const vary = /** @type {HTMLInputElement} */ (get("vary"));
+  const crush = /** @type {HTMLInputElement} */ (get("crunch"));
+  for (const name of turnScore.names) route.add(new Option(name,name));
+  finish.onchange = route.onchange = vary.onchange = changed;
+  crush.oninput = () => {
+    get("amount").textContent = crush.value + "%";
+    changed();
+  };
   names.onchange = changed;
   lengths.onchange = () => {
     const bars = choice(lengths);
+    get("run").hidden = get("route").hidden = bars === "1";
     get("play").textContent = bars === "4" ? "Play breakdown" : bars === "1" ? "Play fill" : "Play drop";
     changed();
   };
   silence.onchange = changed;
-  return () => ({ style: choice(names), bars: Number(choice(lengths)), hardStop: silence.checked });
+  return () => ({ style: choice(names), bars: Number(choice(lengths)), hardStop: silence.checked,
+    finish: choice(lengths) !== "1" && finish.checked,
+    route: route.value, vary: vary.checked, crunch: crush.valueAsNumber / 100 });
 }
 
 /** @param {ReturnType<typeof transport>} deck
@@ -273,6 +315,44 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     }
   }
   const options = dropRack(get, cancel);
+  // A replay keeps the accepted contour. Transposition and edits to the
+  // accompaniment still follow the sounding bar at scheduling time.
+  let heldSeed = seed(), heldRoute = "";
+  const recent = /** @type {string[]} */ ([]);
+  function nextSeed() {
+    if (!options().vary) return heldSeed;
+    const fresh = seed();
+    return (fresh >> 4) % 3 === (heldSeed >> 4) % 3 ? (fresh ^ 16) : fresh;
+  }
+  /** @param {number} variation */
+  function routeFor(variation) {
+    const {bars,route,vary} = options();
+    if (bars === 1) return "Fill";
+    if (route !== "Auto") return route;
+    if (!vary && heldRoute) return heldRoute;
+    const first = turnScore.suggestion(settings().camera);
+    if (!recent.includes(first)) return first;
+    const pool = turnScore.names.filter(name => !recent.includes(name));
+    return pool[variation % pool.length];
+  }
+  // Remember only playable takes. A cancelled load leaves Repeat and
+  // the visible description attached to the last successful request.
+  /** @param {ReturnType<typeof turns.make>} effect */
+  function remember(effect) {
+    last = effect;
+    heldSeed = effect.seed;
+    again.hidden = false;
+    const {direction, plan} = effect;
+    get("phrase").hidden = !plan;
+    if (!plan) return;
+    if (direction && direction !== "Fill" && direction !== recent[0]) {
+      heldRoute = direction;
+      recent.unshift(direction);
+      recent.length = Math.min(2, recent.length);
+    }
+    const accent = plan.accent === "harbor" ? "Harbor brass" : plan.accent === "glass" ? "Reverse glass" : "Wood";
+    get("phrase").textContent = [direction, effect.label, plan.accent === "none" ? "" : accent].filter(Boolean).join(" · ");
+  }
   /** @param {ReturnType<typeof turns.make>} effect @param {Timing} [report] */
   async function trigger(effect, report) {
     cancel();
@@ -280,10 +360,6 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     if (effect.plan && turns.needsDrums(effect.name, settings().mute))
       return message("Turn on Drums to repeat this drop, or ask for a new one.");
     const ticket = serial;
-    if (!effect.plan) get("phrase").hidden = true;
-    last = effect;
-    again.hidden = false;
-    again.textContent = "Repeat " + effect.name;
     if (!deck.playing()) {
       message("Starting the band…");
       waiting = true;
@@ -297,7 +373,7 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
       } catch {
         if (ticket === serial) {
           waiting = false;
-          message("The drop needs another instrument. Press Repeat to try again.");
+          message("Instrument download interrupted. Try the same control again.");
         }
         return;
       }
@@ -309,19 +385,21 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     // Repeat shares the seed, never the original measurement.
     const cue = { ...effect };
     if (!deck.cueOnce(cue)) return message("Start another pass to hear the turn.");
+    remember(effect);
+    again.textContent = "Repeat " + effect.name;
     if (report && deck.position().generation === report.window.generation) {
       const ready = Math.round(performance.now() - report.window.pressed);
       report.show("Press to cue " + ready + " ms");
       receipts.set(cue, { ...report, queued, ready });
     }
-    paint(deck.position().slot);
+    paint();
     message(effect.name + " queued.");
   }
   again.onclick = () => { if (last) void trigger(last); };
   for (const name of song.dropChoices.transition) {
     const pad = document.createElement("button");
     pad.textContent = name;
-    pad.onclick = () => void trigger(turns.make(name, seed()));
+    pad.onclick = () => void trigger(turns.make(name, options().vary ? seed() : heldSeed));
     pads.set(name, pad);
     get("pads").append(pad);
   }
@@ -339,21 +417,21 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     if (get("ai").hidden && pending) cancel();
   });
   /** @param {DropPlan} plan @param {number} variation @param {boolean} ai
-   * @param {ReturnType<typeof requestWindow>} [timing] */
-  function compose(plan, variation, ai, timing) {
+   * @param {ReturnType<typeof requestWindow>} [timing] @param {string} [chosen] */
+  function compose(plan, variation, ai, timing, chosen) {
     const stage = options();
-    const effect = turns.make(plan.transition, variation, plan, stage, ai);
-    const accent = plan.accent === "harbor" ? "Harbor brass" : plan.accent === "glass" ? "Reverse glass" : "Wood";
-    get("phrase").textContent = effect.label + (plan.accent === "none" ? "" : " · " + accent);
-    get("phrase").hidden = false;
+    const direction = chosen ?? routeFor(variation);
+    const state = settings();
+    const choice = {direction, crunch:stage.crunch, voice:state.answerLead || state.palette,
+      finish: stage.finish ? state.arp || song.arpShapes.Tour : ""};
+    const effect = turns.make(plan.transition, variation, plan, {...stage, choice}, ai);
     const show = ai && pending ? proposals.checked(pending.signal, "Free Play drop") : undefined;
     const report = show && timing ? { show, window: timing } : undefined;
     if (ai) requestState(undefined);
     if (!ai || deck.playing()) void trigger(effect, report);
     else {
       // The original gesture may have expired during inference.
-      last = effect;
-      again.hidden = false;
+      remember(effect);
       again.textContent = "Play " + effect.name;
       message("AI drop ready.");
     }
@@ -362,7 +440,7 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     if (settings().mute[4] === "1") return message("Turn on Hear answer to play a drop.");
     const plan = songDrop.preset(options().style);
     if (turns.needsDrums(plan.transition, settings().mute)) plan.transition = "Echo";
-    compose(plan, seed(), false);
+    compose(plan, nextSeed(), false);
   };
   get("ask").setAttribute("aria-describedby", "turn-phrase");
   get("ask").textContent = proposals.hosted ? "Ask Cloudflare AI for a drop" : "Ask local AI for a drop";
@@ -379,25 +457,33 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
     document.dispatchEvent(new Event("score-request"));
     const token = new AbortController();
     requestState(token);
-    const variation = seed();
+    const variation = nextSeed();
+    const stage = options();
+    const state = settings();
+    const auto = stage.bars > 1 && stage.route === "Auto" && (stage.vary || !heldRoute);
+    const route = auto ? "Auto" : routeFor(variation);
     const section = {
       intent: "drop", style: groove, bars: 8, bpm: 120, meter: "4/4", seed: variation,
       tonic, mode, harmony, direction, reply, drums: mute[2] === "0",
+      turn: {version:1, bars:stage.bars, sound:stage.style, route, pulse:state.pulse,
+        ...(stage.finish ? {arp:state.arp || song.arpShapes.Tour} : {}),
+        fill:state.fill, suggested:turnScore.suggestion(state.camera), bass:mute[1]==="0",
+        callOn:mute[3]==="0", silence:stage.hardStop},
     };
     message("");
-    const {style} = options();
-    const hint = songDrop.colors[style].hint;
-    const description = input.brief + " / " + hint;
-    if (description.length <= 180) input.brief = description;
     const deadline = setTimeout(() => token.abort(), 20000);
     try {
       const decision = await proposals.send("/compose", JSON.stringify({...input, song:section}), token.signal, "drop");
       if (token !== pending) return;
-      if (token.signal.aborted || !songBook.validDecision(decision, song.dropChoices)) throw Error();
+      const valid = auto
+        ? songBook.validDecision(decision, {...song.dropChoices, route:turnScore.names})
+        : songBook.validDecision(decision, song.dropChoices);
+      if (token.signal.aborted || !valid) throw Error();
       if (turns.needsDrums(decision.transition, settings().mute)) {
         return message(decision.transition + " uses drums. Turn on Drums or try Air, Echo or Rewind.");
       }
-      compose(decision, variation, true, timing);
+      const {route: selected, ...motif} = /** @type {DropPlan & {route?:string}} */ (decision);
+      compose(motif, variation, true, timing, selected ?? route);
     } catch (error) {
       if (pending === token) message(proposals.recovery(error) + " Choose a pad to play a turn.");
     } finally {
@@ -410,26 +496,19 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
   window.addEventListener("pagehide", cancel);
   document.addEventListener("visibilitychange", () => { if (document.hidden) cancel(); });
 
-  /** @param {number} slot */
-  function paint(slot) {
+  const picture = turnArt(get("line"));
+  function motion() {
+    if (!get("flare").hidden) picture.move(deck.position().progress);
+  }
+  function paint() {
     const {sounding, next, armed, index} = deck.effects();
     const cue = sounding || next || armed;
     const flare = get("flare");
     const active = sounding?.name || "";
     const queued = (armed || (next !== sounding && next) || undefined)?.name || "";
-    const { take, progress, startAt, generation, sequence } = deck.position();
+    const { take, upcoming, progress, startAt, generation, sequence } = deck.position();
     if (sounding && index === 0 && startAt !== undefined) downbeat(sounding, startAt, sequence, generation);
     const line = sounding && turns.lines.get(take);
-    const score = get("line");
-    if (line) {
-      const x = (/** @type {number} */ at) => 18 + 19 * at;
-      const y = (/** @type {number} */ pitch) => 65 - (pitch - 50) * 1.55;
-      const points = line.events.map(e => [x(e.at), y(e.pitch)].join(",")).join(" ");
-      score.innerHTML = `<polyline points="${points}" fill="none" stroke="#bab4fc" stroke-width="2"/>` +
-        line.events.map(({ at, pitch }) =>
-          `<circle cx="${x(at)}" cy="${y(pitch)}" r="5" fill="${at <= progress * 16 ? "#ffcf55" : "#57e3c8"}"/>`).join("");
-    }
-    score.style.display = line ? "block" : "none";
     const current = [active, queued, index, line?.target].join("/");
     if (before !== current) {
       if (before && !pending) {
@@ -446,13 +525,10 @@ function mountPerformance(deck, song, turns, play, modelRequest, settings, bank)
       button.classList.toggle("queued", name === queued);
     }
     if (!cue) return;
-    const beat = Math.floor(slot / 2);
-    flare.dataset.beat = String(beat);
-    flare.classList.toggle("burst", !!sounding);
-    const tag = flare.querySelector("b");
-    if (tag) tag.textContent = active || (armed ? "Queued" : String(4 - beat));
+    const preview = !sounding && next && upcoming ? turns.lines.get(upcoming) : undefined;
+    picture.draw(cue.bars, index, line || preview, !!sounding, !sounding && !next, progress);
     return line;
   }
-  document.getElementById("repeat-pass")?.addEventListener("change", () => paint(deck.position().slot));
-  return {paint, cancel};
+  document.getElementById("repeat-pass")?.addEventListener("change", () => paint());
+  return {paint, cancel, motion};
 }

@@ -123,7 +123,9 @@ def run(app, *, browser=False, first_action=""):
     def ready(_):
         address = f"http://{ADDRESS}/"
         print(f"Open {address} in your browser.")
-        print((first_action + " " if first_action else "") + "Press Ctrl+C to stop.", flush=True)
+        if first_action:
+            print(first_action)
+        print("Press Ctrl+C to stop.", flush=True)
         if browser:
             from threading import Thread
 

@@ -353,3 +353,28 @@ test("the last wood strike reaches the release bar only on the final pass", () =
   assert.equal(out.data[0].findIndex(Boolean), 120001);
   assert.ok(out.data[1].some(Boolean));
 });
+
+test("a drop hands its last beat to the wheel, including rests and an arrival", () => {
+  const source = ["loop-wheel", "turn-score"].map(name =>
+    readFileSync(require.resolve("../score/web/" + name + ".js"), "utf8")).join("\n");
+  // Record the events sent to the sampler independently of the drawing.
+  const played = [];
+  const score = runInNewContext(source + "\nturnScore", {
+    songHarmony: harmony, songDrop: drops,
+    playVoice: () => (at, key) => played.push([at, key]),
+  });
+  const current = { ...bar, fill: [], path: "up", groove: "Two-step" };
+  function lastBeat(bars, direction, finish) {
+    played.length = 0;
+    const stage = {style:"Double tide", bars, index:bars-1, hardStop:true};
+    score.develop({length:192000}, () => [], idea, 37, current, following, stage,
+      {direction, voice:"Glass", crunch:0, finish});
+    return played.filter(([at, key]) => at >= 72000 && !key.startsWith("bass-"));
+  }
+  // G resolves to F instead of A on a tie. The empty last slot stays empty.
+  assert.deepEqual(lastBeat(2, "Trading places", "8-0121323x"), [[72000, "Afterglow-65"]]);
+  assert.deepEqual(lastBeat(4, "Split time", "16-0121xxxx"), []);
+  assert.deepEqual(lastBeat(4, "Low tide", "16-01213212"), [
+    [72000,"Afterglow-67"], [78000,"Afterglow-64"], [84000,"Afterglow-60"], [90000,"Afterglow-64"],
+  ]);
+});

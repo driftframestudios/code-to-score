@@ -128,11 +128,12 @@ function observeStudioLayout(measure, ...nodes) {
 
   // Only named destinations travel between the page and the mounted player.
   // The brief, arrangement and playback stay in the same document.
-  const shortcuts = ["call-panel", "request", "arrangement", "transitions", "loop-mixer", "directions", "evals", "discoveries"];
+  const shortcuts = ["call-panel", "request", "arrangement", "transitions", "loop-mixer", "arp-rack", "directions", "evals", "discoveries"];
   // Offer edits in place only where the workbench is mounted.
   const anchor = menu?.querySelector('[data-section="arrangement"]');
   for (const [id, label] of [
     ["loop-mixer", "Change drums and bass"],
+    ["arp-rack", "Play the arpeggiator"],
     ["directions", "Remix a section or add a drop"],
     ["evals", "Compare replies in Evals Lab"],
     ["discoveries", "Sound badges · hear your finds"],
@@ -156,7 +157,7 @@ function observeStudioLayout(measure, ...nodes) {
     });
     const shots = new Map([
       ["start", "#play"], ["call", "#taps"], ["reply", "#reply-taps"], ["live-turn", "#turn-pads"],
-      ["drop", "#turn-rack"], ["brief", "#music-words"], ["tapes", ".song-library"], ["key", ".key-arc"], ["fill", "fieldset:has([name=pad-fill])"],
+      ["drop", "#turn-rack"], ["wheel", "#arp-steps"], ["brief", "#music-words"], ["tapes", ".song-library"], ["key", ".key-arc"], ["fill", "fieldset:has([name=pad-fill])"],
       ["map", "#song-map"], ["turn", "#transitions .song-row"], ["options", "#directions .song-row"],
       ["rings", ".lab-record .lab-row:has(#lab-a)"], ["trials", "#lab-options"],
     ]);

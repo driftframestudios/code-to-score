@@ -1,7 +1,7 @@
 (() => {
   /** @typedef {[number, number, number, number, string]} Entry */
   /** @typedef {{name:string, hits:Entry[], drive:number, gain:number, fade:boolean}} Passage */
-  /** @typedef {{bank:string[], bars:Passage[], rate:number, edits:Record<string,number[]>, parts:string[], pads:Record<string,Record<string,number>>, splice:number,markers:Record<string,string>}} Reel */
+  /** @typedef {{bank:string[], bars:Passage[], rate:number, barFrames:Record<string,number>, edits:Record<string,number[]>, keys:Record<string,number[]>, titles:Record<string,[string,string]>, parts:string[], pads:Record<string,Record<string,number>>, splice:number,markers:Record<string,string>}} Reel */
   /** @typedef {Float32Array<ArrayBuffer>} Wave */
   /** @typedef {{dry:Wave[],wet:Wave[]}} Pair */
   /** @param {string} id */
@@ -27,8 +27,7 @@
   }
   /** @type {Reel} */
   const reel = JSON.parse(el("data").textContent || "");
-  const size = 2 * reel.rate,
-    seek = input("seek"),
+  const seek = input("seek"),
     loop = input("loop");
   const parts = new Set(reel.parts);
   const canvas = /** @type {HTMLCanvasElement} */ (el("waves"));
@@ -51,9 +50,10 @@
 
   const masterLevel = 0.65;
   const firstEdition = "Encore";
-  let order = reel.edits[firstEdition];
-  // Offsets below zero carry ringing notes from the original previous bar,
-  // even when Social jumps to the middle of the master.
+  let order = reel.edits[firstEdition],
+    size = reel.barFrames[firstEdition],
+    barSeconds = size / reel.rate;
+  // Offsets below zero carry ringing notes from the previous bar of this song.
   /** @param {number} bar */
   function mix(bar) {
     const index = order[bar],
@@ -73,7 +73,7 @@
     for (const line of channels) {
       for (let i = 0; i < size; i++) {
         let amp = passage.gain;
-        if (passage.fade && i >= reel.rate) amp *= (size - i - 1) / (reel.rate - 1);
+        if (passage.fade && i >= size - reel.rate) amp *= (size - i - 1) / (reel.rate - 1);
         if (fadeIn && i < reel.splice) amp *= i / (reel.splice - 1);
         if (fadeOut && i >= size - reel.splice) amp *= (size - i - 1) / (reel.splice - 1);
         line[i] = Math.tanh(line[i] * passage.drive) * amp;
@@ -91,7 +91,7 @@
     const glitch = Number(input("glitch").value) / 100;
     if (!wobble && !haze && !glitch) return line;
     const taps = [0.027, 0.043, 0.079, 0.127].map((t) => Math.round(t * reel.rate));
-    const beat = reel.rate / 2,
+    const beat = size / 4,
       pulse = beat / 4;
     // Keep the last tap in the same pitch-shifted time domain across bars.
     // Phase repeats every beat, including when we seek directly into the song.
@@ -148,11 +148,13 @@
     position = 0,
     anchor = 0,
     generation = 0,
+    starting = false,
     playing = false,
     frame = 0,
     disposed = false;
   let ramp = { from: 0, to: 0, at: 0, end: 0 };
   let announcement = "";
+  let songRevision = 0;
   /** @type {Set<()=>void>} */
   const active = new Set(),
     notes = new Set();
@@ -195,7 +197,7 @@
   function fade(target) {
     const start = now(),
       from = blend(),
-      length = playing && from !== target ? Number(select("length").value) * 2 : 0;
+      length = playing && from !== target ? Number(select("length").value) * barSeconds : 0;
     ramp = { from, to: target, at: start, end: start + length };
     if (graph) {
       for (const [i, bus] of [graph.dry, graph.wet].entries()) {
@@ -254,6 +256,7 @@
     generation++;
     for (const stop of active) stop();
     active.clear();
+    starting = false;
     playing = false;
     cancelAnimationFrame(frame);
   }
@@ -266,15 +269,15 @@
     write("status", message);
   }
   function duration() {
-    return order.length * 2;
+    return order.length * barSeconds;
   }
   /** @param {number} bar @param {number} ticket */
   function schedule(bar, ticket) {
     if (ticket !== generation || bar >= stopBar) return;
     const pair = passage(bar % order.length);
-    const when = anchor + bar * 2,
+    const when = anchor + bar * barSeconds,
       start = Math.max(when, now() + 0.003);
-    if (start - when >= 2) {
+    if (start - when >= barSeconds) {
       pause("Playback paused. Press Play to pick up here.");
       return;
     }
@@ -283,7 +286,7 @@
       if (bar + 1 === stopBar) {
         position = 0;
         silence();
-        pause("End of this edition.");
+        pause("End of this song.");
       } else schedule(bar + 2, ticket);
     });
   }
@@ -295,23 +298,25 @@
     if (disposed || document.hidden) return;
     silence();
     const ticket = generation;
+    starting = true;
+    write("play", "Ⅱ Pause");
     try {
       const { ctx } = audio();
       await ctx.resume();
       if (ticket !== generation) return;
+      starting = false;
       if (ctx.state !== "running") {
         pause("Allow audio and press Play again.");
         return;
       }
       stopBar = loop.checked ? Infinity : order.length;
-      const bar = Math.floor(position / 2);
+      const bar = Math.floor(position / barSeconds);
       passage(bar);
       if (bar + 1 < stopBar) passage((bar + 1) % order.length);
       anchor = now() + 0.04 - position;
       playing = true;
       schedule(bar, ticket);
       schedule(bar + 1, ticket);
-      write("play", "Ⅱ Pause");
       follow();
     } catch {
       if (ticket === generation) pause("Check browser audio access and press Play again.");
@@ -320,19 +325,19 @@
   /** @param {number} pos */
   function jump(pos) {
     position = Math.max(0, Math.min(duration() - 0.001, pos));
+    // A pending resume reads the latest song and position. Keep its ticket
+    // alive across quick selections. Pause and page hide still cancel it.
     if (playing) void play();
-    else {
-      generation++;
-      paint();
-    }
+    else paint();
   }
   /** @param {number} key @param {string} label */
   async function strike(key, label) {
+    const revision = songRevision;
     if (disposed || document.hidden) return;
     try {
       const { ctx } = audio();
       await ctx.resume();
-      if (disposed || document.hidden || ctx.state !== "running") return;
+      if (revision !== songRevision || disposed || document.hidden || ctx.state !== "running") return;
       if (notes.size >= 4) {
         const oldest = notes.values().next().value;
         if (oldest) {
@@ -356,7 +361,7 @@
   const brush = /** @type {CanvasRenderingContext2D} */ (still.getContext("2d"));
   function paint() {
     const t = Math.min(at(), duration() - 0.001),
-      i = Math.floor(t / 2),
+      i = Math.floor(t / barSeconds),
       index = order[i];
     if (last !== i) {
       last = i;
@@ -384,9 +389,8 @@
     pen.clearRect(0, 0, still.width, still.height);
     pen.drawImage(still, 0, 0);
     pen.fillStyle = "#ffca48";
-    pen.fillRect(((t % 2) / 2) * (still.width - 4), 0, 4, still.height);
+    pen.fillRect(((t % barSeconds) / barSeconds) * (still.width - 4), 0, 4, still.height);
     write("clock", clock(t) + " / " + clock(duration()));
-    write("source", "Source " + clock(index * 2 + (t % 2)));
     /** @type {HTMLMeterElement} */ (el("blend")).value = blend();
     if (ramp.end > ramp.at && now() >= ramp.end && el("status").textContent === announcement) {
       write("status", ramp.to ? "Shaped sound." : "Original sound.");
@@ -394,29 +398,37 @@
   }
 
   function edition() {
-    const prior = at(),
-      source = order[Math.floor(prior / 2)];
-    order = reel.edits[select("edition").value];
-    const index = order.indexOf(source);
+    songRevision++;
+    const song = select("edition").value;
+    order = reel.edits[song];
+    size = reel.barFrames[song];
+    barSeconds = size / reel.rate;
+    const [key, style] = reel.titles[song];
+    write("signature", key + " · " + Math.round(240 / barSeconds) + " BPM · 4/4");
+    write("style", style);
+    for (const stop of notes) stop();
+    notes.clear();
+    pads();
     cache.clear();
     last = -1;
     seek.max = String(order.length);
     el("markers").replaceChildren();
     for (const [mark, label] of Object.entries(reel.markers)) {
-      const atBar = order.indexOf(Number(mark) / 2);
-      if (atBar !== -1) button("markers", label + " · " + clock(atBar * 2), () => jump(atBar * 2));
+      const atBar = order.indexOf(Number(mark));
+      if (atBar !== -1)
+        button("markers", label + " · " + clock(atBar * barSeconds), () => jump(atBar * barSeconds));
     }
-    jump(index === -1 ? 0 : index * 2 + (prior % 2));
-    write(
-      "status",
-      index === -1
-        ? "This edit skips that passage. Back to the opening."
-        : "Playing position kept at source " + clock(source * 2 + (prior % 2)) + ".",
-    );
+    jump(0);
+    write("status", song + " · " + key + ".");
   }
   function pads() {
-    const name = select("voice").value,
-      keys = Object.entries(reel.pads[name]);
+    const name = select("voice").value;
+    const bank = reel.pads[name];
+    const pitches = reel.keys[select("edition").value];
+    const kit = Object.keys(bank).length === 1;
+    const keys = Object.entries(bank).filter(
+      ([n]) => kit || pitches.includes(Number(n) + (name === "bass" ? 24 : 0)),
+    );
     el("pads").replaceChildren();
     for (const [midi, key] of keys) {
       const note = Number(midi),
@@ -435,13 +447,13 @@
       paint();
       return;
     }
-    const bar = Math.floor(elapsed() / 2);
+    const bar = Math.floor(elapsed() / barSeconds);
     if (bar >= stopBar) return;
     passage(bar % order.length);
     if (bar + 1 < stopBar) passage((bar + 1) % order.length);
     // Replace only after preparing both buffers. Reuse the device clock so
     // a mute or slider edit never pushes the following downbeat back.
-    const current = Math.floor(elapsed() / 2);
+    const current = Math.floor(elapsed() / barSeconds);
     if (current >= stopBar) return;
     silence();
     playing = true;
@@ -458,7 +470,9 @@
       b.setAttribute("aria-pressed", String(parts.has(name)));
       write(
         "status",
-        parts.size ? name + (parts.has(name) ? " on." : " off.") : "All parts off. Turn one on to hear it.",
+        parts.size
+          ? name + (parts.has(name) ? " on." : " off.")
+          : "All parts off. Turn one on to hear it.",
       );
       revise();
     });
@@ -484,10 +498,13 @@
     el("knobs").append(label);
   }
   for (const [name, sequence] of Object.entries(reel.edits))
-    select("edition").add(new Option(name + " · " + clock(sequence.length * 2), name));
+    select("edition").add(
+      new Option(name + " · " + clock((sequence.length * reel.barFrames[name]) / reel.rate), name),
+    );
   select("edition").value = firstEdition;
   /** @param {string} name */
   function voiceName(name) {
+    if (name === "felt") return "Felt piano";
     const label = name === "muted" || name === "open" ? name + " guitar" : name;
     return label[0].toUpperCase() + label.slice(1).replace(" hat", " hi-hat");
   }
@@ -496,14 +513,14 @@
   select("voice").onchange = pads;
   loop.onchange = () => {
     if (!playing) return;
-    const bar = Math.floor(elapsed() / 2);
+    const bar = Math.floor(elapsed() / barSeconds);
     stopBar = loop.checked ? Infinity : (Math.floor(bar / order.length) + 1) * order.length;
     // A decision during the final bar changes the already queued downbeat.
     if (bar % order.length === order.length - 1) revise();
   };
   el("home").onclick = () => jump(0);
-  seek.onchange = () => jump((Number(seek.value) - 1) * 2);
-  el("play").onclick = () => (playing ? pause() : void play());
+  seek.onchange = () => jump((Number(seek.value) - 1) * barSeconds);
+  el("play").onclick = () => (playing || starting ? pause() : void play());
   el("dry").onclick = () => fade(0);
   el("wet").onclick = () => fade(1);
   function hide() {
@@ -524,7 +541,7 @@
   // The score writes its stereo doubles and delay taps as extra cues. Match only
   // the offsets of the same recorded sample, including notes spanning a splice.
   /** @type {Record<string,number[]>} */
-  const returns = { Guitar: [15, 155], Pluck: [188, 190, 270, 320], Kit: [25] };
+  const returns = { Guitar: [15, 155], Pluck: [155, 188, 190, 270, 320], Kit: [25] };
   /** @param {Entry[]} hits */
   function onsets(hits) {
     const starts = new Set(hits.map(([offset, key]) => key + ":" + offset));
@@ -540,7 +557,7 @@
       .map(([offset]) => offset);
   }
   registerTake(() => {
-    const start = Math.floor(at() / 2);
+    const start = Math.floor(at() / barSeconds);
     const length = Math.min(4, order.length - start);
     const left = new Float32Array(size * length),
       right = new Float32Array(left.length);
@@ -579,7 +596,6 @@
       phrase,
     ];
   }, hide);
-  pads();
   edition();
   fade(0);
 })();

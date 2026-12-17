@@ -21,8 +21,33 @@ fieldset {
   gap: 12px;
   margin: 20px 0 0;
 }
-#tabs button {
+#tabs button,
+#views button {
   border: 1px solid #8790a7;
+}
+#views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#views button {
+  flex: auto;
+}
+#tour-figure {
+  color: var(--ink);
+  background: var(--lilac);
+}
+#wheel {
+  background: #412397;
+  margin: 18px 0;
+  border-radius: 14px;
+}
+#wheel svg {
+  display: block;
+  width: min(100%, 640px);
+  aspect-ratio: 4/3;
+  margin: auto;
 }
 button[aria-pressed="true"] {
   background: var(--mint);
@@ -164,3 +189,4 @@ pre {
     grid-column: 1/-1 !important;
   }
 }
+#send-wheel {color:var(--mint);font-weight:700}

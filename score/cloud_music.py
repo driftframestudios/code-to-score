@@ -88,6 +88,15 @@ async def acatalog():
             },
             "drop": {
                 "allowed": directions.DROP_ALLOWED,
+                "turn": directions.TURN_FIELDS,
+                "roles": directions.TURN_ROLES,
+                "fixedGuide": directions.FIXED_GUIDE,
+                "arpPattern": directions.ARP_PATTERN,
+                "arpGuide": directions.ARP_GUIDE,
+                "guides": {
+                    n: directions.turn_guide({"bars": n, "route": "Auto"})
+                    for n in directions.TURN_ROLES
+                },
                 "bounds": directions.DROP_BOUNDS,
                 "choices": directions.DROP_CHOICES,
                 "instruction": directions.DROP_INSTRUCTION,

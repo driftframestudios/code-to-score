@@ -1,22 +1,24 @@
 # Afterglow
 
-Start with the complete 2:40 Super Reel Encore, take out the guitar or drums, and bring in a different sound over a few bars. The same instruments work in a Python arrangement.
+Build five songs from the same bank of synthesized instruments. Python assembles each bar from timed events. Change a rhythm or voicing and hear the result alongside the original parts.
 
 ```sh
 uv run --locked python -m score.afterglow
 ```
 
-Open the printed local address. The file holds all three edits and a bank of synthesized notes. **Play** starts the score. Choose an instrument under **Play along** and press a pitch or a drum pad. Each checked part belongs to the backing. You can remove a part to play it yourself. Reload the page to restore the written arrangement.
+Open the printed local address. Choose a song and press **Play**. The play-along pads follow its key. Turn off a part to play it yourself. **Loop** repeats the song. **Pause** holds your place. Switching songs starts the new score at its opening and keeps the mix controls.
 
-| Edition | Length | Listen for |
+| Song | Length | Listen for |
 | --- | --- | --- |
-| Master | 1:52 | The drums leave at 0:40 and return with a rising pluck figure at 0:44. |
-| Social | 0:30 | The same kick lands at 0:20. The last two seconds come from 1:50 in the master. |
-| Encore | 2:40 | The bells enter after the first ending. The dance kit arrives at 2:00. The last chord starts at 2:38. |
+| Encore | 2:40 | The drums return at 0:44. A second dance section starts at 2:00. |
+| Black Ice | 1:20 | A grainy metallic bell over a sliding sub gives way to four kicks per bar at 0:24. At 0:40 the pad pulses through a drum break. |
+| Rain Room | 1:36 | Syncopated guitar and pluck align at 0:24. Cascading triplets lead to a half-time trap beat at 0:48. |
+| Folded Light | 1:36 | A repeating piano figure in E minor meets a chopped breakbeat at 0:24. The snare rolls double in speed at the end of each four-bar phrase from 1:00. The drums fall away at 1:24. |
+| Night Signal | 2:00 | A swung jazz theme trades bars with the drums. A dance refrain opens at 0:30. A slower drum pattern under the same hook brings out B minor at 1:00. |
 
-**Loop** repeats the selected edition, including its final release. Clear it to finish the current pass. **Pause** holds your place.
+In [the scores](afterglow_songs.py), change the first bar of `reply_steps` from 12 to 13. The pluck now meets the guitar at 0:26. Check the prediction with `uv run --locked python -B -m unittest discover -s tests -p test_afterglow.py -v`. Restore the original boundary to pass the example again.
 
-**Source** shows the time in the long arrangement. Change editions at the Social drum return and the player keeps that passage at 0:44. If the new cut skips the current passage, playback starts at its opening.
+To render a stereo WAV, run `uv run --locked python -m score.afterglow --wav "Rain Room"`. Substitute `"Black Ice"`, `"Folded Light"`, `"Night Signal"` or `Encore` for the other songs. Python also keeps the film edits `Master` and `Social` for reproducing earlier work.
 
 ## Hear a chord one note at a time
 
@@ -26,7 +28,9 @@ At **Dance arpeggio** (2:00) the pluck starts on F♯, A♯, C♯, A♯ and E♯
 
 Choose **Encore**, then **Dance arpeggio**. Leave the parts on. Press **Play** and choose **Shaped**. With a two-bar fade, the blend takes four seconds at 120 quarter notes per minute in 4/4. Choose **Original** to return. While paused, either button selects its sound immediately. The waveforms show the left channel before the blend.
 
-- **Wobble** bends pitch with a 2 Hz change in playback position.
+Folded Light plays at 160 BPM. Two bars take three seconds. **Pluck** controls the felt piano in this song. Select **Felt piano** under Play along to try the figure yourself. The Python renderer and browser use 72,000 samples per bar at 48 kHz, so the last snare in a fast roll can ring into the next bar.
+
+- **Wobble** bends pitch once per beat.
 - **Shoegaze** mixes in four delayed copies, from 27 to 127 milliseconds behind the attack.
 - **Glitch** repeats the first sixteenth of each beat through a smooth rhythmic gate.
 
@@ -41,7 +45,7 @@ plain = voice("open", 66, 0.7)
 shaped = voice("open", 66, 0.7, wobble=0.35, haze=0.56, glitch=0.28)
 ```
 
-`VOICES` lists the pluck, muted and open guitars, two pads, bass and both drum kits. Each call returns mono floating-point samples at 48 kHz. Use a MIDI integer from 0 through 127, a duration of 0.03 to 12 seconds and effect amounts from 0 to 1. The kits keep their recorded pitch contour. A shorter duration trims the hit. Leave headroom when summing voices.
+`VOICES` lists the pluck, felt piano, muted and open guitars, two pads, bass and both drum kits. Each call returns mono floating-point samples at 48 kHz. Use a MIDI integer from 0 through 127, a duration of 0.03 to 12 seconds and effect amounts from 0 to 1. The kits keep their recorded pitch contour. A shorter duration trims the hit. Leave headroom when summing voices.
 
 ## Move the lead and keep the downbeat
 

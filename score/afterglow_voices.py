@@ -12,7 +12,7 @@ from .afterglow_cues import BEAT, Note
 from .reference.lesson import RATE
 
 TAU = math.tau
-TONES = ("pluck", "muted", "open", "pad", "pulsing pad", "bass")
+TONES = ("pluck", "muted", "open", "pad", "pulsing pad", "bass", "felt")
 VOICES = (
     *TONES,
     "kick",
@@ -158,9 +158,75 @@ def hat(rng, opened, tail):
     return np.diff(rng.normal(size=t.size), prepend=0) * envelope
 
 
+def glide(pitch, length):
+    """Integrate a three-semitone approach into one continuous phase."""
+    t = clock(length)
+    u = np.minimum(t / 0.164, 1)
+    bend = 3 * (1 - u) ** 2 * (1 + 2 * u)
+    phase = TAU * np.cumsum(hz(pitch + bend)) / RATE
+    body = np.sin(phase) + 0.27 * np.sin(2 * phase) + 0.115 * np.sin(3 * phase)
+    return np.tanh(body * 1.45) * (1 - np.exp(-120 * t)) * release(t, 0.115)
+
+
+def wobble(pitch, length):
+    """Open the upper partials twice per beat while the root holds."""
+    t = clock(length)
+    phase = TAU * hz(pitch) * t
+    gate = 0.5 - 0.5 * np.cos(TAU * 4 * t)
+    cutoff = 480 + 1850 * gate
+    y = sum(
+        np.sin(k * phase) / (k * (1 + (k * hz(pitch) / cutoff) ** 4)) for k in range(1, 11)
+    )
+    return (
+        np.tanh(1.4 * y) * (0.35 + 0.65 * gate) * np.minimum(1, t / 0.08) * release(t, 0.18)
+    )
+
+
+def bell(pitch, length):
+    """Fold a six-bit, sample-held reflection under a clean metallic strike."""
+    t = clock(length)
+    p = TAU * hz(pitch) * t
+    dry = np.sin(p + 0.41 * np.sin(2.83 * p)) + 0.29 * np.sin(1.497 * p)
+    grit = np.repeat(np.rint(31 * np.clip(dry[::6], -1, 1)) / 31, 6)[: len(t)]
+    return (
+        np.tanh(1.42 * dry + 0.42 * grit)
+        * np.exp(-7 * t)
+        * (1 - np.exp(-450 * t))
+        * release(t, 0.04)
+    )
+
+
+def felt(pitch, length):
+    """A felted hammer excites two slightly detuned strings and a short octave."""
+    t = clock(length)
+    frequency = hz(pitch)
+    phase = TAU * frequency * t
+    piano = sum(
+        level
+        * np.exp(-decay * t)
+        * (np.sin(phase * ratio) + 0.72 * np.sin(phase * ratio * 1.0013))
+        for ratio, level, decay in (
+            (1, 0.5, 2.9),
+            (2.002, 0.19, 4.8),
+            (3.007, 0.082, 9),
+            (5.03, 0.05, 20),
+        )
+        if frequency * ratio * 1.0013 < RATE / 2
+    )
+    return piano * (1 - np.exp(-320 * t)) * release(t, 0.16)
+
+
 def synthesize(note: Note) -> np.ndarray:
     pitch, length = note.pitch, note.duration
     match note.voice:
+        case "felt":
+            return felt(pitch, length)
+        case "bell":
+            return bell(pitch, length)
+        case "wobble":
+            return wobble(pitch, length)
+        case "glide":
+            return glide(pitch, length)
         case "pluck":
             return pluck(pitch, length, HARMONICS)
         case "open" | "muted":

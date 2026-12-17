@@ -1,6 +1,12 @@
 // Build this catalog with the same checkout and Python environment as the studio.
 import music from "./catalog.json" with { type: "json" };
 
+export function turnGuide(turn) {
+  const drop = music.compose.drop;
+  const guide = turn.route === "Auto" ? drop.guides[turn.bars] : drop.fixedGuide;
+  return turn.arp ? guide + " " + drop.arpGuide : guide;
+}
+
 function requireInput(valid) {
   if (!valid) throw new TypeError("Check the musical settings and try again.");
 }
@@ -29,6 +35,8 @@ const token = new RegExp(rules.token, "g");
 const exclude = new RegExp(rules.exclude);
 const cue = new RegExp(rules.cue);
 const after = new RegExp(rules.after);
+const { arpPattern } = music.compose.drop;
+const arpeggio = arpPattern && new RegExp("^" + arpPattern + "$");
 
 function requestedGroove(brief) {
   const text = brief.toLowerCase().replaceAll("-", " ").trim().replace(/\s+/g, " ");
@@ -47,7 +55,21 @@ function direction(data, replies) {
   const studio = record(song) && Object.hasOwn(song, "tape");
   const { choices, allowed } = drop ?? (studio ? section : section.legacy);
   const { bounds, instruction } = drop ?? section;
-  fields(song, [...Object.keys(allowed), ...Object.keys(bounds)]);
+  const hasTurn = drop && Object.hasOwn(song, "turn");
+  const keys = [...Object.keys(allowed), ...Object.keys(bounds)];
+  if (hasTurn) {
+    keys.push("turn");
+    const turnKeys = Object.keys(drop.turn);
+    if (record(song.turn) && Object.hasOwn(song.turn, "arp")) {
+      const { bars, arp } = song.turn;
+      requireInput([2, 4].includes(bars) && typeof arp === "string" && arpeggio?.test(arp));
+      turnKeys.push("arp");
+    }
+    fields(song.turn, turnKeys);
+    for (const [key, options] of Object.entries(drop.turn)) requireInput(options.includes(song.turn[key]));
+    requireInput((song.turn.bars === 1) === (song.turn.route === "Fill"));
+  }
+  fields(song, keys);
   for (const [key, options] of Object.entries(allowed)) requireInput(options.includes(song[key]));
   for (const [key, [min, max]] of Object.entries(bounds)) requireInput(integer(song[key], min, max));
   if (!drop) {
@@ -71,7 +93,9 @@ function direction(data, replies) {
   const bars = drop.bars[song.mode][song.harmony].map((bar) => bar.map((n) => n + shift));
   const evidence = { ...data, replySteps: replies[song.reply], bars };
   const transition = choices.transition.filter((name) => song.drums || !section.drumTurns.includes(name));
-  return (choose) => choose(instruction, evidence, { ...choices, transition }, drop.temperature);
+  const route = song.turn?.route === "Auto" ? { route: Object.keys(drop.roles[song.turn.bars]) } : {};
+  const prompt = hasTurn ? instruction + " " + turnGuide(song.turn) : instruction;
+  return (choose) => choose(prompt, evidence, { ...choices, transition, ...route }, drop.temperature);
 }
 
 function compose(data) {

@@ -270,6 +270,7 @@ async function rehearse(engine) {
       return route.fulfill({ json: {
         transition: "Echo", lead: "Velvet", articulation: "Arpeggio", rhythm: "Syncopated",
         a: "3", b: "6", c: "5", d: "8", accent: "glass",
+        ...(body.song.turn.route === "Auto" ? {route: "Split time"} : {}),
       } });
     });
     const voices = [];
@@ -345,14 +346,18 @@ async function rehearse(engine) {
     await page.locator("#turn-pads .sounding").waitFor({ state: "hidden" });
     // The musical choices stay readable after the second bar hands back to the loop.
     await page.locator("#taps .playing:nth-child(-n+4)").waitFor();
+    await page.locator("#turn-finish").check();
+    const requested = page.waitForRequest(home + "/compose");
     await page.locator("#turn-ask").click();
+    assert.equal((await requested).postDataJSON().song.turn.arp, "16-01213212");
     await page.locator("#turn-wait").waitFor();
     assert.ok(await page.locator("#ai-wait").isHidden());
     answerDrop();
     await page.locator("#turn-status").filter({ hasText: "Bar 2 of 2" }).waitFor();
+    assert.equal(await page.locator("#turn-line [data-label]").textContent(), "Bar 2 of 2");
     await page.locator("#turn-line").waitFor({ state: "hidden" });
     assert.equal(await page.locator("#turn-phrase").innerText(),
-      "Echo · Velvet · Arpeggio · Syncopated · Reverse glass");
+      "Split time · Echo · Velvet · Arpeggio · Syncopated · Arpeggio finish · Reverse glass");
     assert.equal(await page.locator("#mix-link").getAttribute("href"), shared);
     // A fresh soundcheck of the same weights starts a separate timing sample.
     const timing = page.locator("#lab-timing");

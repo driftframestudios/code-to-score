@@ -179,6 +179,48 @@ class FreePlay(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(evidence["replySteps"], [1, 5, 7])
         self.assertNotIn("Roll", schema["properties"]["transition"]["enum"])
         self.assertGreater(lane.run.call_args.kwargs["temperature"], 0)
+        turn = {
+            "version": 1, "bars": 4, "sound": "Double tide", "route": "Auto",
+            "pulse": "3-3-2", "fill": "Triplet", "suggested": "Low tide",
+            "bass": True, "callOn": True, "silence": False,
+        }
+        lane.run.reset_mock()
+        for bad in ({"bars": True}, {"bars": 1}, {"route": "Other"}, {"bass": 1}):
+            with self.assertRaises(ValueError):
+                await play(turn=turn | bad)
+        for arp in (
+            None, 8, ["8-01213212"], "4-01213212", "16-xxxxxxx", "8-xxxxxxxx",
+            "8-012132124", "16-xxxxxxx4", "8-01213212\n", "8-0121321X",
+        ):
+            with self.subTest(arp=arp), self.assertRaises(ValueError):
+                await play(turn=turn | {"arp": arp})
+        with self.assertRaises(ValueError):
+            await play(turn=turn | {"bars": 1, "route": "Fill", "arp": "8-01213212"})
+        lane.run.assert_not_awaited()
+        response.content = json.dumps(plan | {"route": "Split time"})
+        self.assertEqual((await play(turn=turn))["route"], "Split time")
+        lane.run.assert_awaited_once()
+        with self.assertRaises(ValueError):
+            await play(turn=turn | {"route": "Low tide"})
+        response.content = json.dumps(plan)
+        self.assertEqual(await play(turn=turn | {"bars": 1, "route": "Fill"}), plan)
+        self.assertNotIn(directions.ARP_GUIDE, lane.run.call_args.args[0][0][1])
+        for selected in (
+            turn | {"bars": 2, "arp": "8-xxxxxxx0", "route": "Low tide"},
+            turn | {"arp": "16-01213212", "silence": True},
+        ):
+            offered = plan | ({"route": "Split time"} if selected["route"] == "Auto" else {})
+            response.content = json.dumps(offered)
+            lane.run.reset_mock()
+            self.assertEqual(await play(turn=selected), offered)
+            lane.run.assert_awaited_once()
+            prompt, schema = lane.run.call_args.args
+            self.assertIn(directions.ARP_GUIDE, prompt[0][1])
+            self.assertEqual(json.loads(prompt[-1][1])["song"]["turn"], selected)
+            self.assertEqual(schema["properties"].keys(), offered.keys())
+            response.content = json.dumps(offered | {"arp": "8-00000000"})
+            with self.assertRaises(ValueError):
+                await play(turn=selected)
         for invalid in ({"transition": "Roll"}, {"c": "9"}, {"a": 1}, {"tempo": 60}):
             response.content = json.dumps(plan | invalid)
             with self.assertRaises(ValueError):

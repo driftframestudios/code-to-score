@@ -6,6 +6,7 @@ import json
 import os
 import re
 import wave
+from html import escape
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -13,6 +14,7 @@ import numpy as np
 
 from .reference.lesson import RATE
 from .routes import asset_url
+from .topics import TOPICS
 
 ROOT = Path(__file__).parent
 WEB = ROOT / "web"
@@ -77,6 +79,11 @@ def link_home(player: bytes, *, local=False, hosted=False) -> bytes:
 
 
 def page(name, data):
+    """Add a computer science note to each instrument. Free Play includes Arrangement.
+
+    >>> [b"Computer science" in page(room, {}) for room in ("afterglow", "freeplay")]
+    [True, False]
+    """
     # Keep the score inert even when a title contains an HTML closing tag.
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
         "<", r"\u003c"
@@ -103,6 +110,13 @@ def page(name, data):
         waiting = (WEB / "ai-wait.js").read_text(encoding="utf8")
         script = f"{waiting}\n{player}\n{script}"
     if name not in ("home", "tour", "freeplay"):
+        topic, example = TOPICS[name]
+        note = (
+            '<footer class="cs-topic"><h2><span>Computer science</span> '
+            f"{escape(topic)}</h2><p>{escape(example)}</p></footer>"
+        )
+        template = template.replace("</main>", note + "\n</main>", 1)
+        style += "\n" + (WEB / "topic.css").read_text(encoding="utf8")
         style += "\n" + (WEB / "handoff.css").read_text(encoding="utf8")
         script = (WEB / "handoff.js").read_text(encoding="utf8") + "\n" + script
     if name in ("home", "freeplay"):
@@ -121,6 +135,7 @@ def page(name, data):
                 f"<!-- {marker} -->", (WEB / f"{panel}.html").read_text(encoding="utf8")
             )
             style += "\n" + (WEB / f"{panel}.css").read_text(encoding="utf8")
+        style += "\n" + (WEB / "turn-art.css").read_text(encoding="utf8")
         modules = (
             "samples",
             "pilot-art",
@@ -132,6 +147,9 @@ def page(name, data):
             "song-harmony",
             "song-colors",
             "song-drop",
+            "loop-wheel",
+            "turn-score",
+            "turn-art",
             "performance",
             "song-audio",
             "song",
@@ -142,6 +160,8 @@ def page(name, data):
         )
     if name == "patterns":
         script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
+    if name in ("tour", "arpeggio", "freeplay", "home"):
+        script = (WEB / "figure-wheel.js").read_text(encoding="utf8") + "\n" + script
     if name in (
         "freeplay",
         "windows",

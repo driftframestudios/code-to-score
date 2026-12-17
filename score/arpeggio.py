@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .afterglow_cues import ARPEGGIO
 from .afterglow_voices import HARMONICS, hz, voice
 from .export import RATE, encode, page, pcm, publish
 
@@ -23,6 +24,8 @@ def indices(size: int, order: str = "up", repeat: bool = False) -> tuple[int, ..
     (0, 1, 2, 3, 2, 1)
     >>> indices(4, "bounce", repeat=True)
     (0, 1, 2, 3, 3, 2, 1, 0)
+    >>> indices(4, "encore")
+    (0, 1, 2, 1, 3, 2, 1, 2)
     """
     if type(size) is not int or not 1 <= size <= 128:
         raise ValueError("Choose a chord with 1 to 128 positions.")
@@ -34,8 +37,12 @@ def indices(size: int, order: str = "up", repeat: bool = False) -> tuple[int, ..
             return forward[::-1]
         case "bounce":
             return forward + (forward[::-1] if repeat else forward[-2:0:-1])
+        case "encore":
+            if size % 4:
+                raise ValueError("Encore uses groups of four chord tones.")
+            return tuple(base + i for base in range(0, size, 4) for i in ARPEGGIO[:8])
         case _:
-            raise ValueError("Choose up, down or bounce.")
+            raise ValueError("Choose up, down, bounce or encore.")
 
 
 def line(path, count, *, start=0, rest=None, advance=False):
@@ -120,7 +127,7 @@ def backing(root):
 
 def studio():
     choices = product(
-        ("up", "down", "bounce", "repeat"),
+        ("up", "down", "bounce", "repeat", "encore"),
         (1, 2),
         (4, 8, 16),
         ("carry", "reset"),

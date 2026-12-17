@@ -95,7 +95,7 @@
   const mode = /** @type {HTMLSelectElement} */ (get("mode"));
   const position = /** @type {HTMLInputElement} */ (get("position"));
   const drawing = get("drawing");
-  const reduce = matchMedia("(prefers-reduced-motion:reduce)");
+  const reduce = figureMotion;
   const advanced = () => mode.value === "tour";
   let cue = -1,
     offset = 0,
@@ -164,11 +164,7 @@
       painted = index;
       drawing.innerHTML = filmArt(id, !!side, index) || secondAct(id, !!side, index);
     }
-    const fraction = t / clip.duration;
-    for (const group of drawing.querySelectorAll("[data-turn]")) {
-      const angle = reduce.matches ? 0 : fraction * 360;
-      group.setAttribute("transform", `rotate(${angle} ${group.getAttribute("data-turn")})`);
-    }
+    turnFigure(drawing, t / clip.duration);
     position.value = String(t);
     const last = clip.notes[current];
     const label =

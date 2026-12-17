@@ -1,0 +1,41 @@
+#turn-line, #turn-monitor {
+  width: 100%;
+  height: 100%;
+  background: #10162c;
+  font: 800 1rem var(--mono);
+  text-anchor: middle;
+  forced-color-adjust: none;
+}
+#turn-picture .lit > circle,
+#turn-picture .lit > g > circle,
+#turn-picture .lit > g > rect { fill: var(--gold); }
+#turn-picture .lit > rect { fill: var(--paper); }
+#turn-picture .lit > g > rect { stroke: white; stroke-width: 2px; }
+#turn-picture .lit text { fill: var(--ink); }
+/* Make room for the fixed transport on narrow pages when a reader
+   follows a jump or tabs back to the response. Keep manual scrolling free. */
+.stage-art { scroll-margin-block-start: var(--jump-inset, 6rem); }
+
+/* Reserve the same controls and hit targets while the monitor is running. */
+.turn-launch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(38%, 150px);
+  column-gap: 8px;
+  align-items: center;
+}
+.turn-launch > :is(label,button) {grid-column:1}
+.turn-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+#turn-monitor {
+  grid-column:2;
+  grid-row:1 / span 2;
+  border-radius:9px;
+  pointer-events:none;
+  height:auto;
+  overflow:hidden;
+}
+.turn-heading #turn-monitor {width:min(36%,78px);flex-shrink:0}
+.turn-heading b {overflow-wrap:anywhere}
+@container(max-width:275px) {
+  #live-turn #turn-rack #turn-play {font-size:14px; padding-inline:3px}
+}
+#turn-monitor:not(:has([href])) {visibility:hidden}

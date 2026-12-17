@@ -1,7 +1,7 @@
 /**
  * @typedef {Awaited<ReturnType<typeof tapesBank.load>>} SongBank
  * @typedef {{index:number,from:number,to:number,next:number}} SongWindow
- * @typedef {{position:number,index:number,next:number,until:number,bar:number}} SongClock
+ * @typedef {{position:number,index:number,next:number,until:number,bar:number,beatSeconds:number,soundingTape?:string}} SongClock
  * @typedef {{show:(clock:SongClock)=>void,notice:(text:string)=>void,done:(ended:boolean)=>void,resume:()=>void}} SongDisplay
  */
 
@@ -507,6 +507,8 @@ function songPlayer(source, display) {
         sampledAt = Math.max(start, now);
         secondsPerBar = bar;
         display.show({
+          beatSeconds: bar / (tape.meter === "6/8" ? 2 : 4),
+          soundingTape: now >= start && now < end && !songBook.at(project, section.index).loop ? tape.key : undefined,
           index: section.index,
           next: section.next,
           position: songBook.edge(project, section.index) + section.from + elapsed / bar,

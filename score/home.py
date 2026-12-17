@@ -44,7 +44,7 @@ ROOMS = {
     ),
     "arpeggio": (
         "Turnaround",
-        "Play a chord one note at a time. Choose whether a rest skips a note.",
+        "Play the tour wheel. Hear how an iterator holds or skips a note during a rest.",
     ),
     "modulation": (
         "Signal rack",
@@ -80,7 +80,7 @@ ROOMS = {
     ),
     "afterglow": (
         "Afterglow",
-        "Follow the arpeggio, bring the drums back in and blend wobble, shoegaze and glitch.",
+        "Play along with five songs, from bossa guitar over trap drums to piano over breakbeats.",
     ),
     "duet": ("Trade phrases", "Tap a rhythm on five pads and hear a harmony."),
     "decisions": ("Follow a choice", "Hear which notes Python skips when you use elif."),

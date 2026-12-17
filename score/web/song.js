@@ -110,14 +110,14 @@ function mountSong(source) {
   const player = songPlayer(source, {
     resume: () => run(true),
     show: (clock) => {
-      if (!shelf.classList.contains("running")) shelf.classList.add("running");
+      tapeBeat(clock);
       if (!returning) position = clock.position;
       point(clock.position, clock.index, clock.until, clock.next);
     },
     notice,
     done: (ended) => {
       flight.hidden = true;
-      shelf.classList.remove("running");
+      clearBeat();
       const before = returning;
       returning = undefined;
       if (before) position = before.position;
@@ -133,6 +133,7 @@ function mountSong(source) {
   });
   /** @param {SongProject} work @param {SongWindow[]} span @param {number} repeat @param {boolean} [follow] */
   function play(work, span, repeat, follow = false) {
+    if (!follow) clearBeat();
     get("play").textContent = "Pause";
     document.getElementById("stop")?.setAttribute("title", "Stop song");
     void player.play(
@@ -327,6 +328,43 @@ function mountSong(source) {
     priorTape.setAttribute("aria-disabled", String(i === 0));
     nextTape.setAttribute("aria-disabled", String(i === cases.length - 1));
   }
+  // Browsing or loading another cassette can precede its first audible beat.
+  // Use the scheduled section to drive the pulse, independently of focus.
+  const still = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+  /** @type {HTMLButtonElement | undefined} */
+  let pulsing;
+  let inView = true;
+  function clearBeat() {
+    if (!pulsing) return;
+    pulsing.style.removeProperty("--beat-scale");
+    shelf.classList.remove("running");
+    pulsing = undefined;
+  }
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (!inView) clearBeat();
+    });
+    observer.observe(shelf);
+  }
+  /** @param {SongClock} clock */
+  function tapeBeat(clock) {
+    if (loaded === undefined || loaded < 0 || !inView || still.matches) return clearBeat();
+    const active = tapes[loaded];
+    if (active.key !== clock.soundingTape) return clearBeat();
+    const tapeButton = cases[loaded];
+    if (tapeButton !== pulsing) {
+      clearBeat();
+      pulsing = tapeButton;
+      shelf.classList.add("running");
+    }
+    const beats = active.meter === "6/8" ? 2 : 4;
+    const phase = (clock.bar % 1) * beats;
+    const elapsed = (phase % 1) * clock.beatSeconds;
+    const swell = Math.min(1, elapsed / 0.027) * Math.exp(-14 * Math.max(0, elapsed - 0.027));
+    pulsing.style.setProperty("--beat-scale", (1 + (phase < 1 ? 0.026 : 0.016) * swell).toFixed(4));
+  }
+
   /** @param {number} i */
   function browse(i) {
     if (!cases[i]) return;
@@ -653,6 +691,7 @@ function mountSong(source) {
     const links = project.order.filter((id) => id === project.order[selected]).length;
     const active = Object.values(project.clips).some((p) => !p.loop) ? tapes.indexOf(t) : -1;
     if (active !== loaded) {
+      clearBeat();
       loaded = active;
       cases.forEach((b, i) => b.setAttribute("aria-pressed", String(i === loaded)));
       browse(Math.max(0, loaded));

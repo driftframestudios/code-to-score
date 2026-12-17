@@ -23,8 +23,12 @@ class LeadComparison(unittest.TestCase):
 
         def export():
             with (
-                patch.object(second_wind, "catalog", return_value=[{"key": k} for k in bars]),
-                patch.object(second_wind, "render", lambda t: ({"bars": bars[t["key"]]}, [])),
+                patch.object(
+                    second_wind, "catalog", return_value=[{"key": k} for k in bars]
+                ),
+                patch.object(
+                    second_wind, "render", lambda t: ({"bars": bars[t["key"]]}, [])
+                ),
             ):
                 return {t["key"]: t["bankUrl"] for t in second_wind.publish(folder)}
 
@@ -86,3 +90,31 @@ class FilmArrangement(unittest.TestCase):
         pickup = round((64 - 1 / 3) * rate)
         self.assertEqual((hook[-1][0], bass[-1][0], bank["kicks"][-1]), (pickup,) * 3)
         self.assertEqual(hook[-1][4] - bass[-1][4], 36)
+
+
+class Counterlight(unittest.TestCase):
+    def test_piano_hand_off_to_drums_and_double_time_return(self):
+        tape = next(t for t in second_wind.catalog() if t["key"] == "counterlight")
+        bank, _ = second_wind.render(tape)
+        melody, backing, bass, kit = bank["rows"]
+        self.assertEqual(len(tape["chords"]), 60)
+        self.assertEqual(bank["fx"]["arrival"], 32)
+        bar = round(bank["rate"] * bank["bar"])
+
+        def notes(track, index):
+            return [(e[0] - index * bar, e[4]) for e in track if e[5] == index]
+
+        first = notes(melody, 0)
+        self.assertEqual([p for _, p in first], [67, 70, 74, 70, 75, 74, 70, 74])
+        self.assertEqual([t for t, _ in first], list(range(0, bar, bar // 8)))
+        for i in range(20, 24):
+            self.assertTrue(notes(kit, i))
+            for part in (melody, backing, bass):
+                self.assertFalse(notes(part, i))
+        for i in range(24, 31):
+            self.assertFalse(notes(kit, i))
+            self.assertFalse(notes(bass, i))
+        figure = [(t, p) for t, p in notes(backing, 32) if t % (bar // 16) == 0]
+        # The pad and first pluck strike together.
+        self.assertEqual(figure[1:9], [(t // 2, p - 12) for t, p in first])
+        self.assertEqual(notes(melody, 59)[-1], (3 * bar // 4, 71))

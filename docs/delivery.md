@@ -86,7 +86,7 @@ The builder checks the actual ZIP against 100,000,000 bytes and the compressed h
 
 ## Where the audio comes from
 
-Python generates the studio sounds from scores and instrument definitions. The home page loads seven short WAV examples on demand. Free Play waits for the first Play gesture to load its shared kit and leads. The eleven [Arrangement tapes](../score/second_wind.md) each carry an event list, synthesis settings and a smaller set of reusable sounds. The player fetches the tape it needs and builds the stereo mix in the browser. Track settings and section edits change how the player mixes those parts.
+Python generates the studio sounds from scores and instrument definitions. The home page loads seven short WAV examples on demand. Free Play waits for the first Play gesture to load its shared kit and leads. The twelve [Arrangement tapes](../score/second_wind.md) each carry an event list, synthesis settings and a smaller set of reusable sounds. The player fetches the tape it needs and builds the stereo mix in the browser. Track settings and section edits change how the player mixes those parts.
 
 The original film and interlude renders stay in the local rehearsal folder. A ZIP contains the ingredients for every room so it can play offline. To compare builds, use the compressed sizes of matching entries in each ZIP. Count `sounds/`, the compatibility bank and `home-audio/` separately. The browser requests a subset on each visit.
 
