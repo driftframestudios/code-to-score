@@ -23,6 +23,8 @@ In Free Play, [add a fill, drop or breakdown](freeplay.md#play-a-drop-or-flouris
 
 The record starts at slot 0 and moves clockwise. Each step lasts an eighth. Drag from a numbered pad, press a direction arrow or type a tuple in **Python**. The controls affect the selected pair only. At bars 9–10, try these changes.
 
+![Window Seat showing the guitar and pluck rings beside the Python condition and audition controls](../docs/window-seat.png)
+
 | Plucks | Second test | Listen for |
 | --- | --- | --- |
 | `(1, 4, 7)` | `if` | The glass answers the guitar. |

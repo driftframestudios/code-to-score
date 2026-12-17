@@ -2,7 +2,7 @@
 
 Use these plans to trace engineering choices and choose what to try next. Start with the observed result for a question about current behavior. Use the linked plans to see proposed changes and the replay that would test them. For startup and working routes, open the [repository README](../README.md).
 
-[Play an engineering decision](learning.md) · [Run the local reply](local-reply.md) · [Inspect the service blueprint](ai-systems-service-blueprint.html) · [Check the engineering evidence](engineering-evidence.md) · [Compare inference and retrieval choices](inference-and-music.md)
+[Play an engineering decision](learning.md) · [Run the local reply](local-reply.md) · [Open the interactive service blueprint](https://infratone.org/planning/ai-systems-service-blueprint?example=window-seat) · [Check the engineering evidence](engineering-evidence.md) · [Compare inference and retrieval choices](inference-and-music.md)
 
 [Writing and checking the controls](studio-copy.md) · [Studio packaging and hosting](../docs/delivery.md) · [Compare the film visuals](visual-instruments.md) · [See the instrument studies](studio.md) · [Explore the pattern catalog](patterns.md) · [Follow the studio issues](https://github.com/driftframestudios/code-to-score/issues/17)
 
@@ -19,7 +19,7 @@ Start with [Free Play](../score/freeplay.md). Change the **Voice** and **Play st
 | Plan a section | [Song design](free-play.md) and [direction choices](../score/directions.py) | The requested style, section length, tempo, meter and seed. Compare the six settings for a direction with the additional four notes and length in a drop. The browser builds the two alternatives. |
 | Compare replies | [Evals Lab](../score/web/lab.js) and [listening check](../runbooks/README.md#compare-replies-in-free-play) | The first different step, trial count and time for each measured request. Record the musician’s preference separately. |
 
-The [service blueprint](ai-systems-service-blueprint.html) follows the same decisions through the local and hosted paths. A song request uses one model call. Evals Lab repeats calls when you choose live trials. Use the [recorded comparisons](listen-before-routing.md#what-the-trials-changed) or browser rules to compare choices offline.
+The [interactive blueprint](https://infratone.org/planning/ai-systems-service-blueprint) follows the same decisions through the local and hosted paths. [Read the blueprint source](ai-systems-service-blueprint.html). A song request uses one model call. Evals Lab repeats calls when you choose live trials. Use the [recorded comparisons](listen-before-routing.md#what-the-trials-changed) or browser rules to compare choices offline.
 
 ## Test a musical decision
 

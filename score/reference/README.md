@@ -6,12 +6,12 @@ To reuse a rhythm in a song, open the [Free Play gallery](../freeplay.md#play-th
 
 ## Repeat the comparison
 
-Use [uv](https://docs.astral.sh/uv/) from the repository root. The first run prepares Python 3.12 and the locked dependencies. For the trace alone, use Python 3.12 directly.
+Use [uv](https://docs.astral.sh/uv/) from the repository root. The first run prepares Python 3.12 and the locked dependencies.
 
 ```sh
 uv run --locked python -m score
 uv run --locked python -m score -o rehearsals/take.wav
-python3 -m score --trace
+uv run --locked python -m score --trace
 ```
 
 The HTML includes the score and a stereo mix. Open the printed file in a browser. Choose **Give take a new list**, then **Remove the last note**. Listen to the last offbeat of each first bar, or follow the dot above the drums with sound off. Check **Loop** to repeat the comparison. Clear it to finish the current pass. The slider moves one eighth at a time with the arrow keys. **Restart** returns to the original list. A reader can also open the transcript and find the note by time. Choose a fresh output name to keep another version. Each export stages a sibling file and replaces its destination after the write closes.
