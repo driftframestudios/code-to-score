@@ -75,14 +75,14 @@ uv run --locked python -m score.sandbox check mix
 uv run --locked --extra mcp python -B -m tools.check_isolation
 ```
 
-The first two commands check the execution environment and remove the worker. The third compares both audio exports and all five tool results, then exercises withdrawal, cancellation and retry. Use the following commands for a single comparison.
+The first two commands check the execution environment and remove the worker. The third compares audio exports and tool results from direct and isolated runs, then exercises withdrawal, cancellation and retry. Use the following commands for a single comparison.
 
 ```sh
 uv run --locked python -m score.stdio 89 --isolated
 uv run --locked --extra mcp python -m score.producer --mix call=036 --goal space --isolated
 ```
 
-Expect eighths 1 and 4 for the phrase, then a reply at eighth 7 for the mix. For an [external MCP client](../score/stdio.md#choose-where-the-tools-run), pass the two required settings, `CTS_DOCKER_HOST` and `CTS_MIX_IMAGE`, to the trusted host process. The client owns any onward sharing. The host permits three reads per connection and starts a fresh worker on each read. Saved-session edits, previews and rendering stay on the host.
+Expect eighths 1 and 4 for the phrase. The mix reply is at zero-based slot 7, shown as step 8 in Free Play. For an [external MCP client](../score/stdio.md#choose-where-the-tools-run), pass the two required settings, `CTS_DOCKER_HOST` and `CTS_MIX_IMAGE`, to the trusted host process. The client owns any onward sharing. The host permits three reads per connection and starts a fresh worker on each read. Saved-session edits, previews and rendering stay on the host.
 
 ## Isolate Ollama
 
