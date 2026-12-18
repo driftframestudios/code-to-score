@@ -116,6 +116,17 @@ The arpeggio player computes and reuses each requested pluck. Other rooms share 
 4. Try a second visit with scripts disabled. The two pickup clips and Developer docs remain available. Enable scripts for the interactive blueprint. On the Node copy, check the MIME type, byte ranges and social image separately.
 5. Keep exports local until their publication scope is clear. A hosted preview needs separate checks for HTTPS, caches and physical devices.
 
+### Check the extracted packages in Firefox
+
+Run **Release packages in Firefox** in GitHub Actions, or run the [smoke check](../tools/release-smoke.cjs) with [Playwright installed](development.md#check-the-first-edit-and-return-to-playback). Extract `studio-offline.zip` and the signed-relay `studio-node-ai.zip` from the same release build. Pass the extracted directories and the revision recorded in `release.json`.
+
+```sh
+node rehearsals/node_modules/playwright/cli.js install firefox
+node tools/release-smoke.cjs /path/to/offline /path/to/node-ai "$(git rev-parse HEAD)"
+```
+
+The check follows the instrument catalogue and starts Free Play in narrow Firefox. It restores an Afterglow sound bank in a disposable offline copy and holds an Afterglow sound bank during Node delivery to check when the disclosure can receive keyboard focus. It uses browser rules and leaves live inference to the hosted preview.
+
 ## Check crawler access
 
 The build copies [the crawler policy](../score/web/robots.txt) to `/robots.txt`. It invites crawlers to read the studio, instrument pages and documentation and asks them to skip `/api/`. The [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) relies on crawler cooperation. Keep authorization, request budgets and [rate limits](https://developers.cloudflare.com/waf/rate-limiting-rules/) on the serving path.

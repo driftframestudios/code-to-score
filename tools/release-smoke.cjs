@@ -1,0 +1,187 @@
+require("../hosting/runtime.cjs");
+const assert = require("node:assert/strict");
+const { once } = require("node:events");
+const { cp, mkdtemp, readFile, rename, rm } = require("node:fs/promises");
+const http = require("node:http");
+const { tmpdir } = require("node:os");
+const { join, resolve } = require("node:path");
+const { pathToFileURL } = require("node:url");
+const { firefox } = require("../rehearsals/node_modules/playwright");
+
+async function startNodePackage(directory) {
+  const listen = http.Server.prototype.listen;
+  const relayKey = process.env.STUDIO_RELAY_KEY;
+  let server;
+  http.Server.prototype.listen = function (_port, _host, onListen) {
+    server = this;
+    return listen.call(this, 0, "127.0.0.1", onListen);
+  };
+  delete process.env.STUDIO_RELAY_KEY;
+  try {
+    require(join(directory, "index.js"));
+  } finally {
+    http.Server.prototype.listen = listen;
+    if (relayKey !== undefined) process.env.STUDIO_RELAY_KEY = relayKey;
+  }
+  await once(server, "listening");
+  return { server, origin: `http://127.0.0.1:${server.address().port}/` };
+}
+
+async function checkRooms(page, base) {
+  await page.goto(base);
+  const filters = page.getByRole("group", { name: "Filter instruments" });
+  const python = filters.getByRole("button", { name: "Python patterns", exact: true });
+  await python.press("Enter");
+  assert.equal(await python.getAttribute("aria-pressed"), "true");
+  assert.ok(await python.locator(".selected-filter").isVisible());
+  assert.ok(await page.locator("#players [data-category=python]").first().isVisible());
+  await filters.getByRole("button", { name: "All", exact: true }).press("Enter");
+
+  const rooms = await page.locator("#players a").evaluateAll(cards =>
+    cards.map(card => ({ room: card.dataset.room, url: card.href }))
+  );
+  assert.ok(rooms.some(({ room }) => room === "afterglow"), "The catalogue links to Afterglow");
+  for (const { room, url } of rooms) {
+    if (room === "freeplay") continue;
+    await page.goto(url);
+    await page.locator("#preparing").waitFor({ state: "hidden" });
+    await page.locator("main .instrument-intro").waitFor();
+    assert.equal(await page.locator("main #at-work").innerText(), "Where this comes up", room);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), room);
+  }
+}
+
+async function checkPlayback(page, base) {
+  await page.addInitScript(() => {
+    window.studioPlaybackStarted = false;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const result = start.apply(this, args);
+      if (this.buffer?.length && this.context.state === "running") window.studioPlaybackStarted = true;
+      return result;
+    };
+  });
+  await page.goto(new URL("freeplay.html", base).href);
+  await page.locator("#taps button").first().click();
+  await page.locator("#play").click();
+  await page.waitForFunction(() => window.studioPlaybackStarted);
+  await page.locator("#stop").click();
+}
+
+async function afterglowBank(directory) {
+  const html = await readFile(join(directory, "afterglow.html"), "utf8");
+  const script = /<script data-bank src="(sounds\/[a-f0-9]{24}\.js)">/.exec(html);
+  assert.ok(script, "Afterglow has a packaged sound bank");
+  return script[1];
+}
+
+function rainRoom(page) {
+  return page.locator("summary").filter({ hasText: /^Rain Room ·/ });
+}
+
+async function checkDisclosure(page) {
+  await page.locator("#preparing").waitFor({ state: "hidden" });
+  const summary = rainRoom(page);
+  await summary.press("Space");
+  assert.ok(await summary.evaluate(element => element === document.activeElement), "Rain Room takes focus");
+  const snippet = summary.locator("..").locator("pre");
+  await snippet.waitFor();
+  assert.match(await snippet.innerText(), /reply_steps/);
+  await summary.press("Space");
+  assert.equal(await summary.locator("..").getAttribute("open"), null, "Space closes Rain Room");
+}
+
+async function checkOfflineRecovery(page, directory, base) {
+  const bank = join(directory, await afterglowBank(directory));
+  await rename(bank, bank + ".held");
+  try {
+    await page.goto(new URL("afterglow.html", base).href);
+    await page.getByText("Put the sounds folder beside this player, then choose Try again.").waitFor();
+    assert.ok(await page.locator("main").isHidden(), "A missing bank keeps the player covered");
+  } finally {
+    await rename(bank + ".held", bank);
+  }
+  await page.getByRole("button", { name: "Try again" }).click();
+  await checkDisclosure(page);
+}
+
+async function checkHostedReadiness(page, directory, origin) {
+  const bank = await afterglowBank(join(directory, "site"));
+  const gate = Promise.withResolvers();
+  await page.route(new URL(bank, origin).href, async route => {
+    await gate.promise;
+    await route.continue();
+  });
+  try {
+    await Promise.all([
+      page.waitForRequest(new URL(bank, origin).href),
+      page.goto(new URL("afterglow", origin).href, { waitUntil: "commit" }),
+    ]);
+    await page.locator("#preparing").waitFor();
+    const summary = rainRoom(page);
+    await summary.waitFor({ state: "attached" });
+    assert.ok(await summary.isHidden(), "The player keeps Rain Room hidden while its bank is held");
+    assert.equal(await summary.evaluate(element => {
+      element.focus();
+      return element === document.activeElement;
+    }), false, "A loading disclosure stays out of the focus order");
+  } finally {
+    gate.resolve();
+  }
+  await checkDisclosure(page);
+}
+
+async function main() {
+  const [offlinePath, nodePath, revision, ...extra] = process.argv.slice(2);
+  assert.ok(offlinePath && nodePath && /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(revision) && !extra.length,
+    "Use node tools/release-smoke.cjs <extracted offline ZIP> <extracted Node AI ZIP> <release SHA>");
+  const scratch = await mkdtemp(join(tmpdir(), "studio-release-smoke-"));
+  let browser, server;
+  try {
+    const offline = join(scratch, "offline");
+    await cp(resolve(offlinePath), offline, { recursive: true });
+    const marker = JSON.parse(await readFile(join(offline, "release.json"), "utf8"));
+    assert.equal(marker.revision, revision, "The offline ZIP matches the intended revision");
+
+    const hosted = resolve(nodePath);
+    const packageJson = JSON.parse(await readFile(join(hosted, "package.json"), "utf8"));
+    assert.ok(packageJson.studioRelay, "Use the signed-relay Node AI ZIP");
+    const node = await startNodePackage(hosted);
+    server = node.server;
+    const response = await fetch(new URL("release.json", node.origin));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).revision, revision, "The hosted ZIP matches the intended revision");
+
+    browser = await firefox.launch();
+    const options = { viewport: { width: 390, height: 820 }, forcedColors: "active", reducedMotion: "reduce" };
+    const file = pathToFileURL(offline + "/").href;
+    const offlineContext = await browser.newContext({ ...options, offline: true });
+    await offlineContext.route(/^https?:/, route => route.abort());
+    const offlinePage = await offlineContext.newPage();
+    offlinePage.setDefaultTimeout(10000);
+    await checkRooms(offlinePage, new URL("index.html", file).href);
+    await checkPlayback(offlinePage, file);
+    await checkOfflineRecovery(offlinePage, offline, file);
+    console.log("Firefox passed offline room navigation and Afterglow sound recovery.");
+
+    const hostedContext = await browser.newContext(options);
+    await hostedContext.route(/^https?:/, route =>
+      route.request().url().startsWith(node.origin) ? route.continue() : route.abort()
+    );
+    const hostedPage = await hostedContext.newPage();
+    hostedPage.setDefaultTimeout(10000);
+    await checkRooms(hostedPage, node.origin);
+    await checkPlayback(hostedPage, node.origin);
+    await checkHostedReadiness(hostedPage, hosted, node.origin);
+    console.log("Firefox passed Node room navigation and Afterglow keyboard readiness.");
+  } finally {
+    try {
+      await browser?.close();
+    } finally {
+      if (server) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+      await rm(scratch, { recursive: true, force: true });
+    }
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,0 +1,62 @@
+name: Release packages in Firefox
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/release-smoke.yml"
+      - ".nvmrc"
+      - "hosting/**"
+      - "pyproject.toml"
+      - "score/compact.py"
+      - "score/delivery.py"
+      - "score/export.py"
+      - "score/home.py"
+      - "score/release_*.py"
+      - "score/routes.py"
+      - "score/topics.py"
+      - "score/web/afterglow.*"
+      - "score/web/base.css"
+      - "score/web/home.*"
+      - "score/web/opening.html"
+      - "tools/betterleaks.sh"
+      - "tools/check-release.sh"
+      - "tools/release/**"
+      - "tools/release-smoke.cjs"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: release-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firefox:
+    name: Firefox offline and hosted packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Build and extract the reviewed packages
+        run: |
+          python -m pip install --only-binary=:all: uv==0.13.6
+          uv run --locked python -m score.delivery --release --output rehearsals/release-smoke/portable
+          uv run --locked python -m score.delivery --release --node-with-cloudflare \
+            --origin https://studio.example --worker-origin https://api.studio.example \
+            --output rehearsals/release-smoke/hosted
+          unzip -q rehearsals/release-smoke/portable/studio-offline.zip -d rehearsals/release-smoke/offline
+          unzip -q rehearsals/release-smoke/hosted/studio-node-ai.zip -d rehearsals/release-smoke/node
+      - name: Check the packaged routes and Afterglow readiness
+        run: |
+          npm install --prefix rehearsals --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node rehearsals/node_modules/playwright/cli.js install --with-deps firefox
+          node tools/release-smoke.cjs rehearsals/release-smoke/offline rehearsals/release-smoke/node "$GITHUB_SHA"
