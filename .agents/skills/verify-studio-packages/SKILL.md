@@ -16,6 +16,8 @@ description: Checks a Code to Score release candidate from its extracted portabl
 
 Use [delivery](../../../docs/delivery.md#check-a-release) for current commands and the [signed relay guide](../../../docs/cloudflare.md#when-the-node-host-receives-the-api-request) for the hosted build. Record the source SHA, tool versions, build mode and approved public origins. Build with `--release` from a clean checkout into fresh directories. Compare the revision in each extracted `release.json` with the intended SHA. A clean checkout can still be behind the branch under review.
 
+For a handoff, match both ZIP digests to a trusted build record before you run any packaged code. Inspect `package.json` as data. Compare `studioRelay.site` and `studioRelay.worker` with the owner's intended pair when using the signed relay. A valid package for a different site can pass its build and reject every request from the intended site. The Node inventory covers `site/`. If a digest or destination differs, keep the candidate local and rebuild from the approved revision and origins.
+
 | Destination | What to open | What a failure can reveal |
 | --- | --- | --- |
 | Portable | Extract `studio-offline.zip`. Open `index.html` from disk with network access blocked. | A clean server route can hide a broken relative link. A cached bank can hide a missing file. |

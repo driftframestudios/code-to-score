@@ -157,7 +157,11 @@ async function main() {
 
     const hosted = resolve(nodePath);
     const packageJson = JSON.parse(await readFile(join(hosted, "package.json"), "utf8"));
-    assert.ok(packageJson.studioRelay, "Use the signed-relay Node AI ZIP");
+    const { site, worker } = packageJson.studioRelay || {};
+    assert.ok(site, "Use the signed-relay Node AI ZIP");
+    assert.equal(worker, "https://api." + new URL(site).hostname, "Signed relay targets the API subdomain");
+    const home = await readFile(join(hosted, "site", "index.html"), "utf8");
+    assert.ok(home.includes(`<link rel="canonical" href="${site}/">`), "Relay accepts the published site origin");
     const node = await startNodePackage(hosted);
     server = node.server;
     const response = await fetch(new URL("release.json", node.origin));
