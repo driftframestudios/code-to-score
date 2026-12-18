@@ -75,7 +75,8 @@ async function checkPlayback(page, base) {
   await page.locator("#taps button").first().click();
   await page.evaluate(() => { window.studioChannels = null; });
   await page.locator("#play").click();
-  const channels = await page.waitForFunction(() => window.studioChannels);
+  const channels = await page.waitForFunction(() => window.studioChannels ||
+    (document.querySelector("#play").dataset.action === "play" && document.querySelector("#audio").textContent));
   assert.deepEqual(await channels.jsonValue(), [true, true], "Free Play schedules finite signal on both channels");
   await page.locator("#stop").click();
 }

@@ -30,7 +30,7 @@ function soundBadges(audio) {
     const request = serial;
     try {
       const ctx = audio();
-      await ctx.resume();
+      await resumeStudioAudio(ctx);
       if (serial !== request || document.hidden) return;
       bus = ctx.createGain();
       bus.connect(studioSound.output(ctx));

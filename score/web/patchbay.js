@@ -257,7 +257,7 @@
   /** @param {number} ticket */
   async function prepare(ticket) {
     const ctx = (device ??= studioAudioContext({ sampleRate: book.rate }));
-    await ctx.resume();
+    await resumeStudioAudio(ctx);
     if (ticket !== revision) return;
     if (cloud() && !organ) {
       pending = new AbortController();

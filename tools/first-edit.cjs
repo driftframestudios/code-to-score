@@ -69,6 +69,19 @@ async function rehearse(engine) {
     assert.equal(await room.locator("#gallery-rooms").count(), 0);
     const phonePlay = room.locator("#play");
     assert.equal(await phonePlay.evaluate(() => navigator.audioSession.type), "auto");
+    // A suspended audio device can leave resume pending even after all banks load.
+    await phonePlay.evaluate(() => {
+      const resume = AudioContext.prototype.resume;
+      AudioContext.prototype.resume = function () {
+        AudioContext.prototype.resume = resume;
+        return new Promise(resolve => { window.releaseDevice = resolve; });
+      };
+    });
+    await phonePlay.tap();
+    await room.locator("#audio").filter({ hasText: /sound output/ }).waitFor({timeout: 10000});
+    await phonePlay.evaluate(() => window.releaseDevice());
+    assert.equal(await phonePlay.innerText(), "Play");
+    assert.equal(await room.locator("#mixer-play").innerText(), "Play");
     await phonePlay.tap();
     await room.locator("#taps .playing").first().waitFor();
     assert.equal(await phonePlay.evaluate(() => navigator.audioSession.type), "playback");

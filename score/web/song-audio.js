@@ -357,9 +357,14 @@ function songPlayer(source, display) {
       cache = undefined;
     }
     if (!master || (needsTape && cache?.key !== tape.key)) display.notice("Preparing " + title + "…");
-    const fail = () => {
+    /** @param {unknown} [error] */
+    const fail = (error) => {
       if (active !== run) return;
       stop();
+      if (error instanceof AudioStartTimeout) {
+        display.notice(error.message);
+        return;
+      }
       // A script can load successfully and still fail during decompression.
       cache = undefined;
       display.notice(
@@ -371,7 +376,7 @@ function songPlayer(source, display) {
     try {
       const context = source.audio();
       const [, , bank] = await Promise.all([
-        context.resume(),
+        resumeStudioAudio(context),
         families.length ? source.bank(families) : undefined,
         !needsTape ? undefined : cache?.key === tape.key ? cache.bank : tapesBank.load(tape, run.signal),
       ]);
@@ -523,8 +528,8 @@ function songPlayer(source, display) {
         if (!follow) display.notice(title + " · " + project.bpm + " BPM · " + tape.meter);
         tick();
       }
-    } catch {
-      fail();
+    } catch (error) {
+      fail(error);
     }
   }
   document.addEventListener("score-play", (event) => {

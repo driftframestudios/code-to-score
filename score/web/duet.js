@@ -181,7 +181,7 @@
     const line = recording;
     try {
       const ctx = player.audio();
-      if (ctx.state !== "running") await ctx.resume();
+      if (ctx.state !== "running") await resumeStudioAudio(ctx);
       if (document.hidden || ctx.state !== "running" || recording !== line) return;
       const timeline = player.timeline();
       if (line && timeline) {

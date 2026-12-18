@@ -267,7 +267,7 @@
         };
       }
       const ctx = context;
-      await ctx.resume();
+      await resumeStudioAudio(ctx);
       if (id !== turn) return;
       if (ctx.state !== "running" || document.hidden) throw new Error();
       const track = ctx.createBuffer(2, backing.left.length, song.rate);

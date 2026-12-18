@@ -11,6 +11,28 @@ function studioAudioContext(options) {
   return new AudioContext(options);
 }
 
+class AudioStartTimeout extends Error {
+  constructor() {
+    super("Audio hasn’t started. Check the sound output and audio permissions, then try again.");
+  }
+}
+
+// Some browsers hold resume() open while the output device is unavailable.
+// Start it in the gesture. Only the caller still holding the play request can schedule.
+/** @param {AudioContext} context */
+async function resumeStudioAudio(context) {
+  const opening = context.resume();
+  let timer = 0;
+  const deadline = new Promise((_, reject) => {
+    timer = window.setTimeout(() => reject(new AudioStartTimeout()), 6000);
+  });
+  try {
+    await Promise.race([opening, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Mute the final output. Transport, exported audio and per-track settings keep
 // their own state. Every live audio context gets one bus on its first note.
 const studioSound = (() => {

@@ -387,7 +387,7 @@
           if (live && context?.state !== "running") stop();
         };
       }
-      await context.resume();
+      await resumeStudioAudio(context);
       if (attempt !== ticket || document.hidden) return;
       pending = false;
       replace();

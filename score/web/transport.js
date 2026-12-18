@@ -423,7 +423,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
         if (ticket === generation && queue.length && ctx.state !== "running")
           stop("Audio paused. Resume to continue.");
       };
-      await ctx.resume();
+      await resumeStudioAudio(ctx);
       if (ticket !== generation) return;
       if (ctx.state !== "running") {
         stop("Audio paused. Resume to continue.");

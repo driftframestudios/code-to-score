@@ -61,7 +61,7 @@
     try {
       ctx ??= studioAudioContext();
       const context = ctx;
-      await context.resume();
+      await resumeStudioAudio(context);
       if (turn !== ticket) return;
       const key = pass.clips[choice];
       const bytes = Uint8Array.from(atob(data.performances[key]), (ch) => ch.charCodeAt(0));

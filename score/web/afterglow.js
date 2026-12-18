@@ -302,7 +302,7 @@
     write("play", "Ⅱ Pause");
     try {
       const { ctx } = audio();
-      await ctx.resume();
+      await resumeStudioAudio(ctx);
       if (ticket !== generation) return;
       starting = false;
       if (ctx.state !== "running") {
@@ -336,7 +336,7 @@
     if (disposed || document.hidden) return;
     try {
       const { ctx } = audio();
-      await ctx.resume();
+      await resumeStudioAudio(ctx);
       if (revision !== songRevision || disposed || document.hidden || ctx.state !== "running") return;
       if (notes.size >= 4) {
         const oldest = notes.values().next().value;
