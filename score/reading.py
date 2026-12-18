@@ -75,6 +75,13 @@ def guides(site: Path, *, local=False):
             title = escape(name.replace("-", " ").replace("_", " ").capitalize())
             reading = f"{folder}/{name}.md"
             text = escape(approved(reading).decode())
+            if reading == "runbooks/isolation.md":
+                heading = "## Recover a stopped run"
+                text = text.replace(
+                    f"\n{heading}\n",
+                    f'\n<span id="recover-a-stopped-run">{heading}</span>\n',
+                    1,
+                )
             source = escape(f"{GUIDE_SOURCE}/{reading}", quote=True)
             publish(
                 site / folder / (name + ".md.html"),

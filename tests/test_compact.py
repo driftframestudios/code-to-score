@@ -144,9 +144,9 @@ class PortableStudio(unittest.TestCase):
         site = Path(self.enterContext(tempfile.TemporaryDirectory()))
         reading.guides(site)
         developer = (site / "developer.html").read_text(encoding="utf8")
-        self.assertIn('href="runbooks/isolation.md.html"', developer)
+        self.assertIn('href="runbooks/isolation.md.html#recover-a-stopped-run"', developer)
         recovery = (site / "runbooks/isolation.md.html").read_text(encoding="utf8")
-        self.assertIn("## Recover a stopped run", recovery)
+        self.assertIn('<span id="recover-a-stopped-run">## Recover a stopped run</span>', recovery)
         self.assertIn("### Confirm worker removal", recovery)
 
     def test_a_draft_beside_a_guide_stays_in_the_checkout(self):
