@@ -49,6 +49,10 @@ Check the version **in the shell that runs the job**, before starting npm, Wrang
 
 [The Node security advisory](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability) covers memory corruption in JSON parsing. Node 22 and 24 are unaffected. For Node 26, upgrade to 26.15.1 or later and restart running processes. The server and study tools reject earlier 26.x releases and prerelease builds. Node can load package metadata and static JSON imports before application checks run.
 
+## Run tools or inference in a Linux worker
+
+Keep the studio on the host and choose which operation to isolate. The [worker runbook](../runbooks/isolation.md#setup) covers Linux Docker Engine, macOS with Docker Desktop or Colima, and Windows with Docker Desktop and WSL 2. Start with a policy check on the selected engine, then compare a synthetic result. For the hosted site, follow the [delivery guide](delivery.md). The hosting package serves the players and uses its own inference route.
+
 ## Check a change
 
 For a tool or policy change, run the permission check and compare the original verdicts with the reference cases. The commands use synthetic inputs. After the first setup, add `--offline` after `uv run` to use cached packages.

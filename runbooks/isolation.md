@@ -10,7 +10,7 @@ Open the printed address. The server provides the players and recordings. It ski
 
 | Goal | Choice | What to expect |
 | --- | --- | --- |
-| Use a trusted native model | `score.live` or `score.live --no-runner` | The first can start Ollama. The second connects to a service you manage. The runner retains its OS permissions. |
+| Use a trusted native model | `score.live` or `score.live --no-runner` | The first can start Ollama. Choose the second to use an existing service with its own settings. The runner retains its OS permissions. |
 | Restrict the phrase reader | `score.stdio --isolated` | One worker receives the approved excerpt and candidate phrases. The host renders the audio. |
 | Restrict mix tools | `score.producer --isolated` or `score.mcp --mix call=036 --isolated` | The worker sees the musical settings. The producer can also use `--model`, which selects a **separate native** service. |
 | Restrict studio inference | `score.live --isolated-model` | An isolated Ollama service handles each exchange using a prepared CPU image. The host still runs the studio. |
@@ -19,7 +19,9 @@ The owner chooses each boundary. Use a trusted repository, Docker client, local 
 
 ## Setup
 
-Choose a dedicated engine running Linux containers with cgroup v2, seccomp and enforced CPU, memory, swap and process limits. The controller needs the engine socket. Keep that socket on the trusted host. Worker images and the GoDaddy distribution serve different purposes. Build the images locally and keep them private.
+The Python studio, browser, and tool controller stay on the operator’s machine. Docker runs a fresh Linux worker for the selected operation. The host holds the engine connection, source access, and edit authority. The worker receives the permitted input through a pipe. Its only network interface is loopback inside the worker.
+
+Choose a dedicated engine running Linux containers with cgroup v2, seccomp and enforced CPU, memory, swap and process limits. The controller needs the engine socket. Keep that socket on the trusted host. Build the worker images locally and keep them private. Use the [delivery guide](../docs/delivery.md) to package the public studio.
 
 1. Choose **one** of these local endpoints. Compare `docker context inspect` with your engine settings. A Unix socket can forward to a remote engine. Verify who owns it and where it terminates.
 2. Build only the workers you need. The tool builds may fetch a pinned Python image and locked wheels. Use a trusted uv installation with an absolute executable path. The broker invokes Docker with an explicit local endpoint and empty client settings.
@@ -35,7 +37,7 @@ colima start --profile score-tools --runtime docker --cpu 2 --memory 2 --disk 8 
 export CTS_DOCKER_HOST="unix://$HOME/.colima/score-tools/docker.sock"
 ```
 
-A custom Colima home changes the path. Confirm the profile with `docker --host "$CTS_DOCKER_HOST" info`. Stop it with `colima stop --profile score-tools` when finished. For a model, choose a larger VM with memory for the engine, worker and weights. Native Apple acceleration remains available through a trusted [host runner](../docs/local-models.md).
+A custom Colima home changes the path. Confirm the profile with `docker --host "$CTS_DOCKER_HOST" info`. Stop it with `colima stop --profile score-tools` when finished. The profile above is sized for phrase and mix tools. For the model, allocate enough VM memory for the engine and the worker’s runtime, weights and working buffers. Choose a Linux image and libraries that match the guest architecture. On Apple silicon, use native arm64 for the reference run and record emulated amd64 timings separately. Native Apple acceleration remains available through a trusted [host runner](../docs/local-models.md).
 
 ### Windows
 
@@ -46,11 +48,17 @@ $env:CTS_DOCKER_HOST = 'npipe:////./pipe/docker_engine'
 docker --host $env:CTS_DOCKER_HOST info
 ```
 
-In WSL with an integrated Linux client, keep the checkout and Python environment in that distribution and follow the Linux instructions. Restrict integration to the distributions you trust. The worker uses the Linux guest kernel.
+In WSL with an integrated Linux client, keep the checkout and Python environment in that distribution and follow the Linux instructions. Restrict integration to the distributions you trust. The worker uses the Linux guest kernel. [WSL settings](https://learn.microsoft.com/en-us/windows/wsl/wsl-config) set the VM’s processor and memory allocation. Check the selected endpoint, guest architecture and controller limits from the shell that will run the broker.
 
 ### Linux
 
-Prefer a dedicated [rootless engine](https://docs.docker.com/engine/security/rootless/) with systemd and [delegated controllers](https://docs.docker.com/engine/security/rootless/tips/). Set the variable to its actual socket, for example `export CTS_DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"`. For a dedicated system engine, the usual path is `unix:///var/run/docker.sock`. Give only a trusted operator access to a system daemon. Verify the local engine with `docker --host "$CTS_DOCKER_HOST" info`.
+Prefer a dedicated [rootless engine](https://docs.docker.com/engine/security/rootless/) with systemd and [delegated controllers](https://docs.docker.com/engine/security/rootless/tips/). Set the variable to its actual socket, for example `export CTS_DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"`. For a dedicated system engine, the usual path is `unix:///var/run/docker.sock`. Give only a trusted operator access to a system daemon. Verify the local engine with `docker --host "$CTS_DOCKER_HOST" info`. `docker info` describes the engine. The worker check reads the effective controls in the running guest, including delegated CPU, memory and process limits.
+
+### Size the engine and worker
+
+The [worker policies](../planning/local-isolation.md#operating-limits) list CPU, memory, process and time ceilings. CPU quota limits time on the processor. It leaves scheduling and latency to the host. On Docker Desktop or Colima, the VM also needs room for its engine and other jobs. On Linux, workers share the host kernel and the resources of the selected engine.
+
+The model download size describes storage. Budget working memory for the runtime and its context cache as well as the weights. On the isolated path each exchange starts a fresh worker. A catalog scan, model reply and worker removal have separate deadlines. Use a smaller approved model when repeatable cold starts exceed the reply window. Record the engine, architecture and cold or warm state when comparing timings. [Docker resource limits](https://docs.docker.com/engine/containers/resource_constraints/) · [Multi-platform images](https://docs.docker.com/build/building/multi-platform/)
 
 ### Prepare and verify the tools
 

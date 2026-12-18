@@ -49,14 +49,14 @@ section > article + article, details{margin-top:1.05rem}dt{font-weight:700}dd{ma
 <pre>git clone https://github.com/driftframestudios/code-to-score.git
 cd code-to-score
 uv run --locked --extra local python -m score.live --no-browser --recorded-only</pre>
-<p>Open the address printed in your terminal, usually <code>http://127.0.0.1:8765/</code>. Choose <strong>AI Lab</strong> to replay an AI decision or <strong>Signal Rack</strong> to see a Python queue change an audio setting. This mode skips model discovery and disables model requests. Press Ctrl+C to stop the studio.</p>
+<p>Open the address printed in your terminal, usually <code>http://127.0.0.1:8765/</code>. Choose <strong>AI Lab</strong> to replay an AI decision or <strong>Signal Rack</strong> to see a Python queue change an audio setting. Recorded mode serves playback with model discovery and requests off. Press Ctrl+C to stop the studio.</p>
 </article>
 <div class="columns">
 <article><h3 id="setup-qwen">Add live Qwen</h3>
 <p><a href="https://ollama.com/download">Install Ollama</a> and start its local-only service on <code>127.0.0.1:11434</code>. Use <code>ollama list</code> to check for <code>qwen3:8b</code>. If you choose Qwen and it is missing, run <code>ollama pull qwen3:8b</code>. </p>
 <p>Stop any recorded-only session. Restart the studio from the checkout with <code>--no-runner</code> to use your own service. This enables discovery and requests. Then <a href="#local-ai">test the model in Free Play</a>.</p>
 <pre>uv run --locked --extra local python -m score.live --no-browser --no-runner</pre>
-<p>The checkout command installs the Python packages that connect the studio to Ollama. Install Ollama and download the model separately. <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md#optional-local-arranger">Start a local-only runner on Mac or Windows</a>.</p></article>
+<p>The checkout command installs the Python packages that connect the studio to Ollama. Install Ollama and download the model separately. <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md#optional-local-arranger">Start a local-only runner</a>.</p></article>
 <article><h3>Open an offline copy</h3>
 <p>Extract a <a href="#share">portable build</a> and open <code>index.html</code>. Keep the sound folders with the players. Try <a href="modulation.html">Signal Rack</a>. Choose <strong>Play</strong>, then <strong>Add</strong>. Expand <strong>How the mapping works</strong> to see the Python rule.</p></article>
 </div>
@@ -64,23 +64,28 @@ uv run --locked --extra local python -m score.live --no-browser --recorded-only<
 </section>
 <section id="isolation">
 <h2>Choose where tools run</h2>
-<p>Open <a href="freeplay.html?call=036#evals">Evals Lab</a>. Play A and B to hear the answer shrink from three notes to one. Expand <strong>Recorded example</strong> and compare Native tools with Verified isolation. Both can offer Space on step 8. Choose Withdraw access to see why the original stays. This replay makes no live checks.</p>
-<p>To run the comparison with your account’s permissions, use the checkout command below. The producer reads the mix and compares replies. Look for two tool calls, zero model calls and <code>answer_slots</code> of <code>[7]</code>. Python counts steps from zero.</p>
+<h3>Replay a tool decision</h3>
+<p>Open <a href="freeplay.html?call=036#evals">Compare replies in Free Play</a> and expand <strong>Recorded example</strong>. Compare the native and isolated tool cases. Both offer <strong>Space</strong> on step 8. Choose <strong>Withdraw access</strong> to see why the original stays. These cases replay saved outcomes.</p>
+<p>To run the comparison with your account’s permissions, use the checkout command below. The producer uses local rules and returns <code>"tools": 2</code>, <code>"models": 0</code> and <code>"answer_slots": [7]</code>. Python slot 7 is step 8 in Free Play.</p>
 <pre>uv run --locked --extra mcp python -m score.producer --mix call=036 --goal space</pre>
-<p>For isolation, follow the <a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/isolation.md#setup">local worker setup</a> first. Use a local Docker engine running Linux with cgroup v2 and prepare each required image. The host connects through a Unix socket or Windows named pipe. Each command below opts in separately.</p>
+<h3>Run a tool or model in a Linux container</h3>
+<p>The studio stays on your computer. For an isolated run, it sends the permitted notes or model request to a fresh worker through a pipe. The host checks the worker before sharing input. It checks the returned result and confirms worker removal. You choose which musical edit to keep.</p>
+<p>Use the <a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/isolation.md#setup">worker setup for Linux, macOS or Windows</a> to prepare the local Docker engine and images. Linux hosts can use Docker Engine directly. Docker Desktop and Colima run Linux workers inside a VM on macOS. On Windows, select Linux containers in Docker Desktop. Use the <a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/isolation.md#size-the-engine-and-worker">resource guide</a> to size the VM and check the effective CPU, memory and process limits. The isolated Ollama worker uses the CPU.</p>
 <div class="columns">
-<article><h3>Check a phrase or mix</h3>
+<article><h4>Check a phrase or mix worker</h4>
 <p>Check the phrase worker, then ask it for Window Seat bar 89. Expect two plucks at eighths 1 and 4. The last command runs the same Free Play comparison in a fresh mix worker.</p>
 <pre>uv run --locked python -m score.sandbox check phrase
 uv run --locked python -m score.stdio 89 --isolated
+uv run --locked python -m score.sandbox check mix
 uv run --locked --extra mcp python -m score.producer --mix call=036 --goal space --isolated</pre>
 <p>The producer isolates its tools. For this example, one reply fits and the rules can choose it directly. To ask a separate native service to choose among several candidates, complete a native soundcheck first. Add <code>--extra local</code> beside <code>--extra mcp</code> and <code>--model</code> beside <code>--isolated</code>.</p></article>
-<article><h3>Isolate the studio model</h3>
+<article><h4>Check the isolated studio model</h4>
 <p>Prepare the Ollama image with approved weights. Start a new studio session and choose <strong>Find models</strong> followed by <strong>Test and use</strong> in Free Play. Repeat the soundcheck each session.</p>
-<pre>uv run --locked --extra local python -m score.live <span style="white-space:nowrap">--isolated-model</span></pre>
-<p>The ordinary launcher can start Ollama on the host or reuse an existing listener. An existing service keeps its own settings. The isolated studio uses only the prepared model worker.</p></article>
+<pre>uv run --locked python -m score.sandbox check model
+uv run --locked --extra local python -m score.live --no-browser --isolated-model</pre>
+<p>The policy check confirms that the worker starts under its Linux limits and is removed. Find models reads the prepared image’s model list. Test and use checks a reply and selects the model for this studio session.</p></article>
 </div>
-<p>If a check fails, use Quick mix or restart with <code>--recorded-only</code>. After an interruption, <code>uv run --locked python -m score.sandbox reap</code> removes expired studio workers. Verify cleanup before retrying. <a href="planning/ai-systems-service-blueprint.html?stage=tools&amp;layer=runtime">Follow the producer’s checks</a>.</p>
+<p>Keep composing with <strong>Quick mix</strong> while you check setup. For an interrupted worker, follow the <a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/isolation.md#recover-a-stopped-run">worker recovery steps</a>. Confirm removal before restarting if cleanup needs review. <a href="planning/ai-systems-service-blueprint.html?stage=tools&amp;layer=runtime">Follow the producer’s checks</a>.</p>
 </section>
 <section id="ai">
 <h2>Trace an AI request</h2>
