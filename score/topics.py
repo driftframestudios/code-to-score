@@ -148,7 +148,7 @@ TOPICS = {
     ),
     "families": InstrumentTopic(
         card="Build two versions of a chord and hear what changes when the studios share a sound setting.",
-        intro="Play the two studios, then copy A to B. Change B’s attack with Share attack on copy selected and listen for what changes in A too.",
+        intro="Play the two studios. Select Share attack on copy, then choose Copy A to B. Change B’s attack and listen for what changes in A too.",
         concept="Factories, copies and shared settings",
         comparison="The same factory makes both studios. A copy can share a nested attack setting, so an edit to that setting can reach both studios.",
         application=(
@@ -195,8 +195,8 @@ TOPICS = {
         reference=("How Grafana displays and separates time series", "https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/visualizations/time-series/"),
     ),
     "duet": InstrumentTopic(
-        card="Play a call, audition its reply, and hear what happens when you change key mid-turn.",
-        intro="Tap a call and audition a reply. Change the key during a pending reply to hear the backing continue while the studio clears that request.",
+        card="Tap a rhythm and compare a reply that fills a gap with one that plays alongside you.",
+        intro="Tap steps in the Call row, choose Make an echo, then audition the reply. Compare In the gap with Alongside to hear where the reply fits.",
         concept="Cancelling work and keeping the current choice",
         comparison="Changing the key cancels a pending reply for the earlier key. The backing can keep playing while the new turn is prepared.",
         application=(
