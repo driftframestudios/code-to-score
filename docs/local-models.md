@@ -23,7 +23,7 @@ For a separate CPU-only model worker, follow the [isolation runbook](../runbooks
 In native mode, Free Play checks the selected runner’s model list when it opens. If the installed model matches the saved choice or the reference, **Describe the music** appears. This step confirms what the runner lists. Use **Test and use** to send the example phrase and check the reply. You decide when to ask for music. **Quick mix** works on its own.
 
 1. In **Free Play**, expand **Local AI studio**. Choose the runner and **Find models**. This reads the local catalog. The studio leaves downloads and server access settings to you.
-2. Choose an installed chat model you trust. **Test and use** asks for a rising Glass answer to steps 1, 4 and 7. Python checks four decisions against the score. A valid answer saves the selection and the displayed time includes checking the model.
+2. Choose an installed chat model you trust. **Test and use** asks for a rising Glass answer to steps 1, 4 and 7. Python checks four decisions against the score. A valid answer selects the model. A native test saves the selection on this computer. An isolated test keeps the choice for this session. The displayed time includes checking the reply.
 3. Press **Play test bar**. Gold marks your example call and mint marks the reply. The test plays one bar alongside the loop. **Stop** ends both. Your arrangement stays intact.
 4. Enter your own brief. **Ask local AI** sends your words, palette, steps and permitted replies to the selected runner. **Quick mix** runs in your browser. You choose when to ask a model again.
 
@@ -32,7 +32,7 @@ In native mode, Free Play checks the selected runner’s model list when it open
 
 ![The Qwen soundcheck shows a saved model choice and the Play test bar button](qwen-soundcheck.png)
 
-**Play test bar** appears after the studio validates the reply. This capture used an isolated test port. A standard Ollama setup uses port `11434`.
+**Play test bar** appears after the studio validates the reply. This capture used an alternate test port. A standard Ollama setup uses port `11434`.
 
 </details>
 
@@ -71,7 +71,7 @@ Test two models to compare their answers. Both receive the same brief, rhythm an
 - **Quick reply + backing** lets you try the first model’s arpeggio and reply over your current backing while the second arranges chords, drums and bass.
 - **Assign each part** sends one request per distinct model. Assign bass to one model and drums to another. Listen for the split between the two rhythms. The credits identify which choice each model supplied.
 
-**Save setup for this sound** stores role IDs and the session mode for the current palette in this browser. **Recall setup** restores the assignments for review. A shared mix link carries musical settings. Requests, names and preferences stay on this computer.
+**Save this sound’s setup in this browser** stores role IDs and the session mode for the current palette in this browser. **Open this sound’s saved setup** restores the assignments for review. A shared mix link carries musical settings. Requests, names and preferences stay on this computer.
 
 ## Resolve a model setup problem
 

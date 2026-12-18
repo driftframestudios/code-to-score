@@ -23,9 +23,11 @@ Use this repository to inspect or rehearse AI workflows and Python patterns. Fol
 
 ## Check the path the user chose
 
-Start with the [recorded path](README.md#start-with-recorded-examples) for a playback or code check. For a model question, confirm the owner’s chosen runner, model and test material. Use the [local model runbook](runbooks/local-models.md) to check the page, runner, model identity, validated reply and playback in order. Stop at the observation that answers the request. A catalog entry establishes availability; a soundcheck exercises generation and validation.
+Start with the [recorded path](README.md#start-with-recorded-examples) for a playback or code check. For a model question, confirm the owner’s chosen runner, model and test material. Use the [local model runbook](runbooks/local-models.md) to check the page, runner, model identity, validated reply and playback in order. Stop at the observation that answers the request. A catalog entry says the runner listed the model. A soundcheck tests whether that model returns a usable reply to the example. Play test bar checks playback.
 
-Run commands on the machine that hosts the studio or runner. A loopback address inside a container or remote shell reaches that environment. Use the printed address through an approved local browser route. Keep credentials, raw provider logs and private briefs on the owner’s machine.
+Choose tool access and model access separately. The producer’s `--isolated` flag applies to mix tools. Adding `--model` selects a separate native service. Use `score.live --isolated-model` for the prepared Ollama worker in the studio. [Choose an execution path](runbooks/isolation.md).
+
+Run commands where the studio or runner is hosted. A loopback address inside a container or remote shell reaches that environment. Use the printed address through an approved local browser route. Keep credentials, raw provider logs and private briefs on the owner’s machine.
 
 ## Prepare an owner’s hosting plan
 
