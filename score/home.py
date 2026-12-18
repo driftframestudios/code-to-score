@@ -12,6 +12,7 @@ from .arrangement import render, samples
 from .band import instruments
 from .export import link_home, page, publish, wav
 from .identity import icon_links, install_identity
+from .launcher import build_environment, private_directory
 from .reading import guides
 from .routes import asset_url
 from .session_store import ORIGINAL
@@ -203,9 +204,12 @@ def build(*, local=False, hosted=False):
         elif room in desks:
             publish(player, desks[room](local=live))
         else:
-            subprocess.run(
-                [sys.executable, "-B", "-m", *command], check=True, stdout=subprocess.DEVNULL
-            )
+            with private_directory("cts-room-") as work:
+                subprocess.run(
+                    [sys.executable, "-B", "-m", *command], check=True,
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                    env=build_environment(work, Path(__file__).resolve().parents[1]),
+                )
         summary = (
             f"<h2>{title}</h2><p>{purpose}</p>"
             '<p>Enable JavaScript to play and edit. <a href="developer.html">Read the studio guide</a>.</p>'

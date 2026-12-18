@@ -247,7 +247,33 @@ def read_drop(mix, args):
     return result
 
 
-def mix_server(query):
+def mix_result(original, name, args):
+    """Return the exact music allowed by one read-only operation."""
+    if name == "read_mix":
+        return read_mix(original, args)
+    if name == "read_arrangement":
+        return read_arrangement(args)
+    if name == "read_drop":
+        return read_drop(original["mix"], args)
+    if name == "try_arrangement":
+        return change(original, args)
+    if name != "compare_replies" or args:
+        raise ValueError("Choose a listed mix tool and check its inputs.")
+    alternatives = reply_options(original)
+    if alternatives:
+        hint = "Play the options for the musician."
+    elif original["mix"]["mute"][4] == "1":
+        hint = "Ask the musician to unmute the answer."
+    else:
+        hint = "Ask the musician to free another step or change the contour."
+    return {
+        "alternatives": alternatives,
+        "next": "audition" if alternatives else "ask_musician",
+        "message": hint,
+    }
+
+
+def mix_server(query, *, dispatch=None):
     """Create a read-only server with a fixed mix and local comparison links."""
     from mcp import types
     from mcp.server import Server
@@ -343,29 +369,10 @@ def mix_server(query):
         args = params.arguments or {}
         failed = False
         try:
-            if params.name == "read_mix":
-                result = read_mix(original, args)
-            elif params.name == "read_arrangement":
-                result = read_arrangement(args)
-            elif params.name == "read_drop":
-                result = read_drop(original["mix"], args)
-            elif params.name == "compare_replies" and not args:
-                alternatives = reply_options(original)
-                if alternatives:
-                    hint = "Play the options for the musician."
-                elif original["mix"]["mute"][4] == "1":
-                    hint = "Ask the musician to unmute the answer."
-                else:
-                    hint = "Ask the musician to free another step or change the contour."
-                result = {
-                    "alternatives": alternatives,
-                    "next": "audition" if alternatives else "ask_musician",
-                    "message": hint,
-                }
-            elif params.name == "try_arrangement":
-                result = change(original, args)
+            if dispatch is None:
+                result = mix_result(original, params.name, args)
             else:
-                raise ValueError("Choose a listed mix tool and check its inputs.")
+                result = await dispatch(params.name, args)
         except ValueError as error:
             failed = True
             result = {"code": "scope", "message": str(error)}

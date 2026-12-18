@@ -4,6 +4,7 @@ const proposals = (() => {
   const ask = hosted ? "Ask Cloudflare AI" : "Ask local AI";
   let provider = hosted ? "Cloudflare Workers AI" : "Local AI";
   let ticket = "", pin = "";
+  let isolated = false;
   // A successful soundcheck starts a new comparison, even for the same weights.
   // Timing uses the counter. Only a local request needs the ticket.
   let selection = 0;
@@ -19,6 +20,7 @@ const proposals = (() => {
     }
     ticket = state.ticket;
     pin = state.pin;
+    isolated = !!state.isolated;
     provider = state.active.label;
     const label = document.getElementById("ai-runner");
     if (label) label.textContent = "Local AI · " + provider;
@@ -98,11 +100,18 @@ const proposals = (() => {
         ["internal", "Open Developer docs → Connect a live AI model to check local setup."],
         ["studio", "Check that the local studio is running, then try again."],
       ]);
+  const isolatedHelp = new Map([
+    ["cleanup", "Pause AI requests. Check worker removal in the isolation runbook, then restart the studio. Quick mix still works."],
+    ["offline", "Check the isolated runtime and model image. Choose Find models to retry or Quick mix to keep composing."],
+    ["identity", "Choose Find models in Free Play, then Test and use for this isolated session."],
+    ["deadline", "The isolated model ran out of time. Try a smaller model or use Quick mix."],
+  ]);
   class Notice extends Error {
     /** @param {string} code @param {number} [wait] */
     constructor(code, wait = 0) {
       const pause = Number.isInteger(wait) && wait > 0 && wait <= 10000 ? Math.ceil(wait / 1000) : 0;
       const advice =
+        (isolated ? isolatedHelp.get(code) : undefined) ??
         guidance.get(code) ??
         service.get(code) ??
         (hosted
@@ -291,7 +300,10 @@ const proposals = (() => {
     if (signal.aborted) throw new Notice("deadline");
     if (!response.ok) {
       const code = result?.code;
-      if (!hosted) throw new Notice(code, result?.retry_after_ms);
+      if (!hosted) {
+        if (code === "cleanup") document.dispatchEvent(new Event("score-cleanup"));
+        throw new Notice(code, result?.retry_after_ms);
+      }
       if (response.status === 429) {
         if (code === "rate" && response.headers.get("Retry-After") === "60")
           throw new Notice(code, 60000);
@@ -353,7 +365,7 @@ const proposals = (() => {
       if (signal.aborted) throw new Notice("deadline");
       return await request(path, body, signal);
     } catch (error) {
-      if (!hosted && !signal.aborted && error instanceof Notice && ["offline", "identity"].includes(error.code))
+      if (!hosted && !signal.aborted && error instanceof Notice && ["offline", "identity", "cleanup"].includes(error.code))
         document.dispatchEvent(new CustomEvent("score-offline", { detail: error.message }));
       throw error;
     } finally {

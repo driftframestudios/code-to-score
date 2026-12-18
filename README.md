@@ -26,17 +26,19 @@ Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/
 ```sh
 git clone https://github.com/driftframestudios/code-to-score.git
 cd code-to-score
-uv run --locked --extra local python -m score.live --no-browser --no-runner
+uv run --locked --extra local python -m score.live --no-browser --recorded-only
 ```
 
 Open the address printed in the terminal. Choose **AI Lab** to replay a recorded decision, **Signal Rack** to inspect a Python rule, or **Quick mix** in Free Play to hear a rule-based reply. Press Ctrl+C to stop the server. For a portable copy, run `uv run --locked python -m score.home` and open `rehearsals/index.html`.
+
+Recorded mode keeps model discovery and requests off. For extra separation, you can [run selected tools or a local model in disposable workers](runbooks/isolation.md). Your browser still handles playback.
 
 <a id="choose-where-to-run-a-model"></a>
 
 ### Add live Qwen
 
 1. Install [Ollama](https://ollama.com/download) and [start it in local-only mode](docs/setup.md#optional-local-arranger). In another terminal, use `ollama list` to see your models. If Qwen is missing, run `ollama pull qwen3:8b`. Check free disk space for the [model download](https://ollama.com/library/qwen3:8b) and available memory before running it.
-2. [Start the local studio](#start-with-recorded-examples), or reopen its printed address if it is already running. In an existing checkout, use the last command in that setup block.
+2. Stop the recorded session with Ctrl+C. Run `uv run --locked --extra local python -m score.live --no-browser --no-runner` from the checkout to connect to your running service. Open the printed address.
 3. In **Free Play → Local AI studio**, choose Ollama as the runner, select **Find models**, and choose `qwen3:8b`. Select **Test and use**, then **Play test bar** to hear the checked reply.
 
 The checkout command installs the Python packages that connect to a runner. Ollama and its model files have their own setup. To let Code to Score manage an installed Ollama, run `uv run --locked --extra local python -m score.live`. Use the [local model guide](docs/local-models.md) for other runners, model identity and memory profiles.

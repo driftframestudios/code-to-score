@@ -15,6 +15,7 @@ class Problem(StrEnum):
     DEADLINE = "The local review window ended. Try the recorded preview."
     AUTH = "Check local access and start with OLLAMA_API_KEY unset."
     STALE = "Review access and the current selection before asking again."
+    CLEANUP = "Verify worker removal and restart the studio before another request."
     COOLING = "The local runner needs a pause before its next attempt."
 
 

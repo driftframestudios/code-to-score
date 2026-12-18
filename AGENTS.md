@@ -24,7 +24,11 @@ For a Node site, use the [signed relay checklist](runbooks/cloudflare.md#set-up-
 
 ## Check startup from a terminal
 
-Run `uv run --locked --extra local python -m score.live --no-browser --no-runner` in the checkout. Open the printed address and use AI Lab or Quick mix for a recorded or rule-based check. [Check local startup](docs/setup.md#fix-local-startup) if the page needs attention. Report page delivery and playback separately. Stop the server you started.
+Run `uv run --locked --extra local python -m score.live --no-browser --recorded-only` in the checkout. Open the printed address and use AI Lab or Quick mix for a recorded or rule-based check. [Check local startup](docs/setup.md#fix-local-startup) if the page needs attention. Report page delivery and playback separately. Stop the server you started.
+
+## Check where the code runs
+
+Agree on recorded playback, a trusted native process or [isolated execution](runbooks/isolation.md) for each operation. Treat model access and tool access as separate decisions. Use the operator’s reviewed local engine and image IDs. Confirm the requested worker passes its policy check before sharing selected data. Stop at the first failed check, preserve the score and report the recovery step. A change to native execution requires a fresh choice. Keep model images, Docker settings and raw worker output local.
 
 ## Choose a local model
 

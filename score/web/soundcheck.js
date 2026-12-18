@@ -15,6 +15,7 @@
     reply: "Reply rhythm",
   };
   let ports = {};
+  let isolated = false, cleanupPending = false;
   let saved = [],
     matches = [],
     job,
@@ -38,7 +39,7 @@
     el("model-cancel").hidden = !value;
     for (const control of panel.querySelectorAll("select,button")) {
       if (control.id === "model-cancel" || control.id === "model-offline") continue;
-      control.disabled = value || (control instanceof HTMLSelectElement && !control.options.length);
+      control.disabled = cleanupPending || value || (control instanceof HTMLSelectElement && !control.options.length);
     }
   }
   function stopTest() {
@@ -66,6 +67,10 @@
   function hints() {
     matches = [];
     el("model-pick").hidden = true;
+    if (isolated) {
+      el("model-hint").textContent = "Each request starts a fresh Ollama container. Loading the model counts toward the time limit.";
+      return;
+    }
     el("model-hint").textContent =
       "Port " +
       ports[runtime.value] +
@@ -164,7 +169,12 @@
   function setup(state) {
     active = state.active;
     saved = state.saved;
-    el("model-name").textContent = state.active.label + (saved.length ? " · saved choice" : " · reference model");
+    isolated = !!state.isolated;
+    if (isolated) {
+      el("model-about").textContent = "Find models reads the isolated catalog. Test and use sends a short example phrase. A passing choice lasts until the studio stops.";
+    }
+    el("model-name").textContent = state.active.label +
+      (isolated ? (saved.length ? " · isolated session" : "") : (saved.length ? " · saved choice" : " · reference model"));
     ports = state.providers;
     runtime.replaceChildren(...Object.keys(ports).map((name) => new Option(name, name)));
     profile.replaceChildren(
@@ -186,8 +196,8 @@
       mark(demo);
       el("model-demo").hidden = false;
       report(
-        "Test passed. Saved " + state.active.label +
-          " for local AI on this computer. " +
+        "Test passed. Selected " + state.active.label +
+          (isolated ? " for this isolated session. " : " for local AI on this computer. ") +
           state.demo.ms +
           " ms for the test reply · " +
           demo.harmony +
@@ -213,7 +223,7 @@
       if (job === token) done(result);
     } catch (error) {
       if (job === token) {
-        if (data.action === "scan") checkCatalog(data.provider);
+        if (data.action === "scan" && error.code !== "busy") checkCatalog(data.provider);
         if (data.action === "test" && data.provider === active.provider) {
           // A runner outage affects every model there. An identity change affects one.
           if (error.code === "offline" || (error.code === "identity" && data.id === active.id)) activate(false);
@@ -259,7 +269,7 @@
         );
         showChoice(options);
         el("model-pick").hidden = !matches.length;
-        if (!matches.length) report(emptyCatalog);
+        if (!matches.length) report(isolated ? "Check the models in the isolated image, then choose Find models again." : emptyCatalog);
         else report("Choose a listed model, then select Test and use to send the example phrase.");
       },
     );
@@ -289,11 +299,20 @@
     document.dispatchEvent(new Event("score-request"));
     activate(false);
     if (!runtime.value) el("model-scan").textContent = "Reconnect to studio";
-    report(runtime.value ? "Choose Find models to reconnect." : "Choose Reconnect to studio to check for local AI.");
+    report(cleanupPending ? "Verify worker cleanup before restarting the studio." : runtime.value ? "Choose Find models to reconnect." : "Choose Reconnect to studio to check for local AI.");
     quick.open = true;
     panel.open = false;
     el("rule").focus();
   };
+  document.addEventListener("score-cleanup", () => {
+    cleanupPending = true;
+    queueMicrotask(() => {
+      activate(false);
+      busy(false);
+      quick.open = true;
+      report("Check worker removal in the isolation runbook, then restart the studio.");
+    });
+  });
   document.addEventListener("score-offline", (event) => {
     // Let the active room report its own failure before hiding unavailable actions.
     queueMicrotask(() => activate(false));
@@ -435,6 +454,11 @@
       if (probe.signal.aborted) return;
       setup(state);
       el("model-scan").textContent = "Find models";
+      if (isolated) {
+        activate(Boolean(state.pin));
+        report(state.pin ? "Your isolated model is selected." : "Choose Find models to start an isolated soundcheck.");
+        return;
+      }
       const { provider, profile } = state.active;
       const { items } = await proposals.models(
         { action: "scan", provider, profile },

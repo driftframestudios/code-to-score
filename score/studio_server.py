@@ -5,7 +5,7 @@ from math import ceil
 
 from aiohttp import web
 
-from .inference.models import load
+from .inference.models import Presets, load
 from .inference.protocol import ReplyError
 from .inference.session import Studio, TurnRunner
 from .local_ollama import ManagedLane, Problem, Unavailable
@@ -90,7 +90,9 @@ def routes(lane, proposals, studio=None):
         except Unavailable as error:
             current = studio.lane if studio else lane
             wait = (
-                current.stats()["retry_after_ms"] if isinstance(current, ManagedLane) else 0
+                current.stats()["retry_after_ms"]
+                if isinstance(current, ManagedLane) and error.problem != Problem.CLEANUP
+                else 0
             )
             return failure(error.problem, wait)
         except Exception:  # noqa: BLE001 — keep unexpected provider data out of HTTP logs
@@ -148,7 +150,9 @@ def serve(desk, propose, endpoint):
     run(application(studio.lane, desk, propose, endpoint, studio))
 
 
-def start():
+def start(*, isolated_model=False):
+    if isolated_model:
+        return Studio(Presets(), isolated_model=True)
     try:
         return Studio(load())
     except (OSError, ValueError):

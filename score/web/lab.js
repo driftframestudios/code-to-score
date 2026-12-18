@@ -190,6 +190,36 @@ function mountEvals(desk, turns, trials = []) {
   get("second").onclick = () => void listen("second");
   get("cut").onclick = stop;
 
+  // A fixed call uses the same reply table as the rings. These cases never read the live session.
+  const cases = [
+    ["Native tools", "Space",
+      "The tools run with the host account’s access. Python reads the mix and compares replies. The musician decides whether to use Space."],
+    ["Verified isolation", "Space",
+      "The worker has no project folder or external network. The host checks its limits, verifies the notes and confirms removal. Model isolation is a separate choice."],
+    ["Withdraw access", "Offbeats",
+      "Access changes during the read. The host discards the result before comparing replies. Start again with an approved mix."],
+    ["Failed check", "Offbeats",
+      "The worker fails its isolation check. The host sends no mix and stops. Keep playing with Quick mix while you check the setup."],
+  ];
+  const examples = cases.map(([label], index) => add(get("cases"), label, () => showCase(index)));
+  /** @param {number} index */
+  function showCase(index) {
+    const [, reply, reason] = cases[index];
+    const bits = (1 << 0) | (1 << 3) | (1 << 6);
+    const answer = song.replies[reply][bits - 1];
+    get("outcome").textContent = (reply === "Space" ? "Offer · Space on step " : "Original · Offbeats on steps ") +
+      answer.map(i => i + 1).join(", ");
+    get("pattern").replaceChildren(...slots.map(i => {
+      const step = document.createElement("span");
+      step.textContent = String(i + 1);
+      step.classList.toggle("hit", answer.includes(i));
+      return step;
+    }));
+    get("reason").textContent = reason;
+    examples.forEach((button, n) => button.setAttribute("aria-pressed", String(index === n)));
+  }
+  showCase(0);
+
   // One source on the transport's audio clock, with one clean bar for either side.
   const mix = sampler(song, (take) => /** @type {Patch & {hits:Hit[]}} */ (take.patch).hits);
   /** @type {AudioBufferSourceNode | undefined} */

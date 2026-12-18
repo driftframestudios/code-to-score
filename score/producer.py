@@ -2,19 +2,22 @@
 
 import argparse
 import asyncio
+import json
 import os
 import sys
 from collections.abc import Awaitable, Callable
+from contextlib import asynccontextmanager, nullcontext
 from dataclasses import dataclass, field
 from operator import gt, lt
 from typing import Literal
 
+from . import mix_worker, sandbox
 from .context import PREFERENCES, compact
 from .freeplay import GROOVES
 from .inference.models import load
 from .inference.protocol import Problem, ReplyError, Unavailable
 from .inference.replies import choice_schema, read_choices
-from .mcp_mix import CHOICES, mix_server
+from .mcp_mix import CHOICES, describe, mix_result, mix_server, parse_mix
 
 REVIEW_SECONDS = 30
 
@@ -55,7 +58,7 @@ class Turn:
         seconds = self.check()
         if kind == "model" and self.models < 2:
             self.models += 1
-        elif kind == "tool" and self.tools < 3:
+        elif kind == "tool" and self.tools < mix_worker.CALLS:
             self.tools += 1
         else:
             raise Unavailable(Problem.EXHAUSTED)
@@ -139,16 +142,115 @@ class Review:
 Listener = Callable[[Review], Awaitable[str]]
 
 
-async def produce(query: str, goal: str, *, lane=None, listen: Listener | None = None):
+class MixClient:
+    """One request at a time. A failed exchange ends this comparison."""
+
+    def __init__(self, mix, turn, current, channel):
+        self.turn = turn
+        self._current = current
+        self._original = describe(mix)
+        self._channel = channel
+        self._server = mix_server(self._original["link"]) if channel is None else None
+        self._closed = self._busy = False
+
+    def check(self):
+        self.turn.check()
+        if self._closed or not self._current():
+            raise Unavailable(Problem.STALE)
+
+    async def _direct(self, name, args):
+        # Close the read-only MCP session before any listener or model wait.
+        from mcp import Client, MCPError
+
+        try:
+            async with Client(self._server) as client:
+                self.check()
+                response = await client.call_tool(name, args)
+        except* (MCPError, Unavailable):
+            # The SDK can group the tool failure with its transport cleanup.
+            raise Unavailable(Problem.STALE) from None
+        except* TimeoutError:
+            raise TimeoutError from None
+        if response.is_error:
+            raise Unavailable(Problem.STALE)
+        return response.structured_content
+
+    async def call(self, name, args=None):
+        if self._closed or self._busy:
+            raise Unavailable(Problem.STALE)
+        self._busy = True
+        self.check()
+        self.turn.reserve("tool")
+        args = mix_worker.arguments(name, {} if args is None else args)
+        if self._channel is None:
+            result = await self._direct(name, args)
+        else:
+            serial = self.turn.tools
+            request = {"id": serial, "name": name, "arguments": args}
+            expected = mix_result(self._original, name, args)
+            exact = mix_worker.frame({"id": serial, "result": expected}, reply=True)
+            # Honor queued cancellation or withdrawal before exposing arguments.
+            await asyncio.sleep(0)
+            self.check()
+            await self._channel.send(mix_worker.frame(request))
+            response = await self._channel.read()
+            await asyncio.sleep(0)
+            # Compare bytes before decoding. Even a changed type, duplicate key
+            # or unrelated link fails. Only decode our own checked projection.
+            if response != exact:
+                raise sandbox.IsolationError()
+            result = json.loads(exact)["result"]
+        self.check()
+        self._busy = False
+        return result
+
+
+@asynccontextmanager
+async def mix_client(query, *, isolated=False, current=lambda: True):
+    """Use one fixed mix and one turn, including admission and any review wait."""
+    turn = Turn(asyncio.get_running_loop().time() + REVIEW_SECONDS)
+    mix = parse_mix(query)
+    if not current():
+        raise Unavailable(Problem.STALE)
+    worker = sandbox.job("mix") if isolated else nullcontext()
+    async with asyncio.timeout_at(turn.deadline):
+        async with worker as channel:
+            if isolated:
+                if channel is None:
+                    raise sandbox.IsolationError()
+                await asyncio.sleep(0)
+            client = MixClient(mix, turn, current, channel)
+            client.check()
+            if isolated:
+                await channel.send(mix_worker.frame(mix))
+            try:
+                yield client
+            finally:
+                client._closed = True
+        # Recheck before releasing a result after job cleanup.
+        turn.check()
+        if not current():
+            raise Unavailable(Problem.STALE)
+
+
+async def produce(
+    query: str,
+    goal: str,
+    *,
+    lane=None,
+    listen: Listener | None = None,
+    isolated=False,
+    current=lambda: True,
+):
     """Run one local MCP conversation. Returning a preview leaves the score untouched."""
-    from mcp import Client, MCPError
 
     if goal not in PREFERENCES:
         raise ValueError("Choose space or motion.")
-    turn = Turn(asyncio.get_running_loop().time() + REVIEW_SECONDS)
     model = lane.model if lane is not None else None
 
-    def current():
+    def approved():
+        if not current():
+            raise Unavailable(Problem.STALE)
         if model is not None:
             presets = load()
             if not presets.active or presets.find(presets.active) != model:
@@ -166,22 +268,8 @@ async def produce(query: str, goal: str, *, lane=None, listen: Listener | None =
             "models": turn.models,
         }
 
-    server = mix_server(query)
-
-    async def tool(name, args=None):
-        # Close the read-only MCP session before any listener or model wait.
-        turn.reserve("tool")
-        try:
-            async with Client(server) as client:
-                response = await client.call_tool(name, args)
-        except* MCPError:
-            # The SDK can group the tool failure with its transport cleanup.
-            raise Unavailable(Problem.STALE) from None
-        if response.is_error:
-            raise Unavailable(Problem.STALE)
-        return response.structured_content
-
-    async with asyncio.timeout_at(turn.deadline):
+    async with mix_client(query, isolated=isolated, current=approved) as client:
+        turn, tool = client.turn, client.call
         original = await tool("read_mix")
         mix = original["mix"]
         slots = original["answer_slots"]
@@ -197,10 +285,10 @@ async def produce(query: str, goal: str, *, lane=None, listen: Listener | None =
         }
         if not rows:
             return end("ask_musician", original, "Try another call or the opposite goal.")
-        current()
+        approved()
         options = {name: row["answer_slots"] for name, row in rows.items()}
-        name = await choose(turn, Choice("reply", goal, options, slots), lane, current)
-        current()
+        name = await choose(turn, Choice("reply", goal, options, slots), lane, approved)
+        approved()
         proposed = rows[name]
         if not turn.visit(proposed["answer_slots"], mix["groove"]):
             return end("repeated", original)
@@ -214,19 +302,19 @@ async def produce(query: str, goal: str, *, lane=None, listen: Listener | None =
         turn.check()
         if decision not in ("reply", "groove") or (decision == "groove" and not backing):
             return end("original", original)
-        current()
+        approved()
         if decision == "reply":
             return end("audition", proposed)
 
         kicks = {k: list(v[0]) for k, v in GROOVES.items() if k != mix["groove"]}
         choice = Choice("groove", goal, kicks, original["written"]["kick"])
-        groove = await choose(turn, choice, lane, current)
-        current()
+        groove = await choose(turn, choice, lane, approved)
+        approved()
         if not turn.visit(proposed["answer_slots"], groove):
             return end("repeated", original)
         plan = {key: proposed["mix"][key] for key in CHOICES}
         changed = await tool("try_arrangement", plan | {"groove": groove})
-        current()
+        approved()
         return end("audition", changed)
 
 
@@ -259,6 +347,9 @@ def main():
     parser.add_argument("--goal", required=True, choices=PREFERENCES)
     parser.add_argument("--review", action="store_true", help="choose the next part")
     parser.add_argument("--model", action="store_true", help="use a soundchecked model")
+    parser.add_argument(
+        "--isolated", action="store_true", help="require isolated mix tools only"
+    )
     args = parser.parse_args()
     try:
         lane = None
@@ -270,7 +361,13 @@ def main():
                 parser.error("Soundcheck a local model in Free Play first.")
             lane = ManagedLane(presets.find(presets.active))
         result = asyncio.run(
-            produce(args.mix, args.goal, lane=lane, listen=review if args.review else None)
+            produce(
+                args.mix,
+                args.goal,
+                lane=lane,
+                listen=review if args.review else None,
+                isolated=args.isolated,
+            )
         )
     except ModuleNotFoundError as error:
         if error.name not in {"mcp", "httpx", "langchain_core", "langchain_ollama"}:
@@ -280,10 +377,19 @@ def main():
         parser.exit(1, "[deadline] Keep the current mix and request a fresh comparison.\n")
     except (ReplyError, Unavailable) as problem:
         parser.exit(1, f"[{problem.code}] {problem}\n")
+    except sandbox.IsolationError as error:
+        parser.exit(1, f"{error}\n")
     except (ValueError, OSError):
         parser.exit(1, "Check the Free Play link and local model settings.\n")
     except KeyboardInterrupt:
         parser.exit(130, "Stopped. Your original mix is ready.\n")
+    print(
+        "Mix tools ·",
+        "isolated" if args.isolated else "direct",
+        "· model",
+        "separate local runner" if args.model else "off",
+        file=sys.stderr,
+    )
     print(compact(result))
 
 

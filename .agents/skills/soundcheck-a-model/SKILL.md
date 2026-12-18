@@ -12,6 +12,14 @@ description: Checks a model change against a fixed musical request, from dispatc
 - **Boundaries:** Start with synthetic fixtures and saved decisions. The musician chooses installations, model access, live inputs and which take to keep. Get the account owner’s approval for the specific hosted trial and call limit before spending quota. Keep private briefs, recordings, credentials and raw responses outside reports and Git.
 - **Result:** A reviewer can identify who made each choice, reproduce a changed or refused action and confirm the original remains available.
 
+## Establish the execution boundary
+
+Trace the host, model service and each tool separately. A service on loopback has the file and network access of the account running it. A recorded replay verifies the saved decision. Reserve claims about isolation for a verified worker on the reviewed device.
+
+For an approved [worker trial](../../../runbooks/isolation.md), identify the allowed projection, runner identity, resource limits and cleanup owner. Check a refused dispatch with a synthetic input first. Withdraw the grant during startup, then after the reply has started. Look for zero delivery in the first case and zero accepted edits in the second. If cleanup is uncertain, stop further attempts, reconcile the original job and confirm a clean retry before sharing any material.
+
+Return the mode requested and observed, whether data crossed the boundary, the last completed step and the state of the original score. A failed isolated run ends there. Offer recorded playback while the operator reviews the runtime.
+
 ## Start with a decision the rules can make
 
 The pattern editor counts its eight pads from 1. A shared link counts from 0. In the first link, the call plays at positions 0, 3 and 6. The reply plays at 1, 5 and 7. Ask for fewer notes with the [local producer](../../../score/producer.py). Run from the project root.

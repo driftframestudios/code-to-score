@@ -22,6 +22,14 @@ Both runs ask the [tool registry](score/tools.py) to read the current selection 
 
 Both are correct outcomes. [Try a shorter call budget or an empty search](runbooks/trajectory.md#compare-the-stopping-points) to see how a different constraint changes the last permitted action.
 
+## Check worker isolation
+
+A matching reply checks what the tool returned. Check its authority separately. In **Free Play → Evals Lab → Recorded example**, compare a completed lookup, a withdrawn grant and a failed startup. Those scenes replay fixed outcomes.
+
+Run `uv run --locked python -B -m unittest discover -s tests -p test_sandbox.py` for the broker checks. In a scratch copy, change `(3, 4)` to `(4, 4)` in [Policy.admit](score/isolation_policy.py). Predict the two results first. The projection and three requests have used all four lines. Restore the example after the check.
+
+For actual container evidence, [stage the two tool images](runbooks/isolation.md#setup) and run `uv run --locked --extra mcp python -B -m tools.check_isolation`. Compare the two WAVs, returned notes, links and bar order. Check that withdrawing permission stops the read and a cancelled worker leaves capacity for another job. Report cold and warm runs separately. A model evaluation needs its own input and authorization. [See the recorded measurements](planning/local-isolation.md#measurements).
+
 ## Compare the judge with the policy
 
 An **LLM-as-judge** evaluator asks a model to grade one trace against the task and a rubric. In this study, [OpenEvals](tools/judge.py) asked Llama 3.3 70B whether each run fulfilled the request or stopped correctly. Replay the saved answers locally.

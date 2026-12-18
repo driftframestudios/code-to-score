@@ -18,6 +18,7 @@ Open `rehearsals/index.html`. Choose **Afterglow** to hear a full arrangement. *
 | --- | --- | --- |
 | A running studio for recorded examples | [Check startup](../AGENTS.md#check-startup-from-a-terminal) | The printed address and the example you opened |
 | Help with setup | [Startup checks](../docs/setup.md#fix-local-startup) and [model request codes](../score/diagnostics.md#choose-a-recovery-step) | The first blocked step and the recovery you verified |
+| A restricted worker | [Verify the execution boundary](isolation.md) | Which process ran, what it received and how cleanup ended |
 | A new local model or an A/B comparison | [Soundcheck a model](local-models.md) | Runner, identity evidence, elapsed time and first changed step |
 | A check on the AI reply | [Compare replies in Free Play](#compare-replies-in-free-play) | The provider or rule, first changed step, request count and musician’s choice |
 | Alternatives for a song section | [Review the section request](#review-a-song-request) | One validated decision, the alternatives built in the browser and the section the musician chose |

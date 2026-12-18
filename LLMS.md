@@ -13,6 +13,7 @@ Use this repository to inspect or rehearse AI workflows and Python patterns. Fol
 | Audit a decision | [Evaluation guide](EVALS.md#trace-a-tool-decision) | Allowed tools, retrieved bars, chosen source, stop reason and any disagreement with the judge |
 | Modify the player | [Agent instructions](AGENTS.md) and [runbooks](runbooks/README.md) | A focused change with a reproducible check |
 | Run recorded examples or local rules | [Start locally](README.md#start-with-recorded-examples) | The printed address, the page you opened and the example that played |
+| Verify the execution boundary | [Worker setup and recovery](runbooks/isolation.md) and [test design](EVALS.md#check-worker-isolation) | Requested mode, verified controls, first refused action and cleanup result for tools and model separately |
 | Check an approved local model | [Runner setup](docs/local-models.md#start-with-the-qwen-reference) and [agent rehearsal](runbooks/local-models.md#inspect-before-asking) | The runner, model identity, readiness and validated reply you observed |
 | Recover local setup | [Startup checks](docs/setup.md#fix-local-startup) and [request codes](score/diagnostics.md#choose-a-recovery-step) | The first blocked step, the observed code and the available fallback |
 | Answer a rhythm | [Free Play MCP](score/stdio.md#try-another-free-play-arrangement) | The original link, a comparison link and the first changed pad |

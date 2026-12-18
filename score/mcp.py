@@ -203,6 +203,33 @@ def server(request: Request, *, allow_preview=False):
     )
 
 
+def isolated_mix(query):
+    """Keep external MCP I/O on the host. One fresh worker per permitted read."""
+    from .inference.protocol import Unavailable
+    from .mcp_mix import mix_server
+    from .producer import mix_client
+    from .sandbox import IsolationError
+
+    remaining = 3
+    busy = False
+
+    async def dispatch(name, args):
+        nonlocal remaining, busy
+        if busy or remaining <= 0:
+            raise ValueError("Finish the current read or open a new comparison.")
+        busy = True
+        remaining -= 1
+        try:
+            async with mix_client(query, isolated=True) as client:
+                return await client.call(name, args)
+        except (IsolationError, Unavailable, TimeoutError):
+            raise ValueError("Check the isolated tools in runbooks/isolation.md.") from None
+        finally:
+            busy = False
+
+    return mix_server(query, dispatch=dispatch)
+
+
 async def serve(peer):
     from mcp import stdio_server
 
@@ -213,6 +240,9 @@ async def serve(peer):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mix", help="a Free Play music query for an in-memory comparison")
+    parser.add_argument(
+        "--isolated", action="store_true", help="require isolated --mix tools"
+    )
     parser.add_argument("--bar", type=int, help="odd start bar of the selected pair")
     parser.add_argument("--base", type=int, help="accepted Window Seat revision")
     parser.add_argument("--mood", choices=BRIEFS)
@@ -224,8 +254,10 @@ def main():
                 parser.error("Choose --mix on its own to compare Free Play arrangements.")
             from .mcp_mix import mix_server
 
-            peer = mix_server(args.mix)
+            peer = isolated_mix(args.mix) if args.isolated else mix_server(args.mix)
         else:
+            if args.isolated:
+                parser.error("Use --isolated with --mix for read-only Free Play tools.")
             if None in (args.base, args.bar, args.mood):
                 parser.error(
                     "Choose --mix or set --base, --bar and --mood for Window Seat."
