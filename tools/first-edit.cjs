@@ -141,6 +141,14 @@ async function rehearse(engine) {
         assert.equal(await phone.locator('#players [data-room="atlas"]').count(), 0);
         assert.deepEqual(await memberships.evaluateAll(markers => markers.map(marker => marker.dataset.category)), ["arpeggios", "ai"]);
         assert.equal(new URL(phone.url()).searchParams.get("group"), "Arpeggios");
+        if (engine === chromium) {
+          await phone.emulateMedia({ forcedColors: "active" });
+          assert.equal(await phone.evaluate(() => matchMedia("(forced-colors: active)").matches), true);
+          assert.equal(await arpeggios.locator(".selected-filter").isVisible(), true);
+          assert.equal(await arpeggios.evaluate(button => getComputedStyle(button).outlineStyle), "solid");
+          assert.equal(await memberships.count(), 2);
+          await phone.emulateMedia({ forcedColors: "none" });
+        }
       }
       if (id === "compare") {
         await phone.locator("#compare h2:focus").waitFor();

@@ -425,6 +425,8 @@ h1 {
 }
 #filters .selected-filter {visibility: hidden}
 #filters button[aria-pressed="true"] .selected-filter {visibility: visible}
+#filters button:focus-visible,
+#players a:focus-visible {outline-color: var(--paper)}
 @media (forced-colors: active) {
   #filters button {border: 1px solid ButtonText}
   #filters button:focus-visible,
