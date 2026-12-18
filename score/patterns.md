@@ -17,7 +17,7 @@ Choose **heapq**. A switch turns on the snare echo at the same instant as a hit.
 | Switch first | E · echo starts at 3 s | E · echo crosses into the next loop |
 | Hit first | D · dry snare | E · same echo over the downbeat |
 
-Open **See the Python behind this part** to inspect the queue. The first dry attack sounds the same as the start of the wet one. Listen one step later for the difference. Choose **Undo** to reverse the most recent edit.
+Open **See the Python that builds the answer** to inspect the queue. The first dry attack sounds the same as the start of the wet one. Listen one step later for the difference. Choose **Undo** to reverse the most recent edit.
 
 ## Try the same phrase three ways
 
@@ -40,7 +40,7 @@ print([(n.step, n.pitch) for n in take.notes if n.lane == "answer"])
 
 Choose **Detach answer**. The sound stays the same. The guitar now follows the motif selector while the answer keeps a copy of the earlier choice. Change the motif to hear the difference. **Link answer** reconnects the two parts.
 
-Select a note or rest under **Write a note** and tap a pad in the answer row. A star marks your edit. Its position belongs to the bar and step you chose. A new pattern can put another note in that position. Compare **My edits** and **New notes**, then press **Keep**. The choice affects the overlapping positions. Your other edits survive either way. **Read the generated events** shows the generated and edited sounds side by side.
+Select a note or rest under **Write a note** and tap a pad in the answer row. A star marks your edit. Its position belongs to the bar and step you chose. A new pattern can put another note in that position. Compare **My edits** and **New notes**, then press **Keep**. The choice affects the overlapping positions. Your other edits survive either way. **Compare generated notes and edits** shows the generated and edited sounds side by side.
 
 **Discard** restores the kept version. **Undo** steps through pending edits first and kept versions after that. The studio holds up to 64 of each in this tab.
 

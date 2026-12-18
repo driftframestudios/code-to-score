@@ -5,7 +5,7 @@ Use [Trace notes](note.md) for a single pitch or a linked pair. Open your own Py
 ## Return an answer to Pattern studio
 
 1. Run `uv run --locked python -m score.patterns` at the project root. Open the printed file. Choose **Reply**, then **Composite** and **Keep**. Press **Play**.
-2. Open **Reshape the answer in your own Python session** and choose **Download notes**. Keep the player visible beside a terminal. The browser pauses playback when the page is hidden.
+2. Open **Edit the answer in your own Python session** and choose **Download notes**. Keep the player visible beside a terminal. The browser pauses playback when the page is hidden.
 3. Start `uv run --locked python` at the project root. This opens Python’s read–evaluate–print loop (REPL). Use the actual path of your download. The player shows the suggested filename for this revision.
 
 ```python

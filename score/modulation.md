@@ -6,7 +6,7 @@ Choose **Solo pad**. Select 0 and 4 above the filter controls. The same chord pl
 
 ## Follow one value
 
-**Add** appends an item. **Take** removes the oldest one. A numbered button starts a fresh queue at that depth. Choose **Inspect a copy** to see the same items as a tuple. The length stays the same and playback continues on the same audio buffer.
+**Add** appends an item. **Take** removes the oldest one. A numbered button starts a fresh queue at that depth. Choose **View queue as a tuple** to see the same items as a tuple. The length stays the same and playback continues on the same audio buffer.
 
 Each step raises the cutoff by half an octave. The [Python score](modulation.py) computes the five values and both directions. The player shows the current expression, the mapped value and the curve. **Amount** blends between the middle value and the selected point. **Bypass** holds the middle value while the queue changes.
 

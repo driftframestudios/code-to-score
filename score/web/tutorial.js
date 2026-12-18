@@ -67,7 +67,7 @@
     decisions: "Isolate the plucks and compare the recorded offer with your variation.",
     patterns: "Build a loop. Trace a note back to the Python expression that placed it.",
     soundscapes: "Choose Edit from the playing bar, then Loop passage. Edit the passage while the band plays.",
-    sketch: "Write a preview and compare it with the part you kept. Choose Why here? to trace a choice.",
+    sketch: "Write a preview and compare it with the part you kept. Choose Explain the first note to trace a choice.",
     "window-seat": "Loop bars 9 and 10. Shift the reply until a pluck meets the guitar.",
     selector: "Switch from Lists to Cubes. Follow the first note out of the collection.",
     rack: "Turn the delay dial. Compare Draft and Plain to hear how far the echo trails the note.",

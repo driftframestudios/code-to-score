@@ -31,7 +31,7 @@ In **Search → Rank**, windows starting at 0, 1, 9 and 10 share all three pitch
 
 ## Inspect the Python
 
-Open **Inspect Python inputs** for the pitches, step numbers and any extra inputs. The compact expressions on the panel show the operation to look for in [atlas.py](atlas.py). Python prepares the choices when you build the file. The browser reads those event records and schedules them on its audio clock. Choosing another operation or sound starts from step zero. Pause and Play resume the current take.
+Open **See the pitches and steps Python receives** for the pitches, step numbers and any extra inputs. The compact expressions on the panel show the operation to look for in [atlas.py](atlas.py). Python prepares the choices when you build the file. The browser reads those event records and schedules them on its audio clock. Choosing another operation or sound starts from step zero. Pause and Play resume the current take.
 
 To try a different gesture, change the first accent in `readers()`, rebuild and compare **Pair** with the written lead. Keep the source numbers fixed for the comparison. A source index identifies one occurrence even if two pitches match or one event plays several times. The [player](web/atlas.js) uses that identity for the highlighted paths and the isolated sound.
 
