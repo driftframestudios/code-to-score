@@ -118,9 +118,10 @@ The arpeggio player computes and reuses each requested pluck. Other rooms share 
 
 ### Check the extracted packages in Firefox
 
-Run **Release packages in Firefox** in GitHub Actions, or run the [smoke check](../tools/release-smoke.cjs) with [Playwright installed](development.md#check-the-first-edit-and-return-to-playback). Extract `studio-offline.zip` and the signed-relay `studio-node-ai.zip` from the same release build. Pass the extracted directories and the revision recorded in `release.json`. On headless Linux, start an audio server with a virtual output for Firefox.
+Run **Release packages in Firefox** in GitHub Actions, or build `studio-offline.zip` and the [signed-relay `studio-node-ai.zip`](cloudflare.md#when-the-node-host-receives-the-api-request) from the same reviewed revision. Extract each archive into its own folder. Run the [smoke check](../tools/release-smoke.cjs) from that source checkout with the [project’s Node version](development.md#choose-node-for-the-developer-tools). On headless Linux, start an audio server with a virtual output for Firefox.
 
 ```sh
+npm install --prefix rehearsals --ignore-scripts --no-audit --no-fund playwright@1.62.1
 node rehearsals/node_modules/playwright/cli.js install firefox
 node tools/release-smoke.cjs /path/to/offline /path/to/node-ai "$(git rev-parse HEAD)"
 ```
