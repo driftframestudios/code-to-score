@@ -468,15 +468,31 @@ h1 {
   from { opacity: 0.65; transform: translateY(4px); }
 }
 #free-play { margin-bottom:clamp(28px,4vw,58px) }
-.session-heading {display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.studio-intro {
+  font-size: clamp(1.25rem, 2.3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  max-width: 42ch;
+  margin-block: 0 1.25rem;
+}
+.session-heading {display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .session-heading h1 {font-size:clamp(34px,4vw,62px)}
-.session-heading p {flex:1 1 270px;line-height:1.4;font-size:clamp(16px,1.42vw,20px)}
 .session-heading a {color:var(--gold);padding-block:10px}
+.play-guide,
+.section-guide {
+  max-width: 68ch;
+  line-height: 1.45;
+}
+.play-guide {margin-block: 0 1rem}
+.play-guide p + p {margin-block-start: .4rem}
+.section-guide {margin-block: .4rem .75rem}
+details.note {max-width: 68ch}
+details.note summary {min-height: 44px; padding-block: .5rem}
+details.note p {line-height: 1.45}
 #instrument {display:block;border:0;width:100%;border-radius:20px}
 .welcome h2 {font-size:clamp(30px,3.5vw,52px)}
 @media (max-width:640px){
   .session-heading {gap:4px 12px;justify-content:space-between}
-  .session-heading p {order:2;flex:1 0 100%}
   .session-heading a{font-size:14px}
   #instrument {width:calc(100% + 28px);margin-inline:-14px;border-radius:0}
 }
