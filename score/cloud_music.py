@@ -88,6 +88,7 @@ async def acatalog():
             },
             "drop": {
                 "allowed": directions.DROP_ALLOWED,
+                "effects": directions.EFFECTS,
                 "turn": directions.TURN_FIELDS,
                 "roles": directions.TURN_ROLES,
                 "fixedGuide": directions.FIXED_GUIDE,

@@ -242,6 +242,7 @@ def read_drop(mix, args):
     if "approach" in args and (type(approach) is not int or not 0 <= approach <= 127):
         raise ValueError("Use a whole MIDI pitch from 0 to 127 for the approach.")
     result = drop_chords(mix, bar, approach, length=length, finish=finish)
+    result["effects"] = directions.drop_effects(mix["mute"][2] == "0")
     if length > 1:
         result["directions"] = dict(directions.TURN_ROLES[length])
     return result
@@ -326,7 +327,8 @@ def mix_server(query, *, dispatch=None):
             name="read_drop",
             description=(
                 "Choose the first bar and optionally a length in bars (default 1). "
-                "Read the final chord and next downbeat. For 2 or 4 bars, see the "
+                "Read permitted effects, the final chord and the next downbeat. "
+                "For 2 or 4 bars, see the "
                 "full progression and available directions. Set finish=true on those "
                 f"turns to read the final beat of the shared arp (default {TOUR_FIGURE}) "
                 "with its last sounding note tuned to the next chord. Add an approach "

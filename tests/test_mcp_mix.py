@@ -66,6 +66,11 @@ class MixLinks(unittest.TestCase):
             args = {"bar": 8, "bars": length}
             plain = mcp_mix.read_drop(mix, args)
             self.assertNotIn("finish", plain)
+            self.assertIn("Roll", plain["effects"])
+            muted = mcp_mix.parse_mix("call=036&mute=00100")
+            quiet = mcp_mix.read_drop(muted, args)
+            self.assertEqual(set(quiet["effects"]), {"Air", "Echo", "Rewind"})
+            self.assertEqual(quiet["current"], plain["current"])
             self.assertIsNot(plain["directions"], directions.TURN_ROLES[length])
             plain["directions"].clear()
             move = mcp_mix.read_drop(mix, args | {"finish": True})

@@ -32,6 +32,8 @@ For actual container evidence, [stage the two tool images](runbooks/isolation.md
 
 ## Compare the judge with the policy
 
+[Compare the effect of review instructions and reference terms](planning/context-study.md). Use `uv run --locked --extra evals python -m tools.judge_guidance` to see which verdict changed. Run `uv run --locked --extra evals python -m tools.judge --summary` for the first tool call that differed from policy in each example. Both commands run locally from saved decisions.
+
 An **LLM-as-judge** evaluator asks a model to grade one trace against the task and a rubric. In this study, [OpenEvals](tools/judge.py) asked Llama 3.3 70B whether each run fulfilled the request or stopped correctly. Replay the saved answers locally.
 
 ```sh

@@ -54,6 +54,14 @@ Measure from the request to the valid choice and from that same request to the s
 3. **Escalate only for an open question.** A fixture can establish that the right input reached a test adapter. To measure actual generation, use the [local runner procedure](../../../runbooks/local-models.md) or the [authorized hosted comparison](../../../EVALS.md#optional-cloudflare-measurements). Hold inputs and schema fixed where possible. Report a changed task or choice set alongside any speed difference.
 4. **Recheck the accepted state.** Cancel or edit during the affected step. Check that a late answer leaves the current selection intact. Resume with a fresh request on the current revision and grants. Use [Review a proposal](../review-a-proposal/SKILL.md) before keeping a change to the saved score.
 
+## Decide what the model learned from
+
+Use the [paired study](../../../planning/context-study.md) to separate the model’s inputs from the way a collaborator found them. A repository skill can change an agent’s work when it reads the skill. A hosted model sees only the instructions and evidence its caller sends. Save a digest of the approved synthetic request and compare the actual payloads first.
+
+- **Changing a skill** — Keep the tool trace, schema and examples fixed. Change one instruction and count the individual corrections and regressions against policy. A better average can conceal an unsafe approval.
+- **Moving a reference** — Compare the validated text from the local catalog, a fresh lookup and a cached lookup. Match the version and digest before using it. Try a stale entry and a missing connection. If the model inputs are identical, repeat the delivery check locally and save the model allowance.
+- **Using a free allowance** — Check the account plan, remaining daily usage, model eligibility and the owner’s limit. Reserve room for other visitors and each next request. Count attempts as they leave the host. Stop on a rejection or uncertain eligibility. Report measured tokens and estimated usage separately. Keep the recorded route usable by every contributor.
+
 ## Recovery and completion
 
 If the page fails to open, check the printed loopback address first. A working page with a failed browser launch can open in a manual tab. A model listing establishes availability. A completed soundcheck also needs a validated reply. Follow [startup and model setup](../../../AGENTS.md#check-startup-from-a-terminal) if either step fails.

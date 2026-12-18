@@ -178,6 +178,8 @@ class FreePlay(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(evidence["bars"][1], [36, 64, 67, 70, 72])
         self.assertEqual(evidence["replySteps"], [1, 5, 7])
         self.assertNotIn("Roll", schema["properties"]["transition"]["enum"])
+        self.assertIn(directions.EFFECTS["Echo"], prompt[0][1])
+        self.assertNotIn(directions.EFFECTS["Roll"], prompt[0][1])
         self.assertGreater(lane.run.call_args.kwargs["temperature"], 0)
         turn = {
             "version": 1, "bars": 4, "sound": "Double tide", "route": "Auto",

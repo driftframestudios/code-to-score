@@ -6,6 +6,7 @@ import json
 import os
 import re
 from hashlib import sha256
+from itertools import zip_longest
 from pathlib import Path
 from time import monotonic
 from types import SimpleNamespace
@@ -13,6 +14,7 @@ from types import SimpleNamespace
 from score.inference.replies import read_object
 
 from .judge_cases import DEMONSTRATIONS, graph_match, study
+from .trajectory import Trace
 
 MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 LIMIT = 24
@@ -106,21 +108,90 @@ def study_id(cases):
     return sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
-def replay(cases, record):
+def replay(cases, record, *, digest=None):
     """Pair the recorded verdicts with a fresh offline run of the registry."""
-    if record["model"] != MODEL or record["study"] != study_id(cases):
+    if record.get("model") != MODEL or record.get("study") != (digest or study_id(cases)):
         raise ValueError("Compare the judge policy and cases with the saved trial.")
+    keys = ("split", "index", "label", "order")
+    votes = record.get("votes")
+    if "rows" in record or "route" in record:
+        # Full --synthetic captures also carry the exact inputs to the judge.
+        if record.get("route") != "live" or "votes" in record:
+            raise ValueError("Use a saved synthetic run or the bundled votes.")
+        keys += ("task", "origin", "trace")
+        votes = record.get("rows")
+    if not isinstance(votes, list) or len(votes) != LIMIT:
+        raise ValueError("Use a complete trial with both sets of twelve cases.")
     rows = review(cases)
-    for row, vote in zip(rows, record["votes"], strict=True):
-        if any(row[key] != vote[key] for key in ("split", "index", "label", "order")):
+    for row, vote in zip(rows, votes, strict=True):
+        if not isinstance(vote, dict) or "error" in vote:
+            raise ValueError("Use a completed verdict for every task.")
+        # Compare JSON types inside traces too. Python equates 65.0 with 65.
+        if any(
+            json.dumps(row[key], sort_keys=True)
+            != json.dumps(vote.get(key), sort_keys=True)
+            for key in keys
+        ):
             raise ValueError("Check the task order and graph results in the saved trial.")
         for key in ("elapsed_ms", "prompt_tokens", "completion_tokens"):
-            if type(vote[key]) is not int or vote[key] < 0:
+            if key != "elapsed_ms" and key not in vote and "rows" in record:
+                row[key] = None
+                continue
+            if type(vote.get(key)) is not int or vote[key] < 0:
                 raise ValueError("Check the counters in the saved trial.")
             row[key] = vote[key]
-        if type(vote["score"]) is not bool:
+        if type(vote.get("score")) is not bool:
             raise ValueError("Use a complete trial with one boolean per task.")
         row["score"] = vote["score"]
+    return rows
+
+
+def first_difference(observed: Trace, expected: Trace) -> int | str | None:
+    """Find the first changed tool, argument or outcome. Count calls from one.
+
+    >>> from .trajectory import Step
+    >>> read = Step("read_selection", "ok")
+    >>> search = Step("find_phrase", "ok", (65, 73))
+    >>> lookup = Trace((read, search), "checked")
+    >>> first_difference(Trace((search, read), "checked"), lookup)
+    1
+    >>> first_difference(Trace((read, search), "limit"), lookup)
+    'stop'
+    """
+    for index, (actual, target) in enumerate(
+        zip_longest(observed.steps, expected.steps), start=1
+    ):
+        if actual != target:
+            return index
+    return "stop" if observed.stop != expected.stop else None
+
+
+def summary_rows(cases, record):
+    """Project verified votes onto public tool paths rebuilt from the local study."""
+    rows = []
+    fields = (
+        "split",
+        "index",
+        "origin",
+        "label",
+        "order",
+        "score",
+        "elapsed_ms",
+        "prompt_tokens",
+        "completion_tokens",
+    )
+    for row in replay(cases, record):
+        case = cases[row["split"]][row["index"]]
+        difference = first_difference(case.observed, case.reference)
+        rows.append(
+            {
+                **{key: row[key] for key in fields},
+                "observed": case.observed.public(),
+                "expected": case.reference.public(),
+                "first_difference": difference,
+                "policy": difference is None,
+            }
+        )
     return rows
 
 
@@ -180,13 +251,13 @@ class CloudJudge:
         return SimpleNamespace(choices=[SimpleNamespace(message=message)])
 
 
-def evaluator(client):
+def evaluator(client, *, policy=POLICY):
     from openevals.llm import create_llm_as_judge
 
     return create_llm_as_judge(
         judge=client,
         model=MODEL,
-        system=POLICY,
+        system=policy,
         use_reasoning=False,
         prompt=PROMPT,
         few_shot_examples=[
@@ -196,11 +267,11 @@ def evaluator(client):
     )
 
 
-def review(cases, client=None):
+def review(cases, client=None, *, policy=POLICY):
     import httpx
     from langsmith import tracing_context
 
-    evaluate = evaluator(client) if client else None
+    evaluate = evaluator(client, policy=policy) if client else None
     rows = []
     for split, group in cases.items():
         for index, case in enumerate(group):
@@ -247,9 +318,28 @@ def main():
     mode.add_argument(
         "--recorded", action="store_true", help="Compare the saved votes offline."
     )
+    mode.add_argument(
+        "--summary",
+        nargs="?",
+        const=RECORD,
+        type=Path,
+        metavar="RUN",
+        help="Compare tool decisions offline with bundled votes or saved --synthetic JSON.",
+    )
     args = parser.parse_args()
     cases = asyncio.run(study())
-    if args.recorded:
+    if args.summary:
+        try:
+            limit = 128 * 1024
+            with args.summary.open("rb") as source:
+                record = read_object(source.read(limit + 1).decode(), limit=limit)
+            rows = summary_rows(cases, record)
+        except (OSError, UnicodeError):
+            parser.error("Choose a readable UTF-8 trial file.")
+        except ValueError as error:
+            parser.error(str(error))
+        route = "recorded"
+    elif args.recorded:
         rows = replay(cases, json.loads(RECORD.read_text(encoding="utf-8")))
         route = "recorded"
     elif args.synthetic:

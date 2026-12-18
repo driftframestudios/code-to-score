@@ -35,6 +35,12 @@ The first command runs a [LangGraph rehearsal](../../../../runbooks/trajectory.m
 
 Compare the request, available records, selected record, order, permissions and final action. A sequence check can pass with the wrong source. A judge can accept an unauthorized action. Keep enforcement in the tool. For a new evaluation, separate demonstrations, calibration and held-out cases by source and its variants. Report false approvals and false rejections with their denominators. The [judge runbook](../../../../runbooks/judge.md) explains the limits of a small trial.
 
+## Save a comparison for another reviewer
+
+Run `uv run --locked --extra evals python -m tools.judge --summary` to pair the public tool steps with their expected outcomes. The third call in evaluation row 6 changes the selected record. The order check still passes. Show the requested and chosen bars alongside the verdict. Preserve the `graph` or `counterfactual` label in a chart or film.
+
+Use `uv run --locked python -m tools.five_takes --paired` for a recorded local and hosted comparison. In the withdrawal example, 49 is the only legal Push source. Agreement there shows the source restriction held. Use the Sparse role to inspect the decision when two choices remain.
+
 ## What reached the player
 
 For [saved model choices](../../../../EVALS.md#replay-the-five-films), compare reply positions, pitches and drums independently. Matching note counts can conceal a different rhythm. For a [transition](../../../../EVALS.md#check-a-composed-drop), hold the seed and starting mix steady. Compare the proposed notes with the notes the player fitted to the chords. Check the previous section, the release crossing the bar and the return to the original.
