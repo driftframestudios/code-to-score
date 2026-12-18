@@ -17,86 +17,36 @@ from .reading import guides
 from .routes import asset_url
 from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
+from .topics import TOPICS
 
 ROOMS = {
-    "freeplay": (
-        "Free Play",
-        "Tap a rhythm, hear a reply and turn the loop into a song.",
-    ),
-    "listening": (
-        "Hear the pickup",
-        "Compare two arrangers. Hear what changes when a search misses a phrase.",
-    ),
-    "phase": (
-        "Crossing point",
-        "Play three notes over four beats. Hear when they line up again.",
-    ),
-    "voicing": (
-        "Hold the common tones",
-        "Keep three notes in place, change the fourth and trace the answer to its source.",
-    ),
-    "interlock": (
-        "Interlock",
-        "Share a queue between two players. Hear which notes arrive late.",
-    ),
-    "stream": (
-        "First note in",
-        "Play each note as it arrives or wait for the full phrase.",
-    ),
-    "arpeggio": (
-        "Turnaround",
-        "Play the tour wheel. Hear how an iterator holds or skips a note during a rest.",
-    ),
-    "modulation": (
-        "Signal rack",
-        "Add items to a queue and hear the chord brighten.",
-    ),
-    "relay": (
-        "Who plays next?",
-        "Route four phrases, wait for a duet and retry a snare edit.",
-    ),
-    "atlas": (
-        "Note Atlas",
-        "Trace a note through a list, a tree or a graph.",
-    ),
-    "windows": (
-        "Tape windows",
-        "Drag a four-note frame across a bar line and hear the ending a search can miss.",
-    ),
-    "tapes": (
-        "Film tapes",
-        "Play a study from each film, compare alternate takes and move a part into a new meter.",
-    ),
-    "families": (
-        "Build an instrument",
-        "Replace a lead or a whole family, then hear which settings two copies share.",
-    ),
-    "routing": (
-        "Who gets the fill?",
-        "Send one beat to the bass, the pad or both.",
-    ),
-    "patchbay": (
-        "Double Take · Patch bay",
-        "Swap the gate and delay. Hear which echoes get cut short.",
-    ),
-    "afterglow": (
-        "Afterglow",
-        "Play along with five songs, from bossa guitar over trap drums to piano over breakbeats.",
-    ),
-    "duet": ("Trade phrases", "Tap a rhythm on five pads and hear a harmony."),
-    "decisions": ("Follow a choice", "Hear which notes Python skips when you use elif."),
-    "patterns": ("Pattern studio", "Build a loop or reshape it in Python."),
-    "soundscapes": ("Four soundscapes", "Edit a passage of a complete song."),
-    "sketch": ("Write a piece", "Arrange eight bars from a brief."),
-    "window-seat": ("Window Seat", "Rotate a rhythm against the guitar."),
-    "selector": ("Lists and cubes", "Play the oldest or newest note first."),
-    "rack": ("Studio rack · Glass delay", "Change the delay on a pluck and listen for how far its echo trails."),
-    "seven": ("Seven", "Move the note that leads into the next bar of a 7/8 loop."),
-    "one-space-left": (
-        "One space left",
-        "Add a note to a full queue. Hear which policies let it play.",
-    ),
-    "one-note-early": ("One note early", "Edit a list of notes while the player uses it."),
+    "freeplay": ("Free Play", "Tap a rhythm, hear a reply and turn the loop into a song."),
+    "listening": ("Hear the pickup", TOPICS["listening"].card),
+    "phase": ("Crossing point", TOPICS["phase"].card),
+    "voicing": ("Hold the common tones", TOPICS["voicing"].card),
+    "interlock": ("Interlock", TOPICS["interlock"].card),
+    "stream": ("First note in", TOPICS["stream"].card),
+    "arpeggio": ("Turnaround", TOPICS["arpeggio"].card),
+    "modulation": ("Signal rack", TOPICS["modulation"].card),
+    "relay": ("Who plays next?", TOPICS["relay"].card),
+    "atlas": ("Note Atlas", TOPICS["atlas"].card),
+    "windows": ("Tape windows", TOPICS["windows"].card),
+    "tapes": ("Film tapes", TOPICS["tapes"].card),
+    "families": ("Build an instrument", TOPICS["families"].card),
+    "routing": ("Who gets the fill?", TOPICS["routing"].card),
+    "patchbay": ("Double Take · Patch bay", TOPICS["patchbay"].card),
+    "afterglow": ("Afterglow", TOPICS["afterglow"].card),
+    "duet": ("Trade phrases", TOPICS["duet"].card),
+    "decisions": ("Follow a choice", TOPICS["decisions"].card),
+    "patterns": ("Pattern studio", TOPICS["patterns"].card),
+    "soundscapes": ("Four soundscapes", TOPICS["soundscapes"].card),
+    "sketch": ("Write a piece", TOPICS["sketch"].card),
+    "window-seat": ("Window Seat", TOPICS["studio"].card),
+    "selector": ("Lists and cubes", TOPICS["selector"].card),
+    "rack": ("Studio rack · Glass delay", TOPICS["rack"].card),
+    "seven": ("Seven", TOPICS["seven"].card),
+    "one-space-left": ("One space left", TOPICS["queue"].card),
+    "one-note-early": ("One note early", TOPICS["lesson"].card),
 }
 
 
