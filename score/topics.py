@@ -16,7 +16,7 @@ class InstrumentTopic:
 TOPICS = {
     "listening": InstrumentTopic(
         card="Compare two replies over the same guitar and hear what happens when the search leaves a phrase out.",
-        intro="Play the guitar, then switch replies. Remove bar 57 from the search and listen for the pluck just before the next bar.",
+        intro="Press Play with Pickup selected and listen for the pluck just before the next bar. Select Remove bar 57 from search and listen for the gap.",
         concept="Search and ranking",
         comparison="The reply can draw only from the phrases the search returns. Compare how the same request sounds with and without bar 57 in that set.",
         application=(
@@ -28,7 +28,7 @@ TOPICS = {
     ),
     "phase": InstrumentTopic(
         card="Play repeating notes against a steady beat and hear where they meet again.",
-        intro="Start the loop, then change the spacing between notes or the number of beats in a bar. Listen for the note group and the beat to line up again.",
+        intro="Press Play, then change Note spacing or Meter. Listen for when the repeating notes and the beat line up again.",
         concept="Shared cycles and exact time",
         comparison="Python finds the first tick shared by the note group, the pulse and the bar. It converts each absolute boundary to samples before measuring the bar length.",
         application=(
@@ -76,7 +76,7 @@ TOPICS = {
     ),
     "arpeggio": InstrumentTopic(
         card="Play a chord note by note and hear how a rest changes what the wheel plays next.",
-        intro="Listen as the wheel plays one note at a time. Change what happens at a rest, then compare keeping your place with starting the pattern over at the next bar.",
+        intro="Play the wheel and use Second step to compare holding the index during a rest with skipping it. Listen for which note comes next.",
         concept="Iterator state",
         comparison="The iterator remembers its current position. Holding it during a rest and advancing it during a rest produce different next notes.",
         application=(
@@ -100,7 +100,7 @@ TOPICS = {
     ),
     "relay": InstrumentTopic(
         card="Make two voices wait for each other, then retry an edit and hear why the roll only plays once.",
-        intro="Switch between Release order, Join voices and Retry an edit. In the retry exercise, lose the receipt and send the same snare change again.",
+        intro="Choose Retry an edit, then Lose receipt and Retry S1. Listen for the same snare roll when the retry returns the receipt.",
         concept="Coordinating work and retrying safely",
         comparison="The join waits for the voices it needs. A retry with the same edit identity returns the result of the earlier edit, leaving one roll in the take.",
         application=(
@@ -124,7 +124,7 @@ TOPICS = {
     ),
     "windows": InstrumentTopic(
         card="Slide a frame over the tape and hear the ending a search can skip when it takes bigger steps.",
-        intro="Move the frame across the bar line and listen to the notes inside it. Search with a wider stride, then overlap the frames to find the ending again.",
+        intro="Press Play and move the frame across the bar line. Under Stride in notes, choose 4 and then 2 to see which search finds the ending.",
         concept="Chunking and overlap",
         comparison="The frame can start at every note or skip positions. A stride of four skips the exact ending that starts at position six.",
         application=(
@@ -135,10 +135,10 @@ TOPICS = {
         reference=("How Azure AI Search splits documents with overlap", "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents"),
     ),
     "tapes": InstrumentTopic(
-        card="Play a film study, change one Python choice, and compare what moved at the same cue.",
-        intro="Pick a study and play from a cue. Change the Python operation or meter, then return to the same cue to hear what your edit changed.",
+        card="Play a film study, change a Python choice, and listen for which notes move when the phrase repeats.",
+        intro="Pick a study and press Play. Change the Python choice or select another Film cut, then listen again to hear what changed.",
         concept="Comparing a change against a baseline",
-        comparison="The cue gives both takes a common starting point. Hold it fixed when listening for a change in the edited part.",
+        comparison="With Study loop as the backing, each choice starts the editable phrase again from the first beat. Keep the same study and Film cut to hear what the Python choice changes.",
         application=(
             "A document team can render the same order confirmation before and after changing its template. "
             "A fixed order, browser and viewport make it easier to locate an unintended change in the address or totals layout. "
@@ -208,7 +208,7 @@ TOPICS = {
     ),
     "decisions": InstrumentTopic(
         card="Listen for a missing pluck and work out whether it came from the source rhythm or the rule.",
-        intro="Compare the recorded reply with your variation. Change the source or switch to elif, then trace why the guitar and pluck play together or apart.",
+        intro="Choose B · Your variation. Change Source for B or switch between Second if and Use elif to hear why the guitar and pluck play together or apart.",
         concept="Tracing inputs and branching decisions",
         comparison="A rest can come from the selected source or from a rule that gives the guitar priority. Checking the source and the branch separately identifies which one removed a pluck.",
         application=(
@@ -283,8 +283,8 @@ TOPICS = {
         concept="Drafts, accepted changes and rollback",
         comparison="An echo can stay in the draft until you keep it. Undo Keep returns to the earlier accepted setting for that tape.",
         application=(
-            "A platform team can review a change to one service’s configuration and then roll it out to that service. "
-            "Kubernetes keeps deployment revisions so the team can restore a previous rollout when needed. "
+            "A platform team can review a change to an application’s container image before rolling it out. "
+            "Kubernetes records a Deployment revision when its Pod template changes, so the team can restore the earlier template if the rollout has trouble. "
             "The rack gives the same draft, keep and restore choices on one tape."
         ),
         reference=("How Kubernetes keeps revisions for a rollback", "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-a-deployment"),
