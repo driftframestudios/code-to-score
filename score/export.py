@@ -110,10 +110,18 @@ def page(name, data):
         waiting = (WEB / "ai-wait.js").read_text(encoding="utf8")
         script = f"{waiting}\n{player}\n{script}"
     if name not in ("home", "tour", "freeplay"):
-        topic, example = TOPICS[name]
+        topic = TOPICS[name]
+        slot = "<!-- instrument intro -->"
+        if template.count(slot) != 1:
+            raise ValueError(f"Give {name} one instrument introduction.")
+        template = template.replace(slot, escape(topic.intro), 1)
+        label, url = topic.reference
         note = (
             '<footer class="cs-topic"><h2><span>Computer science</span> '
-            f"{escape(topic)}</h2><p>{escape(example)}</p></footer>"
+            f"{escape(topic.concept)}</h2><p>{escape(topic.comparison)}</p>"
+            '<h3 id="at-work">Where this comes up</h3>'
+            f'<p>{escape(topic.application)}</p><a href="{escape(url)}">{escape(label)}</a>'
+            "</footer>"
         )
         template = template.replace("</main>", note + "\n</main>", 1)
         style += "\n" + (WEB / "topic.css").read_text(encoding="utf8")

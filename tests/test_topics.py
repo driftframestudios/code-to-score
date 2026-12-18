@@ -15,7 +15,7 @@ def load_tests(loader, suite, pattern):
 
 
 class InstrumentTopics(unittest.TestCase):
-    def test_each_instrument_has_one_closing_note(self):
+    def test_each_instrument_has_an_intro_and_an_application(self):
         templates = {
             "one-note-early": "lesson",
             "one-space-left": "queue",
@@ -23,14 +23,22 @@ class InstrumentTopics(unittest.TestCase):
         }
         instruments = {templates.get(room, room) for room in ROOMS if room != "freeplay"}
         self.assertEqual(instruments, TOPICS.keys())
+        for room, (_, card) in ROOMS.items():
+            if room != "freeplay":
+                self.assertEqual(card, TOPICS[templates.get(room, room)].card)
         for name in (*sorted(instruments), "home", "tour", "freeplay"):
             with self.subTest(name=name):
                 page = export.page(name, {}).decode()
                 if name in instruments:
-                    topic, example = TOPICS[name]
+                    topic = TOPICS[name]
                     main = page.split("<main>", 1)[1].split("</main>", 1)[0].rstrip()
                     self.assertEqual(main.count('<footer class="cs-topic">'), 1)
-                    self.assertIn(f"Computer science</span> {escape(topic)}</h2>", main)
-                    self.assertTrue(main.endswith(f"<p>{escape(example)}</p></footer>"))
+                    self.assertEqual(main.count(escape(topic.intro)), 1)
+                    self.assertIn(f"Computer science</span> {escape(topic.concept)}</h2>", main)
+                    self.assertIn('<h3 id="at-work">Where this comes up</h3>', main)
+                    self.assertIn(escape(topic.application), main)
+                    label, url = topic.reference
+                    self.assertTrue(main.endswith(f'<a href="{escape(url)}">{escape(label)}</a></footer>'))
                 else:
                     self.assertNotIn("cs-topic", page)
+                    self.assertNotIn('class="instrument-intro"', page)

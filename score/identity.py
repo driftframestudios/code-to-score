@@ -11,10 +11,9 @@ from .routes import asset_url
 
 ICONS = ("favicon.svg", "favicon-32.png", "apple-touch-icon.png")
 ASSETS = (*ICONS, "social.png")
-PREVIEW_TITLE = "Code to Score · Learn Python through music"
+PREVIEW_TITLE = "Code to Score · Explore code through music"
 PREVIEW_DESCRIPTION = (
-    "Build a loop, change a Python pattern and hear the result. "
-    "Play a duet or compare two arrangements."
+    "Make music in your browser and hear how Python rules and AI decisions shape what you play."
 )
 IMAGE_ALT = (
     "Code to Score. The Window Seat cassette sits above eight steps. "
