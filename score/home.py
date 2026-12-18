@@ -150,17 +150,17 @@ def comparisons(*, write_to: Path | None = None):
     }
 
 
-def introduction(*, local: bool, hosted: bool) -> str:
-    """Name the available arranger in the HTML the browser paints first."""
-    basics = (
-        "Tap a rhythm and press Play to hear the browser’s reply. "
-        "In AI Lab, replay an AI decision and hear which notes it changes."
-    )
+def arranger_guidance(*, local: bool, hosted: bool) -> str:
+    """Show the arranger and its operating conditions for this edition."""
     if hosted:
-        return basics + " Choose Ask Cloudflare AI when the service is available."
+        return (
+            "<p>When available, choose <strong>Ask Cloudflare AI</strong> to hear a reply "
+            "to your rhythm. When the site owner’s shared daily allowance runs out, "
+            "Cloudflare AI pauses for everyone until the allowance resets.</p>"
+        )
     if local:
-        return basics + " Use Local AI studio to test an installed model."
-    return basics
+        return "<p>Use <strong>Local AI studio</strong> to test an installed model.</p>"
+    return ""
 
 
 def progress(label: str, *, done=False):
@@ -218,8 +218,8 @@ def build(*, local=False, hosted=False):
         publish(player, link_home(content, local=local, hosted=hosted))
     progress("Preparing AI Lab and guides…", done=True)
     data = comparisons(write_to=path.parent)
-    intro = introduction(local=local, hosted=hosted)
-    home = page("home", data).replace(b"<!-- agency -->", intro.encode(), 1)
+    guidance = arranger_guidance(local=local, hosted=hosted)
+    home = page("home", data).replace(b"<!-- arranger guidance -->", guidance.encode(), 1)
     # The native controls in noscript play the same takes as the listening room.
     for name in ("49", "57"):
         home = home.replace(

@@ -25,19 +25,24 @@
   </div>
 </header>
 <main>
+<p class="studio-intro">Make your own music and hear how code turns your choices into sound.</p>
 <div id="free-play">
   <div class="session-heading">
     <h1>Free Play</h1>
     <button data-tutorial="song" aria-label="See tutorial for Free Play and Arrangement" hidden>See tutorial</button>
-    <p id="agency"><!-- agency --></p>
     <a id="full-play" href="freeplay.html">Open Free Play</a>
+  </div>
+  <div class="play-guide">
+    <p>Your browser puts the notes together and plays the music as you go.</p>
+    <!-- arranger guidance -->
   </div>
   <div id="studio-window"><!-- workbench --><iframe id="instrument" title="Free Play · your rhythm and the reply" height="930"></iframe></div>
 </div>
 <div class="welcome"><h2>Hear how a choice changes the music</h2><button data-tutorial="lab" aria-label="See tutorial for AI Lab and Python" hidden>See tutorial</button><a id="film-scenes" href="tour.html" target="_blank" rel="noopener">Compare takes in the film tour ↗</a></div>
+<p id="compare-guide" class="section-guide">In AI Lab, choose <strong>Play both versions</strong> to hear what changes when a search finds a different phrase or a reply misses its cue.</p>
 <noscript>
   <style>
-    #free-play, a[href="#free-play"], .quick-record, #preparing, #preparing + noscript, .bench, .note, #rooms, #filters, #players,
+    #free-play, a[href="#free-play"], .quick-record, #preparing, #preparing + noscript, .bench, .note, #compare-guide, #rooms, #rooms-guide, #filters, #players,
     .welcome a, #all, a[href="#compare"] { display: none }
     #preparing ~ header, #preparing ~ main { display: block }
   </style>
@@ -83,7 +88,12 @@
 </section>
 </div>
 <p class="note"><a id="eval-link" href="freeplay.html#evals">Compare replies to your own rhythm in Evals Lab →</a></p>
+<details class="note">
+  <summary>Where these ideas show up elsewhere</summary>
+  <p>A musical reply has to fit your rhythm and style, arrive in time, and stop when its turn is over. The same questions come up when software routes a support request, checks an insurance claim, or tracks a shipment. Which event should change what happens next? When is it too late to act?</p>
+</details>
 <div class="welcome"><h2 id="rooms">All instruments</h2><button data-tutorial="rooms" aria-label="See tutorial for all instruments" hidden>See tutorial</button></div>
+<p id="rooms-guide" class="section-guide">Each instrument lets you hear a different idea from code. Change a setting, listen for the difference, then explore the code behind it.</p>
 <div id="filters" role="group" aria-label="Filter instruments"></div>
 <nav id="players" aria-label="Studio players"></nav>
 <!-- recordings -->
