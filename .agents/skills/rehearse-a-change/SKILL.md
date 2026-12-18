@@ -50,6 +50,12 @@ Expect `[(25, 'glass', 73), (28, 'glass', 73)]` and `True`. The first note stays
 | A live edit | Record the time the replacement buffer was ready. In [the two-bar player](../../../docs/transport.md#check-an-interruption), an edit ready less than 90 ms before a downbeat waits another bar. Check the sounding bar, the committed downbeat and the next eligible change after pause and resume. |
 | A film | Map the source time to the selected cut. In the [Afterglow edit list](../../../score/afterglow.py), Social keeps the first 12 seconds and resumes at second 36. The drum return at second 44 of the source lands at second 20 of the cut. Inspect the decoded sound and both adjacent frames. Check whether the cue also reads with sound off. |
 
+## Check what the listener received
+
+For a retry at the same path, read the first result before requesting the second. For separate outcomes such as a stale proposal and a deadline, give each a fresh destination. A file left by the first trial can hide a missed write in the next one. Check the reference itself at a sounding cue before comparing the bytes. See the [fallback rehearsal](../../../tests/test_trace.py).
+
+When considering a shorter test suite, time the setup separately from the assertion. Share a read-only input within a test class when construction dominates the cost. Keep edits, output files and session state independent. Run the tests in reverse order and introduce one predicted fault in a disposable copy. [Compare what each test catches](../../../planning/test-evidence.md) before retiring a check.
+
 ## Recover and hand over
 
 Replay the original from the same inputs. If its events differ, check shared references and generator consumption. If only the audio differs, check random seed order, prior release tails and the scheduled buffer. If those match, [audition the voicing](../audition-a-palette/SKILL.md) when clarity is still in question.

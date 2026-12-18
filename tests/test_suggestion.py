@@ -26,14 +26,18 @@ class Review(unittest.TestCase):
     def test_recall_after_comparing_the_original_and_retry_the_receipt(self):
         take, path = music.review(self.db, self.ask)
         self.assertEqual(read(self.db, head(self.db)), ORIGINAL)
+        first = path.read_bytes()
         again, replayed = music.review(self.db, self.ask)
         self.assertEqual((take, path), (again, replayed))
+        self.assertTrue(first == replayed.read_bytes(), "Retry changed the preview WAV")
         revision = keep(self.db, "room", 0, "editor")
         self.assertEqual(keep(self.db, "room", 0, "editor"), revision)
         kept = read(self.db, revision)
         self.assertEqual((kept[4].plucks, kept[4].guitar), ((1, 4), ORIGINAL[4].guitar))
         self.assertEqual(kept[5], ORIGINAL[5])
-        self.assertEqual(path.read_bytes(), music.render(take))
+        self.assertTrue(
+            first == music.render(take), "The first preview differs from the proposal"
+        )
 
     def test_new_preview_respects_another_writers_file_or_reservation(self):
         take = music.propose(self.ask, ORIGINAL, (89,), music.recorded(self.ask))

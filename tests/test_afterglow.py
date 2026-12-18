@@ -17,8 +17,16 @@ def load_tests(loader, suite, pattern):
 
 
 class Afterglow(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Reuse only the written score. Each edited take has its own samples.
+        cls.written = arrange()
+        for sample in cls.written.samples:
+            sample.setflags(write=False)
+        cls.addClassCleanup(delattr, cls, "written")
+
     def test_each_song_has_its_own_opening_and_timed_parts(self):
-        score = arrange()
+        score = self.written
         player = score.player()
         self.assertEqual(
             tuple(player["edits"]),
@@ -43,7 +51,7 @@ class Afterglow(unittest.TestCase):
         self.assertEqual([direct(b, "Guitar") for b in (11, 12)], [0, 0])
 
     def test_drum_trade_gives_way_to_four_kicks_and_an_octave_answer(self):
-        score = arrange()
+        score = self.written
         order = afterglow.bars("Night Signal")
         self.assertEqual(
             {part for t, *_, part in score.hits[order[9]] if t >= 0}, {"Kit", "Hats"}
@@ -63,7 +71,7 @@ class Afterglow(unittest.TestCase):
         self.assertEqual(reply, [66, 64, 62])
 
     def test_fast_roll_carries_its_last_snare_across_the_downbeat(self):
-        score = arrange()
+        score = self.written
         song = "Folded Light"
         order = afterglow.bars(song)
         size = afterglow.bar_frames(song)
@@ -75,7 +83,7 @@ class Afterglow(unittest.TestCase):
         self.assertFalse(any(h[0] >= 0 and h[-1] == "Kit" for h in score.hits[order[56]]))
 
     def test_social_carries_the_edited_lead_and_the_original_drum_return(self):
-        written = arrange()
+        written = self.written
         moved = arrange({22: ((0.5, 78), *MELODIES[2][1:])})
         for score in (written, moved):
             self.assertFalse(any(hit[-1] == "Kit" for hit in score.hits[21]))
@@ -102,7 +110,7 @@ class Afterglow(unittest.TestCase):
     def test_the_fourth_pluck_and_its_echo_return_to_the_written_figure(self):
         higher = (*ARPEGGIO[:3], 3, *ARPEGGIO[4:])
         before, after = (
-            render(score, "Encore") for score in (arrange(), arrange(dance={0: higher}))
+            render(score, "Encore") for score in (self.written, arrange(dance={0: higher}))
         )
         start = round(120.375 * RATE)
         np.testing.assert_array_equal(before[:start], after[:start])
