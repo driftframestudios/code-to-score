@@ -436,51 +436,55 @@
   }
   roomLinks();
   studio.src = studioPage("freeplay.html") + "?" + open;
-  const groups = {
-    All: Object.keys(data.rooms),
-    "Songs and sound": [
-      "freeplay",
-      "afterglow",
-      "soundscapes",
-      "window-seat",
-      "seven",
-      "rack",
-      "patchbay",
-      "families",
-      "tapes",
-    ],
-    Arpeggios: ["arpeggio", "stream", "interlock", "voicing", "phase"],
-    "Python patterns": [
-      "patterns",
-      "windows",
-      "routing",
-      "atlas",
-      "decisions",
-      "selector",
-      "modulation",
-      "one-space-left",
-      "one-note-early",
-    ],
-    "AI engineering": [
-      "freeplay",
-      "listening",
-      "windows",
-      "sketch",
-      "duet",
-      "stream",
-      "interlock",
-      "voicing",
-      "relay",
-      "modulation",
-    ],
-  };
+  const allRooms = Object.keys(data.rooms);
+  /** @typedef {{key:string, label:string, symbol:string, rooms:string[]}} InstrumentCategory */
+  /** @type {InstrumentCategory[]} */
+  const categories = [
+    {
+      key: "songs", label: "Songs and sound", symbol: "♪",
+      rooms: [
+        "freeplay", "afterglow", "soundscapes", "window-seat", "seven",
+        "rack", "patchbay", "families", "tapes",
+      ],
+    },
+    {
+      key: "arpeggios", label: "Arpeggios", symbol: "▂▄▆",
+      rooms: ["arpeggio", "stream", "interlock", "voicing", "phase"],
+    },
+    {
+      key: "python", label: "Python patterns", symbol: "{}",
+      rooms: [
+        "patterns", "windows", "routing", "atlas", "decisions", "selector",
+        "modulation", "one-space-left", "one-note-early",
+      ],
+    },
+    {
+      key: "ai", label: "AI engineering", symbol: "◇",
+      rooms: [
+        "freeplay", "listening", "windows", "sketch", "duet", "stream",
+        "interlock", "voicing", "relay", "modulation",
+      ],
+    },
+  ];
+  /** @param {InstrumentCategory} category */
+  function categoryMarker(category) {
+    const marker = document.createElement("span");
+    marker.className = "category-marker";
+    marker.dataset.category = category.key;
+    const symbol = document.createElement("span");
+    symbol.className = "category-symbol";
+    symbol.setAttribute("aria-hidden", "true");
+    symbol.textContent = category.symbol;
+    marker.append(symbol, category.label);
+    return marker;
+  }
   /** @param {HTMLElement} art */
   function drawRoom(art) {
     const room = art.dataset.roomArt || "";
     if (room === "arpeggio") {
       art.innerHTML = '<svg viewBox="0 0 640 480">' + figureWheel(["F♯","A♯","C♯","E♯"], [0,1,2,1,3,2,1,2], 4) + "</svg>";
     } else if (Object.hasOwn(camera, room))
-      art.innerHTML = roomArt(room, groups.All.indexOf(room)).svg;
+      art.innerHTML = roomArt(room, allRooms.indexOf(room)).svg;
   }
   const pictures = typeof IntersectionObserver === "function" ? new IntersectionObserver((items, observer) => {
     for (const {target, isIntersecting} of items) {
@@ -510,17 +514,36 @@
       a.prepend(art);
       if (pictures) pictures.observe(art);
       else drawRoom(art);
-      a.append(p);
+      const memberships = document.createElement("span");
+      memberships.className = "room-categories";
+      for (const category of categories.filter(item => item.rooms.includes(path))) {
+        memberships.append(categoryMarker(category));
+      }
+      a.append(p, memberships);
       get("players").append(a);
     }
-    for (const tab of get("filters").children)
-      tab.setAttribute("aria-pressed", String(tab.textContent === label));
+    for (const tab of get("filters").children) {
+      tab.setAttribute("aria-pressed", String(tab.getAttribute("data-group") === label));
+    }
   }
-  for (const [label, paths] of Object.entries(groups))
-    button(get("filters"), label, () => showRooms(paths, label));
-  const chosen = Object.entries(groups).find(([label]) => label === params.get("group"));
-  showRooms(chosen?.[1] ?? groups.All, chosen?.[0]);
-  get("all").onclick = () => showRooms(groups.All);
+  /** @param {string} label @param {string[]} paths @param {InstrumentCategory} [category] */
+  function addRoomFilter(label, paths, category) {
+    const control = button(get("filters"), label, () => showRooms(paths, label));
+    control.dataset.group = label;
+    if (category) control.replaceChildren(categoryMarker(category));
+    const check = document.createElement("span");
+    check.className = "selected-filter";
+    check.setAttribute("aria-hidden", "true");
+    check.textContent = "✓";
+    control.prepend(check);
+  }
+  addRoomFilter("All", allRooms);
+  for (const category of categories) {
+    addRoomFilter(category.label, category.rooms, category);
+  }
+  const chosen = categories.find(category => category.label === params.get("group"));
+  showRooms(chosen?.rooms ?? allRooms, chosen?.label);
+  get("all").onclick = () => showRooms(allRooms);
   const initial = lessons.findIndex((l) => l.guide === params.get("lesson"));
   const first = Math.max(0, initial);
   const option = lessons[first].options.findIndex((_, i) => String(i) === params.get("take"));

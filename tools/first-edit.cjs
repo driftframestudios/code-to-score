@@ -128,6 +128,20 @@ async function rehearse(engine) {
         await phone.evaluate(() => scrollBy(0, 2));
       }
       await arrived(phone.locator("#" + id));
+      if (id === "rooms") {
+        const filters = phone.locator("#filters");
+        const arpeggios = filters.getByRole("button", { name: "Arpeggios", exact: true });
+        const interlock = phone.locator('#players [data-room="interlock"]');
+        const memberships = interlock.locator(".category-marker");
+        assert.deepEqual(await memberships.evaluateAll(markers => markers.map(marker => marker.dataset.category)), ["arpeggios", "ai"]);
+        await arpeggios.focus();
+        await arpeggios.press("Enter");
+        assert.equal(await arpeggios.getAttribute("aria-pressed"), "true");
+        assert.equal(await arpeggios.evaluate(button => document.activeElement === button), true);
+        assert.equal(await phone.locator('#players [data-room="atlas"]').count(), 0);
+        assert.deepEqual(await memberships.evaluateAll(markers => markers.map(marker => marker.dataset.category)), ["arpeggios", "ai"]);
+        assert.equal(new URL(phone.url()).searchParams.get("group"), "Arpeggios");
+      }
       if (id === "compare") {
         await phone.locator("#compare h2:focus").waitFor();
         const caption = await phone.locator(".lab-caption").boundingBox();
