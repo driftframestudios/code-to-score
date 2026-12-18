@@ -233,7 +233,7 @@ def run_studio(args: argparse.Namespace):
                         "Open AI Lab for a recorded decision or Quick mix for browser rules."
                         if args.recorded_only
                         else "In Free Play, choose Find models to check the runner, or Quick mix to keep composing."
-                    ) + "\nStartup help https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md#fix-local-startup",
+                    ) + f"\nStartup help http://{studio_server.ADDRESS}/developer#setup-help",
                 )
             except OSError as exc:
                 if exc.errno == errno.EADDRINUSE:

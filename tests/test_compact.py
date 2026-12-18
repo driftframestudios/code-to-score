@@ -140,6 +140,15 @@ class PortableStudio(unittest.TestCase):
             _, body = json.loads(script.split(b"'")[1])
             self.assertEqual(zlib.decompress(base64.b64decode(body)), bytes(expected))
 
+    def test_developer_worker_guide_is_included_in_portable_readings(self):
+        site = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        reading.guides(site)
+        developer = (site / "developer.html").read_text(encoding="utf8")
+        self.assertIn('href="runbooks/isolation.md.html"', developer)
+        recovery = (site / "runbooks/isolation.md.html").read_text(encoding="utf8")
+        self.assertIn("## Recover a stopped run", recovery)
+        self.assertIn("### Confirm worker removal", recovery)
+
     def test_a_draft_beside_a_guide_stays_in_the_checkout(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work).resolve()

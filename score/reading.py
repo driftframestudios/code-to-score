@@ -55,6 +55,7 @@ READINGS = {
         "visual-instruments",
     ],
     "docs": ["local-models", "setup", "transport", "development", "delivery", "cloudflare"],
+    "runbooks": ["isolation"],
 }
 GUIDE_SOURCE = "https://github.com/driftframestudios/code-to-score/blob/main"
 

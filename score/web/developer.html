@@ -60,7 +60,7 @@ uv run --locked --extra local python -m score.live --no-browser --recorded-only<
 <article><h3>Open an offline copy</h3>
 <p>Extract a <a href="#share">portable build</a> and open <code>index.html</code>. Keep the sound folders with the players. Try <a href="modulation.html">Signal Rack</a>. Choose <strong>Play</strong>, then <strong>Add</strong>. Expand <strong>How the mapping works</strong> to see the Python rule.</p></article>
 </div>
-<p id="setup-help">If a port is busy, rerun the command with the alternate port the terminal suggests. Open the new printed address. For interpreter, browser or audio help, use the <a href="https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md#fix-local-startup">startup checks</a> or read the <a href="docs/setup.md.html">bundled setup notes</a>.</p>
+<p id="setup-help">If a port is busy, rerun the command with the alternate port the terminal suggests. Open the new printed address. For interpreter, browser or audio help, read <strong>Fix local startup</strong> in the <a href="docs/setup.md.html">setup guide included in this build</a>.</p>
 </section>
 <section id="isolation">
 <h2>Choose where tools run</h2>
@@ -70,7 +70,7 @@ uv run --locked --extra local python -m score.live --no-browser --recorded-only<
 <pre>uv run --locked --extra mcp python -m score.producer --mix call=036 --goal space</pre>
 <h3>Run a tool or model in a Linux container</h3>
 <p>The studio stays on your computer. For an isolated run, it sends the permitted notes or model request to a fresh worker through a pipe. The host checks the worker before sharing input. It checks the returned result and confirms worker removal. You choose which musical edit to keep.</p>
-<p>Use the <a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/isolation.md#setup">worker setup for Linux, macOS or Windows</a> to prepare the local Docker engine and images. Linux hosts can use Docker Engine directly. Docker Desktop and Colima run Linux workers inside a VM on macOS. On Windows, select Linux containers in Docker Desktop. Use the <a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/isolation.md#size-the-engine-and-worker">resource guide</a> to size the VM and check the effective CPU, memory and process limits. The isolated Ollama worker uses the CPU.</p>
+<p>Use <strong>Setup</strong> in the <a href="runbooks/isolation.md.html">worker guide</a> to prepare the Docker engine and images for your operating system. Linux hosts can use Docker Engine directly. Docker Desktop and Colima run Linux workers inside a VM on macOS. On Windows, select Linux containers in Docker Desktop. Use <strong>Size the engine and worker</strong> in the guide to size the VM and check the effective CPU, memory and process limits. The isolated Ollama worker uses the CPU.</p>
 <div class="columns">
 <article><h4>Check a phrase or mix worker</h4>
 <p>Check the phrase worker, then ask it for Window Seat bar 89. Expect two plucks at eighths 1 and 4. The last command runs the same Free Play comparison in a fresh mix worker.</p>
@@ -85,7 +85,8 @@ uv run --locked --extra mcp python -m score.producer --mix call=036 --goal space
 uv run --locked --extra local python -m score.live --no-browser --isolated-model</pre>
 <p>The policy check confirms that the worker starts under its Linux limits and is removed. Find models reads the prepared image’s model list. Test and use checks a reply and selects the model for this studio session.</p></article>
 </div>
-<p>Keep composing with <strong>Quick mix</strong> while you check setup. For an interrupted worker, follow the <a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/isolation.md#recover-a-stopped-run">worker recovery steps</a>. Confirm removal before restarting if cleanup needs review. <a href="planning/ai-systems-service-blueprint.html?stage=tools&amp;layer=runtime">Follow the producer’s checks</a>.</p>
+<h3 id="worker-recovery">Recover a stopped worker</h3>
+<p>Keep composing with <strong>Quick mix</strong> while you check setup. Add <code>--diagnostic-log</code> to the worker check to see which stage stopped. If cleanup needs review, pause retries and confirm removal on the selected engine before restarting. Read <strong>Recover a stopped run</strong> in the <a href="runbooks/isolation.md.html">worker guide included in this build</a> for Bash, Zsh and PowerShell commands. <a href="score/diagnostics.md.html">Look up the diagnostic fields</a> or <a href="planning/ai-systems-service-blueprint.html?stage=tools&amp;layer=runtime">follow the producer’s checks</a>.</p>
 </section>
 <section id="ai">
 <h2>Trace an AI request</h2>

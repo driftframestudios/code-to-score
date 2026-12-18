@@ -268,10 +268,11 @@ class LiveStudio(unittest.IsolatedAsyncioTestCase):
         runner.assert_not_called()
         self.assertTrue(build.call_args.kwargs["recorded_only"])
         app = serve.call_args.args[0]
+        self.assertIn("/developer#setup-help", serve.call_args.kwargs["first_action"])
         self.assertEqual({route.method for route in app.router.routes()}, {"GET", "HEAD"})
         paths = {resource.canonical for resource in app.router.resources()}
         self.assertTrue(
-            {"/", "/freeplay", "/duet", "/voicing", "/home-audio/57.wav"} <= paths
+            {"/", "/freeplay", "/duet", "/voicing", "/home-audio/57.wav", "/runbooks/isolation"} <= paths
         )
         self.assertFalse(
             paths & {"/models", "/diagnostics", "/compare", "/compose", "/arrange"}
