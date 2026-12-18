@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
 from .inference.models import RUNTIMES
+from .operator_log import LOG
 
 
 def _windows_folder(folder):
@@ -147,17 +148,24 @@ def listening(port):
 def start_ollama(work):
     port = RUNTIMES["Ollama"]
     if os.environ.get("OLLAMA_API_KEY"):
-        print("Use Quick mix for local rules. For Ollama, start from a shell with OLLAMA_API_KEY unset.")
+        LOG.info("runner stage=preferences outcome=credential_setting")
+        print(
+            "Use Quick mix. To connect to local Ollama, clear OLLAMA_API_KEY in the studio shell and restart."
+        )
         return None
     if listening(port):
+        LOG.info("runner stage=port outcome=listener_found")
         print(
-            f"Using the service on 127.0.0.1:{port}. Check its local-only settings, then choose Find models."
+            f"Found a listener on the Ollama port {port}. Check its local-only settings, then choose Find models."
         )
         return None
     try:
         executable = installed_ollama()
         if executable is None:
-            print("Use Quick mix or start your own runner with --no-runner.")
+            LOG.info("runner stage=executable outcome=installation_needed")
+            print(
+                "Use Quick mix while you install Ollama, or use --no-runner with a service you manage."
+            )
             return None
         env = child_environment(work)
         env.update(
@@ -174,7 +182,10 @@ def start_ollama(work):
             stderr=subprocess.DEVNULL,
         )
     except (OSError, KeyError):
-        print("Ollama could not start. Choose Quick mix or another runner.")
+        LOG.info("runner stage=launch outcome=failed")
+        print(
+            "Use Quick mix while you check the Ollama installation. See docs/setup.md for local runner setup."
+        )
         return None
 
 
@@ -211,15 +222,14 @@ def local_runner(provider):
             until = monotonic() + 5
             while process.poll() is None and monotonic() < until:
                 if listening(RUNTIMES["Ollama"]):
-                    print(
-                        "Started Ollama with cloud features disabled. Choose Find models."
-                    )
+                    LOG.info("runner stage=startup outcome=listener_found")
+                    print("Started Ollama in local-only mode. Choose Find models to read its list.")
                     break
                 sleep(0.1)
             else:
-                print(
-                    "Use Quick mix. Check the runner, then choose Find models."
-                )
+                outcome = "runner_exited" if process.poll() is not None else "still_starting"
+                LOG.info("runner stage=startup outcome=%s", outcome)
+                print("Use Quick mix. Check the Ollama service, then choose Find models.")
             yield
         finally:
             _stop(process)

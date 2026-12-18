@@ -31,7 +31,7 @@ uv run --locked --extra local python -m score.live --no-browser --recorded-only
 
 Open the address printed in the terminal. Choose **AI Lab** to replay a recorded decision, **Signal Rack** to inspect a Python rule, or **Quick mix** in Free Play to hear a rule-based reply. Press Ctrl+C to stop the server. For a portable copy, run `uv run --locked python -m score.home` and open `rehearsals/index.html`.
 
-Recorded mode serves the players with model discovery and requests off. For a fresh model reply, connect a model you manage or [prepare an isolated Ollama worker](runbooks/isolation.md). Phrase lookup and mix tools have [their own isolation options](runbooks/isolation.md#prepare-and-verify-the-tools). Your browser plays the result, and you choose which edit to keep.
+Recorded mode serves the players with model discovery and requests off. For a fresh model reply, connect a model you manage or [prepare an isolated Ollama worker](runbooks/isolation.md#setup). Phrase lookup and mix tools have [their own isolation options](runbooks/isolation.md#prepare-and-verify-the-tools). Your browser plays the result, and you choose which edit to keep.
 
 <a id="choose-where-to-run-a-model"></a>
 

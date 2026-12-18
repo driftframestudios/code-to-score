@@ -18,6 +18,7 @@ from .inference.models import load
 from .inference.protocol import Problem, ReplyError, Unavailable
 from .inference.replies import choice_schema, read_choices
 from .mcp_mix import CHOICES, describe, mix_result, mix_server, parse_mix
+from .operator_log import add_diagnostic_option, diagnostic_logging
 
 REVIEW_SECONDS = 30
 
@@ -350,6 +351,7 @@ def main():
     parser.add_argument(
         "--isolated", action="store_true", help="require isolated mix tools only"
     )
+    add_diagnostic_option(parser)
     args = parser.parse_args()
     try:
         lane = None
@@ -360,15 +362,16 @@ def main():
             if not presets.active:
                 parser.error("Soundcheck a local model in Free Play first.")
             lane = ManagedLane(presets.find(presets.active))
-        result = asyncio.run(
-            produce(
-                args.mix,
-                args.goal,
-                lane=lane,
-                listen=review if args.review else None,
-                isolated=args.isolated,
+        with diagnostic_logging(args.diagnostic_log):
+            result = asyncio.run(
+                produce(
+                    args.mix,
+                    args.goal,
+                    lane=lane,
+                    listen=review if args.review else None,
+                    isolated=args.isolated,
+                )
             )
-        )
     except ModuleNotFoundError as error:
         if error.name not in {"mcp", "httpx", "langchain_core", "langchain_ollama"}:
             raise

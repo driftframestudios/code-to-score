@@ -7,6 +7,7 @@ import sqlite3
 from contextlib import closing
 
 from .briefs import BRIEFS
+from .operator_log import add_diagnostic_option, diagnostic_logging
 from .orchestrator import Coordinator
 from .session import ROOT
 from .session_store import ORIGINAL, read, require_current, session
@@ -247,6 +248,7 @@ def main():
     parser.add_argument("--base", type=int, help="accepted Window Seat revision")
     parser.add_argument("--mood", choices=BRIEFS)
     parser.add_argument("--take", help="allow one preview under this unused name")
+    add_diagnostic_option(parser)
     args = parser.parse_args()
     try:
         if args.mix is not None:
@@ -274,7 +276,8 @@ def main():
         parser.error(
             "Use uv run --locked --extra mcp python -m score.mcp with your selection."
         )
-    asyncio.run(serve(peer))
+    with diagnostic_logging(args.diagnostic_log):
+        asyncio.run(serve(peer))
 
 
 if __name__ == "__main__":

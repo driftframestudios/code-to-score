@@ -4,6 +4,8 @@ import asyncio
 import doctest
 import json
 import os
+import subprocess
+import sys
 import threading
 import unittest
 from unittest.mock import Mock, patch
@@ -20,6 +22,18 @@ def load_tests(loader, suite, pattern):
 
 
 class Policy(unittest.TestCase):
+    def test_module_cli_reports_the_stopped_engine_stage_on_stderr(self):
+        result = subprocess.run(
+            [sys.executable, "-B", "-m", "score.sandbox", "--diagnostic-log", "check", "mix"],
+            env={**os.environ, "CTS_DOCKER_HOST": ""},
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("worker role=mix stage=engine outcome=stopped", result.stderr)
+        self.assertIn("cleanup=not_needed", result.stderr)
+
     def test_local_only_identity_and_limits(self):
         for endpoint in (
             "",
@@ -112,6 +126,7 @@ class Jobs(unittest.IsolatedAsyncioTestCase):
         ):
             async with sandbox.job("phrase"):
                 self.fail("Unexpected dispatch.")
+        self.assertIn("stage=image_inspection outcome=stopped cleanup=not_needed", logs.output[0])
         self.assertNotIn("marker", str(stopped.exception) + str(logs.output))
         self.spawn.assert_not_awaited()
 
@@ -144,8 +159,13 @@ class Jobs(unittest.IsolatedAsyncioTestCase):
     async def test_uncertain_cleanup_blocks_next_launch(self):
         self.engine.run.side_effect = [self.config, CONTAINER, OSError()]
         self.engine.remove.side_effect = OSError("synthetic marker")
-        with self.assertRaisesRegex(sandbox.IsolationError, "Cleanup"):
+        with (
+            self.assertRaisesRegex(sandbox.IsolationError, "Cleanup"),
+            self.assertLogs("score.sandbox") as logs,
+        ):
             await sandbox.check("phrase")
+        self.assertIn("stage=configured_policy outcome=stopped cleanup=review", logs.output[0])
+        self.assertNotIn("marker", str(logs.output))
         with self.assertRaisesRegex(sandbox.IsolationError, "cleanup"):
             await sandbox.check("mix")
         self.assertEqual(self.engine.run.call_count, 3)

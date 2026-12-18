@@ -4,11 +4,12 @@ import argparse
 import errno
 import subprocess
 import sys
-from contextlib import nullcontext
+from contextlib import ExitStack, nullcontext
 from pathlib import Path
+from time import monotonic
 
 SETUP = (
-    "Start from the repository root. This command installs the local Python packages and starts the local server.\n"
+    "From the checkout folder, run this command to install the required Python packages and start the recorded studio.\n"
     "uv run --locked --extra local python -m score.live --no-browser --recorded-only"
 )
 try:
@@ -22,6 +23,7 @@ from .home import ROOMS
 from .identity import ASSETS
 from .inference.models import RUNTIMES
 from .launcher import build_environment, local_runner, private_directory
+from .operator_log import LOG, add_diagnostic_option, diagnostic_logging
 from .reading import AGENT_INDEX, READINGS, SONG_EXAMPLE, SONG_GUIDE, SONG_SCHEMA
 from .routes import addresses, local_pages
 from .second_wind_score import TAPE_KEYS
@@ -133,55 +135,92 @@ def main():
     modes.add_argument(
         "--no-runner",
         action="store_true",
-        help="Use a separately managed runner. Model discovery and requests stay enabled.",
+        help="Use a runner you manage. Keep model discovery and requests available.",
     )
     modes.add_argument(
         "--recorded-only",
         action="store_true",
-        help="Use recordings and browser rules. Disable model discovery and requests.",
+        help="Play recordings and use browser rules with model requests off.",
     )
     modes.add_argument(
         "--isolated-model",
         action="store_true",
-        help="Use only isolated Ollama. See runbooks/isolation.md for setup.",
+        help="Use the prepared Ollama worker image. See runbooks/isolation.md.",
     )
     parser.add_argument(
         "--no-browser", action="store_true", help="Open the printed address yourself"
     )
+    add_diagnostic_option(parser)
     args = parser.parse_args()
     if args.port in RUNTIMES.values():
         parser.error("Choose a studio port separate from the model runner ports, such as 8766.")
     if not 1024 <= args.port <= 65535:
         parser.error("Choose a port between 1024 and 65535.")
+    with diagnostic_logging(args.diagnostic_log):
+        run_studio(args)
+
+
+def run_studio(args: argparse.Namespace):
     try:
         from . import studio_server
         from .studio_server import run, start
-    except ModuleNotFoundError:
+    except ModuleNotFoundError as error:
+        if error.name not in {"aiohttp", "httpx", "langchain_core", "langchain_ollama"}:
+            raise
+        LOG.info("startup stage=dependencies outcome=required_package_missing")
         sys.exit(SETUP)
 
     studio_server.PORT = args.port
     studio_server.ADDRESS = f"{studio_server.HOST}:{args.port}"
     if args.recorded_only:
-        print("Recorded only. Model discovery and requests are disabled.")
+        mode = "recorded"
+        print("Recorded mode · Play recordings or use browser rules. Model requests are off.")
         studio = None
     elif args.isolated_model:
-        print("Isolated Ollama only. Run a new soundcheck in Free Play.")
-        print("For setup and recovery, see runbooks/isolation.md.")
+        mode = "isolated"
+        print("Isolated Ollama · Verify the prepared worker with a new soundcheck in Free Play.")
         studio = start(isolated_model=True)
     else:
+        mode = "operator_runner" if args.no_runner else "native"
         if args.no_runner:
-            print("External runner. Model discovery and requests are enabled.")
-        studio = start()
-    print("Building Code to Score from the Python scores…", flush=True)
-    with private_directory("code-to-score-") as work:
+            print("Your runner · Use Find models to see what the running service lists.")
+        try:
+            studio = start()
+        except SystemExit:
+            LOG.info("startup stage=preferences outcome=needs_attention")
+            raise
+    LOG.info("startup mode=%s", mode)
+    with ExitStack() as stack:
+        try:
+            work = stack.enter_context(private_directory("code-to-score-"))
+        except OSError:
+            LOG.info("startup stage=scratch outcome=unavailable")
+            sys.exit(
+                "Check free space and write access for the temporary workspace, then restart."
+            )
+        print("Building players and sounds from the Python scores…", flush=True)
+        started = monotonic()
         try:
             site = build_site(work, recorded_only=args.recorded_only)
-        except (OSError, ValueError, subprocess.CalledProcessError):
+        except subprocess.CalledProcessError:
+            LOG.info("startup stage=build outcome=child_stopped")
             sys.exit(
-                "The Python score build stopped. Review the error above, then rerun this command."
+                "The Python build stopped. Read its terminal error, then see docs/setup.md for recovery."
             )
+        except (OSError, ValueError):
+            LOG.info("startup stage=build outcome=workspace_unavailable")
+            sys.exit(
+                "Check the checkout and its temporary build folder, then restart. See docs/setup.md."
+            )
+        LOG.info(
+            "startup stage=build outcome=ready elapsed_ms=%d", (monotonic() - started) * 1000
+        )
         lane = studio.lane if studio is not None else None
-        app = application(site, lane, studio)
+        try:
+            app = application(site, lane, studio)
+        except (OSError, ValueError):
+            LOG.info("startup stage=players outcome=incomplete")
+            sys.exit("The build is missing a player or sound file. Restart from a complete checkout.")
         runner = nullcontext()
         if lane is not None and not (args.no_runner or args.isolated_model):
             runner = local_runner(lane.model.provider)
@@ -191,17 +230,22 @@ def main():
                     app,
                     browser=not args.no_browser,
                     first_action=(
-                        "Startup help: https://github.com/driftframestudios/code-to-score/"
-                        "blob/main/docs/setup.md#fix-local-startup"
-                    ),
+                        "Open AI Lab for a recorded decision or Quick mix for browser rules."
+                        if args.recorded_only
+                        else "In Free Play, choose Find models to check the runner, or Quick mix to keep composing."
+                    ) + "\nStartup help https://github.com/driftframestudios/code-to-score/blob/main/docs/setup.md#fix-local-startup",
                 )
             except OSError as exc:
                 if exc.errno == errno.EADDRINUSE:
+                    LOG.info("startup stage=listen outcome=port_in_use")
                     alternate = 8767 if args.port == 8766 else 8766
                     sys.exit(
                         f"Port {args.port} is in use. Rerun this command with --port {alternate}."
                     )
-                sys.exit(f"Check the local server settings and rerun this command. {exc}")
+                LOG.info("startup stage=listen outcome=unavailable")
+                sys.exit(
+                    "Choose a free loopback port with --port and restart. See docs/setup.md for recovery."
+                )
 
 
 if __name__ == "__main__":

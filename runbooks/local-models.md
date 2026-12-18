@@ -29,10 +29,10 @@ Run the browser soundcheck with approved synthetic input when you need evidence 
 ### Recover the first blocked step
 
 - **Page delivery** — Open the exact printed address on the studio machine. Use the [startup checks](../docs/setup.md#fix-local-startup) for a port conflict, a missing Python extra or silent playback.
-- **Runner and model** — Check the local runner and its catalog. Use the owner’s selected model, verify its identity and let it finish loading. Follow the [model recovery steps](../docs/local-models.md#resolve-a-model-setup-problem) for authentication, capacity or a changed selection.
+- **Runner and model** — For a native service, check its catalog and let the approved model finish loading. For an isolated service, verify the worker and model image, then try a synthetic soundcheck. Use the [model recovery steps](../docs/local-models.md#resolve-a-model-setup-problem) for authentication, capacity or a changed selection.
 - **Reply and playback** — Read the [request code](../score/diagnostics.md#choose-a-recovery-step) and record the first blocked stage. Respect any retry interval. Retry an approved synthetic soundcheck after the stage recovers, or use the recorded example and keep the existing arrangement.
 
-Return the command, the evidence it produced and any remaining question about playback. Keep private input and raw logs on the owner’s machine.
+Return the command, execution mode, first blocked stage, and the evidence it produced. Include any remaining question about playback. Use [terminal diagnostics](../score/diagnostics.md#read-the-terminal-diagnostics) when the picker status is too broad. Keep private input and raw logs on the owner’s machine.
 
 ## Arrange a controlled comparison
 

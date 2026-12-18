@@ -14,6 +14,7 @@ from .context import Selection, written_sources
 from .export import publish, wav
 from .launcher import child_environment, private_directory
 from .library import Library, audition, examples
+from .operator_log import add_diagnostic_option, diagnostic_logging
 from .session_store import require_current, session
 from .suggestion import Request
 from .tools import Grants, Tools
@@ -355,9 +356,14 @@ def main():
     parser.add_argument(
         "--wav", action="store_true", help="Save the source phrase with neighboring notes."
     )
+    add_diagnostic_option(parser)
     args = parser.parse_args()
     try:
-        with Library() as library, session(Path(":memory:")) as db:
+        with (
+            diagnostic_logging(args.diagnostic_log),
+            Library() as library,
+            session(Path(":memory:")) as db,
+        ):
             library.rebuild(examples())
             room = Selection(db, library, grants=lambda: READS)
             score, phrase, audio = asyncio.run(

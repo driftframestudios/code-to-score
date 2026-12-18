@@ -11,6 +11,7 @@ from pathlib import Path
 
 from score.isolation_policy import LABEL, POLICIES, ROOT, image_id, sources, version
 from score.launcher import private_directory
+from score.operator_log import LOG, add_diagnostic_option, diagnostic_logging
 from score.sandbox import Engine
 
 PYTHON = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
@@ -75,6 +76,7 @@ def inventory(kind, engine, model_base=None):
 
 
 def build(engine, kind, model_base=None):
+    LOG.info("image role=%s stage=prepare", kind)
     context = io.BytesIO()
     with tarfile.open(fileobj=context, mode="w") as archive:
         for name, data in inventory(kind, engine, model_base):
@@ -90,6 +92,7 @@ def build(engine, kind, model_base=None):
     if plugin.is_file():
         (work / "cli-plugins").mkdir()
         (work / "cli-plugins/docker-buildx").symlink_to(plugin.resolve(strict=True))
+    LOG.info("image role=%s stage=build", kind)
     subprocess.run(
         [*engine.command, "build", "--pull=false", "-t", tag, "-"],
         input=context.getvalue(),
@@ -103,6 +106,7 @@ def build(engine, kind, model_base=None):
     def inspect(image, field):
         return engine.run("image", "inspect", image, "--format", field)
 
+    LOG.info("image role=%s stage=inspect", kind)
     identity = image_id(inspect(tag, "{{.Id}}"))
     if kind == "model":
         layers = inspect(model_base, "{{json .RootFS.Layers}}")
@@ -111,6 +115,7 @@ def build(engine, kind, model_base=None):
         actual = json.loads(inspect(identity, "{{json .RootFS.Layers}}"))
         if not expected or actual[: len(expected)] != expected:
             raise ValueError("Review the staged model layers.")
+    LOG.info("image role=%s stage=inspect outcome=ready", kind)
     print(f"CTS_{kind.upper()}_IMAGE={identity}")
 
 
@@ -118,9 +123,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=POLICIES)
     parser.add_argument("--model-base", help="Full local ID of cts-ollama-base:local")
+    add_diagnostic_option(parser)
     args = parser.parse_args()
-    try:
-        with private_directory("cts-build-") as work:
-            build(Engine(work), args.kind, args.model_base)
-    except (OSError, ValueError, subprocess.SubprocessError):
-        parser.exit(1, "Review the worker setup in runbooks/isolation.md.\n")
+    with diagnostic_logging(args.diagnostic_log):
+        LOG.info("image role=%s stage=engine", args.kind)
+        try:
+            with private_directory("cts-build-") as work:
+                build(Engine(work), args.kind, args.model_base)
+        except subprocess.TimeoutExpired:
+            LOG.info("image role=%s outcome=deadline", args.kind)
+            parser.exit(1, "The image preparation timed out. Check the selected engine and its limits.\n")
+        except (OSError, ValueError, subprocess.SubprocessError):
+            LOG.info("image role=%s outcome=stopped", args.kind)
+            parser.exit(
+                1, "The image is unavailable. Read the build output and check runbooks/isolation.md.\n"
+            )

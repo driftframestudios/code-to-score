@@ -9,6 +9,7 @@ from .inference.models import Presets, load
 from .inference.protocol import ReplyError
 from .inference.session import Studio, TurnRunner
 from .local_ollama import ManagedLane, Problem, Unavailable
+from .operator_log import LOG
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -61,13 +62,23 @@ def routes(lane, proposals, studio=None):
         return await proposals[path](turn, raw)
 
     async def write(request):
+        def refuse(problem, wait_ms=0):
+            route = "models" if request.path == "/models" else "arrangement"
+            LOG.info(
+                "request route=%s outcome=%s retry_after_ms=%d",
+                route,
+                problem.name.lower(),
+                wait_ms,
+            )
+            return failure(problem, wait_ms)
+
         try:
             check_host(request)
             if (
                 request.headers.getall("Origin", []) != [f"http://{ADDRESS}"]
                 or request.content_type != "application/json"
             ):
-                return failure(RequestProblem.ACCESS)
+                return refuse(RequestProblem.ACCESS)
             raw = await request.read()
             if studio is None:
                 plan = await arrange(lane, request.path, raw)
@@ -78,15 +89,15 @@ def routes(lane, proposals, studio=None):
                     plan = await arrange(runner, request.path, raw)
             return web.json_response(plan, headers=HEADERS)
         except web.HTTPForbidden:
-            return failure(RequestProblem.ACCESS)
+            return refuse(RequestProblem.ACCESS)
         except web.HTTPRequestEntityTooLarge:
-            return failure(RequestProblem.SIZE)
+            return refuse(RequestProblem.SIZE)
         except ReplyError as error:
-            return failure(error.problem)
+            return refuse(error.problem)
         except (ValueError, RecursionError):
-            return failure(RequestProblem.INPUT)
+            return refuse(RequestProblem.INPUT)
         except TimeoutError:
-            return failure(Problem.DEADLINE)
+            return refuse(Problem.DEADLINE)
         except Unavailable as error:
             current = studio.lane if studio else lane
             wait = (
@@ -94,9 +105,9 @@ def routes(lane, proposals, studio=None):
                 if isinstance(current, ManagedLane) and error.problem != Problem.CLEANUP
                 else 0
             )
-            return failure(error.problem, wait)
+            return refuse(error.problem, wait)
         except Exception:  # noqa: BLE001 — keep unexpected provider data out of HTTP logs
-            return failure(RequestProblem.INTERNAL)
+            return refuse(RequestProblem.INTERNAL)
 
     app = web.Application(client_max_size=2048)
     app.router.add_get("/diagnostics", diagnostics)
@@ -124,6 +135,7 @@ def application(lane, desk, propose, endpoint, studio=None):
 def run(app, *, browser=False, first_action=""):
     def ready(_):
         address = f"http://{ADDRESS}/"
+        LOG.info("startup stage=listen outcome=ready")
         print(f"Open {address} in your browser.")
         if first_action:
             print(first_action)
