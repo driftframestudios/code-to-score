@@ -41,15 +41,27 @@ class Trace(unittest.IsolatedAsyncioTestCase):
             )
             self.assertIsNone(original.report)
             self.assertEqual((original.status, original.pitch), ("rejected", "glass-70"))
+            # The excerpt starts at bar 8. Compare each fallback to a sounding pickup at bar 9.
+            with wave.open(str(original.path)) as clip:
+                self.assertEqual(
+                    (clip.getframerate(), clip.getnchannels(), clip.getnframes()),
+                    (RATE, 2, 4 * BAR),
+                )
+                clip.setpos(BAR + 7 * STEP_SAMPLES)
+                self.assertTrue(any(clip.readframes(STEP_SAMPLES)), "Silent fallback pickup")
+            reference = original.path.read_bytes()
             for case, stop in (
                 ("permission", "rejected"),
                 ("stale", "rejected"),
                 ("late", "deadline"),
             ):
-                take = await replay("sparse", case, 9, 7, root / "observed.wav")
+                target = root / f"observed-{case}.wav"
+                take = await replay("sparse", case, 9, 7, target)
+                self.assertEqual(take.path, target)
+                self.assertTrue(target.is_file(), case)
                 report = take.report
                 self.assertEqual(report["stop"], stop)
-                self.assertEqual(original.path.read_bytes(), take.path.read_bytes())
+                self.assertTrue(reference == target.read_bytes(), f"Fallback changed for {case}")
                 self.assertIsNone(report["audio_ready_ms"])
                 self.assertIsNone(report["device_onset_ms"])
                 self.assertIsNone(report["proposal"])

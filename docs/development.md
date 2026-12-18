@@ -126,4 +126,6 @@ Firefox, Chromium and WebKit check that each decision fits its row, the arrow ke
 
 ## Match the check to the edit
 
+When two tests run the same code, change one result in a scratch copy. Identify which test reports the difference. Keep separate checks for the decision and the output when each catches a different error. For a retry that writes the same WAV, save the first result before starting the next request. For independent cases, use a fresh path for each output.
+
 The source workflow scans history on each run and checks pull request whitespace. It skips the Python environment for a verified documentation-only difference. An unavailable base or a manual run gets the full Python check. The browser workflow builds the three instruments above when their source, shared dependencies or the rehearsal change. Update its paths when introducing a new dependency. For compact delivery, use the [release check](delivery.md#check-a-release) against the actual ZIPs.
