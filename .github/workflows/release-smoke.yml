@@ -55,8 +55,14 @@ jobs:
             --output rehearsals/release-smoke/hosted
           unzip -q rehearsals/release-smoke/portable/studio-offline.zip -d rehearsals/release-smoke/offline
           unzip -q rehearsals/release-smoke/hosted/studio-node-ai.zip -d rehearsals/release-smoke/node
-      - name: Check the packaged routes and Afterglow readiness
+      - name: Install Firefox and prepare headless audio
         run: |
           npm install --prefix rehearsals --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node rehearsals/node_modules/playwright/cli.js install --with-deps firefox
+          sudo apt-get install -y --no-install-recommends pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=studio_smoke >/dev/null
+          pactl set-default-sink studio_smoke
+      - name: Check the packaged routes and Afterglow readiness
+        run: |
           node tools/release-smoke.cjs rehearsals/release-smoke/offline rehearsals/release-smoke/node "$GITHUB_SHA"
