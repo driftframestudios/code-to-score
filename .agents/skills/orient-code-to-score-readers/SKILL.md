@@ -45,6 +45,10 @@ Use a heading for a separate reader question and a table for parallel choices. U
 3. Run the smallest command or browser path that distinguishes the proposed result. For web docs, check the built page and the linked destinations from the Developer page. Label executable views and inspectable source by the experience each opens. From a GitHub README, link to the served player for an interactive task and to the HTML file for source inspection. Enter at a shared link as well as from the top. In a guide with selectable examples, give directions using the controls visible in each example. Check narrow or keyboard reading when the structure changes. For an agent route, follow a task from the index to its authority, first action and expected return.
 4. Preserve existing anchors where readers may arrive directly. Record a new rule or example when reader feedback or an observed mistake changes a future decision. Use [the orientation plan](../../../planning/documentation-orientation.md) for rationale and review routes.
 
+### Scenario — An instrument label changes
+
+A musician opens the portable guide and follows a link to an instrument. Compare each instruction with the controls after the sound bank loads. If the control moved or changed its name, trace the previous label through the README, the instrument notes and the Developer template. Use the visible label where it helps a reader find the control. Describe the effect once. Rebuild the portable guide and use the control to check the result.
+
 ### Scenario — A verdict takes over the landing page
 
 - Given a held-out example shows that a judge and a tool-order check catch different errors

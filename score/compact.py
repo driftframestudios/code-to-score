@@ -131,8 +131,15 @@ def compact(folder: Path) -> set[str]:
         data = json.dumps(scores[room], ensure_ascii=False, separators=(",", ":")).replace(
             "<", r"\u003c"
         )
-        bootstrap = "\n".join(tags) + "\n" + MODULE + "\n" + loader + "\n"
-        body = tail.replace(MODULE, bootstrap, 1) if tags else tail
+        body = tail
+        if tags:
+            before, _, script = tail.partition(MODULE)
+            player, closing, after = script.partition("</script>")
+            if not closing:
+                raise ValueError(f"Check the player module in {room}.html.")
+            # Keep both the instrument and its ready event behind the same check.
+            bootstrap = "\n".join([*tags, MODULE, loader, "if (await unpackScore()) {", player, "}"])
+            body = before + bootstrap + closing + after
         (folder / f"{room}.html").write_text(
             head + DATA + data + "</script>" + body, encoding="utf8"
         )

@@ -20,7 +20,7 @@ Change the second chord to Bmaj7. F♯ and A♯ still hold. Look for the diamond
 
 **Recorded example** replays a fixed choice of Turn after a simulated wait. Its fourth pluck reaches D♯5 one eighth earlier than Dance in the opening setup. Change the chord or withdraw Turn during the wait. The player cancels that request and returns to the local rule. With every source off, the second bar keeps its bass and drums. Enable Dance to recover the original shape.
 
-[The Python search](voicing.py) scores each allowed source by matching positions in the opening sequence, including repeated notes. Rise and Turn tie on three positions. Source ID breaks the tie. **Trace the Python choices** shows the selected pattern, voicing and version. The rule tries two octaves for each chord tone, sorts the resulting pitches and favors the most stationary voices. Among ties it minimizes total travel in semitones, then picks the lower pitch tuple.
+[The Python search](voicing.py) scores each allowed source by matching positions in the opening sequence, including repeated notes. Rise and Turn tie on three positions. Source ID breaks the tie. Open **See how the chosen pattern becomes notes** to inspect the pattern, voicing and version. The rule tries two octaves for each chord tone, sorts the resulting pitches and favors the most stationary voices. Among ties it minimizes total travel in semitones, then picks the lower pitch tuple.
 
 ## Ask the local model
 

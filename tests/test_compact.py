@@ -75,6 +75,7 @@ class PortableStudio(unittest.TestCase):
         bundle = root / "studio.zip"
         archive(site, bundle, node=True)
         with ZipFile(bundle) as studio:
+            self.assertNotIn("site/identity/social.png", studio.namelist())
             self.assertIn("site/robots.txt", studio.namelist())
             self.assertIn(f"site/{reading.AGENT_INDEX}", studio.namelist())
             studio.extractall(root / "host")
@@ -120,6 +121,32 @@ class PortableStudio(unittest.TestCase):
             self.assertEqual(html.count(f"{origin}/identity/cards/{name}.png?v="), 2)
             png = (site / f"identity/cards/{name}.png").read_bytes()
             self.assertEqual(png[16:24], (1200).to_bytes(4) + (630).to_bytes(4))
+
+    def test_only_the_public_edition_carries_web_previews_and_crawler_files(self):
+        from score.delivery import archive
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        site = root / "site"
+        site.mkdir()
+        for name in ("index", "freeplay", "tour"):
+            (site / f"{name}.html").write_text("<title>Studio</title>", encoding="utf8")
+        origin = "https://studio.example"
+        rooms = {"freeplay": ("Free Play", "Write a loop.")}
+        identity.install_identity(site, origin, rooms=rooms)
+        (site / reading.AGENT_INDEX).write_bytes(reading.approved(reading.AGENT_INDEX))
+        offline, hosted = root / "offline.zip", root / "hosted.zip"
+        archive(site, offline, node=False, origin=origin)
+        archive(site, hosted, node=True, origin=origin)
+        with ZipFile(offline) as player, ZipFile(hosted) as server:
+            for path in ("robots.txt", reading.AGENT_INDEX, "identity/social.png",
+                         "identity/cards/freeplay.png", "identity/cards/tour.png"):
+                self.assertNotIn(path, player.namelist())
+                self.assertIn("site/" + path, server.namelist())
+            for page in ("index.html", "freeplay.html", "tour.html"):
+                self.assertNotIn(origin.encode(), player.read(page))
+                self.assertIn(b'property="og:image"', server.read("site/" + page))
+            icon = "identity/favicon.svg"
+            self.assertEqual(player.read(icon), server.read("site/" + icon))
 
     def test_the_tour_and_mono_instruments_keep_different_channel_histories(self):
         clip = "AQAJAAIACAA="

@@ -14,10 +14,10 @@ from zipfile import ZipFile
 
 from .compact import bundle, compact
 from .freeplay import VOICE_FILES
-from .home import ROOMS
-from .identity import install_identity, public_origin
+from .home import HOME_AUDIO, ROOMS
+from .identity import install_identity, portable_page, public_origin, public_preview
 from .launcher import build_environment, private_directory
-from .reading import approved, guides
+from .reading import AGENT_INDEX, approved, guides
 from .release_zip import write_member
 from .routes import addresses, served_page
 from .second_wind_score import TAPE_KEYS
@@ -55,7 +55,9 @@ def build(site: Path, origin=None, *, hosted=False):
             *(f"wind-{key}.js" for key in TAPE_KEYS),
         ):
             shutil.copyfile(source / asset, site / asset)
-        shutil.copytree(source / "home-audio", site / "home-audio")
+        (site / "home-audio").mkdir()
+        for clip in HOME_AUDIO.values():
+            shutil.copyfile(source / clip, site / clip)
     if hosted:
         shutil.copyfile(ROOT / "cloudflare/headers.txt", site / "_headers")
     home = site / "index.html"
@@ -105,9 +107,13 @@ def archive(site, output, node, *, relay=None, origin=None):
         for item in sorted(site.rglob("*")):
             if item.is_file():
                 relative = item.relative_to(site).as_posix()
-                if node and relative == "_headers":
-                    continue  # Static asset instructions belong to the Worker only.
+                if relative == "_headers":
+                    continue  # Only the static Worker reads this file.
+                if not node and (relative in {"robots.txt", AGENT_INDEX} or public_preview(relative)):
+                    continue
                 data = item.read_bytes()
+                if not node and item.suffix == ".html":
+                    data = portable_page(data)
                 if "/" + relative in paths:
                     data = served_page(data, relative, paths, origin)
                 write_member(bundle, ("site/" if node else "") + relative, data)

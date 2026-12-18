@@ -1,5 +1,5 @@
-// Expand the current room's score before handing control to its existing player.
-{
+// A missing or unreadable bank leaves the recovery panel in charge.
+async function unpackScore() {
   const pending = document.getElementById("preparing");
   const data = document.getElementById("data");
   const progress = pending?.querySelector("progress");
@@ -12,7 +12,9 @@
     const banks = document.querySelectorAll("script[data-bank]");
     for (const [i, tag] of banks.entries()) {
       label.textContent = "Preparing sound bank " + (i + 1) + " of " + banks.length + "…";
-      const clips = await readSamples(tag.getAttribute("data-bank") || "");
+      const encoded = tag.getAttribute("data-bank");
+      if (!encoded) throw new Error("Missing sound bank");
+      const clips = await readSamples(encoded);
       tag.remove();
       // Only portable JSON scores need text. Free Play uses the PCM bytes directly.
       for (const [key, bytes] of clips) {
@@ -29,11 +31,11 @@
       return '"' + clip + '"';
     });
     sounds.clear();
-  } catch (error) {
+    return true;
+  } catch {
     pending.dispatchEvent(new Event("bank-error"));
-    throw error;
+    return false;
+  } finally {
+    delete pending.dataset.loading;
   }
-  delete pending.dataset.loading;
 }
-
-export {};

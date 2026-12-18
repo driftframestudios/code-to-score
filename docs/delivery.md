@@ -18,6 +18,8 @@ Open `rehearsals/delivery/site/index.html`. For a second build use a fresh desti
 | Serve the studio on GoDaddy with Workers AI | Build the [Node ZIP for a routed Worker](cloudflare.md#serve-the-players-from-godaddy). If Node receives the API requests, use the [optional relay](cloudflare.md#when-the-node-host-receives-the-api-request). |
 | Publish link previews | Add `--origin https://studio.example`, replacing the example with the approved HTTPS site root. The builder gives the homepage, each instrument, Free Play and the tour their own address, description and versioned 1200 × 630 social image. Local builds leave the host undecided. |
 
+The portable ZIP keeps its guides, licenses, icons and revision marker alongside the players. Servers also publish `robots.txt` and `llms.txt`. With `--origin`, the public build includes link previews and artwork. The portable copy still opens from disk with relative links.
+
 The portable studio plays rule-based replies and recorded examples. Start the local studio to use the model and [inspect a request](../score/diagnostics.md). On a phone, check that a swipe across the service blueprint moves between stages while the page scrolls vertically.
 
 ## Share a link
@@ -126,11 +128,11 @@ node rehearsals/node_modules/playwright/cli.js install firefox
 node tools/release-smoke.cjs /path/to/offline /path/to/node-ai "$(git rev-parse HEAD)"
 ```
 
-The check follows the instrument catalogue and starts Free Play in narrow Firefox. It restores an Afterglow sound bank in a disposable offline copy and holds an Afterglow sound bank during Node delivery to check when the disclosure can receive keyboard focus. It uses browser rules and leaves live inference to the hosted preview.
+In narrow Firefox, the check filters the catalogue, restores every instrument and follows its link. It checks both channels of the first Free Play bar for finite samples and a signal. A listening check on the target device covers speaker output. It restores an Afterglow sound bank in a disposable offline copy and holds an Afterglow sound bank during Node delivery to check when the disclosure can receive keyboard focus. It uses browser rules and leaves live inference to the hosted preview.
 
 ## Check crawler access
 
-The build copies [the crawler policy](../score/web/robots.txt) to `/robots.txt`. It invites crawlers to read the studio, instrument pages and documentation and asks them to skip `/api/`. The [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) relies on crawler cooperation. Keep authorization, request budgets and [rate limits](https://developers.cloudflare.com/waf/rate-limiting-rules/) on the serving path.
+The server build copies [the crawler policy](../score/web/robots.txt) to `/robots.txt`. It invites crawlers to read the studio, instrument pages and documentation and asks them to skip `/api/`. The [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) relies on crawler cooperation. Keep authorization, request budgets and [rate limits](https://developers.cloudflare.com/waf/rate-limiting-rules/) on the serving path.
 
 After deployment, request `/robots.txt` on the public hostname. Check for HTTP 200, a `text/plain` response and the expected rules. [Cloudflare managed robots.txt](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/) can prepend rules to the origin file. Review the combined policy before changing access for search, documentation or AI crawlers.
 
