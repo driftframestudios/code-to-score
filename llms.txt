@@ -14,6 +14,7 @@ The checkout supports recorded rehearsals and local rules. A fresh model reply r
 
 - [Compose a score from named phrases](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/scores/README.md): Composite example with source, limits and a deterministic trace.
 - [Evaluate an AI decision](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/EVALS.md): recorded permission, tool-order and judge comparisons.
+- [Check isolated workers](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/runbooks/isolation.md) covers tool and model permissions, setup and recovery.
 - [Connect a local MCP client](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/score/stdio.md): inspect a mix or ask for a preview under scoped permissions.
 - [Prepare personal Cloudflare hosting](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/runbooks/cloudflare.md): owner-controlled Workers AI setup, dry run, allowance and rollback. The shipped phrase search runs locally.
 

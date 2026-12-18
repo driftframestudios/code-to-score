@@ -1,13 +1,13 @@
-# Set up Code to Score on Mac or Windows
+# Set up Code to Score on Mac, Windows or Linux
 
-Install Git and uv for [Mac](#mac) or [Windows](#windows), then run the studio from a checkout. Python builds the players and the browser runs the examples. The first run can download Python 3.12 and the [locked dependencies](../uv.lock).
+Install Git and uv for [Mac](#mac), [Windows](#windows) or [Linux](#linux), then run the studio from a checkout. Python builds the players and the browser runs the examples. The first run can download Python 3.12 and the [locked dependencies](../uv.lock).
 
 ## Start with recorded examples
 
 ```sh
 git clone https://github.com/driftframestudios/code-to-score.git
 cd code-to-score
-uv run --locked --extra local python -m score.live --no-browser --no-runner
+uv run --locked --extra local python -m score.live --no-browser --recorded-only
 ```
 
 In an existing checkout, run just the last line from the repository root. Open the address printed in the terminal. Choose **AI Lab** for recorded replays or **Signal Rack** to inspect a Python rule. If the port is busy, use the alternate port suggested in the terminal and open the new address. Press Ctrl+C to stop the local server.
@@ -52,6 +52,10 @@ winget install --id astral-sh.uv -e
 ```
 
 Open a fresh PowerShell window. Check `git --version` and `uv --version`. Set `$env:PYTHONUTF8 = '1'` in that window for [Python’s UTF-8 mode](https://docs.python.org/3.12/using/cmdline.html#envvar-PYTHONUTF8), especially when piping output with chord names such as F♯.
+
+## Linux
+
+Install Git with your distribution’s package manager and install [uv](https://docs.astral.sh/uv/getting-started/installation/). Check `git --version` and `uv --version`, then [start with a recorded example](#start-with-recorded-examples). Use the printed loopback address in a browser on the same computer. The [Ollama Linux guide](https://docs.ollama.com/linux) covers an optional native runner. A system service has its own settings and model store.
 
 ## Play Window Seat
 
@@ -116,8 +120,6 @@ On Apple silicon you can also run [MLX LM directly](local-models.md#start-a-runn
 
 ## Do I need Docker or Colima?
 
-Run the studio directly with uv. Python 3.12 and NumPy build the players. Your browser owns the audio clock, SQLite keeps local decisions, and the optional model runs on the host. The film command adds its own media libraries. The [original recordings](../score/tapes.md#add-the-original-recordings-and-artwork) build from the same checkout.
+Python builds the players and your browser schedules the audio. Recorded examples, local rules and trusted native runners work with the ordinary checkout. Use `--recorded-only` for playback without model requests. Use `--no-runner` to connect to a service you manage.
 
-Revisit a container if two systems need identical fonts and native encoders for a release, or a lesson needs a separate database service. For a render, pin the image and fonts, mount the score read-only and write to a separate output directory. Compare a cue and a frame on both machines. Keep model files and audio playback on the host.
-
-For a service, start with an optional [Compose profile](https://docs.docker.com/compose/how-tos/profiles/), a named volume and a readiness check. Run migrations once and [wait for successful completion](https://docs.docker.com/compose/how-tos/startup-order/) before the dependent job. [Colima](https://colima.run/docs/getting-started/) can provide the Docker runtime on a Mac. The local playback and recorded-answer paths should stay usable when that service is offline.
+Choose the [optional worker setup](../runbooks/isolation.md#setup) to run phrase lookup, mix comparisons or Ollama with explicit file, network and resource limits. Each option applies to the command you run. The [measurements](../planning/local-isolation.md) cover the cost of starting a fresh worker.

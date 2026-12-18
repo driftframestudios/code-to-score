@@ -2,7 +2,9 @@
 
 Start with [the soundcheck](../docs/local-models.md). Identify the runner the musician wants, the approved model, the phrase you may share, the tracks you may edit and the starting revision. Keep installation, inference and accepting a take separate. Use synthetic inputs until the musician chooses a phrase.
 
-For a terminal rehearsal, run `uv run --locked --extra local python -m score.live --no-browser --no-runner`. Open the printed address and try a recorded example or Quick mix. For live inference, follow the owner’s [runner setup](../docs/local-models.md#start-with-the-qwen-reference). If the owner chooses launcher-managed Ollama, run `uv run --locked --extra local python -m score.live`. Stop the session you started.
+For a terminal rehearsal, run `uv run --locked --extra local python -m score.live --no-browser --recorded-only`. Open the printed address and try a recorded example or Quick mix. For live inference, follow the owner’s [runner setup](../docs/local-models.md#start-with-the-qwen-reference). If the owner chooses launcher-managed Ollama, run `uv run --locked --extra local python -m score.live`. Stop the session you started.
+
+Choose `--no-runner` for an operator-managed service. This enables live discovery and requests. For a session with a prepared isolated Ollama image, use the [separate model procedure](isolation.md#isolate-ollama). Describe tool and model permissions separately in the handoff.
 
 ## Inspect before asking
 

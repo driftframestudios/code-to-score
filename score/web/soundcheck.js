@@ -15,6 +15,7 @@
     reply: "Reply rhythm",
   };
   let ports = {};
+  let isolated = false;
   let saved = [],
     matches = [],
     job,
@@ -66,6 +67,10 @@
   function hints() {
     matches = [];
     el("model-pick").hidden = true;
+    if (isolated) {
+      el("model-hint").textContent = "Each request starts a fresh Ollama container. Loading the model counts toward the time limit.";
+      return;
+    }
     el("model-hint").textContent =
       "Port " +
       ports[runtime.value] +
@@ -164,7 +169,12 @@
   function setup(state) {
     active = state.active;
     saved = state.saved;
-    el("model-name").textContent = state.active.label + (saved.length ? " · saved choice" : " · reference model");
+    isolated = !!state.isolated;
+    if (isolated) {
+      el("model-about").textContent = "Find models reads the isolated catalog. Test and use sends a short example phrase. A passing choice lasts until the studio stops.";
+    }
+    el("model-name").textContent = state.active.label +
+      (isolated ? (saved.length ? " · isolated session" : "") : (saved.length ? " · saved choice" : " · reference model"));
     ports = state.providers;
     runtime.replaceChildren(...Object.keys(ports).map((name) => new Option(name, name)));
     profile.replaceChildren(
@@ -186,8 +196,8 @@
       mark(demo);
       el("model-demo").hidden = false;
       report(
-        "Test passed. Saved " + state.active.label +
-          " for local AI on this computer. " +
+        "Test passed. Selected " + state.active.label +
+          (isolated ? " for this isolated session. " : " for local AI on this computer. ") +
           state.demo.ms +
           " ms for the test reply · " +
           demo.harmony +
@@ -259,7 +269,7 @@
         );
         showChoice(options);
         el("model-pick").hidden = !matches.length;
-        if (!matches.length) report(emptyCatalog);
+        if (!matches.length) report(isolated ? "Check the models in the isolated image, then choose Find models again." : emptyCatalog);
         else report("Choose a listed model, then select Test and use to send the example phrase.");
       },
     );
@@ -435,6 +445,11 @@
       if (probe.signal.aborted) return;
       setup(state);
       el("model-scan").textContent = "Find models";
+      if (isolated) {
+        activate(Boolean(state.pin));
+        report(state.pin ? "Your isolated model is selected." : "Choose Find models to start an isolated soundcheck.");
+        return;
+      }
       const { provider, profile } = state.active;
       const { items } = await proposals.models(
         { action: "scan", provider, profile },

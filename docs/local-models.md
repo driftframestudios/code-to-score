@@ -14,9 +14,13 @@ uv run --locked --extra local python -m score.live --no-browser --no-runner
 
 To let the studio manage Ollama, run `uv run --locked --extra local python -m score.live` with Ollama as the selected runner. The launcher starts an installed Ollama with cloud features disabled, or reuses the process already listening on its port. Ctrl+C stops the studio and any runner it started. You can [start a different runner](#start-a-runner-you-trust) and choose it in the same picker.
 
+Launcher-managed Ollama uses the account’s default model store and temporary settings. If you keep weights elsewhere, start your service with your chosen settings and use `--no-runner`. Both native paths use the operating system permissions of the service account.
+
+For a separate CPU-only model worker, follow the [isolation runbook](../runbooks/isolation.md#isolate-ollama). Choose **Find models** explicitly. A soundcheck lasts for this session. Returning to recorded mode takes a restart with `--recorded-only`.
+
 ## Hear a model before sending a brief
 
-Free Play checks the selected runner’s model list when it opens. If the installed model matches the saved choice or the reference, **Describe the music** appears. This step confirms what the runner lists. Use **Test and use** to send the example phrase and check the reply. You decide when to ask for music. **Quick mix** works on its own.
+In native mode, Free Play checks the selected runner’s model list when it opens. If the installed model matches the saved choice or the reference, **Describe the music** appears. This step confirms what the runner lists. Use **Test and use** to send the example phrase and check the reply. You decide when to ask for music. **Quick mix** works on its own.
 
 1. In **Free Play**, expand **Local AI studio**. Choose the runner and **Find models**. This reads the local catalog. The studio leaves downloads and server access settings to you.
 2. Choose an installed chat model you trust. **Test and use** asks for a rising Glass answer to steps 1, 4 and 7. Python checks four decisions against the score. A valid answer saves the selection and the displayed time includes checking the model.

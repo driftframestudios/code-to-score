@@ -4,7 +4,6 @@ import argparse
 import gzip
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -17,6 +16,7 @@ from .compact import bundle, compact
 from .freeplay import VOICE_FILES
 from .home import ROOMS
 from .identity import install_identity, public_origin
+from .launcher import build_environment, private_directory
 from .reading import approved, guides
 from .release_zip import write_member
 from .routes import addresses, served_page
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def build(site: Path, origin=None, *, hosted=False):
     """Rebuild from the written scores in isolation. Admit only runtime files."""
-    with TemporaryDirectory() as work:
+    with private_directory("cts-delivery-") as work:
         subprocess.run(
             [
                 sys.executable,
@@ -39,7 +39,8 @@ def build(site: Path, origin=None, *, hosted=False):
                 *(["--cloudflare"] if hosted else []),
             ],
             cwd=work,
-            env={**os.environ, "PYTHONPATH": str(ROOT)},
+            env=build_environment(work, ROOT),
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             check=True,
         )

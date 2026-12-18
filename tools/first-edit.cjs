@@ -146,6 +146,16 @@ async function rehearse(engine) {
     assert.equal(await room.locator("#lab-preference").isHidden(), true);
     await room.locator("#lab-prompts button").nth(1).tap();
     assert.match(await room.locator("#lab-second").textContent(), /Half-time/);
+    // The permission replay uses a fixed example and leaves the musician’s reply alone.
+    const current = await room.locator("#lab-a-notes").textContent();
+    await room.locator("#lab-access summary").tap();
+    const cases = room.locator("#lab-cases");
+    const hits = room.locator("#lab-pattern .hit");
+    await cases.getByText("Verified isolation").tap();
+    assert.deepEqual(await hits.allTextContents(), ["8"]);
+    await cases.getByText("Withdraw access").tap();
+    assert.deepEqual(await hits.allTextContents(), ["2", "6", "8"]);
+    assert.equal(await room.locator("#lab-a-notes").textContent(), current);
     await phone.locator('button[popovertarget="record-menu"]').tap();
     await phone.locator('#record-menu [data-section="arrangement"]').tap();
     await arrived(room.locator("#arrangement"));

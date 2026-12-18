@@ -2,7 +2,7 @@
 
 import asyncio
 import os
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, contextmanager, nullcontext
 from math import ceil
 from time import monotonic
 
@@ -10,6 +10,7 @@ import httpx
 from langchain_ollama import ChatOllama
 from langsmith import tracing_context
 
+from .inference.model_worker import LIMITS
 from .inference.models import RUNTIMES
 from .inference.protocol import Problem, Refusal, ReplyError, Unavailable
 from .inference.protocol import local as _local
@@ -18,7 +19,6 @@ from .inference.replies import RESULT_BYTES, check_size, provider_object, read_c
 
 URL = "http://127.0.0.1:11434"
 CONTEXT, OUTPUT = 2048, 96
-LIMITS = {"/api/tags": 262144, "/api/ps": 65536, "/api/show": 262144, "/api/chat": 8192}
 
 
 class _Wire(httpx.AsyncBaseTransport):
@@ -264,6 +264,9 @@ class Lane:
         self._pending = 0
         self._clock = monotonic
 
+    def connection(self):
+        return nullcontext(self.transport)
+
     @asynccontextmanager
     async def _slot(self, seconds, inference):
         _authorize(None)
@@ -323,20 +326,22 @@ class Lane:
 
             guard()
             measured = {}
-            with _provider_errors():
-                reply = await PROVIDERS[self.model.provider].exchange(
-                    self.model,
-                    prompt,
-                    schema,
-                    guard,
-                    limits,
-                    seconds,
-                    self.transport,
-                    measured,
-                    temperature,
-                )
-                if prompt is not None and self._validator:
-                    self._validator(reply.content, schema, reply_bytes)
+            async with self.connection() as transport:
+                guard()
+                with _provider_errors():
+                    reply = await PROVIDERS[self.model.provider].exchange(
+                        self.model,
+                        prompt,
+                        schema,
+                        guard,
+                        limits,
+                        seconds,
+                        transport,
+                        measured,
+                        temperature,
+                    )
+                    if prompt is not None and self._validator:
+                        self._validator(reply.content, schema, reply_bytes)
             guard()
             if timing is not None:
                 timing.update(queue=entered - start, **measured)

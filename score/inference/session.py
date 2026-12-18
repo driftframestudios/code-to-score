@@ -92,7 +92,24 @@ async def timed(lane, request):
 
 
 class Studio:
-    def __init__(self, presets, *, path=None, factory=ManagedLane, scan=discover):
+    def __init__(
+        self,
+        presets,
+        *,
+        path=None,
+        factory=ManagedLane,
+        scan=discover,
+        isolated_model=False,
+    ):
+        self.isolated_model = isolated_model
+        self.profiles = PROFILES
+        if isolated_model:
+            from . import isolated
+
+            if presets.active or presets.saved:
+                raise ValueError("Soundcheck the isolated model in this studio first.")
+            factory, scan = isolated.IsolatedLane, isolated.scan
+            self.profiles = isolated.PROFILES_IN_JOB
         self.presets = presets
         self.path = path
         self.factory = factory
@@ -101,7 +118,8 @@ class Studio:
         self.busy = False
         self.readers = 0
         self.lanes = {}
-        self.lane = self.runner(presets.find(presets.active) if presets.active else Model())
+        default = None if isolated_model else Model()
+        self.lane = self.runner(presets.find(presets.active) if presets.active else default)
 
     def runner(self, model):
         if model not in self.lanes:
@@ -109,14 +127,27 @@ class Studio:
         return self.lanes[model]
 
     def report(self):
+        model = self.lane.model
+        suggested = (
+            next(reversed(self.profiles)) if self.isolated_model else suggested_profile()
+        )
         return {
             "ticket": self.ticket,
-            "pin": self.lane.model.digest,
-            "active": public(self.lane.model),
+            "pin": model.digest if model else "",
+            "active": public(model)
+            if model
+            else {
+                "label": "Isolated Ollama · choose a model",
+                "provider": "Ollama",
+                "profile": suggested,
+            },
             "saved": [public(model) for model in self.presets.saved],
-            "profiles": {name: sizes[0] for name, sizes in PROFILES.items()},
-            "suggested": suggested_profile(),
-            "providers": RUNTIMES,
+            "profiles": {name: sizes[0] for name, sizes in self.profiles.items()},
+            "suggested": suggested,
+            "providers": {"Ollama": RUNTIMES["Ollama"]}
+            if self.isolated_model
+            else RUNTIMES,
+            "isolated": self.isolated_model,
         }
 
     @contextmanager
@@ -124,6 +155,8 @@ class Studio:
         # A listening comparison can call the model twice. Keep its selection throughout.
         if ticket != self.ticket:
             raise Unavailable(Problem.CHANGED)
+        if not exclusive and self.lane.model is None:
+            raise Unavailable(Problem.IDENTITY)
         if self.busy or (exclusive and self.readers):
             raise Unavailable(Problem.BUSY)
         self.readers += 1
@@ -187,12 +220,13 @@ class Studio:
         # Leave the previous selection intact on cancellation, disk failure or stale data.
         await asyncio.sleep(0)
         updated = self.presets.select(model)
-        try:
-            if load(self.path) != self.presets:
-                raise Unavailable(Problem.CHANGED)
-            save(updated, self.path)
-        except (ValueError, OSError):
-            raise Unavailable(Problem.STORAGE) from None
+        if not self.isolated_model:
+            try:
+                if load(self.path) != self.presets:
+                    raise Unavailable(Problem.CHANGED)
+                save(updated, self.path)
+            except (ValueError, OSError):
+                raise Unavailable(Problem.STORAGE) from None
         self.presets = updated
         self.lane = candidate
         self.lanes = {m: v for m, v in self.lanes.items() if m in updated.saved}

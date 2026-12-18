@@ -3,16 +3,16 @@
 import argparse
 import asyncio
 import json
-import os
 import sys
 from contextlib import asynccontextmanager, suppress
 from hashlib import sha256
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from time import monotonic
 
+from . import sandbox
 from .context import Selection, written_sources
 from .export import publish, wav
+from .launcher import child_environment, private_directory
 from .library import Library, audition, examples
 from .session_store import require_current, session
 from .suggestion import Request
@@ -134,15 +134,17 @@ async def _reap(child):
 
 
 class Client:
-    def __init__(self, child, view, data):
+    def __init__(self, child, view, data, *, channel=None):
         self.child = child
+        self.channel = channel
         self.view = view
         self.data = data
         self.serial = 0
         self.busy = False
+        self.closed = False
 
     async def _call(self, method, **params):
-        if self.busy or self.child.stdin.is_closing():
+        if self.busy or self.closed:
             raise ReviewRequired("Use one request at a time on an open listener.")
         self.busy = True
         try:
@@ -163,26 +165,45 @@ class Client:
         if key > 8 or len(line) > LIMIT:
             raise ReviewRequired("Open a fresh listener for this request.")
         self.view.check()
-        writer = self.child.stdin
-        writer.write(line)
         try:
             async with asyncio.timeout(2):
-                await writer.drain()
-                line = await self.child.stdout.readline()
+                if self.channel is None:
+                    self.child.stdin.write(line)
+                    await self.child.stdin.drain()
+                    line = await self.child.stdout.readline()
+                else:
+                    await self.channel.send(line)
+                    line = await self.channel.read()
+                    await asyncio.sleep(0)  # Apply any withdrawal queued with the reply.
         except (asyncio.CancelledError, TimeoutError):
+            self.closed = True
+            if self.channel is not None:
+                # The broker tears down the entire job on context exit.
+                raise
             notice = {
                 "jsonrpc": "2.0",
                 "method": "notifications/cancelled",
                 "params": {"requestId": key},
             }
             with suppress(OSError):
-                writer.write(encode(notice) + b"\n")
+                self.child.stdin.write(encode(notice) + b"\n")
             await close(self.child)
             raise
         self.view.check()
-        if len(line) > LIMIT or not line.endswith(b"\n"):
+        if self.closed:
+            raise ReviewRequired("Open a fresh listener for this request.")
+        # The largest pinned shape is tools/list. Count even delimiters in
+        # strings to bound nesting before a recursive decode.
+        if (
+            len(line) > LIMIT
+            or not line.endswith(b"\n")
+            or line.count(b"{") + line.count(b"[") > 32
+        ):
             raise ReviewRequired("Check the score server connection.")
-        reply = json.loads(line.decode(), object_pairs_hook=distinct)
+        try:
+            reply = json.loads(line.decode(), object_pairs_hook=distinct)
+        except ValueError:
+            raise ReviewRequired("Check the score server reply.") from None
         if (
             type(reply) is not dict
             or set(reply) != {"id", "jsonrpc", "result"}
@@ -208,7 +229,11 @@ class Client:
             "resources/list": await self._call("resources/list"),
             "tools/list": await self._call("tools/list"),
         }
-        if sha256(encode(contract)).hexdigest() != CONTRACT:
+        try:
+            digest = sha256(encode(contract)).hexdigest()
+        except ValueError:
+            raise ReviewRequired("Check the score server reply.") from None
+        if digest != CONTRACT:
             raise ReviewRequired(
                 "Review the server capabilities, descriptions and schemas."
             )
@@ -250,7 +275,33 @@ class Client:
 
 
 @asynccontextmanager
-async def listener(room):
+async def _native(view, data, script):
+    with private_directory("cts-reader-") as folder:
+        env = dict(child_environment(folder), SCORE_VIEW=encode(data).decode())
+        worker = Path(folder) / "worker.py"
+        worker.write_bytes(script)
+        view.check()
+        child = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-I",
+            "-S",
+            "-B",
+            str(worker),
+            cwd=folder,
+            env=env,
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+            limit=LIMIT,
+        )
+        try:
+            yield child
+        finally:
+            await close(child)
+
+
+@asynccontextmanager
+async def listener(room, *, isolated=False):
     """One opt-in process with a fixed lifetime and a single read-only projection."""
     view = View(room)
     data = await view.project_data()
@@ -259,41 +310,29 @@ async def listener(room):
     )
     if sha256(script).hexdigest() != SERVER:
         raise ReviewRequired("Review the changed score server before launching it.")
-    env = {"SCORE_VIEW": encode(data).decode()}
-    if os.name == "nt":
-        env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
-    with TemporaryDirectory() as folder:
-        worker = Path(folder) / "worker.py"
-        worker.write_bytes(script)
-        async with asyncio.timeout(8):
-            child = await asyncio.create_subprocess_exec(
-                sys.executable,
-                "-I",
-                "-S",
-                "-B",
-                str(worker),
-                cwd=folder,
-                env=env,
-                stdin=asyncio.subprocess.PIPE,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.DEVNULL,
-                limit=LIMIT,
-            )
-            try:
-                client = Client(child, view, data)
-                await client.discover()
-                yield client
-            finally:
-                await close(child)
+    worker = sandbox.job("phrase") if isolated else _native(view, data, script)
+    async with asyncio.timeout(8), worker as transport:
+        if isolated:
+            await asyncio.sleep(0)
+            view.check()  # Admission can wait while the owner changes grants.
+            await transport.send(encode(data) + b"\n")
+            client = Client(None, view, data, channel=transport)
+        else:
+            client = Client(transport, view, data)
+        try:
+            await client.discover()
+            yield client
+        finally:
+            client.closed = True
 
 
-async def compare(room, bar):
+async def compare(room, bar, *, isolated=False):
     direct = await View(room).project_data()
     item = direct["phrases"].get(str(bar))
     if item is None:
         raise PermissionError("Choose an allowed phrase.")
     baseline = room.library.read(room.project, item["id"], item["digest"])
-    async with listener(room) as client:
+    async with listener(room, isolated=isolated) as client:
         score = await client.score()
         phrase = await client.phrase(bar)
     client.view.check()
@@ -311,6 +350,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bar", nargs="?", type=int, choices=(89, 93), default=89)
     parser.add_argument(
+        "--isolated", action="store_true", help="Require an isolated phrase reader."
+    )
+    parser.add_argument(
         "--wav", action="store_true", help="Save the source phrase with neighboring notes."
     )
     args = parser.parse_args()
@@ -318,7 +360,10 @@ def main():
         with Library() as library, session(Path(":memory:")) as db:
             library.rebuild(examples())
             room = Selection(db, library, grants=lambda: READS)
-            score, phrase, audio = asyncio.run(compare(room, args.bar))
+            score, phrase, audio = asyncio.run(
+                compare(room, args.bar, isolated=args.isolated)
+            )
+        print("Phrase reader ·", "isolated" if args.isolated else "native")
         print("Window Seat · bars 9–10 · plucks", score["plucks"])
         print(
             "Direct and MCP agree ·",
@@ -332,6 +377,8 @@ def main():
             path = Path("rehearsals") / f"listener-{phrase.id}.wav"
             publish(path, audio)
             print(path)
+    except sandbox.IsolationError as error:
+        parser.exit(1, f"{error}\n")
     except (OSError, ValueError, RecursionError) as error:
         reason = (
             str(error) if isinstance(error, ReviewRequired) else "Check the local listener."

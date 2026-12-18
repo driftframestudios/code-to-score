@@ -5,7 +5,7 @@ from math import ceil
 
 from aiohttp import web
 
-from .inference.models import load
+from .inference.models import Presets, load
 from .inference.protocol import ReplyError
 from .inference.session import Studio, TurnRunner
 from .local_ollama import ManagedLane, Problem, Unavailable
@@ -148,7 +148,9 @@ def serve(desk, propose, endpoint):
     run(application(studio.lane, desk, propose, endpoint, studio))
 
 
-def start():
+def start(*, isolated_model=False):
+    if isolated_model:
+        return Studio(Presets(), isolated_model=True)
     try:
         return Studio(load())
     except (OSError, ValueError):
