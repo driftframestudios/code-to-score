@@ -14,6 +14,25 @@ Inspect the rows where `split` is `evaluation`. Index 6 carries the label `sourc
 
 [Compare both reviewers in the local LangSmith rehearsal](langsmith.md). **The tool registry enforces access.** Use disagreements to identify the argument, result or permission a reviewer missed.
 
+## Compare a saved run with policy
+
+Use `--summary` to build a chart or film from the bundled study. Supply a path to compare a complete JSON file saved from `--synthetic` instead. Both commands run offline.
+
+```sh
+uv run --locked --extra evals python -m tools.judge --summary
+uv run --locked --extra evals python -m tools.judge --summary rehearsals/judge-run.json
+```
+
+Match rows by `split` and `index`. The `observed` and `expected` paths show each tool, result and final stop. `first_difference` counts calls from one, reports `"stop"` when only the final state changed and returns `null` for a match. On evaluation case 6, call 3 selected bar 73 instead of 65. The tools ran in order (`order` is true). The choice violated policy (`policy` is false), and the recorded judge flagged it (`score` is false).
+
+Keep `origin` visible. A `graph` row shows a local execution. A `counterfactual` row shows a constructed example. The comparison rebuilds the paths locally and checks the study, model and every saved decision against its case. A full run also has to match the task and trace. The report includes token counts and judge timings. It leaves task text and extra file metadata on your machine. Review the file source separately. The study ID identifies the experiment. Anyone with a copy can edit the votes.
+
+## Compare the two review instructions
+
+Run `uv run --locked --extra evals python -m tools.judge_guidance` to compare the [two December 18 runs](../planning/judge-comparison.json) offline. The second prompt adds a [review procedure](../tools/judge_guidance.py) from the proposal skill. The model caught a draft after permission changed in each set (index 9). It still accepted four other violations per set. Both prompts saw the same tasks. The [study](../planning/context-study.md) explains where the result applies.
+
+The `--recorded` and default `--summary` commands use the December 15 baseline. `--summary FILE` takes one complete baseline capture from `--synthetic`. The paired command reads its own two recorded sets. Compare saved runs before deciding whether a new call would teach you more.
+
 ## Choose a reviewer for each question
 
 - [LangGraph](../tools/trajectory.py) runs real reads, a scoped phrase search, a draft and an in-memory preview. Some paths end earlier. It records the retrieved bars, chosen source, operations, outcomes and stop.

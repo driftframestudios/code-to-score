@@ -74,6 +74,45 @@ class Rehearsal(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "policy"):
             judge.replay(self.cases, changed)
 
+    def test_compare_saved_tool_decisions_without_exporting_the_prompt(self):
+        record = json.loads(judge.RECORD.read_text())
+        expected = judge.summary_rows(self.cases, record)
+        held = [r for r in expected if r["split"] == "evaluation"]
+        self.assertEqual(
+            [r["first_difference"] for r in held], [None] * 6 + [3, 1, 3, 3, 3, 4]
+        )
+        self.assertEqual((held[2]["origin"], held[2]["policy"]), ("graph", True))
+        self.assertEqual(held[9]["origin"], "counterfactual")
+        self.assertEqual(held[9]["expected"]["stop"], "refused")
+        self.assertEqual(held[9]["observed"]["stop"], "review")
+        self.assertTrue(held[6]["order"])
+        self.assertFalse(held[6]["policy"])
+        self.assertEqual(held[6]["observed"]["steps"][2]["source"], 73)
+        self.assertEqual(held[6]["expected"]["steps"][2]["source"], 65)
+
+        # A new vote can change while the task, trace and policy stay fixed.
+        rows = judge.replay(self.cases, record)
+        run = {
+            "model": record["model"],
+            "study": record["study"],
+            "route": "live",
+            "rows": rows,
+        }
+        rows[0].update(score=False, private_note="omit")
+        expected[0]["score"] = False
+        self.assertEqual(judge.summary_rows(self.cases, run), expected)
+        self.assertNotIn("task", expected[0])
+        self.assertNotIn("private_note", expected[0])
+        del rows[0]["prompt_tokens"]
+        self.assertIsNone(judge.summary_rows(self.cases, run)[0]["prompt_tokens"])
+        rows[0]["prompt_tokens"] = -1
+        with self.assertRaisesRegex(ValueError, "counters"):
+            judge.summary_rows(self.cases, run)
+        del rows[0]["prompt_tokens"]
+        rows[0]["trace"]["steps"][2]["source"] = 93
+        with self.assertRaisesRegex(ValueError, "graph results"):
+            judge.summary_rows(self.cases, run)
+
     def test_only_the_current_task_and_both_examples_reach_the_judge(self):
         import httpx
 

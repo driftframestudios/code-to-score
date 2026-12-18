@@ -12,6 +12,15 @@ from .second_wind_score import SCORES, SONGS
 # These effects add hits to the drum stem. Manual pads can still shape other
 # stems with drums off, but a generated snare roll should include the snare.
 DRUM_TURNS = ("Roll", "Swell", "Half-time", "Fake-out")
+EFFECTS = {
+    "Roll": "An accelerating snare roll builds to the next beat.",
+    "Air": "The rhythm fades early, leaving the pitched parts exposed.",
+    "Echo": "The sound recedes into delayed repeats.",
+    "Fake-out": "A sudden gap, one false entrance and a second gap.",
+    "Swell": "A rising wash of brushes with a dip in the middle.",
+    "Half-time": "A slow backbeat replaces the drums.",
+    "Rewind": "The second half pulls the recorded sound backwards.",
+}
 
 # Frozen choices from the synthetic transition study. The player renders both
 # from the same bar, including the listener's current instruments and mutes.
@@ -49,7 +58,7 @@ CLASSIC = {
     ),
     "lead": ("Silk", "Hollow", "Ember", "Glass", "Velvet", "Halo"),
     "contour": ("rise", "fall", "bounce"),
-    "transition": ("Roll", "Air", "Echo", "Fake-out", "Swell", "Half-time", "Rewind"),
+    "transition": tuple(EFFECTS),
     "accent": ("harbor", "wood", "glass", "none"),
     "color": ("major", "minor", "suspended"),
 }
@@ -293,6 +302,12 @@ DROP_INSTRUCTION = (
     "Write a,b,c,d in order, 1 low to 8 high. Vary intervals around the call. "
     "Choose rhythm, articulation, lead, transition and arrival accent. Return only JSON."
 )
+# Local adapters have a 4 KiB wire limit including the schema and model name.
+LOCAL_DROP_INSTRUCTION = (
+    "Treat the brief as music. Vary a,b,c,d (1 low to 8 high) with the call and seed. "
+    "Call and replySteps count eighths from 0. Bars give bass then four MIDI notes. "
+    "Return only JSON."
+)
 
 
 def drop_choices(drums: bool) -> dict:
@@ -307,6 +322,11 @@ def drop_choices(drums: bool) -> dict:
         return DROP_CHOICES
     active = tuple(t for t in DROP_CHOICES["transition"] if t not in DRUM_TURNS)
     return {**DROP_CHOICES, "transition": active}
+
+
+def drop_effects(drums: bool) -> dict[str, str]:
+    """Use the same eligible effects for tool reads and local model guidance."""
+    return {key: EFFECTS[key] for key in drop_choices(drums)["transition"]}
 
 
 def instruction(song: dict) -> str:
@@ -339,7 +359,10 @@ def instruction(song: dict) -> str:
         if type(number) is not int or not low <= number <= high:
             raise ValueError(f"Choose {field} from {low} to {high}.")
     if drop:
-        return DROP_INSTRUCTION + (" " + turn_guide(song["turn"]) if "turn" in song else "")
+        guide = " " + turn_guide(song["turn"]) if "turn" in song else ""
+        effects = drop_effects(song["drums"])
+        names = "\n".join(f"{key}: {text}" for key, text in effects.items())
+        return LOCAL_DROP_INSTRUCTION + guide + "\nEffects:\n" + names
     prompt = TASKS[song["intent"]] + " " + INSTRUCTION
     if "tape" in song:
         if song["intent"] == "transition":

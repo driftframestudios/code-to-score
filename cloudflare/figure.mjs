@@ -3,13 +3,7 @@ import { ranked } from "./rank.mjs";
 import music from "./catalog.json" with { type: "json" };
 
 export const transitions = {
-  Roll: "An accelerating snare roll builds to the next beat.",
-  Air: "The rhythm fades early, leaving the pitched parts exposed.",
-  Echo: "The sound recedes into delayed repeats.",
-  "Fake-out": "A sudden gap, one false entrance and a second gap.",
-  Swell: "A rising wash of brushes with a dip in the middle.",
-  "Half-time": "A slow backbeat replaces the drums.",
-  Rewind: "The second half pulls the recorded sound backwards.",
+  ...music.compose.drop.effects,
   ...music.compose.song.profiles,
 };
 

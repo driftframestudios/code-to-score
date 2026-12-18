@@ -152,3 +152,48 @@ test("the study gives all three routes definitions for exactly the eligible effe
   assert.ok(result.bytes > control.bytes);
   assert.ok(result.plan);
 });
+
+test("a paired replay holds choices fixed and rejects stale terms before a send", async () => {
+  const { matrix, step, context, glossary } = await import("../tools/context-study.mjs");
+  const { fixture } = await import("../tools/figure-study.mjs");
+  const starts = new Map();
+  const pairs = new Map();
+  const schedule = [...matrix()];
+  for (const [index, entry] of schedule.entries()) {
+    const { sample, route, arm } = entry;
+    if (index % 2 === 0) {
+      const key = route + "/" + arm;
+      starts.set(key, (starts.get(key) ?? 0) + 1);
+    }
+    const row = await step(entry, (_, sent) => {
+      const state = sent.state ?? JSON.parse(sent.messages[1].content);
+      const key = sample.id;
+      if (!pairs.has(key)) pairs.set(key, state);
+      assert.deepEqual(state, pairs.get(key));
+      const prompt = sent.questions ? Object.values(sent.questions.transition.criteria).join("\n") :
+        sent.messages[0].content;
+      assert.ok(prompt.includes(sample.expected));
+      assert.equal(prompt.includes(glossary.effects[sample.expected]), arm === "terms");
+      return fixture(sent);
+    });
+    assert.ok(row.plan, sample.id);
+  }
+  assert.deepEqual([...starts.values()], [13, 13, 13, 13]);
+  await assert.rejects(step({ ...schedule[0], route: "other" }), /condition/);
+  assert.throws(() => context({}, "terms", { ...glossary, version: 0 }), /edition/);
+});
+
+test("replay counts changed decisions only after checking each saved offer", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { recount } = await import("../tools/context-study.mjs");
+  const file = new URL("../planning/context-decisions.json", import.meta.url);
+  const record = JSON.parse(readFileSync(file, "utf8"));
+  const tally = await recount(record);
+  assert.deepEqual(tally["clef-flash"].lost, ["T9"]);
+  const first = record.rows[0];
+  first.mode = "fixture";
+  await assert.rejects(recount(record), /recorded trial/);
+  first.mode = "live";
+  first.plan.a = "9";
+  await assert.rejects(recount(record), /offer/);
+});

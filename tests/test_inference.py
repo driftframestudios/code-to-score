@@ -293,6 +293,30 @@ class Catalog(unittest.IsolatedAsyncioTestCase):
                     ]
                     self.assertEqual(properties["length"]["enum"], [1, 2, 4])
 
+        # With four-byte characters and the longest model alias, the complete
+        # schema and final arpeggio must still fit the runner's wire budget.
+        turn = {
+            "version": 1, "bars": 4, "sound": "Pressure wave", "route": "Auto",
+            "pulse": "3-3-2", "fill": "Triplet", "suggested": "Trading places",
+            "bass": False, "callOn": False, "silence": False, "arp": "16-01213212",
+        }
+        request["song"] = {
+            "intent": "drop", "style": "Half-time", "meter": "4/4", "bars": 8,
+            "bpm": 120, "seed": 65535, "drums": True, "turn": turn, "tonic": "Fs",
+            "mode": "Mixolydian", "harmony": "Turnaround", "direction": "bounce",
+            "reply": "Offbeats",
+        }
+        choices = directions.drop_choices(True) | directions.turn_options(turn)
+        plan = {k: v[-1] for k, v in choices.items()}
+        self.answer = json.dumps(plan)
+        lane = await self.runner("MLX")
+        actual = await propose(lane, json.dumps(request, ensure_ascii=False))
+        self.assertEqual(actual, plan)
+        system, user = self.asked[-1]["messages"]
+        self.assertIn(directions.EFFECTS["Roll"], system["content"])
+        self.assertIn(request["brief"], user["content"])
+        self.assertIn("Reverse bloom", user["content"])
+
     async def test_duplicate_ids_and_withdrawal_before_dispatch(self):
         from score.inference.providers import candidates
 

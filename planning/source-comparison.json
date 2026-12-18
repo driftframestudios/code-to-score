@@ -1,0 +1,164 @@
+{
+  "hybrid": [
+    {
+      "id": "with-57",
+      "omit": false,
+      "hosted": {
+        "ms": 950,
+        "sparse": 89,
+        "push": 57
+      },
+      "qwen": {
+        "ms": 4874,
+        "sparse": 89,
+        "push": 57
+      },
+      "gemma": {
+        "ms": 3756,
+        "sparse": 93,
+        "push": 57
+      }
+    },
+    {
+      "id": "without-57",
+      "omit": true,
+      "hosted": {
+        "ms": 847,
+        "sparse": 89,
+        "push": 49
+      },
+      "qwen": {
+        "ms": 774,
+        "sparse": 93,
+        "push": 49
+      },
+      "gemma": {
+        "ms": 776,
+        "sparse": 93,
+        "push": 49
+      }
+    }
+  ],
+  "films": [
+    {
+      "id": "slow-glass",
+      "hosted": {
+        "ms": 1014,
+        "harmony": "Undertow",
+        "direction": "down",
+        "groove": "Half-time",
+        "reply": "Space"
+      },
+      "qwen": {
+        "ms": 1460.17,
+        "direction": "down",
+        "groove": "Half-time",
+        "harmony": "Undertow",
+        "reply": "Space"
+      },
+      "gemma": {
+        "ms": 961.25,
+        "direction": "down",
+        "groove": "Half-time",
+        "harmony": "Undertow",
+        "reply": "Space"
+      }
+    },
+    {
+      "id": "night-dye",
+      "hosted": {
+        "ms": 802,
+        "harmony": "Undertow",
+        "direction": "up",
+        "groove": "Half-time",
+        "reply": "Ripple"
+      },
+      "qwen": {
+        "ms": 1344.99,
+        "direction": "down",
+        "groove": "Two-step",
+        "harmony": "Undertow",
+        "reply": "Ripple"
+      },
+      "gemma": {
+        "ms": 979.41,
+        "direction": "up",
+        "groove": "Half-time",
+        "harmony": "Sunrise",
+        "reply": "Space"
+      }
+    },
+    {
+      "id": "cirrus",
+      "hosted": {
+        "ms": 900,
+        "harmony": "Sunrise",
+        "direction": "bounce",
+        "groove": "Two-step",
+        "reply": "Offbeats"
+      },
+      "qwen": {
+        "ms": 1227.44,
+        "direction": "up",
+        "groove": "Two-step",
+        "harmony": "Sunrise",
+        "reply": "Ripple"
+      },
+      "gemma": {
+        "ms": 1078.65,
+        "direction": "up",
+        "groove": "Two-step",
+        "harmony": "Sunrise",
+        "reply": "Space"
+      }
+    },
+    {
+      "id": "slipstream",
+      "hosted": {
+        "ms": 1870,
+        "harmony": "Undertow",
+        "direction": "down",
+        "groove": "Half-time",
+        "reply": "Offbeats"
+      },
+      "qwen": {
+        "ms": 1341.42,
+        "direction": "down",
+        "groove": "House",
+        "harmony": "Undertow",
+        "reply": "Offbeats"
+      },
+      "gemma": {
+        "ms": 1063.87,
+        "direction": "down",
+        "groove": "Two-step",
+        "harmony": "Sunrise",
+        "reply": "Space"
+      }
+    },
+    {
+      "id": "violet-hour",
+      "hosted": {
+        "ms": 825,
+        "harmony": "Turnaround",
+        "direction": "up",
+        "groove": "Half-time",
+        "reply": "Ripple"
+      },
+      "qwen": {
+        "ms": 1285.93,
+        "direction": "up",
+        "groove": "Half-time",
+        "harmony": "Turnaround",
+        "reply": "Space"
+      },
+      "gemma": {
+        "ms": 1107.71,
+        "direction": "up",
+        "groove": "Half-time",
+        "harmony": "Turnaround",
+        "reply": "Space"
+      }
+    }
+  ]
+}

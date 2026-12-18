@@ -60,6 +60,8 @@ The tool reads the local catalog. You choose what to play in Arrangement.
 
 ### Find a landing for a drop
 
+The `effects` field in `read_drop` explains which transitions fit the current drum setting. A link with `mute=00100` mutes the drums, so the tool offers Air, Echo and Rewind. The host applies the same filter before offering choices to a model.
+
 Ask the client for `read_drop(bar=8, approach=69)` on the Turnaround mix above. The last bar plays F♯maj7. When the loop returns to G♯m7 at bar one, the closest chord tone to MIDI note 69 is 68. Moving down one semitone gives the pickup a place to land.
 
 Choose a bar from 1 to 8. The result gives both chord names, bass roots and four upper pitches in the shared key and mode. These are the written chords even when a track is muted. Leave out `approach` to read just the chords. With a MIDI pitch from 0 to 127, the tool also returns the nearest playable pitch and the move in semitones. Ties go to the lower pitch. One local lookup completes the comparison. You can play the drop in Free Play.

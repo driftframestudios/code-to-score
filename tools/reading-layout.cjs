@@ -5,6 +5,12 @@ const { pathToFileURL } = require("node:url");
 const { chromium, firefox, webkit } = require("../rehearsals/node_modules/playwright");
 
 async function checkMap(page, example) {
+  const mismatches = await page.evaluate(id => {
+    const count = layers.length;
+    return examples[id].data.filter(stage => stage.cells.length !== count)
+      .map(stage => stage.id + " has " + stage.cells.length + " cells for " + count + " layers");
+  }, example);
+  assert.deepEqual(mismatches, [], example + " " + mismatches.join(", "));
   await page.locator("#" + example).click();
   await page.evaluate(() => document.fonts.ready);
   const cells = page.locator("tbody td");

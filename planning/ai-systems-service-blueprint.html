@@ -284,7 +284,7 @@ const windowSeat=[
  ]},
  {id:"evaluate",name:"Evaluation",owner:"Engineer and listener",issues:[241,243,256,258],
  handoff:"The registry checks permission at each call. The engineer compares the recorded steps with the request and policy. The musician decides what to keep.",
- check:"Compare cases 2 and 9. The registry refused the draft in case 2. Case 9 shows an edited trace that continued after withdrawal. The judge accepted both.",
+ check:"Compare cases 2 and 9. The registry refused the draft in case 2. Case 9 shows an edited trace that continued after withdrawal. The first judge accepted both. An added permission check in the prompt helped it flag case 9.",
  cells:[
  "m Decide whether the answer leaves enough space for the next phrase.",
  "c The trace shows which records the search returned, which bar supplied the rhythm and why the tools stopped.",
@@ -293,7 +293,7 @@ const windowSeat=[
  "c Prompt examples, calibration and held-out tests use separate bars. The judge sees the task, examples, trace and rules. The evaluator keeps the reference labels.",
  "c The local LangSmith rehearsal scores tool order and saved judge votes against the same cases. It keeps results in memory and turns uploads off.",
  "c The host allows up to four calls with a 45-second tool deadline. Replay uses zero model calls. The owner approves each fresh batch of up to 24 model requests.",
- "o The recorded LLM judge agreed with policy on 7 of 12 held-out cases. It accepted all six valid traces and five violations.",
+ "o The judge accepted all six valid traces and five violations (7/12 correct). With instructions to check each step, it caught one more violation (8/12) on the same cases.",
  "o The tool-order check agreed on 11 of 12. It missed the wrong source in case 6, the one violation the judge caught."
  ]}
 ];
@@ -391,7 +391,7 @@ const freePlay=[
  "c The musician sets the mutes and can reserve the last beat for an arpeggio. The browser fits its last note to the next chord. A new edit cancels a pending request.",
  "c Local /compose and hosted /api/compose accept the drop intent. Local MCP tools read_mix and read_drop trace the written steps, rests and final pitch across the loop boundary.",
  "c Both routes use the same eight voiced chords and the reply steps for the current call. The model writes four degrees and chooses five musical settings.",
- "c The servers and player check nine fields. When the model chooses a direction, a tenth field must match one of four routes. With drums muted the model can choose Air, Echo or Rewind.",
+ "c The servers and player check nine fields plus one of four routes when requested. With drums muted, the local prompt and read_drop describe only Air, Echo and Rewind. The Worker offers the same three.",
  "c One drop uses one model call. The default asks Llama for four notes. In trials, compact Llama and Clef Flash choose from eight phrases. The player fits the notes locally. Repeat costs zero calls.",
  "o In the complete phrase trial, Flash matched six of six target effects. Each Llama format matched three. One full Llama call timed out. Compare the pitches and landing by ear before changing the default.",
  "c Check the 90 ms scheduling guard, a mute before the downbeat and the return from bar eight to bar one."
