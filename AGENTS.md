@@ -16,7 +16,7 @@ The owner approves each live batch separately. Before a new run, report the prov
 
 ## Help someone host their own studio
 
-For a portable studio, follow [delivery](docs/delivery.md). Keep edits in source. Rebuild in a fresh folder and compare the affected sounds before sharing. A local build leaves the web origin unset. Include only reviewed readings and artwork. Keep the optional film renders and model files outside Git.
+Use [Verify studio packages](.agents/skills/verify-studio-packages/SKILL.md) to check a release candidate from the two extracted ZIPs. For a portable studio, follow [delivery](docs/delivery.md). Keep edits in source. Rebuild in a fresh folder and compare the affected sounds before sharing. A local build leaves the web origin unset. Include only reviewed readings and artwork. Keep the optional film renders and model files outside Git.
 
 Use the [Cloudflare runbook](runbooks/cloudflare.md) for a personal deployment. Start with a dry run, an ignored configuration and the account owner's chosen Worker name. The owner signs in through Wrangler. Verify the account, public address and daily call allowance before publishing. Keep credentials and raw login output local. Treat a domain change and a live model test as separate choices.
 

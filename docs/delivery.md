@@ -18,6 +18,8 @@ Open `rehearsals/delivery/site/index.html`. For a second build use a fresh desti
 | Serve the studio on GoDaddy with Workers AI | Build the [Node ZIP for a routed Worker](cloudflare.md#serve-the-players-from-godaddy). If Node receives the API requests, use the [optional relay](cloudflare.md#when-the-node-host-receives-the-api-request). |
 | Publish link previews | Add `--origin https://studio.example`, replacing the example with the approved HTTPS site root. The builder gives the homepage, each instrument, Free Play and the tour their own address, description and versioned 1200 × 630 social image. Local builds leave the host undecided. |
 
+The portable ZIP keeps its guides, licenses, icons and revision marker alongside the players. Servers also publish `robots.txt` and `llms.txt`. With `--origin`, the public build includes link previews and artwork. The portable copy still opens from disk with relative links.
+
 The portable studio plays rule-based replies and recorded examples. Start the local studio to use the model and [inspect a request](../score/diagnostics.md). On a phone, check that a swipe across the service blueprint moves between stages while the page scrolls vertically.
 
 ## Share a link
@@ -50,14 +52,14 @@ cd rehearsals/host
 shasum -a 256 -c SHA256SUMS
 ```
 
-For public link previews, include `--origin` with the final HTTPS site root when building. Without it the artwork and icons travel with the studio and the public address stays unset.
+For public link previews, include `--origin` with the final HTTPS site root when building. Every edition includes the studio icons. The builder adds social images when you provide the public address.
 
 1. Select the latest Node 22.x patch and confirm it with `node --version` before running npm. Extract `studio-node.zip` in an empty folder. At its root, run `npm ci --omit=dev`, `npm run build` and `npm start`. The build checks every packaged asset against its digest. With PORT unset open http://localhost:3000/release.json and compare the full revision with `git rev-parse HEAD` in the source checkout. An ordinary local build reports a null revision.
 2. In Node Hosting choose the Node 22 runtime and upload **studio-node.zip** directly to Preview. Keep `package.json`, `package-lock.json`, `index.js`, `runtime.cjs`, `routes.json`, `inventory.json`, `.airo/config.json` and `site/` at the ZIP root. Check the Node version in the build and startup logs. The host supplies the [runtime](development.md#choose-node-for-the-developer-tools). The server uses only built-in modules. This rules-only package runs with the port supplied by the host. The [signed AI relay](cloudflare.md#when-the-node-host-receives-the-api-request) uses a separate ZIP and one secret in the host environment. There is one ZIP for first install and updates.
 3. Look for the build message that says the packaged files match the inventory. The runtime log gives the listening port and revision. If the dashboard retains a previous app’s commands, choose `npm run build` and `npm start`. Open the Preview root in a new tab. Check `/release.json`, open Developer docs, play a listening example and reload `/arpeggio` directly. Choose Arpeggio, press Play and change Direction to Down. Listen for the descending notes on the next bar.
 4. After publication repeat the check on the final domain. Keep the previous Node ZIP and checksum. For rollback, upload that exact archive and check its earlier revision. Browser storage belongs to its origin. Preview and the final domain can show different saves.
 
-The local build checks that package files match the inventory. In Preview, verify the deployed revision and play a listening example to check delivery through the host.
+For a ZIP you receive, compare its SHA-256 with the original build record before running it. The Node build checks the files under `site/` against the inventory. For a signed relay, also check `studioRelay.site` and `studioRelay.worker` in `package.json` against the two intended origins. In Preview, verify the deployed revision and play a listening example to check delivery through the host.
 
 ### Check a returning listener’s browser
 
@@ -126,11 +128,11 @@ node rehearsals/node_modules/playwright/cli.js install firefox
 node tools/release-smoke.cjs /path/to/offline /path/to/node-ai "$(git rev-parse HEAD)"
 ```
 
-The check follows the instrument catalogue and starts Free Play in narrow Firefox. It restores an Afterglow sound bank in a disposable offline copy and holds an Afterglow sound bank during Node delivery to check when the disclosure can receive keyboard focus. It uses browser rules and leaves live inference to the hosted preview.
+In narrow Firefox, the check filters the catalogue, restores every instrument and follows its link. It checks both channels of the first Free Play bar for finite samples and a signal. A listening check on the target device covers speaker output. It restores an Afterglow sound bank in a disposable offline copy and holds an Afterglow sound bank during Node delivery to check when the disclosure can receive keyboard focus. It uses browser rules and leaves live inference to the hosted preview.
 
 ## Check crawler access
 
-The build copies [the crawler policy](../score/web/robots.txt) to `/robots.txt`. It invites crawlers to read the studio, instrument pages and documentation and asks them to skip `/api/`. The [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) relies on crawler cooperation. Keep authorization, request budgets and [rate limits](https://developers.cloudflare.com/waf/rate-limiting-rules/) on the serving path.
+The server build copies [the crawler policy](../score/web/robots.txt) to `/robots.txt`. It invites crawlers to read the studio, instrument pages and documentation and asks them to skip `/api/`. The [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) relies on crawler cooperation. Keep authorization, request budgets and [rate limits](https://developers.cloudflare.com/waf/rate-limiting-rules/) on the serving path.
 
 After deployment, request `/robots.txt` on the public hostname. Check for HTTP 200, a `text/plain` response and the expected rules. [Cloudflare managed robots.txt](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/) can prepend rules to the origin file. Review the combined policy before changing access for search, documentation or AI crawlers.
 

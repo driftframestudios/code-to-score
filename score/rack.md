@@ -15,7 +15,7 @@ Select **Glass reply** and press **Play**. The tape loops bars 9–10 of [Window
 3. **Cancel edit** restores the kept settings. Try the same delay another way. Use the step buttons or focus the dial and press an arrow key for 5 ms. Page Up and Page Down move 50 ms. Home and End select 0 and 500 ms.
 4. Select **Draft**, then **Keep draft**. Switch to **Two-step** or **Rim echo** and come back. Each tape keeps its own notes and delay. **Undo keep** brings back the previous setting on that tape. Reloading starts a fresh rehearsal.
 
-To change the phrase itself, tap a numbered glass pad or use Tab and Space. A filled circle marks a pluck. An empty circle leaves space. Both bars use the same steps over different chords. **Expand** moves the mounted delay control into a larger panel. Escape or **Back to rack** returns focus to the same button.
+To change the phrase itself, tap a numbered glass pad or use Tab and Space. A filled circle marks a pluck. An empty circle leaves space. Both bars use the same steps over different chords. Choose **Open delay controls** to adjust the same dial in a larger panel. Escape or **Back to rack** returns focus to the same button.
 
 ## Follow the signal
 

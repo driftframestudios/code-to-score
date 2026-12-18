@@ -30,6 +30,8 @@ async function startNodePackage(directory) {
 async function checkRooms(page, base) {
   await page.goto(base);
   const filters = page.getByRole("group", { name: "Filter instruments" });
+  const expected = await page.locator("#data").evaluate(script => Object.keys(JSON.parse(script.textContent).rooms));
+  assert.ok(expected.includes("afterglow") && expected.includes("freeplay"));
   const python = filters.getByRole("button", { name: "Python patterns", exact: true });
   await python.press("Enter");
   assert.equal(await python.getAttribute("aria-pressed"), "true");
@@ -40,8 +42,9 @@ async function checkRooms(page, base) {
   const rooms = await page.locator("#players a").evaluateAll(cards =>
     cards.map(card => ({ room: card.dataset.room, url: card.href }))
   );
-  assert.ok(rooms.some(({ room }) => room === "afterglow"), "The catalogue links to Afterglow");
+  assert.deepEqual(rooms.map(card => card.room).sort(), expected.sort(), "All restores the complete catalogue");
   for (const { room, url } of rooms) {
+    assert.equal(new URL(url).pathname.split("/").pop().replace(/\.html$/, ""), room, "Card opens its own instrument");
     if (room === "freeplay") continue;
     await page.goto(url);
     await page.locator("#preparing").waitFor({ state: "hidden" });
@@ -53,18 +56,28 @@ async function checkRooms(page, base) {
 
 async function checkPlayback(page, base) {
   await page.addInitScript(() => {
-    window.studioPlaybackStarted = false;
+    window.studioChannels = null;
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
       const result = start.apply(this, args);
-      if (this.buffer?.length && this.context.state === "running") window.studioPlaybackStarted = true;
+      // Ignore the short buffer that unlocks audio. Inspect the first scheduled bar.
+      const buffer = this.buffer;
+      if (!window.studioChannels && buffer?.duration >= 1 && this.context.state === "running") {
+        window.studioChannels = Array.from({ length: buffer.numberOfChannels }, (_, channel) => {
+          const samples = buffer.getChannelData(channel);
+          return samples.every(Number.isFinite) && samples.some(value => value !== 0);
+        });
+      }
       return result;
     };
   });
   await page.goto(new URL("freeplay.html", base).href);
   await page.locator("#taps button").first().click();
+  await page.evaluate(() => { window.studioChannels = null; });
   await page.locator("#play").click();
-  await page.waitForFunction(() => window.studioPlaybackStarted);
+  const channels = await page.waitForFunction(() => window.studioChannels ||
+    (document.querySelector("#play").dataset.action === "play" && document.querySelector("#audio").textContent));
+  assert.deepEqual(await channels.jsonValue(), [true, true], "Free Play schedules finite signal on both channels");
   await page.locator("#stop").click();
 }
 
@@ -145,7 +158,11 @@ async function main() {
 
     const hosted = resolve(nodePath);
     const packageJson = JSON.parse(await readFile(join(hosted, "package.json"), "utf8"));
-    assert.ok(packageJson.studioRelay, "Use the signed-relay Node AI ZIP");
+    const { site, worker } = packageJson.studioRelay || {};
+    assert.ok(site, "Use the signed-relay Node AI ZIP");
+    assert.equal(worker, "https://api." + new URL(site).hostname, "Signed relay targets the API subdomain");
+    const home = await readFile(join(hosted, "site", "index.html"), "utf8");
+    assert.ok(home.includes(`<link rel="canonical" href="${site}/">`), "Relay accepts the published site origin");
     const node = await startNodePackage(hosted);
     server = node.server;
     const response = await fetch(new URL("release.json", node.origin));
@@ -157,11 +174,14 @@ async function main() {
     const file = pathToFileURL(offline + "/").href;
     const offlineContext = await browser.newContext({ ...options, offline: true });
     await offlineContext.route(/^https?:/, route => route.abort());
+    const errors = [];
     const offlinePage = await offlineContext.newPage();
+    offlinePage.on("pageerror", error => errors.push([new URL(offlinePage.url()).pathname.split("/").pop(), error.message]));
     offlinePage.setDefaultTimeout(10000);
     await checkRooms(offlinePage, new URL("index.html", file).href);
     await checkPlayback(offlinePage, file);
     await checkOfflineRecovery(offlinePage, offline, file);
+    assert.deepEqual(errors, [], "Offline player errors");
     console.log("Firefox passed offline room navigation and Afterglow sound recovery.");
 
     const hostedContext = await browser.newContext(options);
@@ -169,10 +189,12 @@ async function main() {
       route.request().url().startsWith(node.origin) ? route.continue() : route.abort()
     );
     const hostedPage = await hostedContext.newPage();
+    hostedPage.on("pageerror", error => errors.push([new URL(hostedPage.url()).pathname, error.message]));
     hostedPage.setDefaultTimeout(10000);
     await checkRooms(hostedPage, node.origin);
     await checkPlayback(hostedPage, node.origin);
     await checkHostedReadiness(hostedPage, hosted, node.origin);
+    assert.deepEqual(errors, [], "Hosted player errors");
     console.log("Firefox passed Node room navigation and Afterglow keyboard readiness.");
   } finally {
     try {

@@ -129,7 +129,7 @@
       ctx.onstatechange = () => {
         if (run === ticket && sources.size && ctx.state !== "running") stop();
       };
-      await ctx.resume();
+      await resumeStudioAudio(ctx);
       if (run !== ticket) return;
       if (document.hidden) {
         stop();

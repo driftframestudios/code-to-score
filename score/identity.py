@@ -10,7 +10,8 @@ from .export import WEB, publish
 from .routes import asset_url
 
 ICONS = ("favicon.svg", "favicon-32.png", "apple-touch-icon.png")
-ASSETS = (*ICONS, "social.png")
+SOCIAL = "social.png"
+PREVIEW_START = "<!-- preview -->"
 PREVIEW_TITLE = "Code to Score · Explore code through music"
 PREVIEW_DESCRIPTION = (
     "Make music in your browser and hear how Python rules and AI decisions shape what you play."
@@ -48,7 +49,7 @@ def preview(
     origin, target, *, room="", title=PREVIEW_TITLE, description=PREVIEW_DESCRIPTION
 ):
     route = f"{room}.html" if room else ""
-    artwork = f"cards/{room}.png" if room else "social.png"
+    artwork = f"cards/{room}.png" if room else SOCIAL
     version = hashlib.sha256((target / artwork).read_bytes()).hexdigest()[:12]
     image = f"{origin}/identity/{artwork}?v={version}"
     alt = (
@@ -81,7 +82,8 @@ def install_identity(site: Path, origin: str | None = None, *, rooms=None):
     target = site / "identity"
     if target.is_symlink():
         raise ValueError("Use a local identity folder for the studio artwork.")
-    for relative in (Path("robots.txt"), *(Path("identity") / name for name in ASSETS)):
+    assets = (*ICONS, SOCIAL) if origin else ICONS
+    for relative in (Path("robots.txt"), *(Path("identity") / name for name in assets)):
         source = WEB / relative
         if source.is_symlink():
             raise ValueError(f"Restore the original {relative} before building the studio.")
@@ -111,14 +113,30 @@ def install_identity(site: Path, origin: str | None = None, *, rooms=None):
             set_preview(player, tags)
 
 
+def public_preview(relative: str) -> bool:
+    return relative == f"identity/{SOCIAL}" or relative.startswith("identity/cards/")
+
+
+def portable_page(data: bytes) -> bytes:
+    """A dual build can include a public origin for its Node sibling."""
+    if PREVIEW_START.encode() not in data:
+        return data
+    return preview_content(data.decode(), "").encode()
+
+
 def set_preview(page: Path, tags: str):
     """Update the page head in place, including when a release changes its public origin."""
     content = page.read_text(encoding="utf8")
-    start, end = "<!-- preview -->", "<!-- /preview -->"
+    publish(page, preview_content(content, tags).encode())
+
+
+def preview_content(content: str, tags: str) -> str:
+    """Use the same head slot when adding public tags or clearing them for disk."""
+    start, end = PREVIEW_START, "<!-- /preview -->"
     if start not in content and "</title>" in content:
         content = content.replace("</title>", f"</title>\n{start}{end}", 1)
     before, found, tail = content.partition(start)
     _, closed, after = tail.partition(end)
     if not found or not closed:
-        raise ValueError(f"Give {page.name} a title and a complete preview slot.")
-    publish(page, f"{before}{start}\n{tags}\n{end}{after}".encode())
+        raise ValueError("Give the page a title and a complete preview slot.")
+    return f"{before}{start}\n{tags}\n{end}{after}"

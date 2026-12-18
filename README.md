@@ -13,7 +13,7 @@ Music makes those decisions visible and audible. Python turns score data and rul
 
 ![Signal Rack with the current queue depth, filter cutoff and expanded Python mapping](docs/queue-to-chord.png)
 
-In [Signal Rack](https://infratone.org/modulation), filling a queue raises the filter cutoff. Open **How the mapping works** to see the Python rule. Watch the cutoff and hear the chord brighten as the queue fills. [Read the source guide](score/modulation.md).
+In [Signal rack](https://infratone.org/modulation), each item you add to a queue raises the filter cutoff and brightens the chord. Open **See how queue length changes the sound** to inspect the Python rule. [Read the source guide](score/modulation.md).
 
 </details>
 

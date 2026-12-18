@@ -168,7 +168,8 @@ select { width: 100%; }
 .tracks { gap: 8px 18px; flex-wrap: wrap; }
 .tracks label { min-height: 40px; }
 .tracks input { accent-color: var(--mint); }
-#audio:empty { display: none; }
+#audio { color:var(--gold); width:min(100%,1380px); margin:auto; font-size:15px; line-height:1.35; }
+#audio:not(:empty) { padding:0 clamp(14px,2vw,28px) 8px; }
 @media (max-width: 850px) {
   .strip { display: block; }
   #palettes { margin-top: 6px; grid-template-columns: repeat(3,minmax(0,1fr)); }

@@ -220,7 +220,7 @@
     const ticket = audition;
     try {
       const ctx = player.audio();
-      await ctx.resume();
+      await resumeStudioAudio(ctx);
       if (ticket !== audition || document.hidden) return;
       const wave = sample(String(mix.answer[i]));
       const audio = ctx.createBuffer(1, wave.length, score.rate);
@@ -232,7 +232,8 @@
       preview.connect(gain).connect(studioSound.output(ctx));
       preview.start();
     } catch {
-      write("status", "Check browser audio access, then try a note again.");
+      if (ticket === audition && !document.hidden)
+        write("status", "Check browser audio access, then try a note again.");
     }
   }
   button("play").onclick = () => {

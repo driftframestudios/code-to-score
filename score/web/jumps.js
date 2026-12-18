@@ -122,6 +122,7 @@ function observeStudioLayout(measure, ...nodes) {
 
   function restore() {
     release();
+    if (!location.hash) return;
     const section = document.getElementById(location.hash.slice(1));
     if (section) frame = requestAnimationFrame(() => jump(section, false));
   }

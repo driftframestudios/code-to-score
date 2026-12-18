@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Studio Packages"
+  short_description: "Check the portable and hosted studio ZIPs before release"
+  default_prompt: "Use $verify-studio-packages to verify both ZIPs against the selected revision and report what each browser played."

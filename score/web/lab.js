@@ -256,7 +256,7 @@ function mountEvals(desk, turns, trials = []) {
         side !== "B"
           ? desk.read().parts[0]
           : desk.preview(choice.plan, desk.read().bassline);
-      await Promise.all([ctx.resume(), desk.bank(desk.instruments([part]))]);
+      await Promise.all([resumeStudioAudio(ctx), desk.bank(desk.instruments([part]))]);
       if (id !== playback || document.hidden || !root.open) return;
       if (!part.hits.length) {
         status.textContent = "Turn on a track above to hear this mix.";

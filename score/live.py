@@ -19,8 +19,8 @@ except ModuleNotFoundError as error:
         sys.exit(SETUP)
     raise
 
-from .home import ROOMS
-from .identity import ASSETS
+from .home import HOME_AUDIO, ROOMS
+from .identity import ICONS
 from .inference.models import RUNTIMES
 from .launcher import build_environment, local_runner, private_directory
 from .operator_log import LOG, add_diagnostic_option, diagnostic_logging
@@ -45,12 +45,9 @@ EXPORTS = {
     SONG_EXAMPLE,
     SONG_SCHEMA,
     *(f"{room}.html" for room in (*ROOMS, "tour", "index", "developer")),
-    *(f"identity/{name}" for name in ASSETS),
+    *(f"identity/{name}" for name in ICONS),
     *(f"{folder}/{name}.md.html" for folder in READINGS for name in READINGS[folder]),
-    *(
-        f"home-audio/{clip}.wav"
-        for clip in ("49", "57", "89", "93", "original", "mirror", "held")
-    ),
+    *HOME_AUDIO.values(),
 }
 
 

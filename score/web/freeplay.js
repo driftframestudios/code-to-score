@@ -650,9 +650,13 @@
       readyMix = current;
       el("audio").classList.remove("is-loading");
       return deck.start();
-    }).catch(() => {
+    }).catch(error => {
       if (starting !== gesture) return;
       pause();
+      if (error instanceof AudioStartTimeout) {
+        audioMessage(error.message);
+        return;
+      }
       audioMessage(
         location.protocol === "file:"
           ? "Allow audio and keep the Free Play instrument files next to the player. Then press Play again."
@@ -666,7 +670,7 @@
   }
   /** @param {Mix} current */
   async function openAudio(current) {
-    await Promise.all([deck.audio().resume(), bank(instruments(current.parts))]);
+    await Promise.all([resumeStudioAudio(deck.audio()), bank(instruments(current.parts))]);
   }
   function toggle() {
     if (starting || deck.playing()) pause();

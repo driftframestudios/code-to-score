@@ -154,7 +154,7 @@
     disposed = false;
   let ramp = { from: 0, to: 0, at: 0, end: 0 };
   let announcement = "";
-  let songRevision = 0;
+  let songRevision = 0, padRequest = 0;
   /** @type {Set<()=>void>} */
   const active = new Set(),
     notes = new Set();
@@ -302,7 +302,7 @@
     write("play", "Ⅱ Pause");
     try {
       const { ctx } = audio();
-      await ctx.resume();
+      await resumeStudioAudio(ctx);
       if (ticket !== generation) return;
       starting = false;
       if (ctx.state !== "running") {
@@ -332,11 +332,11 @@
   }
   /** @param {number} key @param {string} label */
   async function strike(key, label) {
-    const revision = songRevision;
+    const revision = songRevision, request = ++padRequest;
     if (disposed || document.hidden) return;
     try {
       const { ctx } = audio();
-      await ctx.resume();
+      await resumeStudioAudio(ctx);
       if (revision !== songRevision || disposed || document.hidden || ctx.state !== "running") return;
       if (notes.size >= 4) {
         const oldest = notes.values().next().value;
@@ -347,9 +347,11 @@
       }
       const wave = sample(key);
       connect({ dry: [wave], wet: [shape(wave)] }, now() + 0.006, 0, true, () => {});
-      write("status", "Played " + label + ".");
+      // Pads can sound together. The newest strike owns the message.
+      if (request === padRequest) write("status", "Played " + label + ".");
     } catch {
-      write("status", "Check browser audio access and try the pad again.");
+      if (request === padRequest && revision === songRevision && !disposed && !document.hidden)
+        write("status", "Check browser audio access and try the pad again.");
     }
   }
 
@@ -524,6 +526,7 @@
   el("dry").onclick = () => fade(0);
   el("wet").onclick = () => fade(1);
   function hide() {
+    songRevision++;
     pause("Paused. Press Play to continue.");
     for (const stop of notes) stop();
     notes.clear();

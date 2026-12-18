@@ -336,7 +336,7 @@
         call:[0,3,6],mute:"00000",bassline:"",callFx:"",answerFx:"",callLead:"",answerLead:"",
         tonic:"Fs",mode:"Original",pulse:"Plain",fill:"Brush",
       });
-      await Promise.all([audio.resume(), bank(instruments(bar.parts))]);
+      await Promise.all([resumeStudioAudio(audio), bank(instruments(bar.parts))]);
       if (audition !== next || document.hidden) return;
       const sample = samplesFor(song);
       const buffer = audio.createBuffer(2, song.rate * 2, song.rate);
@@ -355,7 +355,8 @@
       sampleSource.connect(studioSound.output(audio));
       sampleSource.start();
     } catch {
-      report("Check browser audio access, then play the test bar again.");
+      if (audition === next && !document.hidden)
+        report("Check browser audio access, then play the test bar again.");
     }
   };
   el("model-build").onclick = () => {

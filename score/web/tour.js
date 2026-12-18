@@ -251,7 +251,7 @@
       if (player.loop || advanced()) player.start(when, begin + offset);
       else player.start(when, begin + offset, take().duration - offset);
       source = player;
-      void clock.resume().catch(() => {
+      void resumeStudioAudio(clock).catch(() => {
         if (source === player) failed();
       });
       controls();

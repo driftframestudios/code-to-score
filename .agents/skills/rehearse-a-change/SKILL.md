@@ -48,7 +48,7 @@ Expect `[(25, 'glass', 73), (28, 'glass', 73)]` and `True`. The first note stays
 | --- | --- |
 | A tempo or meter change | State the tempo unit, meter and sample rate. At 120 quarter notes per minute, seven eighths take 1.75 seconds and eight take two. [The Python clock](../../../score/clock.py) rounds absolute boundaries once. At 113 BPM and 48 kHz, the two 7/8 bars span 89,204 and 89,203 frames. Repeating the rounded first length adds a frame. |
 | A live edit | Record the time the replacement buffer was ready. In [the two-bar player](../../../docs/transport.md#check-an-interruption), an edit ready less than 90 ms before a downbeat waits another bar. Check the sounding bar, the committed downbeat and the next eligible change after pause and resume. |
-| A film | Map the source time to the selected cut. In [Afterglow](../../../score/afterglow.md) the same drum return lands at 44 seconds in Master and 20 seconds in Social. Inspect the decoded sound and both adjacent frames. Check whether the cue also reads with sound off. |
+| A film | Map the source time to the selected cut. In the [Afterglow edit list](../../../score/afterglow.py), Social keeps the first 12 seconds and resumes at second 36. The drum return at second 44 of the source lands at second 20 of the cut. Inspect the decoded sound and both adjacent frames. Check whether the cue also reads with sound off. |
 
 ## Recover and hand over
 

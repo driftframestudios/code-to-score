@@ -50,6 +50,13 @@ ROOMS = {
 }
 
 
+SOURCE_MOODS = ((49, "push"), (57, "push"), (89, "sparse"), (93, "sparse"))
+HOME_AUDIO = {
+    name: f"home-audio/{name}.wav"
+    for name in (*(str(bar) for bar, _ in SOURCE_MOODS), "original", "mirror", "held")
+}
+
+
 def admitted(ready_ms: int):
     """Reserve 90 ms before bar three of this 120 BPM rehearsal.
 
@@ -64,7 +71,7 @@ def comparisons(*, write_to: Path | None = None):
     takes = {}
 
     def record(name, beats, clip):
-        path = f"home-audio/{name}.wav"
+        path = HOME_AUDIO[name]
         content = wav(clip)
         if write_to is not None:
             publish(write_to / path, content)
@@ -72,7 +79,7 @@ def comparisons(*, write_to: Path | None = None):
 
     data, bank = instruments()
     bank = samples(bank)
-    for source, mood in ((49, "push"), (57, "push"), (89, "sparse"), (93, "sparse")):
+    for source, mood in SOURCE_MOODS:
         req = Request("listen", 0, 9, mood)
         take = propose(req, ORIGINAL, matches(req), json.dumps({"source_bar": source}))
         part = take.score[4]
@@ -173,7 +180,7 @@ def build(*, local=False, hosted=False):
     # The native controls in noscript play the same takes as the listening room.
     for name in ("49", "57"):
         home = home.replace(
-            f'src="home-audio/{name}.wav"'.encode(),
+            f'src="{HOME_AUDIO[name]}"'.encode(),
             f'src="{data["clips"][name]["audio"]}"'.encode(),
         )
     publish(path, link_home(icon_links(home), local=local, hosted=hosted))
