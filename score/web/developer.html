@@ -74,7 +74,7 @@ uv run --locked --extra local python -m score.live --no-browser --recorded-only<
 <pre>uv run --locked python -m score.sandbox check phrase
 uv run --locked python -m score.stdio 89 --isolated
 uv run --locked --extra mcp python -m score.producer --mix call=036 --goal space --isolated</pre>
-<p>These flags isolate tools. If you add <code>--model</code> to the producer, the model still runs through your separate local service.</p></article>
+<p>The producer isolates its tools. For this example, one reply fits and the rules can choose it directly. To ask a separate native service to choose among several candidates, complete a native soundcheck first. Add <code>--extra local</code> beside <code>--extra mcp</code> and <code>--model</code> beside <code>--isolated</code>.</p></article>
 <article><h3>Isolate the studio model</h3>
 <p>Prepare the Ollama image with approved weights. Start a new studio session and choose <strong>Find models</strong> followed by <strong>Test and use</strong> in Free Play. Repeat the soundcheck each session.</p>
 <pre>uv run --locked --extra local python -m score.live <span style="white-space:nowrap">--isolated-model</span></pre>

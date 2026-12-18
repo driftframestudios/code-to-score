@@ -101,6 +101,7 @@ const proposals = (() => {
         ["studio", "Check that the local studio is running, then try again."],
       ]);
   const isolatedHelp = new Map([
+    ["cleanup", "Pause AI requests. Check worker removal in the isolation runbook, then restart the studio. Quick mix still works."],
     ["offline", "Check the isolated runtime and model image. Choose Find models to retry or Quick mix to keep composing."],
     ["identity", "Choose Find models in Free Play, then Test and use for this isolated session."],
     ["deadline", "The isolated model ran out of time. Try a smaller model or use Quick mix."],
@@ -299,7 +300,10 @@ const proposals = (() => {
     if (signal.aborted) throw new Notice("deadline");
     if (!response.ok) {
       const code = result?.code;
-      if (!hosted) throw new Notice(code, result?.retry_after_ms);
+      if (!hosted) {
+        if (code === "cleanup") document.dispatchEvent(new Event("score-cleanup"));
+        throw new Notice(code, result?.retry_after_ms);
+      }
       if (response.status === 429) {
         if (code === "rate" && response.headers.get("Retry-After") === "60")
           throw new Notice(code, 60000);
@@ -361,7 +365,7 @@ const proposals = (() => {
       if (signal.aborted) throw new Notice("deadline");
       return await request(path, body, signal);
     } catch (error) {
-      if (!hosted && !signal.aborted && error instanceof Notice && ["offline", "identity"].includes(error.code))
+      if (!hosted && !signal.aborted && error instanceof Notice && ["offline", "identity", "cleanup"].includes(error.code))
         document.dispatchEvent(new CustomEvent("score-offline", { detail: error.message }));
       throw error;
     } finally {

@@ -90,7 +90,9 @@ def routes(lane, proposals, studio=None):
         except Unavailable as error:
             current = studio.lane if studio else lane
             wait = (
-                current.stats()["retry_after_ms"] if isinstance(current, ManagedLane) else 0
+                current.stats()["retry_after_ms"]
+                if isinstance(current, ManagedLane) and error.problem != Problem.CLEANUP
+                else 0
             )
             return failure(error.problem, wait)
         except Exception:  # noqa: BLE001 — keep unexpected provider data out of HTTP logs

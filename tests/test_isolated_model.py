@@ -254,6 +254,20 @@ class ModelJob(unittest.IsolatedAsyncioTestCase):
         self.broken = None
         self.assertNotEqual((await self.soundcheck())["ticket"], initial["ticket"])
 
+    async def test_busy_and_uncertain_cleanup_need_different_recovery(self):
+        from score import sandbox
+
+        initial = await self.soundcheck()
+        for error, problem in (
+            (sandbox.WorkerBusy(), Problem.BUSY),
+            (sandbox.CleanupRequired(), Problem.CLEANUP),
+        ):
+            with patch.object(self.isolated, "job", side_effect=error):
+                with self.assertRaises(Unavailable) as stop:
+                    await self.isolated.scan("Ollama", "Standard")
+                self.assertIs(stop.exception.problem, problem)
+                self.assertEqual(self.studio.ticket, initial["ticket"])
+
     async def test_startup_uses_the_same_deadline_and_never_retries_on_the_host(self):
         started = asyncio.Event()
 

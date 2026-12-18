@@ -8,7 +8,7 @@ import httpx
 
 from ..isolation_policy import POLICIES
 from ..local_ollama import ManagedLane, discover
-from ..sandbox import IsolationError, job
+from ..sandbox import CleanupRequired, IsolationError, WorkerBusy, job
 from .model_worker import LIMITS, REQUEST_BYTES, permitted
 from .models import PROFILES
 from .protocol import Problem, Unavailable
@@ -60,6 +60,10 @@ async def _connection():
     try:
         async with job("model") as channel:
             yield _Transport(channel)
+    except CleanupRequired:
+        raise Unavailable(Problem.CLEANUP) from None
+    except WorkerBusy:
+        raise Unavailable(Problem.BUSY) from None
     except IsolationError:
         raise Unavailable(Problem.OFFLINE) from None
 

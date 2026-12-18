@@ -29,6 +29,14 @@ class IsolationError(ValueError):
         super().__init__(message)
 
 
+class CleanupRequired(IsolationError):
+    """The operator must confirm removal and restart the broker."""
+
+
+class WorkerBusy(IsolationError):
+    """An existing request is using the last slot."""
+
+
 def _endpoint():
     value = os.environ.get("CTS_DOCKER_HOST", "")
     if os.name == "nt":
@@ -190,11 +198,11 @@ class Engine:
 def _admit(kind):
     slot = _CAPACITY["model" if kind == "model" else "tools"]
     if _UNCERTAIN.is_set():
-        raise IsolationError(
+        raise CleanupRequired(
             "Check worker cleanup in runbooks/isolation.md before restarting."
         )
     if not slot.acquire(blocking=False):
-        raise IsolationError("The isolated worker is busy. Try again after this turn.")
+        raise WorkerBusy("The isolated worker is busy. Try again after this turn.")
     try:
         yield
     finally:
@@ -242,6 +250,8 @@ class Lease:
         self.identity = self.child = self.channel = None
         self.attempted = False
         self.creation = None
+        self.owner = asyncio.current_task()
+        self.abandoned = False
 
     def create(self):
         image = image_id(os.environ.get(f"CTS_{self.kind.upper()}_IMAGE", ""))
@@ -277,6 +287,9 @@ class Lease:
     async def open(self):
         self.creation = asyncio.get_running_loop().run_in_executor(None, self.create)
         await asyncio.shield(self.creation)
+        # A cancelled holder still owns the receipt, never a fresh process.
+        if self.abandoned or self.owner.cancelling():
+            raise asyncio.CancelledError
         self.child = await asyncio.create_subprocess_exec(
             *self.engine.command,
             "start",
@@ -340,7 +353,7 @@ async def _release(lease, opening):
         TypeError,
     ):
         _UNCERTAIN.set()
-        raise IsolationError(
+        raise CleanupRequired(
             "Cleanup needs review. Follow runbooks/isolation.md before restarting."
         ) from None
     if cancelled:
@@ -389,6 +402,7 @@ async def job(kind):
                     outcome = "complete"
             finally:
                 try:
+                    lease.abandoned = True
                     await _release(lease, opening)
                 finally:
                     c = lease.channel

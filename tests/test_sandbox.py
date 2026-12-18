@@ -125,8 +125,10 @@ class Jobs(unittest.IsolatedAsyncioTestCase):
                 started.set()
                 finish.wait(3)
                 return CONTAINER
-            raise OSError
+            return "[{}]"
 
+        self.enterContext(patch.object(sandbox, "_verify"))
+        self.engine.command, self.engine.options = ["fixture"], {}
         self.engine.run.side_effect = run
         task = asyncio.create_task(sandbox.check("phrase"))
         self.assertTrue(await asyncio.to_thread(started.wait, 2))

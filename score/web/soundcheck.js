@@ -15,7 +15,7 @@
     reply: "Reply rhythm",
   };
   let ports = {};
-  let isolated = false;
+  let isolated = false, cleanupPending = false;
   let saved = [],
     matches = [],
     job,
@@ -39,7 +39,7 @@
     el("model-cancel").hidden = !value;
     for (const control of panel.querySelectorAll("select,button")) {
       if (control.id === "model-cancel" || control.id === "model-offline") continue;
-      control.disabled = value || (control instanceof HTMLSelectElement && !control.options.length);
+      control.disabled = cleanupPending || value || (control instanceof HTMLSelectElement && !control.options.length);
     }
   }
   function stopTest() {
@@ -223,7 +223,7 @@
       if (job === token) done(result);
     } catch (error) {
       if (job === token) {
-        if (data.action === "scan") checkCatalog(data.provider);
+        if (data.action === "scan" && error.code !== "busy") checkCatalog(data.provider);
         if (data.action === "test" && data.provider === active.provider) {
           // A runner outage affects every model there. An identity change affects one.
           if (error.code === "offline" || (error.code === "identity" && data.id === active.id)) activate(false);
@@ -299,11 +299,20 @@
     document.dispatchEvent(new Event("score-request"));
     activate(false);
     if (!runtime.value) el("model-scan").textContent = "Reconnect to studio";
-    report(runtime.value ? "Choose Find models to reconnect." : "Choose Reconnect to studio to check for local AI.");
+    report(cleanupPending ? "Verify worker cleanup before restarting the studio." : runtime.value ? "Choose Find models to reconnect." : "Choose Reconnect to studio to check for local AI.");
     quick.open = true;
     panel.open = false;
     el("rule").focus();
   };
+  document.addEventListener("score-cleanup", () => {
+    cleanupPending = true;
+    queueMicrotask(() => {
+      activate(false);
+      busy(false);
+      quick.open = true;
+      report("Check worker removal in the isolation runbook, then restart the studio.");
+    });
+  });
   document.addEventListener("score-offline", (event) => {
     // Let the active room report its own failure before hiding unavailable actions.
     queueMicrotask(() => activate(false));

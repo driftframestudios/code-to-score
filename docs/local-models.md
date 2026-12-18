@@ -89,6 +89,8 @@ Read the status in **Local AI studio** after **Find models** or **Test and use**
 
 ## Reopen or reset
 
-The last successful soundcheck supplies Free Play, Duet, Write a piece, Voicing, Listening and the local command-line routes. Reopen other tabs and restart separate studio processes after switching. A failed test keeps the previous choice. The studio retains the twelve most recent selections in `~/.code-to-score/models.json` under your home directory. To return to the Qwen3 8B reference, stop the server, move that file aside and start again. Clear browser site data to remove palette setups.
+An isolated selection lasts until you stop the studio. Run a fresh soundcheck each time you start with `--isolated-model`.
+
+For native services, the last successful soundcheck supplies Free Play, Duet, Write a piece, Voicing, Listening and the local command-line routes. Reopen other tabs and restart separate studio processes after switching. A failed test keeps the previous choice. The studio retains the twelve most recent selections in `~/.code-to-score/models.json` under your home directory. To return to the Qwen3 8B reference, stop the server, move that file aside and start again. Clear browser site data to remove palette setups.
 
 If the server is unavailable, choose **Use Quick mix**. A local failure leaves the current arrangement in place. The Cloudflare studio uses its own provider. [Check a failed request](../score/diagnostics.md) or [follow the command-line gateway](../score/gateway.md).
