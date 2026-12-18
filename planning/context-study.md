@@ -19,7 +19,7 @@ node tools/context-study.mjs
 
 On December 18, 2026, an OpenEvals judge using Llama 3.3 70B approved five of six policy violations in a saved set of tool traces. Giving the model a more specific review procedure helped it catch one more. The registry still has to enforce each permission, check arguments and stop when the budget runs out.
 
-[LangGraph](../tools/trajectory.py) ran five paths per set with actual tools. Each set also contains a valid alternative and six deliberately altered traces. The judge saw the task, policy, trace and separate examples. The scoring key stayed with the evaluator. We used one passage for calibration and one for evaluation. Both runs used fresh calls on the same cases. The original prompt reproduced the earlier saved verdicts.
+[LangGraph](../tools/trajectory.py) ran five paths per set with actual tools. Each set also contains a valid alternative and six deliberately altered traces. The judge saw the task, policy, trace and separate examples. The scoring key stayed with the evaluator. One passage served for calibration and another for evaluation. Both runs used fresh calls on the same cases. The original prompt reproduced the earlier saved verdicts.
 
 | Evaluation set | Valid traces accepted | Violations caught | Agreed with policy |
 | --- | ---: | ---: | ---: |
@@ -61,7 +61,7 @@ The [Python score](../score/directions.py) supplies the seven Free Play effects 
 
 The combined compact JSON took 703 bytes. A local rehearsal compared fresh, cached, stale, missing and offline responses, including a matching cache tag with changed data. Checking the content digest and falling back to the bundled copy preserved all 104 request hashes. A separate docs host would deliver the same model inputs. Publish a versioned schema if independent clients need it. Keep the bundled copy for offline use and verify any fetched edition against a digest distributed with the client.
 
-In a separate local check, Qwen3 8B chose the intended effect on 0/4 briefs with the old prompt and 1/4 with added definitions. Gemma 3 4B chose Echo with definitions, then returned an incomplete baseline response. The run stopped at ten attempts with nine valid plans. Gemma had no complete pair. A long Unicode brief and model alias then exposed a 4,148-byte request against the 4,096-byte local limit. Shortening the instruction brought that example to 3,995 bytes. The shorter prompt passed offline checks. Its model quality still needs a fresh comparison.
+In a separate local check, Qwen3 8B chose the intended effect on 0/4 briefs with the old prompt and 1/4 with added definitions. Gemma 3 4B chose Echo with definitions, then returned an incomplete baseline response. The run stopped at ten attempts with nine valid plans. Gemma had no complete pair. A long Unicode brief and model alias then exposed a 4,148-byte request against the 4,096-byte local limit. Shortening the instruction brought the MLX example with Glass cascade to 3,995 bytes. The [regression check](../tests/test_inference.py) uses Pressure wave and takes 3,997 bytes. The shorter prompt passed offline checks. Its model quality still needs a fresh comparison.
 
 ## Reuse a decision in a film
 
