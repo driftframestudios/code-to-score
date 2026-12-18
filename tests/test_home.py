@@ -10,12 +10,12 @@ class ArrangerGuidance(unittest.TestCase):
     def test_hosted_allowance_belongs_to_the_site_owner(self):
         hosted = home.arranger_guidance(local=False, hosted=True)
         self.assertIn("Ask Cloudflare AI", hosted)
-        self.assertIn("site owner’s shared daily allowance", hosted)
+        self.assertIn("site owner sets a daily limit", hosted)
         self.assertIn("pauses for everyone", hosted)
 
         local = home.arranger_guidance(local=True, hosted=False)
         self.assertIn("Local AI studio", local)
-        self.assertNotIn("allowance", local)
+        self.assertNotIn("daily limit", local)
         self.assertEqual(home.arranger_guidance(local=False, hosted=False), "")
 
 

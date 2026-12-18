@@ -154,9 +154,9 @@ def arranger_guidance(*, local: bool, hosted: bool) -> str:
     """Show the arranger and its operating conditions for this edition."""
     if hosted:
         return (
-            "<p>When available, choose <strong>Ask Cloudflare AI</strong> to hear a reply "
-            "to your rhythm. When the site owner’s shared daily allowance runs out, "
-            "Cloudflare AI pauses for everyone until the allowance resets.</p>"
+            "<p>Choose <strong>Ask Cloudflare AI</strong> when it’s available to hear a "
+            "reply to your rhythm. The site owner sets a daily limit for AI replies. "
+            "Once the site reaches it, Cloudflare AI pauses for everyone until the limit resets.</p>"
         )
     if local:
         return "<p>Use <strong>Local AI studio</strong> to test an installed model.</p>"
