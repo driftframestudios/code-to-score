@@ -152,6 +152,8 @@ async function rehearse(engine) {
       }
       if (id === "compare") {
         await phone.locator("#compare h2:focus").waitFor();
+        const guide = await phone.locator("#compare-guide").boundingBox();
+        assert(guide && guide.y >= 0 && guide.y + guide.height <= phone.viewportSize().height);
         const caption = await phone.locator(".lab-caption").boundingBox();
         const topics = await phone.locator("#topics").boundingBox();
         assert(topics.y >= caption.y + caption.height + 8);
