@@ -567,7 +567,7 @@
     stop();
     if (!event.persisted && context) {
       context.onstatechange = null;
-      void context.close();
+      closeStudioAudio(context);
     }
   });
   registerTake(() => {

@@ -319,7 +319,7 @@
     stop();
     if (!event.persisted) {
       disposed = true;
-      void context?.close();
+      closeStudioAudio(context);
     }
   });
   document.addEventListener("visibilitychange", () => {

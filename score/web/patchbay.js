@@ -739,7 +739,7 @@
   function closeRack() {
     organ = undefined;
     stop();
-    if (device) void device.close();
+    closeStudioAudio(device);
     device = undefined;
     el("rack").hidden = true;
     button("close").hidden = true;

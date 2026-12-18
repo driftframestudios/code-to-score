@@ -33,6 +33,16 @@ async function resumeStudioAudio(context) {
   }
 }
 
+// Firefox can finish navigating before close() settles. In that case the
+// departing document has already released its audio context.
+/** @param {AudioContext | undefined} context */
+function closeStudioAudio(context) {
+  if (!context || context.state === "closed") return;
+  void context.close().catch((error) => {
+    if (error?.name !== "InvalidStateError") throw error;
+  });
+}
+
 // Mute the final output. Transport, exported audio and per-track settings keep
 // their own state. Every live audio context gets one bus on its first note.
 const studioSound = (() => {
