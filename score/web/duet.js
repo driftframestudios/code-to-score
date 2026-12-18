@@ -72,7 +72,7 @@
   let request;
   /** @type {{source:AudioBufferSourceNode,gain:GainNode}|undefined} */
   let temporary;
-  let pad = 0;
+  let pad = 0, padRequest = 0;
   /** @param {Note} note @param {string} [key] */
   const pitch = (note, key = piece.key) => song.keys[key] + song.degrees[note.pad] + note.shift;
   /** @param {number} n */
@@ -176,6 +176,7 @@
   // Keep one attack per eighth. The last tap in that slot owns its offset.
   /** @param {number} index */
   async function tap(index) {
+    const strike = ++padRequest;
     pad = index;
     const note = { pad: index, shift: 0, lag: 0 };
     const line = recording;
@@ -205,7 +206,8 @@
       };
       source.start();
     } catch {
-      tell("Check browser audio access and try the pad again.");
+      if (strike === padRequest && recording === line && !document.hidden)
+        tell("Check browser audio access and try the pad again.");
     }
     refresh();
   }

@@ -232,7 +232,8 @@
       preview.connect(gain).connect(studioSound.output(ctx));
       preview.start();
     } catch {
-      write("status", "Check browser audio access, then try a note again.");
+      if (ticket === audition && !document.hidden)
+        write("status", "Check browser audio access, then try a note again.");
     }
   }
   button("play").onclick = () => {

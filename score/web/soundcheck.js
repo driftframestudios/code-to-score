@@ -355,7 +355,8 @@
       sampleSource.connect(studioSound.output(audio));
       sampleSource.start();
     } catch {
-      report("Check browser audio access, then play the test bar again.");
+      if (audition === next && !document.hidden)
+        report("Check browser audio access, then play the test bar again.");
     }
   };
   el("model-build").onclick = () => {

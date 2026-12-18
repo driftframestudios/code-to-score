@@ -79,6 +79,9 @@ async function rehearse(engine) {
     });
     await phonePlay.tap();
     await room.locator("#audio").filter({ hasText: /sound output/ }).waitFor({timeout: 10000});
+    const notice = await room.locator("#audio").boundingBox();
+    assert.ok(notice && notice.y >= 0 && notice.y + notice.height <= phone.viewportSize().height,
+      "The output check stays in view with Play");
     await phonePlay.evaluate(() => window.releaseDevice());
     assert.equal(await phonePlay.innerText(), "Play");
     assert.equal(await room.locator("#mixer-play").innerText(), "Play");
