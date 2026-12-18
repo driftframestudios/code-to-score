@@ -15,7 +15,7 @@ Use this repository to inspect or rehearse AI workflows and Python patterns. Fol
 | Run recorded examples or local rules | [Start locally](README.md#start-with-recorded-examples) | The printed address, the page you opened and the example that played |
 | Verify the execution boundary | [Worker setup and recovery](runbooks/isolation.md) and [test design](EVALS.md#check-worker-isolation) | Requested mode, verified controls, first refused action and cleanup result for tools and model separately |
 | Check an approved local model | [Runner setup](docs/local-models.md#start-with-the-qwen-reference) and [agent rehearsal](runbooks/local-models.md#inspect-before-asking) | The runner, model identity, readiness and validated reply you observed |
-| Recover local setup | [Startup checks](docs/setup.md#fix-local-startup) and [request codes](score/diagnostics.md#choose-a-recovery-step) | The first blocked step, the observed code and the available fallback |
+| Recover local setup | [Startup checks](docs/setup.md#fix-local-startup) and [diagnostic fields](score/diagnostics.md#read-the-terminal-diagnostics) | The first blocked step, the observed outcome, the next action and any unresolved cleanup |
 | Answer a rhythm | [Free Play MCP](score/stdio.md#try-another-free-play-arrangement) | The original link, a comparison link and the first changed pad |
 | Change a section | [Arrangement](score/freeplay.md#arrangement) and [song files](planning/song.schema.json) | A preview with its lead-in, scope and linked repeats |
 | Score a film | [Film scores](tools/scores/README.md) and [interludes](tools/bumpers/README.md) | A fresh output directory, cue times and a note about any changed parts |

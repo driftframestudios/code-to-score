@@ -75,16 +75,20 @@ Test two models to compare their answers. Both receive the same brief, rhythm an
 
 ## Resolve a model setup problem
 
-Read the status in **Local AI studio** after **Find models** or **Test and use**. A listed model is ready to test. A passed test means the model returned a reply the studio can use. For a reply from the studio’s active model, use [the local request report](../score/diagnostics.md). It describes the latest active turn and leaves the model idle.
+Read the status in **Local AI studio** after **Find models** or **Test and use**. A listed model is a candidate to test. A passed test means the model returned a reply the studio can use. For a reply from the studio’s active model, use [the local request report](../score/diagnostics.md). It describes the latest turn admitted by that lane. Reading the report sends no inference request.
 
 | What you see | What to try |
 | --- | --- |
 | The reference label appears and **Find models** lists nothing | Check the selected runner, its expected port and its model list. With Ollama, `ollama list` shows the files the running service knows about. The reference label describes the starting selection. |
-| `offline` | Check the [loopback runner and its port](setup.md#optional-local-arranger). Use **Find models** again once the runner responds. |
+| `offline` with a native runner | Check the [runner and its loopback port](setup.md#optional-local-arranger). Choose **Find models** once the service responds. |
+| `offline` with an isolated worker | Check the local engine and the model image on that engine. Use the [worker policy check](../runbooks/isolation.md#isolate-ollama), then try discovery again. |
 | `auth` | Use a runner that accepts unauthenticated loopback requests. For Ollama, [clear the API key in the studio shell](setup.md#start-the-studio-with-a-local-ollama-shell), then restart the studio. |
 | `identity` or a stale selection | Compare the installed model with the approved digest. For a model update you choose to use, run **Find models → Test and use** again. Reopen the other studio tabs to pick up the saved choice. |
-| `capacity` or `deadline` | Check the context window and available memory, and let the approved model finish loading. `ollama ps` shows resident models. Choose a fitting [memory profile](#start-a-runner-you-trust) or a smaller installed model that supports structured replies, then run the soundcheck. |
-| `busy`, `cooling`, or `exhausted` | Finish or cancel the active turn, respect any retry interval and keep the current take available. Follow [the recovery guide](../score/diagnostics.md#choose-a-recovery-step) before starting a fresh request. |
+| `capacity` or `deadline` with a native runner | Use `ollama ps` for Ollama to see resident models. Check available memory and context, then let the approved model finish loading or select a smaller one. Retry with a fresh soundcheck. |
+| `capacity` or `deadline` with an isolated worker | Check image fit, VM memory and the worker’s limits. Each exchange starts a new Ollama worker. Try a smaller approved model if cold loading exceeds the deadline. |
+| `cleanup` | Use **Quick mix** and [confirm worker removal](../runbooks/isolation.md#recover-a-stopped-run) before you restart the studio. |
+| `busy` or `cooling` | Let the active turn finish or cancel it. Respect the displayed retry interval. |
+| `exhausted` | Keep the current take. Check which operation already sent a request before starting a new turn. [Request recovery](../score/diagnostics.md#choose-a-recovery-step). |
 | The local model is unavailable and you want to keep working | Use **Quick mix** for browser rules or **AI Lab** to replay a recorded decision. |
 
 ## Reopen or reset

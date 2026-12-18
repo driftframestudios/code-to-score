@@ -1,6 +1,6 @@
 # Check a local arrangement request
 
-Keep the current take playing. In a second tab, open `http://127.0.0.1:8765/diagnostics` while [the local studio](../README.md#run-the-studio-locally) is running with model support. Recorded-only mode serves the players and skips diagnostics. Use the port from your terminal if you chose a different one. Refresh to see what changed. Reading this report leaves the model idle.
+Keep the current take playing. In a second tab, open `http://127.0.0.1:8765/diagnostics` while [the local studio](../README.md#run-the-studio-locally) is running with model support. Recorded-only mode serves the players and skips diagnostics. Use the port from your terminal if you chose a different one. Refresh to see what changed. The report reads the active lane’s counters without sending a generation request.
 
 - `availability` shows whether the shared runner can take a request. `pending` includes the active request and any waiter.
 - `last_outcome` and `last_ms` describe the last active turn and its duration in milliseconds, after queueing. An invalid browser request can leave both unchanged.
@@ -37,6 +37,23 @@ For one deliberate change, open `score/inference/replies.py` in a scratch copy. 
 
 The CLI, provider and HTTP checks stop at different points. An earlier provider refusal can carry just the category. The browser gets a category and retry interval. Use the local report for additional detail. Keep counts and synthetic case names separate from prompts and replies.
 
+## Read the terminal diagnostics
+
+Add `--diagnostic-log` to the studio, worker check, image builder, producer, phrase reader or MCP command you are already using. It writes local operator and worker events to stderr. The producer’s JSON, the MCP protocol and the image builder’s environment assignments keep their own output routes.
+
+| Event | What to do with it |
+| --- | --- |
+| `startup` | Use the stage to distinguish dependencies, preferences, temporary workspace, build, generated players and the listening address. A ready server means you can open the page. |
+| `runner` | A listener on the port means a process accepted a connection. Check what it offers with **Find models**, then test a reply. |
+| `request` | Read the refusal code and retry interval. It can describe a request the active lane never admitted. `/diagnostics` still shows that lane’s latest turn. |
+| `image` | Follow engine selection, preparation, build and image inspection. Use the last stage to decide where to look in the local build output. The image ID on stdout is ready to set for the worker check. |
+| `reap` | `outcome=finished` confirms the reconciliation finished. Check the worker list again before restarting. `cleanup=review` means the engine or its lease check still needs attention. |
+| `worker` | Read the worker role, last stage, outcome and cleanup separately. `stage=effective_policy` points to the check inside Linux. `outcome=returned` describes a completed exchange. Check the notes or model reply through its caller. `cleanup=removed` confirms removal, `not_needed` indicates the call ended before worker creation, and `review` requires the operator’s cleanup check. |
+
+For example, run `uv run --locked python -m score.sandbox --diagnostic-log check mix` on the selected engine. If `stage=image_inspection` stops, confirm that the prepared image is present on that engine. An event’s elapsed time measures the reported operation. Worker time covers setup through cleanup. The model lane reports active-turn time. Follow [reply and downbeat timing](../EVALS.md#time-a-reply-and-its-downbeat) for when a validated reply reaches playback.
+
+Share the execution mode, first blocked stage, code and cleanup outcome. Keep prompts, replies, mix links, host paths, engine addresses, headers and raw provider output local.
+
 ## Choose a recovery step
 
 Use the [startup checks](../docs/setup.md#fix-local-startup) if the page or audio needs attention. For an empty model list or a stopped soundcheck, read the model picker’s status first, then [check the local runner](../docs/local-models.md#resolve-a-model-setup-problem). The request report above describes the studio’s active model.
@@ -48,9 +65,10 @@ The proposal endpoints return a short JSON code when a request fails. The studio
 | `input`, `size` | Check the selection or shorten the brief. The studio stopped before inference. |
 | `access` | Open the exact loopback address printed at startup. |
 | `cleanup` | Pause AI requests, [verify worker removal](../runbooks/isolation.md#recover-a-stopped-run) and restart the studio. Quick mix stays available. |
-| `offline`, `deadline` | Check that the selected runner is running and allow the model time to load. |
+| `offline` | For a native service, check its loopback listener and catalog. For isolated Ollama, verify the engine and the prepared model image. |
+| `deadline` | For a native service, check residency and allow it to load. For isolated Ollama, check the worker and cold-start budget. A new isolated exchange starts a fresh worker. |
 | `exhausted` | A local operation tried to send an extra generation. Keep the current take. Check the route and SDK retry settings before a fresh request. |
-| `busy`, `cooling` | Finish a pending request or wait for the pause to end. |
+| `busy`, `cooling` | Let the pending request finish or wait out the displayed interval. Use Quick mix while you wait. |
 | `identity`, `capacity`, `auth` | Check the [approved model, resource limits and local setup](gateway.md). |
 | `changed` | Reopen the room to use the new model selection. |
 | `storage` | Check write access to your local preferences folder. |

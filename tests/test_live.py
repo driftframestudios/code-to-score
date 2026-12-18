@@ -1,6 +1,8 @@
 """Rehearse the local studio with a temporary site and an in-memory arranger."""
 
 import doctest
+from contextlib import redirect_stderr
+from io import StringIO
 import json
 import os
 import subprocess
@@ -218,6 +220,28 @@ class LiveStudio(unittest.IsolatedAsyncioTestCase):
         runner.assert_not_called()
         self.assertFalse(Path(build.call_args.kwargs["cwd"]).exists())
 
+    def test_build_diagnostics_report_the_stage_without_logging_the_child_command(self):
+        from score import studio_server
+
+        for enabled in (False, True):
+            flags = ["--diagnostic-log"] if enabled else []
+            trace = StringIO()
+            argv = ["score.live", "--recorded-only", "--no-browser", *flags]
+            with (
+                self.subTest(enabled=enabled),
+                patch.object(sys, "argv", argv),
+                patch.object(live, "build_site", side_effect=subprocess.CalledProcessError(
+                    1, ["synthetic-private-command"]
+                )),
+                patch.object(studio_server, "run") as serve,
+                redirect_stderr(trace),
+                self.assertRaisesRegex(SystemExit, "Python build stopped") as exit_info,
+            ):
+                live.main()
+            serve.assert_not_called()
+            self.assertEqual("stage=build outcome=child_stopped" in trace.getvalue(), enabled)
+            self.assertNotIn("synthetic-private-command", trace.getvalue() + str(exit_info.exception))
+
     def players(self):
         site = Path(self.enterContext(TemporaryDirectory()))
         for name in live.EXPORTS:
@@ -244,10 +268,11 @@ class LiveStudio(unittest.IsolatedAsyncioTestCase):
         runner.assert_not_called()
         self.assertTrue(build.call_args.kwargs["recorded_only"])
         app = serve.call_args.args[0]
+        self.assertIn("/developer#setup-help", serve.call_args.kwargs["first_action"])
         self.assertEqual({route.method for route in app.router.routes()}, {"GET", "HEAD"})
         paths = {resource.canonical for resource in app.router.resources()}
         self.assertTrue(
-            {"/", "/freeplay", "/duet", "/voicing", "/home-audio/57.wav"} <= paths
+            {"/", "/freeplay", "/duet", "/voicing", "/home-audio/57.wav", "/runbooks/isolation"} <= paths
         )
         self.assertFalse(
             paths & {"/models", "/diagnostics", "/compare", "/compose", "/arrange"}

@@ -75,14 +75,14 @@ uv run --locked python -m score.sandbox check mix
 uv run --locked --extra mcp python -B -m tools.check_isolation
 ```
 
-The first two commands check the execution environment and remove the worker. The third compares both audio exports and all five tool results, then exercises withdrawal, cancellation and retry. Use the following commands for a single comparison.
+The first two commands check the execution environment and remove the worker. The third compares audio exports and tool results from direct and isolated runs, then exercises withdrawal, cancellation and retry. Use the following commands for a single comparison.
 
 ```sh
 uv run --locked python -m score.stdio 89 --isolated
 uv run --locked --extra mcp python -m score.producer --mix call=036 --goal space --isolated
 ```
 
-Expect eighths 1 and 4 for the phrase, then a reply at eighth 7 for the mix. For an [external MCP client](../score/stdio.md#choose-where-the-tools-run), pass the two required settings, `CTS_DOCKER_HOST` and `CTS_MIX_IMAGE`, to the trusted host process. The client owns any onward sharing. The host permits three reads per connection and starts a fresh worker on each read. Saved-session edits, previews and rendering stay on the host.
+Expect eighths 1 and 4 for the phrase. The mix reply is at zero-based slot 7, shown as step 8 in Free Play. For an [external MCP client](../score/stdio.md#choose-where-the-tools-run), pass the two required settings, `CTS_DOCKER_HOST` and `CTS_MIX_IMAGE`, to the trusted host process. The client owns any onward sharing. The host permits three reads per connection and starts a fresh worker on each read. Saved-session edits, previews and rendering stay on the host.
 
 ## Isolate Ollama
 
@@ -111,9 +111,18 @@ The policy check verifies containment. **Free Play → Local AI studio → Find 
 
 ## Recover a stopped run
 
-- **Engine or image unavailable.** Check the selected local endpoint, cgroup controllers and full image ID. Rebuild the affected image after worker source or mix dependency changes. A job uses local images only.
+- **Engine or image unavailable.** Use `score.sandbox --diagnostic-log check` with the affected role. Check the selected local endpoint for an engine failure. For image selection or inspection, confirm the prepared full image ID on that engine. Rebuild the affected image after worker source or mix dependency changes. Run `tools.build_worker` with `--diagnostic-log` to identify where image preparation stopped. If the effective policy check stops, verify the guest’s cgroup v2 controllers and security settings.
 - **Access changed or reply invalid.** Preserve the original take. Confirm the current selection and grant before starting a new turn.
-- **Busy or slow.** Let the pending job finish. The broker admits one model job and two tool jobs per Python process. Use a smaller approved model if a cold start consumes the reply window.
-- **Cleanup needs review.** Pause attempts. Inspect `docker --host "$CTS_DOCKER_HOST" ps -a --filter label=org.code-to-score.until` on the chosen engine. Let the lease expire, then run `uv run --locked python -m score.sandbox reap`. Check the same list again before restarting the studio. Expiry adds 20 seconds to the worker limit. A later isolated launch also reconciles expired jobs. If the engine is unreachable, keep the status unresolved until the operator checks it. Preserve other workloads.
+- **Busy or slow.** Let the pending job finish. The broker’s slots belong to each Python process. Separate processes share engine and VM capacity. Check memory and CPU allocation when the engine is busy. Choose a smaller approved model if a cold start consumes the reply window.
+### Confirm worker removal
 
-For a review, record the mode, policy check, elapsed time, request and response sizes, refusal category and cleanup result. The `score.sandbox` logger emits counts and elapsed time at INFO. Keep prompts, raw responses, model files, engine addresses and personal paths private.
+Pause retries and use the shell that selected the engine. Check for workers with a Code to Score lease.
+
+| Shell | List workers |
+| --- | --- |
+| Bash or Zsh | `docker --host "$CTS_DOCKER_HOST" ps -a --filter label=org.code-to-score.until` |
+| PowerShell | `docker --host $env:CTS_DOCKER_HOST ps -a --filter label=org.code-to-score.until` |
+
+Let the lease expire, then run `uv run --locked python -m score.sandbox --diagnostic-log reap`. Reap checks expired leases and confirms removal of the workers it handles. Check the list again before restarting the studio. A later isolated launch also reconciles expired jobs. If the engine is unreachable, keep cleanup unresolved until the operator checks it. Preserve other workloads. [Check lease timing](../planning/local-isolation.md#operating-limits).
+
+For review, use `--diagnostic-log` and record the mode, first blocked stage, outcome and cleanup. Check an installed engine with `score.sandbox check` and compare the returned music with the synthetic rehearsal. Keep prompts, raw responses, model files, engine addresses and personal paths private. [Read the event fields](../score/diagnostics.md#read-the-terminal-diagnostics).

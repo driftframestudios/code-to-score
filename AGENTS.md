@@ -24,7 +24,7 @@ For a Node site, use the [signed relay checklist](runbooks/cloudflare.md#set-up-
 
 ## Check startup from a terminal
 
-Run `uv run --locked --extra local python -m score.live --no-browser --recorded-only` in the checkout. Open the printed address and use AI Lab or Quick mix for a recorded or rule-based check. [Check local startup](docs/setup.md#fix-local-startup) if the page needs attention. Report page delivery and playback separately. Stop the server you started.
+Run `uv run --locked --extra local python -m score.live --no-browser --recorded-only` in the checkout. Open the printed address and use AI Lab or Quick mix for a recorded or rule-based check. [Check local startup](docs/setup.md#fix-local-startup) if the page needs attention. Report page delivery and playback separately. If a stage stops, rerun with `--diagnostic-log` and share the stage, outcome and next action. [Read the terminal diagnostics](score/diagnostics.md#read-the-terminal-diagnostics). Stop the server you started.
 
 ## Check where the code runs
 

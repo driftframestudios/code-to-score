@@ -5,6 +5,8 @@ on:
       - ".github/workflows/local-workers.yml"
       - "score/launcher.py"
       - "score/live.py"
+      - "score/operator_log.py"
+      - "score/studio_server.py"
       - "score/sandbox*.py"
       - "score/isolation_policy.py"
       - "score/inference/isolated.py"

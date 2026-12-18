@@ -20,14 +20,20 @@ Use the [Qwen quickstart](local-models.md#start-with-the-qwen-reference) to inst
 
 | What you see | What to try |
 | --- | --- |
-| Git or uv is missing | Follow the [Mac](#mac) or [Windows](#windows) installation steps. Open a fresh terminal and run `git --version` and `uv --version`. |
+| Git or uv is missing | Follow the installation steps for [Mac](#mac), [Windows](#windows) or [Linux](#linux). Open a fresh terminal and run `git --version` and `uv --version`. |
 | Python or a package needs attention | Start in the directory with `pyproject.toml` and `uv.lock`. Check `uv run --locked python --version` for Python 3.12. Use the `local` extra to start the web studio, `evals` for the recorded evaluation, or `mcp` to start the local tools. Run the chosen command with network access to prepare the cache, then add `--offline` after `uv run` for cached runs. |
 | Search asks for SQLite FTS5 | [Check the Python interpreter and run a sample search](#check-the-interpreter-and-search). |
-| The browser stays closed or the address returns 403 | Open the exact loopback address printed in the terminal while the studio is running. |
+| The browser stays closed or the address returns 403 | Open the exact address printed in the terminal on the machine where the studio is running. Use `127.0.0.1` and the printed port. |
 | The terminal says a port is in use | Rerun the startup command with the alternate `--port` value it suggests and open the new printed address. |
+| The terminal stops before showing an address | Read the build error in that terminal. Check the selected Python environment, free disk space and write access for the temporary build. Run the startup command from the complete checkout. |
+| `/diagnostics` returns 404 in recorded mode | Check playback in Free Play or AI Lab. The live model routes, including this report, are off in recorded mode. |
 | A portable player opens with missing sounds | Open the generated `index.html` with the sound folders beside it. Choose **Play** or **Resume** and check your audio output. [Work from a portable copy](delivery.md). |
 | Startup asks you to check `models.json` | Stop your studio. Keep a backup of the preferences file before moving it aside, then restart. The studio uses the default selection until you save a new soundcheck. [Restore the model selection](local-models.md#reopen-or-reset). |
 | The studio opens and the model needs attention | Choose **Quick mix** or **AI Lab** while you [check the runner and model](local-models.md#resolve-a-model-setup-problem). |
+
+To see which stage stopped, rerun the same startup command with `--diagnostic-log`. Diagnostic lines appear on stderr. For support, share the stage and outcome you observed. Keep raw build output and machine details local. [Read the diagnostic stages](../score/diagnostics.md#read-the-terminal-diagnostics).
+
+The Python studio uses Git, uv and its Python packages. Use the separate [Node setup](development.md#choose-node-for-the-developer-tools) for browser tests, studies and Node hosting.
 
 ## Mac
 
@@ -87,11 +93,11 @@ Expect Python **3.12** and your architecture. On 64-bit Windows, look for `win-a
 
 ## Optional local arranger
 
-Install [Ollama for Mac](https://docs.ollama.com/macos) or [Ollama for Windows](https://docs.ollama.com/windows). Check the vendor’s system requirements before choosing a model.
+Install Ollama for [Mac](https://docs.ollama.com/macos), [Windows](https://docs.ollama.com/windows) or [Linux](https://docs.ollama.com/linux). Check the vendor’s system requirements before choosing a model.
 
 Use the running Ollama service if it already listens on loopback with cloud features disabled. To start a dedicated server, first close the background app that owns its port. Run the matching command in a separate terminal. The local-only setting applies to the process you start.
 
-**Mac · Terminal**
+**macOS or Linux · Terminal**
 
 ```sh
 OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 ollama serve
@@ -109,8 +115,10 @@ Open a second terminal at the repository root. For local Ollama, clear an inheri
 
 <a id="start-the-studio-with-a-local-ollama-shell"></a>
 
-- **Mac · Terminal** — `unset OLLAMA_API_KEY`
+- **macOS or Linux · Terminal** — `unset OLLAMA_API_KEY`
 - **Windows · PowerShell** — `Remove-Item Env:OLLAMA_API_KEY -ErrorAction SilentlyContinue`
+
+For a Linux service managed by systemd, apply local-only settings to that service and restart it through the service manager. Shell settings apply to commands you start in that shell.
 
 Follow the [Qwen quickstart](local-models.md#start-with-the-qwen-reference) to check the model and hear its first reply. Press Ctrl+C in the server terminal to stop the process you started.
 

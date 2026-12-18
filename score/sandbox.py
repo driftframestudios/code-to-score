@@ -3,7 +3,6 @@
 import argparse
 import asyncio
 import json
-import logging
 import os
 import re
 import secrets
@@ -15,8 +14,9 @@ from time import monotonic, time
 
 from .isolation_policy import LABEL, LEASE, MIB, POLICIES, image_id, version
 from .launcher import _windows_folder, child_environment, private_directory
+from .operator_log import WORKER_LOG as LOG
+from .operator_log import add_diagnostic_option, diagnostic_logging
 
-LOG = logging.getLogger(__name__)
 _CAPACITY = {"model": BoundedSemaphore(1), "tools": BoundedSemaphore(2)}
 _UNCERTAIN = Event()
 _ID = re.compile("[a-f0-9]{64}")
@@ -248,7 +248,8 @@ class Lease:
         self.engine, self.kind = engine, kind
         self.name = f"cts-{secrets.token_hex(16)}"
         self.identity = self.child = self.channel = None
-        self.attempted = False
+        self.attempted = self.removed = False
+        self.phase = "image_selection"
         self.creation = None
         self.owner = asyncio.current_task()
         self.abandoned = False
@@ -256,16 +257,20 @@ class Lease:
     def create(self):
         image = image_id(os.environ.get(f"CTS_{self.kind.upper()}_IMAGE", ""))
         p = POLICIES[self.kind]
+        self.phase = "expired_lease_check"
         self.engine.reconcile()
+        self.phase = "image_inspection"
         config = json.loads(
             self.engine.run("image", "inspect", image, "--format", "{{json .Config}}")
         )
+        self.phase = "image_review"
         if (
             config.get("Volumes")
             or config.get("OnBuild")
             or (config.get("Labels") or {}).get(LABEL) != version(self.kind)
         ):
             raise IsolationError("Rebuild the selected worker using runbooks/isolation.md.")
+        self.phase = "container_create"
         self.attempted = True
         identity = self.engine.run(
             *_flags(self.name, self.kind),
@@ -281,6 +286,7 @@ class Lease:
         if not _ID.fullmatch(identity):
             raise IsolationError()
         self.identity = identity
+        self.phase = "configured_policy"
         (record,) = json.loads(self.engine.run("container", "inspect", identity))
         _verify(record, image, self.kind, self.name)
 
@@ -290,6 +296,7 @@ class Lease:
         # A cancelled holder still owns the receipt, never a fresh process.
         if self.abandoned or self.owner.cancelling():
             raise asyncio.CancelledError
+        self.phase = "worker_start"
         self.child = await asyncio.create_subprocess_exec(
             *self.engine.command,
             "start",
@@ -324,6 +331,7 @@ class Lease:
                     raise IsolationError()
                 for identity, _, name in rows:
                     await asyncio.to_thread(self.engine.remove, identity, name)
+            self.removed = self.attempted
         finally:
             if self.child:
                 if self.child.returncode is None:
@@ -382,40 +390,66 @@ def _setup_errors():
 async def job(kind):
     p = POLICIES[kind]
     started = monotonic()
-    outcome = "setup"
-    with _admit(kind):
-        with _setup_errors():
-            folder = private_directory("cts-job-")
-        with folder as work:
+    stage = "admission"
+    outcome = "stopped"
+    lease = None
+    cleanup_review = False
+    try:
+        with _admit(kind):
+            stage = "scratch"
             with _setup_errors():
-                lease = Lease(Engine(work), kind)
-            opening = asyncio.create_task(lease.open())
-            try:
-                async with asyncio.timeout(p.seconds):
-                    with _setup_errors():
-                        await asyncio.shield(opening)
-                        if await lease.child.stdout.readline() != b"READY\n":
-                            raise IsolationError()
-                    lease.channel = Channel(lease.child, p)
-                    outcome = "interrupted"
-                    yield lease.channel
-                    outcome = "complete"
-            finally:
+                folder = private_directory("cts-job-")
+            with folder as work:
+                stage = "engine"
+                with _setup_errors():
+                    lease = Lease(Engine(work), kind)
+                opening = asyncio.create_task(lease.open())
                 try:
+                    async with asyncio.timeout(p.seconds):
+                        with _setup_errors():
+                            await asyncio.shield(opening)
+                            lease.phase = "effective_policy"
+                            if await lease.child.stdout.readline() != b"READY\n":
+                                raise IsolationError()
+                        lease.channel = Channel(lease.child, p)
+                        lease.phase = "exchange"
+                        yield lease.channel
+                        outcome = "returned"
+                except TimeoutError:
+                    outcome = "deadline"
+                    raise
+                except asyncio.CancelledError:
+                    outcome = "cancelled"
+                    raise
+                finally:
                     lease.abandoned = True
                     await _release(lease, opening)
-                finally:
-                    c = lease.channel
-                    cleanup = "check" if _UNCERTAIN.is_set() else "verified"
-                    LOG.info(
-                        "isolated %s %s in=%d out=%d elapsed_ms=%d cleanup=%s",
-                        kind,
-                        outcome,
-                        c.in_bytes if c else 0,
-                        c.out_bytes if c else 0,
-                        (monotonic() - started) * 1000,
-                        cleanup,
-                    )
+    except WorkerBusy:
+        outcome = "busy"
+        raise
+    except CleanupRequired:
+        cleanup_review = True
+        raise
+    except asyncio.CancelledError:
+        outcome = "cancelled"
+        raise
+    finally:
+        channel = lease.channel if lease else None
+        cleanup = "not_needed"
+        if cleanup_review:
+            cleanup = "review"
+        elif lease and lease.removed:
+            cleanup = "removed"
+        LOG.info(
+            "worker role=%s stage=%s outcome=%s cleanup=%s in_bytes=%d out_bytes=%d elapsed_ms=%d",
+            kind,
+            lease.phase if lease else stage,
+            outcome,
+            cleanup,
+            channel.in_bytes if channel else 0,
+            channel.out_bytes if channel else 0,
+            (monotonic() - started) * 1000,
+        )
 
 
 async def check(kind):
@@ -433,17 +467,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["check", "reap"])
     parser.add_argument("kind", nargs="?", choices=POLICIES)
+    add_diagnostic_option(parser)
     args = parser.parse_args()
     if (args.action == "check") != bool(args.kind):
         parser.error("Use check with a worker kind, or reap by itself.")
     try:
-        if args.kind:
-            asyncio.run(check(args.kind))
-        else:
-            with private_directory("cts-reap-") as work:
-                print("Expired workers removed:", Engine(work).reconcile())
+        with diagnostic_logging(args.diagnostic_log):
+            if args.kind:
+                asyncio.run(check(args.kind))
+            else:
+                LOG.info("reap stage=expired_lease_check")
+                try:
+                    with private_directory("cts-reap-") as work:
+                        removed = Engine(work).reconcile()
+                except (OSError, ValueError, subprocess.SubprocessError):
+                    LOG.info("reap stage=expired_lease_check cleanup=review")
+                    raise
+                LOG.info("reap stage=expired_lease_check outcome=finished")
+                print("Expired workers removed:", removed)
     except IsolationError as error:
         parser.exit(1, f"{error}\n")
+    except TimeoutError:
+        parser.exit(1, "The worker timed out. Check engine resources in runbooks/isolation.md.\n")
     except (OSError, ValueError, subprocess.SubprocessError):
         parser.exit(
             1, "Check the local engine and worker setup in runbooks/isolation.md.\n"
