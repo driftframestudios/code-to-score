@@ -128,7 +128,7 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <h3>Compare rules, recordings and live inference</h3>
 <p>In <a href="../freeplay.html#evals">Evals Lab</a>, hear recorded transitions over the same backing. Expand <strong>Recorded example</strong> to see what happens when a musician withdraws access. For a new request, use <a href="../developer.html#local-ai">a local or hosted model</a>. Compare the time to receive and check the answer with the time until the player can start a new bar.</p>
 <h3>Check where the work runs</h3>
-<p>Choose <strong>Mix tools</strong> in Free Play or <strong>Model and tools</strong> in Window Seat. Compare the host’s permission checks with the restrictions on a worker. The studio, tool commands and model each have their own launch options. See <a href="../developer.html#isolation">commands and recovery</a> and the <a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/isolation.md#setup">local worker setup</a>.</p>
+<p>Choose <strong>Mix tools</strong> in Free Play or <strong>Model and tools</strong> in Window Seat. The host checks who can use the notes. The worker check establishes where the code runs and which resources it can reach. The host checks the reply and confirms worker removal separately. See <a href="../developer.html#isolation">commands and recovery</a> and the <a href="https://github.com/driftframestudios/code-to-score/blob/main/runbooks/isolation.md#setup">local worker setup</a>.</p>
 <h3>Let a person review the edit</h3>
 <p>The <a href="../score/stdio.md">local MCP server</a> lets a client compare replies to the same mix. In a separate Window Seat session, the registry can permit a preview against approved sources and the current revision. The editor decides which preview to <a href="../score/session.md">keep</a>. To compare independent proposals within a deadline, try the <a href="../score/ensemble.md">two-worker rehearsal</a>.</p>
 </details>
@@ -242,7 +242,7 @@ const windowSeat=[
  ]},
  {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146,161,295],
  handoff:"The HTML audition accepts a source bar, gain and attack. The saved-session gateway accepts just the source bar. For a separate read-only comparison, score.stdio sends approved phrases to a native reader or, with --isolated, to a fresh Linux worker. The host checks grants again before rendering.",
- check:"After setup, compare score.stdio 89 with score.stdio 89 --isolated. Both should report eighths 1 and 4. Withdraw bar 89 while its reply is pending. The host must refuse the result before producing audio.",
+ check:"After setup, compare score.stdio 89 with score.stdio 89 --isolated. Both should report eighths 1 and 4. The withdrawal test checks that the host keeps the existing take when access changes.",
  cells:[
  "o Soften the answer and leave the backing untouched.",
  "o The player shows the chosen pattern and its attack and level controls.",
@@ -252,7 +252,7 @@ const windowSeat=[
  "c The gateway checks the Ollama digest or local server listing before and after generation. A catalog check identifies metadata only.",
  "c The audition parser caps JSON at 1,024 bytes, gain at −6 to 0 dB and attack at even values from 0 to 40 ms. The local adapter caps content at 256 bytes first.",
  "c Count reply.duplicate separately from reply.source in an audition. A stale.rhythm result calls for a new selection.",
- "c The host compares the phrase and WAV with a direct read. The worker’s restrictions require a separate policy check."
+ "c Compare the phrase and WAV with a direct read. Check the worker policy and removal separately."
  ]},
  {id:"respond",name:"Response",owner:"Proposal validator",issues:[10,31,19,101,136,140,141,153],
  handoff:"The receiver checks for a complete JSON object, a whole source bar and a match in the current selection. With sparse, the plucks change from 1, 4, 7 to 1, 4. The guitar stays on 0, 3, 6.",
@@ -341,31 +341,31 @@ const freePlay=[
  "c The words table in freeplay.js maps pads to changes. The answer function in freeplay.py supplies the slots."
  ]},
  {id:"tools",name:"Mix tools",owner:"Local producer and tool host",issues:[206,208,209,210,211,217,295],
- handoff:"The musician shares a Free Play link. The producer reads its settings and compares replies. With score.producer --isolated, the host checks a new worker before sending the mix. It verifies the reply and checks access again. The musician opens the proposed link to listen.",
- check:"In Evals Lab, expand Recorded example. Both successful cases offer step 8. Withdraw access during the read and the comparison stops. Verify your own worker separately with score.sandbox check mix.",
+ handoff:"The musician shares a Free Play link. With score.producer --isolated, the host checks a fresh Linux worker before sending the permitted mix settings. The host checks the returned notes, rechecks access and confirms removal. The musician opens the proposed link to listen.",
+ check:"In Evals Lab, expand Recorded example. Replay an isolated tool run to see Space on step 8. Use score.sandbox check mix to verify the worker on your engine. Then run the synthetic mix comparison to check the answer.",
  cells:[
  "c Keep the call on steps 1, 4 and 7. Give the answer fewer notes over the same backing.",
  "c With call=036 and goal space, the producer offers slot 7. Free Play numbers that last step 8.",
  "c A mix link offers an audition. The musician chooses whether to use the changed reply.",
- "c The same host checks access before and after a tool call. Isolation applies to the tools. An optional producer model still uses a separate native runner.",
+ "c The host checks access before and after a tool call. The producer’s --isolated flag applies to the tools. Its --model flag selects a separate native runner.",
  "c read_mix reports two bars. compare_replies skips duplicates and muted answers. try_arrangement can change the backing. read_drop and read_arrangement describe the transition and its choices.",
  "c The host checks a local Linux container and its limits before sharing settings by pipe. The worker has a read-only root, private scratch and only loopback networking.",
  "c One producer turn has 30 seconds, up to three tools and two model calls. Waiting for admission counts. A failed check stops the isolated turn.",
- "c Compare the output link and written pitches with the direct result. Confirm removal before accepting an isolated result.",
- "m Check cgroup v2 limits on your engine. After an interruption, use score.sandbox reap for expired jobs and verify cleanup before retrying."
+ "c The reply check compares links and notes. The broker confirms removal separately.",
+ "m Check effective limits on your engine. If cleanup needs review, confirm removal before restarting."
  ]},
  {id:"local",name:"Local AI",owner:"Python studio and selected runner",issues:[159,160,161,162,163,166,295],
  handoff:"Start score.live with --recorded-only to omit discovery and model routes. For a service you manage, --no-runner keeps both enabled. With --isolated-model, prepare the Ollama image and weights first. Choose Find models and Test and use in Free Play each session.",
- check:"Start recorded-only and open Free Play. Expect no model requests. In a separate isolated session, a missing image must leave Quick mix available without contacting a host runner.",
+ check:"In recorded mode, play a browser-rule reply with the model routes off. In a separate isolated session, start with a worker policy check. When an image is unavailable, keep composing with Quick mix while you check setup.",
  cells:[
  "c Choose a model you have installed and audition a short answer.",
  "c Local AI names the model. The listening test lets you check the result before sending your own music.",
  "c A native soundcheck saves the model choice on this computer. An isolated choice lasts for this session.",
  "c Python checks the active session ticket. A model change retires the previous ticket.",
- "c Ollama reports a digest. LM Studio, llama.cpp, MLX and vLLM supply catalog metadata. A matching listing alone cannot verify the weights.",
- "c Native adapters use fixed loopback ports. A service already listening keeps its settings. Isolated Ollama runs in a fresh worker that receives requests by pipe.",
+ "c Ollama reports a digest. LM Studio, llama.cpp, MLX and vLLM supply catalog metadata. A listing identifies what the runner reports. Use the model’s reported digest when that runner supplies one.",
+ "c Native adapters use fixed loopback ports. Each isolated exchange starts a fresh Ollama worker that receives input by pipe.",
  "c Each model lane admits one active request and one waiter. Free Play allows 15 seconds per model.",
- "c Open /diagnostics on the local server for queue depth, last outcome, reason, elapsed time and retry delay.",
+ "c Open /diagnostics for the active model lane. Check the picker for discovery and the player for when the reply sounds.",
  "m Check the runner’s actual network activity and peak memory with the selected checkpoint."
  ]},
  {id:"ensemble",name:"Local ensemble",owner:"Musician and model session",issues:[163,164,211],

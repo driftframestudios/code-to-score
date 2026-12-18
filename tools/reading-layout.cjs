@@ -64,6 +64,15 @@ async function check(engine) {
       await page.setViewportSize({ width, height: 900 });
       for (const example of ["window-seat", "free-play"]) await checkMap(page, example);
     }
+    const map = pathToFileURL("planning/ai-systems-service-blueprint.html");
+    map.search = "?example=free-play&stage=tools&layer=runtime";
+    await page.goto(map.href);
+    assert.equal(await page.locator("#label").textContent(), "Mix tools · In code");
+    assert.equal(await page.locator("#title").textContent(), "Runtime");
+    await page.locator("#find").click();
+    const linkedDecision = page.locator("#cell-runtime__tools");
+    assert.equal(await linkedDecision.getAttribute("aria-current"), "true");
+    assert.equal(await linkedDecision.evaluate(button => button === document.activeElement), true);
     await page.goto(pathToFileURL("rehearsals/afterglow.html").href);
     await page.setViewportSize({ width: 320, height: 800 });
     await page.evaluate(() => document.fonts.ready);
