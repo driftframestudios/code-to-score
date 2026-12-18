@@ -21,7 +21,8 @@ The checkout supports recorded rehearsals and local rules. A fresh model reply r
 ## Setup and recovery
 
 - [Start locally and recover setup](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/docs/setup.md): recorded examples, Python packages, startup and audio recovery.
-- [Check a local model](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/runbooks/local-models.md): runner selection, readiness, an approved soundcheck and what to report.
+- [Check a local model](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/runbooks/local-models.md) covers runner selection and an approved soundcheck.
+- [Read the diagnostic fields](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/score/diagnostics.md) connects a stopped stage and cleanup result to the next check.
 
 ## Optional
 

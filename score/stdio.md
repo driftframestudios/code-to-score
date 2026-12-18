@@ -8,6 +8,8 @@ For a quick comparison in your terminal, [start the local producer](../runbooks/
 
 For a disposable worker, [prepare the local engine and images](../runbooks/isolation.md#setup). Add `--isolated` to `score.stdio` for the phrase experiment or to `score.producer` for the mix tools. For an external MCP client use `score.mcp --mix call=036 --isolated`. The host validates the mix and the returned notes. Each external read runs in its own worker, up to three per connection. Reconnect for a new comparison. The saved-session preview below remains a trusted host operation.
 
+If an isolated read stops, add `--diagnostic-log` to the host command or its client arguments. Read the diagnostic events on stderr. The protocol uses stdout. [Check the worker stage and cleanup result](diagnostics.md#read-the-terminal-diagnostics).
+
 ## Set up the host
 
 Use a trusted checkout. In your MCP client, add a local stdio server. Set its working directory to the repository root and its command to `uv`. Give it each argument after `uv` below as a separate entry. With a form or JSON configuration, pass the music query as one argument without shell quotes. The optional `mcp` extra installs [the Python SDK](https://py.sdk.modelcontextprotocol.io/) 2.3.0. The studio can play independently.

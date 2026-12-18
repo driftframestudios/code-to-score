@@ -2,7 +2,7 @@
 
 Give the arranger two bars of Window Seat and audition the result as a separate WAV. Python keeps the guitar, chords and backing. The model chooses a glass rhythm from the permitted sources. You decide whether to keep it.
 
-[Mac and Windows setup](../docs/setup.md) · [Recorded arranger](context.md) · [Ollama and MLX measurements](../planning/local-model-trial.md)
+[Local setup](../docs/setup.md) · [Recorded arranger](context.md) · [Ollama and MLX measurements](../planning/local-model-trial.md)
 
 Use the [local picker](../docs/local-models.md) to save a runner for the whole studio. The commands below use that selection. On a fresh install the reference is Qwen3 8B on Ollama.
 
