@@ -28,7 +28,7 @@ Every scene starts from the same tuple. The player takes its snapshot after the 
 | 18 s | 432 | 0 | The drums start a bar while the player reaches C♯5 at index 1. |
 | 31.75 s | 762 | 7 | Slice assignment restores E♯5 at index 7. |
 
-Select **Before · 425** and **Repeat · 426** to hold either frame. The first shows C♯ at index 6. One frame later the dot lands on F♯ at index 0 and the drum triangle advances to slot 7. Open **Follow the change without sound** and choose a time to pause at the start of that note. The transcript highlights its row. Use the arrows to step by eighths.
+Select **Before · 425** and **Repeat · 426** to hold either frame. The first shows C♯ at index 6. One frame later the dot lands on F♯ at index 0 and the drum triangle advances to slot 7. Open **Step through the early repeat without sound** and choose a time to pause at the start of that note. The transcript highlights its row. Use the arrows to step by eighths.
 
 ### Why one frame matters
 

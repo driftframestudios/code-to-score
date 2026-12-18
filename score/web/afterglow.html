@@ -55,7 +55,7 @@
     </section>
   </div>
   <details>
-    <summary>How does the arpeggio move?</summary>
+    <summary>Encore · Follow the pluck and its echo</summary>
     <p>In Encore, choose Dance arpeggio and press Play. The pluck plays the notes of a chord one at a time. Turn Pluck off and back on to hear the part it adds.</p>
     <pre>chord = (66, 70, 73, 77)
 order = (0, 1, 2, 1, 3, 2, 1, 2)
@@ -64,7 +64,7 @@ order = (0, 1, 2, 1, 3, 2, 1, 2)
     <p>Each number in the chord is a MIDI pitch. The fourth pluck returns to 70 before the fifth reaches 77. The notes start 125 milliseconds apart. Each one has a quieter echo 188 milliseconds later.</p>
   </details>
   <details>
-    <summary>How do the drums double in speed?</summary>
+    <summary>Folded Light · Hear the quicker snare roll</summary>
     <p>In Folded Light, choose Drill. The piano repeats at the same tempo. The quiet snare hits between beats are called ghost notes. The last roll in each group of four bars uses twice as many hits in the same time.</p>
     <pre># Each bar has 32 slots
 ghost_steps(42)  # (26, 28, 30)
@@ -72,7 +72,7 @@ ghost_steps(43)  # (26, 27, 28, 29, 30, 31)</pre>
     <p>Turn Kit off to hear the piano and hi-hats keep time. Turn Pluck off and choose Felt piano to play that part yourself.</p>
   </details>
   <details>
-    <summary>How does the hook answer itself?</summary>
+    <summary>Night Signal · Hear the guitar’s reversed reply</summary>
     <p>Choose Anthem in Night Signal. A second guitar part reverses the last three notes of the melody and plays them one octave lower. Each octave spans 12 MIDI pitches.</p>
     <pre>hook = (66, 69, 74, 76, 78)
 [p - 12 for p in hook[:-4:-1]]
@@ -80,7 +80,7 @@ ghost_steps(43)  # (26, 27, 28, 29, 30, 31)</pre>
     <p>At Half-time, the kick changes rhythm and the piano takes the lead. The tempo stays at 128 BPM.</p>
   </details>
   <details>
-    <summary>When do the guitar and pluck meet?</summary>
+    <summary>Rain Room · Hear the guitar and pluck line up</summary>
     <p>In Rain Room, the guitar plays on eighth notes 1, 4 and 7. At 0:24, the pluck moves one eighth earlier to join it. The guitar keeps its timing.</p>
     <pre># Python counts from zero
 reply_steps(11)  # (1, 4, 7)

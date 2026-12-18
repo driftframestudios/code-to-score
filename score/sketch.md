@@ -9,7 +9,7 @@ Run `uv run --locked python -m score.sketch` and open `rehearsals/sketch.html` f
 3. Select **Answer** in bar 8. Choose **Window Seat 89** under **Answer rhythm**, then **Use reference rhythm** and **Play here**. Only the last answer changes. The grid marks pending edits with dots. Select an earlier bar to compare the two takes.
 4. Return to the last answer and change the chord. The two notes still enter on eighths 1 and 4, counting from zero. Python supplies the pitches for the new chord. Keep the whole preview to include the harmony, or restore the previous chord to keep the answer separately.
 
-Tap any step to write by hand. **Why here?** explains the first attack. Protecting a pitched track also protects the chords. Finish the preview and clear track protection to undo a keep. You can undo up to 32 keeps. During playback an edit enters at the next available bar. Choose **Play here** to restart from the selected bar.
+Tap any step to write by hand. **Explain the first note** traces the first attack. Protecting a pitched track also protects the chords. Finish the preview and clear track protection to undo a keep. You can undo up to 32 keeps. During playback an edit enters at the next available bar. Choose **Play here** to restart from the selected bar.
 
 ## Ask the local model
 

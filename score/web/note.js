@@ -263,7 +263,7 @@ function noteEditor(library, pads, preview) {
     const handler = library.handlers[operation];
     el("import").textContent = "from score.note import " + operation;
     el("origin").textContent = note.op + " → " + note.id + " → " + note.source.replace("-", " MIDI ");
-    el("lines").textContent = handler.span;
+    el("lines").textContent = "See the Python for this note edit · " + handler.span;
     el("handler").textContent = handler.code;
     const eighth = library.bars[0].edges[1] / library.rate;
     el("version").textContent =

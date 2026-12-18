@@ -79,6 +79,14 @@ async function check(engine) {
     const gap = await page.locator("#signature").evaluate(label =>
       label.getBoundingClientRect().top - document.querySelector(".heading h1").getBoundingClientRect().bottom);
     assert.ok(gap >= 8, "Leave room for the descender above the tempo");
+    const encore = page.locator("summary").filter({ hasText: "Encore · Follow the pluck and its echo" });
+    await encore.focus();
+    await page.keyboard.press("Enter");
+    const disclosed = page.locator("details[open]").filter({ has: encore });
+    assert.equal(await disclosed.locator("pre").isVisible(), true);
+    await page.keyboard.press("Space");
+    assert.equal(await disclosed.count(), 0);
+    assert.equal(await encore.evaluate(summary => document.activeElement === summary), true);
     assert.deepEqual(errors, []);
     console.log(engine.name(), "Blueprint and Afterglow passed");
   } finally {
