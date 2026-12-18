@@ -192,14 +192,14 @@ function mountEvals(desk, turns, trials = []) {
 
   // A fixed call uses the same reply table as the rings. These cases never read the live session.
   const cases = [
-    ["Native tools", "Space",
+    ["Replay native tools", "Space",
       "The tools run with the host account’s access. Python reads the mix and compares replies. The musician decides whether to use Space."],
-    ["Verified isolation", "Space",
-      "The worker has no project folder or external network. The host checks its limits, verifies the notes and confirms removal. Model isolation is a separate choice."],
+    ["Replay an isolated tool run", "Space",
+      "In this case, the worker received the permitted mix through a pipe. The host verified its limits and notes, then confirmed removal. Choosing where a model runs is separate."],
     ["Withdraw access", "Offbeats",
       "Access changes during the read. The host discards the result before comparing replies. Start again with an approved mix."],
-    ["Failed check", "Offbeats",
-      "The worker fails its isolation check. The host sends no mix and stops. Keep playing with Quick mix while you check the setup."],
+    ["Worker check stops", "Offbeats",
+      "The host stops the worker before sharing the mix. Keep playing with Quick mix while you check the setup."],
   ];
   const examples = cases.map(([label], index) => add(get("cases"), label, () => showCase(index)));
   /** @param {number} index */

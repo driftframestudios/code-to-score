@@ -151,7 +151,7 @@ async function rehearse(engine) {
     await room.locator("#lab-access summary").tap();
     const cases = room.locator("#lab-cases");
     const hits = room.locator("#lab-pattern .hit");
-    await cases.getByText("Verified isolation").tap();
+    await cases.getByRole("button", { name: "Replay an isolated tool run" }).tap();
     assert.deepEqual(await hits.allTextContents(), ["8"]);
     await cases.getByText("Withdraw access").tap();
     assert.deepEqual(await hits.allTextContents(), ["2", "6", "8"]);

@@ -24,7 +24,7 @@ Both are correct outcomes. [Try a shorter call budget or an empty search](runboo
 
 ## Check worker isolation
 
-A matching reply checks what the tool returned. Check its authority separately. In **Free Play → Evals Lab → Recorded example**, compare a completed lookup, a withdrawn grant and a failed startup. Those scenes replay fixed outcomes.
+A matching reply checks what the tool returned. Check its authority separately. In **Free Play → Compare replies → Recorded example**, compare a completed lookup, a withdrawn grant and a worker check that stops. **Replay an isolated tool run** shows the saved outcome. **Check your own worker** opens the setup and verification steps.
 
 Run `uv run --locked python -B -m unittest discover -s tests -p test_sandbox.py` for the broker checks. In a scratch copy, change `(3, 4)` to `(4, 4)` in [Policy.admit](score/isolation_policy.py). Predict the two results first. The projection and three requests have used all four lines. Restore the example after the check.
 
