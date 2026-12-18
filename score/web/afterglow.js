@@ -538,7 +538,7 @@
     hide();
     if (!event.persisted) {
       disposed = true;
-      void graph?.ctx.close();
+      closeStudioAudio(graph?.ctx);
     }
   });
   // The score writes its stereo doubles and delay taps as extra cues. Match only

@@ -475,7 +475,7 @@ function transport(song, snapshot, adjacent, state, initialBar = 0, events, coda
     window.removeEventListener("pagehide", leave);
     if (context) {
       context.onstatechange = null;
-      void context.close();
+      closeStudioAudio(context);
     }
   }
   /** @param {PageTransitionEvent} event */
