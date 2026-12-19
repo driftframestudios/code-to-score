@@ -12,6 +12,7 @@ from score.context import Selection
 from score.export import wav
 from score.library import Library, audition, examples
 from score.session_store import session
+from score.tools import Grants
 
 
 def load_tests(loader, suite, pattern):
@@ -63,6 +64,29 @@ class Listener(unittest.IsolatedAsyncioTestCase):
                         async with stdio.listener(self.room):
                             self.fail("The host opened an incompatible listener.")
                     self.assertIsNotNone(self.child.returncode)
+
+    async def test_withdrawal_queued_with_the_native_reply_prevents_delivery(self):
+        allowed = {89, 93}
+        self.room.grants = lambda: Grants(
+            operations=stdio.READS.operations, sources=allowed
+        )
+        async with stdio.listener(self.room) as client:
+            stream = client.child.stdout
+            read = stream.readline
+
+            async def withdraw():
+                line = await read()
+                asyncio.get_running_loop().call_soon(allowed.remove, 89)
+                return line
+
+            with (
+                patch.object(stream, "readline", withdraw),
+                self.assertRaises(PermissionError),
+            ):
+                await client.phrase(89)
+        self.assertIsNotNone(client.child.returncode)
+        fresh = await stdio.View(self.room).project_data()
+        self.assertEqual(list(fresh["phrases"]), ["93"])
 
     async def test_cancel_the_outstanding_call_and_reuse_direct_lookup(self):
         waiting = asyncio.Event()

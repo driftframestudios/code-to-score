@@ -67,11 +67,28 @@ TOOLS = MappingProxyType(
 
 @dataclass(frozen=True, slots=True)
 class Grants:
-    """Host policy for the open project. Read it again on each return."""
+    """Snapshot the host's permissions so a later edit cannot change the first read.
 
-    operations: frozenset[str] = frozenset(TOOLS)
-    tracks: frozenset[str] = frozenset({"plucks"})
-    sources: frozenset[int] = frozenset(SOURCES)
+    >>> allowed = {89, 93}
+    >>> before = Grants(sources=allowed)
+    >>> allowed.remove(89)
+    >>> 89 in before.sources, 89 in Grants(sources=allowed).sources
+    (True, False)
+    """
+
+    operations: set[str] | frozenset[str] = frozenset(TOOLS)
+    tracks: set[str] | frozenset[str] = frozenset({"plucks"})
+    sources: set[int] | frozenset[int] = frozenset(SOURCES)
+
+    def __post_init__(self):
+        for field, kind in (("operations", str), ("tracks", str), ("sources", int)):
+            values = getattr(self, field)
+            if type(values) not in (set, frozenset):
+                raise ValueError(f"Provide a set of granted {field}.")
+            snapshot = frozenset(values)
+            if any(type(value) is not kind for value in snapshot):
+                raise ValueError(f"Check the granted {field}.")
+            object.__setattr__(self, field, snapshot)
 
 
 def _check_move(move, tool):

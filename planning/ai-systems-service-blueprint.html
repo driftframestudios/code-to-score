@@ -241,15 +241,15 @@ const windowSeat=[
  "o With eight notes per chunk, increasing overlap from two notes to three recovered the missing ending. Both settings found a hit for all ten positive queries. Only the second found all 13 occurrences.",
  "o Across ten target queries, exact search followed by local text search recovered 90% at five. Vectorize recovered 35% after local checks. Both missed the lone pluck."
  ]},
- {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146,161,295],
- handoff:"The HTML audition accepts a source bar, gain and attack. The saved-session gateway accepts just the source bar. For a separate read-only comparison, score.stdio sends approved phrases to a native reader or, with --isolated, to a fresh Linux worker. The host checks grants again before rendering.",
+ {id:"act",name:"Model and tools",owner:"Gateway and tool registry",issues:[26,24,35,134,146,161,295,315],
+ handoff:"The HTML audition accepts a source bar, gain and attack. The saved-session gateway accepts just the source bar. For a separate read-only comparison, score.stdio sends approved phrases to a native reader or, with --isolated, to a fresh Linux worker. Both paths recheck the original grants before delivering the reply.",
  check:"After setup, compare score.stdio 89 with score.stdio 89 --isolated. Both should report eighths 1 and 4. The withdrawal test checks that the host keeps the existing take when access changes.",
  cells:[
  "o Soften the answer and leave the backing untouched.",
  "o The player shows the chosen pattern and its attack and level controls.",
  "c Only the musician can keep or undo the change.",
  "c Python checks each model choice. The phrase reader can return a permitted rhythm. Only the host renders the comparison.",
- "c The selection must refer to a bar returned for this request.",
+ "c The selected bar must come from this search. Withdraw bar 89 after a sparse search and a fresh request offers only bar 93.",
  "c The gateway checks the Ollama digest or local server listing before and after generation. A catalog check identifies metadata only.",
  "c The audition parser caps JSON at 1,024 bytes, gain at −6 to 0 dB and attack at even values from 0 to 40 ms. The local adapter caps content at 256 bytes first.",
  "c Count reply.duplicate separately from reply.source in an audition. A stale.rhythm result calls for a new selection.",
@@ -411,8 +411,8 @@ const freePlay=[
  "m Compare what survives the musician’s settings. Count distinct audible results separately from the number of choices offered.",
  "c Run the example in score/directions.py and compare the same bounds with the Worker test."
  ]},
- {id:"hosted",name:"Cloudflare AI",owner:"Browser, Node host and Worker",issues:[154,167,174],
- handoff:"Ask Cloudflare AI sends the brief, palette and call to /api/compose on the studio site. Cloudflare can handle that path directly. When Node receives it, the signed relay forwards it once over HTTPS. Both paths use the same Worker budget.",
+ {id:"hosted",name:"Cloudflare AI",owner:"Browser, Node host and Worker",issues:[154,167,174,316],
+ handoff:"Ask Cloudflare AI sends the brief, palette and call to /api/compose. The Worker receives it directly or through the signed Node relay. It rejects repeated keys and fractional steps before reserving any daily allowance.",
  check:"On a signed deployment, match the studio reply to the API hostname and status in Workers Logs. A 405 from a GET can come from either server. An unsigned JSON POST to the protected host should return 403.",
  cells:[
  "c Ask for an arrangement from a phone or computer with a browser.",
@@ -421,7 +421,7 @@ const freePlay=[
  "c Free Play, Duet, Write a piece, Voicing and Listening use compose, duet, arrange, voicing and compare under /api/.",
  "c The Worker uses a catalog from the Python score for the available gaps and the choices for song directions.",
  "c The relay signs the exact request with HMAC-SHA256. The two servers hold the key. The Worker checks the origin, target, body, time and nonce.",
- "c A signed request must arrive within 30 seconds of its timestamp. The Worker accepts up to 2,048 body bytes. Free Play accepts a brief of up to 180 characters.",
+ "c Signed requests must arrive within 30 seconds. The Worker caps request bodies and raw JSON replies at 2,048 bytes each. Free Play accepts briefs of up to 180 characters.",
  "c Server-Timing reports durations. The relay time includes the Worker, which includes admission and inference. Check observability and query redaction at deployment. Keep briefs and replies private.",
  "m Verify the deployed revision and a signed reply before retiring a previous public address. Test the replacement from the actual hosting service."
  ]},
@@ -439,7 +439,7 @@ const freePlay=[
  "c Rate and capacity identify different limits. Count reservations separately from successful replies.",
  "c A comparison reserves two places together. A repeated signature spends at most one reservation."
  ]},
- {id:"validate",name:"Check the reply",owner:"Model adapter and browser",issues:[146,154,161,214,219],
+ {id:"validate",name:"Check the reply",owner:"Model adapter and browser",issues:[146,154,161,214,219,316],
  handoff:"For a loop reply the model chooses harmony, direction, groove and reply. The host checks all four fields and returns the requested palette family. The browser checks the plan before playback. Looping audio uses the accepted notes. Repeating the sound takes zero extra model calls.",
  check:"Try a repeated key in a local fixture. Count reply.duplicate. Then try an unavailable groove. Count reply.choice. A valid arrangement should clear the earlier reason.",
  cells:[
@@ -448,7 +448,7 @@ const freePlay=[
  "c An edit withdraws a pending request. A late answer leaves the newer mix in place.",
  "c The Python schema factory and reader share the offered choices. The Worker uses its own validator with the generated catalog.",
  "c Use reply for unusable output, input for an invalid request, stale for a changed selection and exhausted for a blocked extra local generation.",
- "c Local adapters check the model identity before and after inference. The Worker checks the hosted result against its allowed fields.",
+ "c Local adapters check model identity before and after inference. The Worker checks allowed choices and rejects repeated keys in raw JSON replies.",
  "c One Free Play request gets one generation. Listening gets two for comparison. Local reply content fits 256 UTF-8 bytes. Hosted generation allows 96 output tokens. Free Play waits 20 seconds in the browser.",
  "c Local diagnostics mark a success as answered. A rejected reply can have a last_reason such as choice or duplicate.",
  "c Edit the boolean in the read_choices example. Python treats True and 1 as equal in comparisons. The validator checks their types too."
