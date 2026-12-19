@@ -6,11 +6,15 @@ import json
 import os
 import subprocess
 import sys
+import sysconfig
 import threading
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 from score import isolation_policy, sandbox
+from score.launcher import child_environment
 
 IMAGE = "sha256:" + "a" * 64
 CONTAINER = "b" * 64
@@ -22,10 +26,39 @@ def load_tests(loader, suite, pattern):
 
 
 class Policy(unittest.TestCase):
+    def test_mix_worker_reads_the_call_from_only_the_image_sources(self):
+        with TemporaryDirectory() as root:
+            for name, content in isolation_policy.sources("mix"):
+                path = Path(root) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            # Mirror sandbox_boot's import path without checkout or editable-install
+            # fallbacks. The read itself needs NumPy but no daemon or MCP session.
+            result = subprocess.run(
+                [sys.executable, "-I", "-S", "-B", "-", sysconfig.get_path("platlib")],
+                cwd=root,
+                env=child_environment(root),
+                input=(
+                    "import sys\n"
+                    "sys.path.extend(['.', sys.argv[1]])\n"
+                    "from score import mix_worker, mcp_mix\n"
+                    "mix = mcp_mix.describe(mcp_mix.parse_mix('call=036'))\n"
+                    "reply = mcp_mix.mix_result(mix, 'read_mix', {})\n"
+                    "sys.stdout.buffer.write(mix_worker.frame(reply, reply=True))\n"
+                ),
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["answer_slots"], [1, 5, 7])
+
     def test_module_cli_reports_the_stopped_engine_stage_on_stderr(self):
         result = subprocess.run(
             [sys.executable, "-B", "-m", "score.sandbox", "--diagnostic-log", "check", "mix"],
             env={**os.environ, "CTS_DOCKER_HOST": ""},
+            check=False,
             capture_output=True,
             text=True,
         )

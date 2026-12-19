@@ -69,13 +69,22 @@ def link_home(player: bytes, *, local=False, hosted=False) -> bytes:
         )
     if local or hosted:
         action = (
-            b"Ask Cloudflare AI for a backing track" if hosted else b"Quick mix &amp; local AI"
+            b"Ask Cloudflare AI for a backing track"
+            if hosted
+            else b"Quick mix &amp; local AI"
         )
         record = record.replace(
             b"<!-- live request -->",
             b'<a data-section="request" href="freeplay.html#request">' + action + b"</a>",
         )
     return linked.replace(b"</main>", b"</main>\n" + record, 1)
+
+
+def sample_reader():
+    """One reader for a standalone desk and for a packed room's first bank."""
+    return "".join(
+        (WEB / name).read_text(encoding="utf8") + "\n" for name in ("rice.js", "samples.js")
+    )
 
 
 def page(name, data):
@@ -148,11 +157,11 @@ def page(name, data):
             style += "\n" + (WEB / f"{panel}.css").read_text(encoding="utf8")
         style += "\n" + (WEB / "turn-art.css").read_text(encoding="utf8")
         modules = (
-            "samples",
             "pilot-art",
             "gallery",
             "discoveries",
             "music-controls",
+            "tape-tones",
             "tapes-bank",
             "song-score",
             "song-harmony",
@@ -170,7 +179,7 @@ def page(name, data):
             [*((WEB / f"{m}.js").read_text(encoding="utf8") for m in modules), script]
         )
     if name == "glyphs":
-        script = (WEB / "tapes-bank.js").read_text(encoding="utf8") + "\n" + script
+        script = (WEB / "tape-tones.js").read_text(encoding="utf8") + "\n" + script
     if name == "patterns":
         script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
     if name in ("tour", "arpeggio", "freeplay", "home"):
@@ -201,6 +210,8 @@ def page(name, data):
         script = (WEB / "transport.js").read_text(encoding="utf8") + "\n" + script
     for helper in ("playback.js", "paths.js"):
         script = (WEB / helper).read_text(encoding="utf8") + "\n" + script
+    if name in ("freeplay", "patchbay"):
+        script = sample_reader() + script
     return (
         template.replace("/* style */", style)
         .replace(

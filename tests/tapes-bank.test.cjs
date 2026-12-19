@@ -6,11 +6,14 @@ const { runInNewContext } = require("node:vm");
 const { deflateSync } = require("node:zlib");
 
 test("Stop cancels an unfinished tape. Replay and the portable player mix the same stereo notes.", async () => {
-  const source = readFileSync(require.resolve("../score/web/tapes-bank.js"), "utf8");
+  const source = ["rice", "tape-tones", "tapes-bank"].map(name =>
+    readFileSync(require.resolve("../score/web/" + name + ".js"), "utf8")
+  ).join("\n");
   const globals = { atob, Blob, DecompressionStream, Response, clearTimeout, setTimeout, performance };
   const score = {
     key: "pulse", rate: 48000, bars: 1, bar: 4 / 48000, sections: [{bar: 0, n: 1}],
     harmonics: [], leads: {}, kicks: [], voices: [[0, 2, 1, true]],
+    pitched: "UjGEANcA", // Empty R1 stream. This tape only has percussion.
     samples: deflateSync(Buffer.from([127, -127])).toString("base64"),
     rows: [[[1, 0, 1, 0.5]]], fx: {delays: [], fade: [0], duck: 0},
   };

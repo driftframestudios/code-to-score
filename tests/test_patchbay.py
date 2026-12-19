@@ -7,6 +7,7 @@ import unittest
 from base64 import b64decode
 
 from score import patchbay as bay
+from score.release_audit import _rice
 from score.routes import asset_url
 
 
@@ -64,12 +65,14 @@ class PatchBay(unittest.TestCase):
     def test_the_extra_instrument_is_a_separate_request(self):
         script = bay.cloud_module()
         html = bay.desk(asset_url("patchbay-cloud.js", script))
-        bank = json.loads(script.split(b"'")[1])
-        self.assertEqual(set(map(int, bank)), set(bay.pitches()))
-        for pitch, wave in bank.items():
-            self.assertNotIn(wave.encode(), html)
-            self.assertEqual(len(b64decode(wave)), 2 * round(1.5 * bay.RATE))
-            self.assertNotEqual(wave, bay.encode(bay.pcm(bay.voice(int(pitch)))))
+        index, encoded = json.loads(script.split(b"'")[1])
+        self.assertEqual({int(key) for key, _, _ in index}, set(bay.pitches()))
+        self.assertNotIn(encoded.encode(), html)
+        waves = _rice(b64decode(encoded), index)
+        for (pitch, channels, size), wave in zip(index, waves, strict=True):
+            self.assertEqual((channels, size), (1, 2 * round(1.5 * bay.RATE)))
+            self.assertEqual(wave, bay.pcm(bay.voice(int(pitch), True)))
+            self.assertNotEqual(wave, bay.pcm(bay.voice(int(pitch))))
         self.assertLess(html.index(b'id="data"'), html.index(b'type="module"'))
         digest = hashlib.sha256(script).hexdigest()[:24]
         self.assertIn(f"patchbay-cloud.js?v={digest}".encode(), html)

@@ -7,6 +7,9 @@ on:
       - "hosting/**"
       - "pyproject.toml"
       - "score/compact.py"
+      - "score/rice.py"
+      - "score/web/rice.js"
+      - "score/web/tape-tones.js"
       - "score/delivery.py"
       - "score/identity.py"
       - "score/reading.py"
@@ -14,6 +17,11 @@ on:
       - "score/home.py"
       - "score/release_*.py"
       - "score/routes.py"
+      - "score/second_wind.py"
+      - "score/web/tapes-bank.js"
+      - "score/web/glyphs.js"
+      - "score/patchbay.py"
+      - "score/web/patchbay.js"
       - "score/topics.py"
       - "score/web/afterglow.*"
       - "score/web/*.css"
@@ -60,7 +68,7 @@ jobs:
       - name: Check compact pages and reversible source views
         run: |
           node --version
-          npm ci --prefix tools/compact --ignore-scripts --no-audit --no-fund
+          npm ci --prefix tools/compact --include=dev --ignore-scripts --no-audit --no-fund
           node --test tools/compact/*.test.mjs tests/source-view.test.mjs
       - name: Build and extract the reviewed packages
         run: |

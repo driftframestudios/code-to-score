@@ -203,6 +203,17 @@ async function main() {
     assert.equal(response.status, 200);
     assert.equal((await response.json()).revision, revision, "The hosted ZIP matches the intended revision");
 
+    const companion = Object.keys(JSON.parse(await readFile(join(hosted, "inventory.json"), "utf8")))
+      .find(name => name.endsWith("/patchbay-cloud.js"));
+    assert.ok(companion);
+    const current = await fetch(new URL(companion, node.origin), { method: "HEAD" });
+    assert.match(current.headers.get("cache-control"), /immutable/);
+    for (const path of ["patchbay-cloud.js", "patchbay-cloud.js?v=past"]) {
+      const old = await fetch(new URL(path, node.origin), { method: "HEAD" });
+      assert.equal(old.status, 409, "Previous players must reload before using the new format");
+      assert.equal(old.headers.get("cache-control"), "no-store");
+    }
+
     browser = await firefox.launch();
     const options = { viewport: { width: 390, height: 820 }, reducedMotion: "reduce" };
     const file = pathToFileURL(offline + "/").href;

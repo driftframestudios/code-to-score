@@ -349,7 +349,7 @@ test("the last wood strike reaches the release bar only on the final pass", () =
     }
     getChannelData(side) { return this.data[side]; }
   }
-  const source = ["tapes-bank", "song-colors", "song-drop"]
+  const source = ["tape-tones", "tapes-bank", "song-colors", "song-drop"]
     .map(name => readFileSync(require.resolve("../score/web/" + name + ".js"), "utf8")).join("\n");
   const renderer = runInNewContext(source + "\nsongDrop", { AudioBuffer: Stereo, songHarmony: harmony });
   // Isolate the Wood strike one beat after the chord change, with the lead silent.

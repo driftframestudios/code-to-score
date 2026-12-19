@@ -17,12 +17,7 @@ async function unpackScore() {
       const clips = await readSamples(encoded);
       tag.remove();
       // Only portable JSON scores need text. Free Play uses the PCM bytes directly.
-      for (const [key, bytes] of clips) {
-        let pcm = "";
-        for (let j = 0; j < bytes.length; j += 8192)
-          pcm += String.fromCharCode(...bytes.subarray(j, j + 8192));
-        sounds.set(key, btoa(pcm));
-      }
+      for (const [key, bytes] of clips) sounds.set(key, soundText(bytes));
       progress.value++;
     }
     data.textContent = (data.textContent || "").replace(/"@pcm\/([0-9a-f]{64})"/g, (_, key) => {

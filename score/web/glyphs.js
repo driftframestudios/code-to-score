@@ -33,8 +33,8 @@
     const midi = Number(pitch);
     const duration = name === "sub" ? 2 : name === "round" ? 1.5 : 6;
     return (
-      tapesBank.lead(name, midi, song.harmonics) ??
-      tapesBank.tone([name, midi], duration * eighth, song.harmonics)
+      tapeTones.lead(name, midi, song.harmonics) ??
+      tapeTones.tone([name, midi], duration * eighth, song.harmonics)
     );
   }
 
