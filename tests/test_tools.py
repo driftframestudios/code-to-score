@@ -1,17 +1,46 @@
 """An invalid request stops before the handler. A revoked grant stops the preview."""
 
+import doctest
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
 from unittest.mock import patch
 
+from score import tools
 from score.session_store import head, session
 from score.suggestion import Request, recorded
-from score.tools import Answer, Grants, Tools, Transpose
+from score.tools import Answer, GrantDenied, Grants, Tools, Transpose
+
+
+def load_tests(loader, suite, pattern):
+    suite.addTests(doctest.DocTestSuite(tools))
+    return suite
 
 
 class ToolBoundary(unittest.IsolatedAsyncioTestCase):
+    async def test_a_withdrawn_source_cannot_answer_an_earlier_search(self):
+        allowed = {89, 93}
+        request = Request("answer", 0, 9, "sparse")
+        with session(Path(":memory:")) as db:
+            tools = Tools(
+                db,
+                request,
+                deadline=monotonic() + 5,
+                grants=lambda: Grants(sources=allowed),
+            )
+            self.assertEqual(await tools.call("find_phrase"), (89, 93))
+            allowed.remove(89)
+            with self.assertRaises(GrantDenied):
+                await tools.call("answer", Answer(recorded(request)))
+            self.assertIsNone(tools.draft)
+            self.assertEqual(head(db), 0)
+
+    def test_grants_use_names_and_whole_bar_numbers(self):
+        for invalid in ({"tracks": "plucks"}, {"operations": {1}}, {"sources": {89.0}}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                Grants(**invalid)
+
     async def test_an_octave_shift_stays_on_the_open_track_and_fits_the_pair(self):
         with TemporaryDirectory() as root, session(Path(root) / "session.db") as db:
             tools = Tools(db, Request("solo", 0, 9, "sparse"), deadline=monotonic() + 5)

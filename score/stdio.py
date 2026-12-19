@@ -175,7 +175,7 @@ class Client:
                 else:
                     await self.channel.send(line)
                     line = await self.channel.read()
-                    await asyncio.sleep(0)  # Apply any withdrawal queued with the reply.
+                await asyncio.sleep(0)  # Apply any withdrawal queued with the reply.
         except (asyncio.CancelledError, TimeoutError):
             self.closed = True
             if self.channel is not None:

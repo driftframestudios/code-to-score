@@ -12,10 +12,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from .compact import bundle, compact
+from .compact import compact, legacy_bundle
 from .freeplay import VOICE_FILES
 from .home import HOME_AUDIO, ROOMS
-from .identity import install_identity, portable_page, public_origin, public_preview
+from .identity import guide_previews, install_identity, portable_page, public_origin, public_preview
 from .launcher import build_environment, child_environment, private_directory
 from .reading import AGENT_INDEX, approved, guides
 from .release_zip import write_member
@@ -28,36 +28,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def tools_ready() -> bool:
-    """Catch a missing or stale install before rendering the scores."""
-    tools = ROOT / "tools/compact"
-    packages = json.loads((tools / "package-lock.json").read_bytes())["packages"]
+    """Load the actual compactor before rendering the scores."""
     try:
-        for name, package in packages.items():
-            if not name:
-                continue
-            manifest = json.loads((tools / name / "package.json").read_bytes())
-            if not isinstance(manifest, dict) or manifest.get("version") != package["version"]:
-                return False
-    except (OSError, ValueError):
+        minify_files()
+    except (OSError, RuntimeError, subprocess.SubprocessError):
         return False
-    return shutil.which("node") is not None
+    return True
 
 
 def minify_files(*files: Path):
-    """Compact generated code in private staging before assigning digests."""
+    """Check the tools alone or compact a batch before assigning digests."""
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Install Node 22 for compact ZIPs or preview with --readable.")
+    targets = [str(file.resolve()) for file in files] or ["--check"]
     with private_directory("cts-pages-") as work:
         subprocess.run(
-            [
-                node,
-                str(ROOT / "tools/compact/build.mjs"),
-                *(str(file.resolve()) for file in files),
-            ],
+            [node, str(ROOT / "tools/compact/build.mjs"), *targets],
             cwd=work,
             env=child_environment(work),
             stdin=subprocess.DEVNULL,
+            stderr=None if files else subprocess.DEVNULL,
             check=True,
             timeout=120,
         )
@@ -100,6 +91,8 @@ def build(site: Path, origin=None, *, hosted=False, minify=False):
     install_identity(site, origin, rooms=ROOMS)
     bank_digests = compact(site, prepare_worker=minify_files if minify else None)
     guides(site)
+    if origin:
+        guide_previews(site, origin)
     if minify:
         minify_files(*sorted(site.rglob("*.html")))
     entry = len(gzip.compress(home.read_bytes(), mtime=0))
@@ -113,12 +106,10 @@ def previous_players(site: Path):
     """Keep tabs from the single-bank release playable across the next upload."""
     from .freeplay import bank
 
-    legacy = bundle((key, 1, raw) for key, raw in bank().items())
+    legacy = legacy_bundle((key, 1, raw) for key, raw in bank().items())
     (site / "freeplay-voices-v2.js").write_bytes(legacy)
-    # Node serves these old names from its verified inventory without copies.
-    for source in (site / "sounds").glob("*/*.js"):
-        if source.name.startswith("wind-") or source.name == "patchbay-cloud.js":
-            shutil.copyfile(source, site / source.name)
+    # Bare tape and organ names predate R1. A missing edition asks the
+    # player to reload instead of handing its older decoder incompatible bytes.
 
 
 def review_revision() -> str:
@@ -210,12 +201,12 @@ def main():
     parser.add_argument(
         "--readable",
         action="store_true",
-        help="Keep inline sources readable in local preview ZIPs. Requires only Python.",
+        help="Keep inline sources readable in preview ZIPs. Requires only Python.",
     )
     args = parser.parse_args()
     static = args.static_only or args.cloudflare
     if args.readable and (args.release or static):
-        parser.error("Use --readable with a local ZIP preview. Release ZIPs use compact pages.")
+        parser.error("Use --readable with a ZIP preview. Release ZIPs use compact pages.")
     minify = not (static or args.readable)
     hosted = args.cloudflare or args.node_with_cloudflare
     if args.node_with_cloudflare and not args.origin:
@@ -236,7 +227,7 @@ def main():
         relay = {"site": args.origin, "worker": args.worker_origin}
     if minify and not tools_ready():
         parser.error(
-            "Select Node 22 and run npm ci --prefix tools/compact --ignore-scripts. "
+            "Select Node 22 and run npm ci --prefix tools/compact --include=dev --ignore-scripts. "
             "For a Python-only ZIP preview, use --readable."
         )
     revision = review_revision() if args.release else None

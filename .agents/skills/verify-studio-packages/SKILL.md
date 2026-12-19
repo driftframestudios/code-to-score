@@ -25,7 +25,7 @@ For a handoff, match both ZIP digests to a trusted build record before you run a
 
 ### Separate visual changes from packaging
 
-Install the [locked development tools](../../../tools/compact/package-lock.json) with `npm ci --prefix tools/compact --ignore-scripts` in the checked Node shell. Capture a reference before editing. For a minifier change, compare `--readable` and default builds of the same source with the same origins. Keep the baseline, tool versions, viewport and inputs together. Record raw HTML, compressed transfer and archive bytes separately.
+Install the [locked development tools](../../../tools/compact/package-lock.json) with `npm ci --prefix tools/compact --include=dev --ignore-scripts` in the checked Node shell. Capture a reference before editing. For a minifier change, compare `--readable` and default builds of the same source with the same origins. Keep the baseline, tool versions, viewport and inputs together. Record raw HTML, compressed transfer and archive bytes separately.
 
 Compare an introduction on blue and one on paper, the Singleton code in Two studios, one chord, and a keyboard action on each delivery path. Check playback from the scheduled stereo samples or exported WAV. A moving playhead can accompany silent audio. Isolate the first unexplained difference by comparing the generated page, its code blocks, the addressed sound bytes and the state of the actual player. Rebuild from corrected source before sharing.
 
@@ -50,3 +50,11 @@ If one ZIP fails, follow the first missing link, request or sample to its source
 ## Handoff
 
 Return each ZIP’s name, byte count and SHA-256, the revision, the relevant browser and playback observations, and any outstanding host checks. Distinguish a simulated quota response from live inference and a scheduled signal from physical speaker output. Retain a new CI check when a plausible regression passed the previous check and the added observation distinguishes it.
+
+## When the audio format or public preview changes
+
+Keep an extracted copy of the last release for comparison. Decode each bank with its matching player. Compare channel count, frame count and sample bytes by sound identity. For a tape, compare the scheduled stereo sections as well. A matching compressed size says little about the sound. Check that a held request cannot start playback after Stop. For small floating-point differences, compare repeated renders of the unchanged player on the same engine first.
+
+Leave the cache enabled and replay a changed tape. A current bank URL should return the expected bytes. A prior address that has disappeared should leave the song recoverable and the response cache clear. Save the song before reopening the current player.
+
+For a shared link, inspect the initial response with scripts disabled. Match its canonical address, title and preview image to the chosen page. Follow the image URL, check dimensions and MIME type, and confirm the displayed preview excludes session data. Check the public URL again after upload. A provider can cache a card longer than a browser caches the page.

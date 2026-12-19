@@ -29,6 +29,28 @@ async function readBody(request) {
   return body.subarray(0, used);
 }
 
+// Every numeric field in the music API takes a whole number. As in the
+// song-file reader, check the original tokens after JSON.parse has checked
+// the grammar. Parsing alone can drop repeated keys or round an eighth.
+function musicJSON(text) {
+  const value = JSON.parse(text);
+  const objects = [];
+  const tokens = /"(?:[^"\\]|\\.)*"(\s*:)?|[{}]|-?[0-9][0-9.eE+-]*/g;
+  for (const [token, colon] of text.matchAll(tokens)) {
+    if (token === "{") objects.push(new Set());
+    else if (token === "}") objects.pop();
+    else if (colon) {
+      const name = JSON.parse(token.slice(0, -colon.length));
+      const fields = objects.at(-1);
+      if (fields.has(name)) throw new TypeError("Repeated field.");
+      fields.add(name);
+    } else if (!token.startsWith('"') && /[.eE]/.test(token)) {
+      throw new TypeError("Expected a whole number.");
+    }
+  }
+  return value;
+}
+
 const unhex = (value) => Uint8Array.from(value.match(/../g), (pair) => parseInt(pair, 16));
 
 // Verify the exact bytes sent by Node. Browser Origin alone cannot identify the relay.
@@ -79,8 +101,9 @@ async function generate(ai, instruction, evidence, choices, temperature, compact
   // JSON mode can still return an incomplete or unsupported choice.
   let value = result?.response;
   if (typeof value === "string") {
+    if (value.length > bytes || new TextEncoder().encode(value).length > bytes) throw new Failure("reply", 502);
     try {
-      value = JSON.parse(value);
+      value = musicJSON(value);
     } catch {
       throw new Failure("reply", 502);
     }
@@ -197,7 +220,7 @@ export async function respond(request, env, deadlineMs = 15000) {
     const raw = body ?? await readBody(request);
     let play;
     try {
-      const input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw));
+      const input = musicJSON(new TextDecoder("utf-8", { fatal: true }).decode(raw));
       play = plan(path, input);
     } catch {
       throw new Failure("input", 400);

@@ -12,8 +12,8 @@ from tools.scores import SCORES
 
 from . import film_arrangement
 from .afterglow_voices import HARMONICS
-from .compact import planes
 from .export import WEB, publish_bank
+from .rice import encode_pcm
 from .second_wind_parts import Desk, Tracks
 from .second_wind_score import catalog
 from .second_wind_voices import SIGNALS, R, sample, signal, synth
@@ -38,7 +38,8 @@ class Bank:
 
     def __init__(self):
         self.voices = {}
-        self.samples = bytearray()
+        self.percussion = bytearray()
+        self.pitched = []
 
     def add(self, line, noise=False, voice=None, midi=None):
         audio = np.ascontiguousarray(line, dtype="<f4")
@@ -58,11 +59,11 @@ class Bank:
             values = np.rint(audio * (32767 / peak)).astype("<i2")
         self.voices[digest] = (ident, len(audio), peak, noise)
         raw = values.tobytes()
-        self.samples.extend(raw if noise else planes(raw, 1))
+        if noise:
+            self.percussion.extend(raw)
+        else:
+            self.pitched.append((raw, 1))
         return ident
-
-    def encode(self):
-        return base64.b64encode(zlib.compress(self.samples, 4)).decode("ascii")
 
 
 class FilmDesk(Tracks):
@@ -191,14 +192,18 @@ def render(meta):
         "kicks": desk.kicks,
         "fx": fx,
         "voices": list(bank.voices.values()),
-        "samples": bank.encode(),
+        "samples": base64.b64encode(zlib.compress(bank.percussion, 4)).decode("ascii"),
+        "pitched": base64.b64encode(encode_pcm(bank.pitched)).decode("ascii"),
     }, peaks
 
 
 def publish(directory):
     """Build one lazy companion per tape, including only the audible choices."""
     tapes = catalog()
-    worker = publish_bank(directory / "tapes-worker.js", (WEB / "tapes-bank.js").read_bytes())
+    player = b"\n".join(
+        (WEB / name).read_bytes() for name in ("rice.js", "tape-tones.js", "tapes-bank.js")
+    )
+    worker = publish_bank(directory / "tapes-worker.js", player)
     for meta in tapes:
         meta["workerUrl"] = worker
         try:

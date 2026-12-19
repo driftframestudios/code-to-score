@@ -110,6 +110,22 @@ class Evidence(unittest.IsolatedAsyncioTestCase):
         )
         self.assertFalse(room.pack(req).ranking)
 
+    async def test_a_changed_grant_expires_the_packed_examples_during_inference(self):
+        allowed = {89, 93}
+        room = Selection(self.db, self.lib, grants=lambda: Grants(sources=allowed))
+        packet = room.pack(self.request)
+
+        async def withdraw(content, check):
+            allowed.remove(89)
+            return '{"source_bar":89}'
+
+        result = await room.rehearse(packet, async_adapter=withdraw)
+        self.assertEqual(result.status, "rejected")
+        self.assertIsNone(result.path)
+        self.assertIsNone(self.db.execute("SELECT name FROM takes").fetchone())
+        fresh = json.loads(room.pack(self.request).content)
+        self.assertEqual([item["bar"] for item in fresh["examples"]], [93])
+
     def test_unison_uses_the_accepted_guitar_and_current_grant(self):
         score = change(ORIGINAL, 9, "guitar", (0, 2, 7))
         with stage(self.db, Proposal("turn", 0, "band", score)):

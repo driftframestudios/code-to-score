@@ -10,7 +10,6 @@ from .afterglow_cues import ARPEGGIO
 from .afterglow_voices import voice as afterglow
 from .arpeggio import indices
 from .band import event, kit
-from .compact import bundle
 from .compose import distinct
 from .export import page, pcm, publish, publish_bank
 from .gallery import GALLERY, GESTURES, LEADS, SCALES, TONICS, lead, spellings, voicings
@@ -342,6 +341,7 @@ def voice_groups(samples: dict[str, bytes]) -> dict[str, dict[str, bytes]]:
 
 def publish_banks(directory: Path):
     """Share the same published files across standalone and connected players."""
+    from .compact import bundle
     from .second_wind import publish as publish_tapes
     from .second_wind_score import SCORES
 

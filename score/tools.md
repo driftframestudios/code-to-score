@@ -45,6 +45,8 @@ The sketch lowers MIDI 73 to 61. The recorded answer borrows bar 89 and leaves o
 
 [The registry](tools.py) binds a trusted Python handler, input and output types, permitted track, effect, work limit and time limit to each operation. The Python host supplies the lookup and renderer. A provider supplies only the original reply text and its finish signal. The recorded fixture uses `stop`. A live adapter must pass the actual finish reason.
 
-The host rechecks the revision and grants around each operation. A new search clears the previous candidate. A change in access calls for a new request. A late worker may finish in the background. Its result stays outside the session. Only the [session editor](session.md#keep-a-reviewed-take) can accept a reviewed change through the local commands.
+The host rechecks the revision and grants around each operation. If your project tracks allowed bars in a set, import `Grants` from `score.tools` and pass `grants=lambda: Grants(sources=allowed)` to `Tools`. Each read captures the current permissions. Start with `allowed = {89, 93}` and remove bar 89 after a sparse search. The registry refuses the old answer. A new request offers only bar 93.
+
+A new search clears the previous candidate. A late worker may finish in the background. Its result stays outside the session. Only the [session editor](session.md#keep-a-reviewed-take) can accept a reviewed change through the local commands.
 
 [Project map](../README.md) · [Agent design](../planning/agent.md)

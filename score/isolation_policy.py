@@ -50,7 +50,7 @@ POLICIES = {
 MODULES = {
     "phrase": "stdio_server",
     "model": "inference/__init__ inference/model_worker",
-    "mix": """accompaniment afterglow_cues afterglow_voices arpeggio band clock compact
+    "mix": """accompaniment afterglow_cues afterglow_voices arpeggio band clock
     compose deadline_parts directions drop_context export film_arrangement freeplay gallery
     inference/__init__ inference/protocol inference/replies mcp_mix mix_trace mix_worker
     motifs reference/__init__ reference/duet reference/instruments reference/lesson

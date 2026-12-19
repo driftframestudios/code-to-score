@@ -14,12 +14,13 @@ from unittest.mock import patch
 from urllib.robotparser import RobotFileParser
 from zipfile import ZipFile
 
-from score import compact, identity, reading, routes
+from score import compact, identity, reading, rice, routes
 
 
 def load_tests(loader, suite, pattern):
     suite.addTests(doctest.DocTestSuite(compact))
     suite.addTests(doctest.DocTestSuite(routes))
+    suite.addTests(doctest.DocTestSuite(rice))
     return suite
 
 
@@ -106,7 +107,7 @@ class PortableStudio(unittest.TestCase):
             with self.subTest(version=version):
                 result = subprocess.run(
                     ["node", "-e", probe, version, "--verify"], cwd=root / "host",
-                    capture_output=True, text=True, timeout=10,
+                    capture_output=True, text=True, timeout=10, check=False,
                 )
                 if allowed:
                     self.assertEqual(result.returncode, 0, result.stderr)
@@ -129,6 +130,7 @@ class PortableStudio(unittest.TestCase):
             html = (site / f"{name}.html").read_text(encoding="utf8")
             self.assertIn(f'property="og:url" content="{origin}/{name}.html"', html)
             self.assertEqual(html.count(f"{origin}/identity/cards/{name}.png?v="), 2)
+            self.assertIn('href="identity/apple-touch-icon.png?v=', html)
             png = (site / f"identity/cards/{name}.png").read_bytes()
             self.assertEqual(png[16:24], (1200).to_bytes(4) + (630).to_bytes(4))
 
@@ -143,7 +145,8 @@ class PortableStudio(unittest.TestCase):
         origin = "https://studio.example"
         rooms = {"freeplay": ("Free Play", "Write a loop.")}
         identity.install_identity(site, origin, rooms=rooms)
-        (site / reading.AGENT_INDEX).write_bytes(reading.approved(reading.AGENT_INDEX))
+        reading.guides(site)
+        identity.guide_previews(site, origin)
         offline, hosted = root / "offline.zip", root / "hosted.zip"
         archive(site, offline, node=False, origin=origin)
         archive(site, hosted, node=True, origin=origin)
@@ -155,6 +158,16 @@ class PortableStudio(unittest.TestCase):
             for page in ("index.html", "freeplay.html", "tour.html"):
                 self.assertNotIn(origin.encode(), player.read(page))
                 self.assertIn(b'property="og:image"', server.read("site/" + page))
+            cover = server.read("site/identity/social.png")
+            key = hashlib.sha256(cover).hexdigest()[:12]
+            for path in ("developer", "planning/song-guide", "planning/ai-systems-service-blueprint", "score/tools"):
+                page = path + (".md.html" if path.startswith("score/") else ".html")
+                head = server.read("site/" + page).decode().split("<style>", 1)[0]
+                self.assertIn(f'property="og:url" content="{origin}/{path}"', head)
+                self.assertEqual(head.count(f'{origin}/identity/social.png?v={key}'), 2)
+                prefix = "../" if "/" in path else ""
+                self.assertIn(f'href="{prefix}identity/apple-touch-icon.png?v=', head)
+                self.assertNotIn(b'property="og:image"', player.read(page))
             icon = "identity/favicon.svg"
             self.assertEqual(player.read(icon), server.read("site/" + icon))
 
@@ -173,7 +186,7 @@ class PortableStudio(unittest.TestCase):
             (("keys", "pluck"), [1, 6, 234, 28, 0, 0, 255, 0]),
             (("tour",), [1, 9, 255, 237, 0, 0, 255, 255]),
         ):
-            script = compact.bundle(groups[readers])
+            script = compact.legacy_bundle(groups[readers])
             _, body = json.loads(script.split(b"'")[1])
             self.assertEqual(zlib.decompress(base64.b64decode(body)), bytes(expected))
 

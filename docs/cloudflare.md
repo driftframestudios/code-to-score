@@ -76,7 +76,7 @@ Use this setup when a Node host already serves your pages. The browser sends req
 
 ```sh
 node --version
-npm ci --prefix tools/compact --ignore-scripts
+npm ci --prefix tools/compact --include=dev --ignore-scripts
 uv run --locked python -m score.delivery --release --node-with-cloudflare --origin https://studio.example --output rehearsals/node-ai
 ```
 
@@ -96,7 +96,7 @@ Use a signed relay when your hosting provider sends the site’s API traffic to 
 
 ```sh
 node --version
-npm ci --prefix tools/compact --ignore-scripts
+npm ci --prefix tools/compact --include=dev --ignore-scripts
 uv run --locked python -m score.delivery --release --node-with-cloudflare --origin https://studio.example --worker-origin https://api.studio.example --output rehearsals/relay
 ```
 

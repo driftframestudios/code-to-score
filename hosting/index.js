@@ -37,7 +37,7 @@ for (const [name, digest] of Object.entries(inventory)) {
     if (parts.length === 3 ? parts[1] !== expected : parts[1] !== expected + ".js") {
       throw new Error("The sound URL must match the file in the release inventory.");
     }
-    // Old tabs use the same bytes at a revalidating root URL.
+    // Query-addressed tabs must request the matching version of a companion.
     if (parts.length === 3) files.set("/" + parts[2], file);
   }
   files.set("/" + name, file);
@@ -77,10 +77,11 @@ const server = createServer((req, res) => {
   const file = files.get(key);
   if (!file) return res.writeHead(404, { "Cache-Control": "no-store" }).end();
   // A tab opened before an upload may still request an older bank. Keep its
-  // cache key clear for rollback. Older players also use bare filenames.
-  if (req.url.includes("?") && (key.endsWith(".js") || key.endsWith(".wav"))) {
+  // cache key clear for rollback. Bare aliases predate the current audio format.
+  if (key.endsWith(".js") || key.endsWith(".wav")) {
     const requested = new URLSearchParams(req.url.slice(key.length)).get("v");
-    if (requested !== null && requested !== file.digest.slice(0, 24)) {
+    const alias = key.endsWith(".js") && !key.startsWith("/sounds/");
+    if ((alias || requested !== null) && requested !== file.digest.slice(0, 24)) {
       return res.writeHead(409, { "Cache-Control": "no-store" }).end();
     }
   }

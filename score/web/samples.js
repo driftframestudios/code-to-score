@@ -1,45 +1,40 @@
-/** Reverse the three differences from compact.planes separately for each channel.
+/** Restore signed little-endian bytes. The JSON index counts bytes, not frames.
  * @param {string} data
  * @param {Record<string, number>} [monoBytes] Expected PCM lengths for a Free Play kit.
  * @returns {Promise<Map<string, Uint8Array>>}
  */
 async function readSamples(data, monoBytes) {
   const [index, body] = JSON.parse(data);
-  if (monoBytes && index.length !== Object.keys(monoBytes).length) throw new Error("Incomplete kit");
-  const sounds = new Map();
-  const raw = atob(body);
-  const compressed = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; ++i) compressed[i] = raw.charCodeAt(i);
-  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate"));
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  let start = 0;
+  if (!Array.isArray(index) || !index.length || index.length > 4096 ||
+      (monoBytes && index.length !== Object.keys(monoBytes).length)) throw Error("Incomplete kit");
+  const keys = new Set();
+  let blocks = 0, size = 0;
   for (const [key, channels, length] of index) {
     if (
+      typeof key !== "string" || !key || keys.has(key) ||
       (channels !== 1 && channels !== 2) ||
       (monoBytes && (channels !== 1 || monoBytes[key] !== length)) ||
-      !Number.isSafeInteger(length) ||
-      length <= 0 ||
-      length % (2 * channels) ||
-      start + length > bytes.length ||
-      sounds.has(key)
-    )
-      throw new Error("Check the instrument bank");
+      !Number.isSafeInteger(length) || length <= 0 || length % (2 * channels)
+    ) throw Error("Check the instrument bank");
+    keys.add(key);
+    size += length;
+    blocks += channels * Math.ceil(length / (512 * channels));
+  }
+  if (size > 64 * 1024 * 1024) throw Error("Check the instrument bank");
+  const bank = pcmReader(body, blocks);
+  const sounds = new Map();
+  for (const [key, channels, length] of index) {
+    const frames = length / (2 * channels);
+    const left = bank.lane(frames);
+    const side = channels === 2 ? bank.lane(frames) : null;
     const output = new Uint8Array(length);
-    const slope = [0, 0],
-      step = [0, 0],
-      sample = [0, 0];
-    for (let i = 0; i < length / 2; i++) {
-      const diff = bytes[start + i] + 256 * bytes[start + length / 2 + i];
-      const ch = i % channels;
-      slope[ch] = (slope[ch] + diff) & 65535;
-      step[ch] = (step[ch] + slope[ch]) & 65535;
-      const word = (sample[ch] = (sample[ch] + step[ch]) & 65535);
-      output[2 * i] = word;
-      output[2 * i + 1] = word >> 8;
+    const view = new DataView(output.buffer);
+    for (let i = 0; i < frames; ++i) {
+      view.setInt16(i * 2 * channels, left[i], true);
+      if (side) view.setInt16(i * 4 + 2, left[i] - side[i], true);
     }
     sounds.set(key, output);
-    start += length;
   }
-  if (start !== bytes.length) throw new Error("Incomplete sounds");
+  bank.finish();
   return sounds;
 }

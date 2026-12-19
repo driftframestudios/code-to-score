@@ -1,6 +1,5 @@
 """Build Double Take, a short tape with two uses of one answering motif."""
 
-import json
 from dataclasses import asdict, dataclass, replace
 from inspect import getsource
 from pathlib import Path
@@ -8,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from .band import kit
+from .compact import bundle
 from .export import encode, page, pcm, publish, publish_bank
 from .reference.instruments import bass
 from .reference.lesson import RATE
@@ -193,8 +193,7 @@ def pitches():
 
 def cloud_module():
     """A separate local instrument. Only the requesting script receives its PCM."""
-    bank = {pitch: encode(pcm(voice(pitch, True))) for pitch in pitches()}
-    return ("document.currentScript.dataset.pcm = '" + json.dumps(bank) + "';\n").encode()
+    return bundle((str(pitch), 1, pcm(voice(pitch, True))) for pitch in pitches())
 
 
 def pickup(velocity):

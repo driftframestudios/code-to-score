@@ -4,9 +4,11 @@ Open the studio locally first. For a copy you can move to another computer, run 
 
 ```sh
 node --version
-npm ci --prefix tools/compact --ignore-scripts
+npm ci --prefix tools/compact --include=dev --ignore-scripts
 uv run --locked python -m score.delivery
 ```
+
+`--include=dev` installs the build tools even with `NODE_ENV=production`. If the builder reports missing or stale tools after a checkout change, rerun the install command from the repository root.
 
 For a Python-only preview use `uv run --locked python -m score.delivery --readable`. This keeps the scripts and styles readable in both preview ZIPs. The local studio and static-only builds continue to run with Python.
 
@@ -61,7 +63,7 @@ Make a clean checkout of the approved commit. Use an empty directory outside the
 
 ```sh
 node --version
-npm ci --prefix tools/compact --ignore-scripts
+npm ci --prefix tools/compact --include=dev --ignore-scripts
 uv run --locked python -m score.delivery --release --output rehearsals/host
 cd rehearsals/host
 shasum -a 256 -c SHA256SUMS
@@ -80,7 +82,7 @@ For a ZIP you receive, compare its SHA-256 with the original build record before
 
 Before replacing a build, play a tape and a Free Play loop. Leave the browser cache enabled. After the upload, open the studio again at the same address. Play the changed section in Chromium and WebKit. For Lead sounds, choose Bridge and start from the selection. Check both the playhead and the audio against a fresh visit.
 
-Delivery puts tapes, the preparation worker, voice families and the Cloud organ at `sounds/<digest>/<file>.js`. The first 24 hexadecimal digits of SHA-256 identify the exact bytes. Both servers allow a year of reuse there. Keep the query in the cache key for listening clips and older pages. Node checks the bytes on startup, revalidates HTML and serves matching older bank URLs. A stale query gets 409 and a missing edition gets 404. Both responses carry `no-store`. Save the song and reload to get the current edition. The offline ZIP skips the compatibility bank.
+Delivery puts tapes, the preparation worker, voice families and the Cloud organ at `sounds/<digest>/<file>.js`. The first 24 hexadecimal digits of SHA-256 identify the exact bytes. Both servers allow a year of reuse there. Keep the query in the cache key for listening clips and older pages. Node checks the bytes on startup, revalidates HTML and serves matching older bank URLs. A stale query or a bare companion alias gets 409 and a missing edition gets 404. Both responses carry `no-store`. Save the song and reload to get the current edition. The offline ZIP skips the compatibility bank.
 
 Check the same sound twice on the public host. Inspect `Cache-Control`, `Age` and `CF-Cache-Status` separately from browser transfer size. A browser hit says nothing about the edge cache. Check a changed URL after an upgrade and again after rollback. Keep the API on `no-store`.
 
@@ -123,7 +125,7 @@ Python generates the studio sounds from scores and instrument definitions. The h
 
 The original film and interlude renders stay in the local rehearsal folder. A ZIP contains the ingredients for every room so it can play offline. To compare builds, use the compressed sizes of matching entries in each ZIP. Count `sounds/`, the compatibility bank and `home-audio/` separately. The browser requests a subset on each visit.
 
-The arpeggio player computes and reuses each requested pluck. Other rooms share identical PCM samples. The builder hashes each sample with its channel count, groups sounds by exactly which rooms use them, then takes three successive differences within each channel. It stores low and high bytes separately before compression. The reader reconstructs the original samples before enabling controls. This trades work and memory at room entry for a smaller download. Work grows with sample bytes and references. The builder holds the full input in memory. A browser opens only the banks for the chosen room.
+The arpeggio player computes and reuses each requested pluck. Other rooms share identical PCM samples. The builder groups sounds by the rooms that use them. The [lossless encoder](../score/rice.py) stores stereo as the left channel and its difference from the right. Within each channel it predicts 256 samples at a time, packs the prediction errors with Rice coding or keeps the original words when they take less space. An exact repeat can point to an earlier block in the same bank. Percussion keeps its existing 8-bit encoding and uses DEFLATE. The reader reconstructs the original samples before enabling controls. This trades work and memory at room entry for a smaller download. Work grows with sample bytes and references. The builder holds the full input in memory. A browser opens only the banks for the chosen room.
 
 ## Check a release
 
@@ -156,5 +158,7 @@ Check that `/llms.txt` serves the [agent discovery index](../llms.txt) as plain 
 ## Check a shared link
 
 Use `--origin` on a public build. Inspect the HTML response before JavaScript runs. The canonical and Open Graph URLs should identify the room. Open the absolute image URL and check the PNG. A shared musical setup keeps its settings in the link. The preview uses the room’s artwork and leaves the session private. A preview service may cache an earlier page.
+
+The home page and guides share the [cassette cover](../score/web/identity/social.svg). Render that PNG alone with `node tools/share-cards.cjs rehearsals/index.html home`. Check its domain at message size. Apple Messages can also use the shared touch icon.
 
 The room covers use the studio catalog and [Audible Patterns drawings](../score/web/pilot-art.js). The hit strip illustrates the phrase on the cover. To refresh them, generate the players with `uv run --locked python -m score.home`, install [the browser test tools](development.md#check-the-first-edit-and-return-to-playback) and run `node tools/share-cards.cjs` from the root. Review the images under `score/web/identity/cards/` at thumbnail size. Local playback and ordinary packaging use the prepared artwork and need no renderer.

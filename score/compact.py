@@ -9,7 +9,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .export import WEB
+from .export import WEB, sample_reader
+from .rice import encode_pcm
 from .routes import asset_url
 
 DATA = '<script type="application/json" id="data">'
@@ -21,7 +22,7 @@ def planes(pcm: bytes, channels: int) -> bytes:
 
     A rising sequence 1, 3, 6, 10 has constant second differences. One
     more pass turns that run into zeros that DEFLATE can store cheaply.
-    The browser integrates three times and restores the exact 16-bit words.
+    The legacy verifier integrates three times to restore the exact 16-bit words.
 
     >>> samples = bytes([1, 0, 3, 0, 6, 0, 10, 0])
     >>> list(planes(samples, 1))
@@ -51,6 +52,9 @@ def group(scores: dict[str, dict]):
         for bank in (score.get("bank", {}), *score.get("voices", {}).values()):
             for key in range(len(bank)) if isinstance(bank, list) else bank:
                 bank[key] = reference(bank[key], 1)
+        if room == "listening":
+            for key, clip in score["performances"].items():
+                score["performances"][key] = reference(clip, 2)
         if room == "tour":
             for scene in score["scenes"]:
                 for clip in scene["takes"]:
@@ -66,15 +70,27 @@ def group(scores: dict[str, dict]):
 
 
 def bundle(samples):
-    """One compressed stream per group, readable from disk without fetch()."""
+    """One lossless stream per set of readers. Keep the score index inspectable."""
+    notes = list(samples)
+    index = [[key, channels, len(raw)] for key, channels, raw in notes]
+    stream = encode_pcm((raw, channels) for _, channels, raw in notes)
+    return _script(index, stream)
+
+
+def _script(index, stream: bytes):
+    payload = base64.b64encode(stream).decode("ascii")
+    data = json.dumps([index, payload], separators=(",", ":"))
+    return f"document.currentScript.dataset.bank = '{data}';\n".encode()
+
+
+def legacy_bundle(samples):
+    """Reproduce the earlier DEFLATE format for pre-v1 audits and old static tabs."""
     index = []
     body = bytearray()
     for key, channels, raw in samples:
         index.append([key, channels, len(raw)])
         body.extend(planes(raw, channels))
-    payload = base64.b64encode(zlib.compress(body, level=6)).decode("ascii")
-    data = json.dumps([index, payload], separators=(",", ":"))
-    return f"document.currentScript.dataset.bank = '{data}';\n".encode()
+    return _script(index, zlib.compress(body, level=6))
 
 
 def address_companions(folder: Path, desk: dict, patchbay: dict, *, prepare_worker=None):
@@ -128,9 +144,8 @@ def compact(folder: Path, *, prepare_worker=None) -> set[str]:
         for room in rooms:
             scripts[room].append(f'<script data-bank src="sounds/{name}"></script>')
 
-    loader = "\n".join(
-        (WEB / name).read_text(encoding="utf8") for name in ("samples.js", "unpack.js")
-    )
+    reader = sample_reader()
+    loader = reader + (WEB / "unpack.js").read_text(encoding="utf8")
     for room in scripts.keys() | {"freeplay", "patchbay"}:
         tags = scripts.get(room, [])
         head, tail = pages[room]
@@ -145,6 +160,7 @@ def compact(folder: Path, *, prepare_worker=None) -> set[str]:
             if not closing:
                 raise ValueError(f"Check the player module in {room}.html.")
             # Keep both the instrument and its ready event behind the same check.
+            player = player.removeprefix(reader)
             bootstrap = "\n".join([*tags, MODULE, loader, "if (await unpackScore()) {", player, "}"])
             body = before + bootstrap + closing + after
         (folder / f"{room}.html").write_text(

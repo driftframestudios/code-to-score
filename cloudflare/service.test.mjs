@@ -91,6 +91,48 @@ test("A rejected request leaves the allowance available. A bad model reply costs
   assert.equal((await respond(request("/compose", part), env)).status, 429);
 });
 
+test("Ambiguous musical settings spend no allowance. Quoted words in a brief are just text.", async () => {
+  const { env, counters } = studio(1);
+  function ask(body) {
+    return respond(new Request(request("/api/compose", part), { body }), env);
+  }
+  for (const body of [
+    '{"brief":"Quiet","palette":"Glass","pal\\u0065tte":"Halo","call":[0,3,6]}',
+    '{"brief":"Quiet","palette":"Halo","call":[0,3.0000000000000001,6]}',
+  ]) {
+    const result = await ask(body);
+    assert.equal(result.status, 400);
+    assert.deepEqual(await result.json(), { code: "input" });
+  }
+  assert.equal(counters.calls, 0);
+  const brief = 'Echo "palette": { 1.5 } twice, with 3e0 under the bass.';
+  const valid = JSON.stringify({ ...part, brief }, null, 2).replace('"palette"', '"pal\\u0065tte"');
+  const run = env.AI.run;
+  env.AI.run = async (...args) => {
+    const { response } = await run(...args);
+    return { response: JSON.stringify(response).padEnd(2048) };
+  };
+  assert.equal((await ask(valid)).status, 200);
+  assert.equal(counters.calls, 1);
+});
+
+test("An ambiguous first comparison spends its reservation and stops before the second call", async () => {
+  for (const text of [
+    (bar) => '{"source_bar":0,"sour\\u0063e_bar":' + bar + '}',
+    (bar) => '{"source_bar":' + bar + '.0000000000000001}',
+    (bar) => " ".repeat(2048) + JSON.stringify({ source_bar: bar }),
+  ]) {
+    const { env, counters } = studio(2);
+    const run = env.AI.run;
+    env.AI.run = async (...args) => ({ response: text((await run(...args)).response.source_bar) });
+    const result = await respond(request("/api/compare", { omit: false }), env);
+    assert.equal(result.status, 502);
+    assert.deepEqual(await result.json(), { code: "reply" });
+    assert.equal((await respond(request("/api/compose", part), env)).status, 429);
+    assert.equal(counters.calls, 1);
+  }
+});
+
 test("A late first comparison can never dispatch the second call", async () => {
   const { env, counters } = studio(2);
   const held = Promise.withResolvers();

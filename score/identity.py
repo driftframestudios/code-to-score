@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import re
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 from .export import WEB, publish
@@ -13,11 +13,9 @@ ICONS = ("favicon.svg", "favicon-32.png", "apple-touch-icon.png")
 SOCIAL = "social.png"
 PREVIEW_START = "<!-- preview -->"
 PREVIEW_TITLE = "Code to Score · Explore code through music"
-PREVIEW_DESCRIPTION = (
-    "Make music in your browser and hear how Python rules and AI decisions shape what you play."
-)
+PREVIEW_DESCRIPTION = "Make music in your browser and hear how Python rules and AI decisions shape what you play."
 IMAGE_ALT = (
-    "Code to Score. The Window Seat cassette sits above eight steps. "
+    "Code to Score. A cassette labeled infratone.org sits above eight steps. "
     "Three mint circles mark the plucks at positions 1, 4 and 7."
 )
 
@@ -46,9 +44,15 @@ def public_origin(value: str) -> str:
 
 
 def preview(
-    origin, target, *, room="", title=PREVIEW_TITLE, description=PREVIEW_DESCRIPTION
+    origin,
+    target,
+    *,
+    room="",
+    title=PREVIEW_TITLE,
+    description=PREVIEW_DESCRIPTION,
+    guide="",
 ):
-    route = f"{room}.html" if room else ""
+    route = f"{room}.html" if room else guide
     artwork = f"cards/{room}.png" if room else SOCIAL
     version = hashlib.sha256((target / artwork).read_bytes()).hexdigest()[:12]
     image = f"{origin}/identity/{artwork}?v={version}"
@@ -57,9 +61,16 @@ def preview(
         if room
         else IMAGE_ALT
     )
+    touch = ""
+    if room or guide:
+        icon = asset_url(
+            "identity/apple-touch-icon.png", (target / "apple-touch-icon.png").read_bytes()
+        )
+        relative = "../" * route.count("/") + icon
+        touch = f'\n<link rel="apple-touch-icon" sizes="180x180" href="{relative}">'
     return f"""<link rel="canonical" href="{origin}/{route}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Driftframe Studios">
+<meta property="og:site_name" content="Code to Score">
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(description)}">
 <meta property="og:url" content="{origin}/{route}">
@@ -72,7 +83,36 @@ def preview(
 <meta name="twitter:title" content="{escape(title)}">
 <meta name="twitter:description" content="{escape(description)}">
 <meta name="twitter:image" content="{image}">
-<meta name="twitter:image:alt" content="{escape(alt)}">"""
+<meta name="twitter:image:alt" content="{escape(alt)}">{touch}"""
+
+
+def guide_previews(site: Path, origin: str):
+    """Share the public guide, independent of the selected example or song."""
+    descriptions = {
+        "developer.html": "Explore the studio source, run a local model and compare recorded decisions.",
+        "planning/ai-systems-service-blueprint.html": "Trace a request through retrieval, tool permissions, model selection and evaluation.",
+        "planning/song-guide.html": "See how a saved song describes timing, tracks and effects in JSON.",
+    }
+    origin = public_origin(origin)
+    for page in site.rglob("*.html"):
+        path = page.relative_to(site).as_posix()
+        if path not in descriptions and not path.endswith(".md.html"):
+            continue
+        html = page.read_text(encoding="utf8")
+        title = html.partition("<title>")[2].partition("</title>")[0]
+        if not title:
+            raise ValueError(f"Give {path} a public title.")
+        tags = preview(
+            origin,
+            site / "identity",
+            guide=path,
+            title=unescape(title),
+            description=descriptions.get(
+                path,
+                "Read the studio guide and follow its examples in the source repository.",
+            ),
+        )
+        publish(page, preview_content(html, tags).encode())
 
 
 def install_identity(site: Path, origin: str | None = None, *, rooms=None):

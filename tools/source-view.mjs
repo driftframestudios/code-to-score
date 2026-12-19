@@ -1,11 +1,9 @@
-import "../hosting/runtime.cjs";
+import { tool } from "./compact/install.mjs";
 import { createHash } from "node:crypto";
 import { lstat, mkdtemp, readFile, realpath, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join } from "node:path";
 
-const local = createRequire(new URL("./compact/package.json", import.meta.url));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const decode = (bytes) => new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
 const usage = `node tools/source-view.mjs measure SOURCE
@@ -13,10 +11,10 @@ node tools/source-view.mjs compact SOURCE [--edit]
 node tools/source-view.mjs pretty COMPACT_FILE
 node tools/source-view.mjs restore COMPACT_FILE`;
 
-function compactHtml(source) {
+async function compactHtml(source) {
   // Only shorten indentation in whitespace-only text nodes. Keep inline scripts,
   // template markers, quoted attributes and preformatted material intact.
-  const { html } = local("prettier/plugins/html").parsers;
+  const parse = await tool("prettier/plugins/html", "parsers.html.parse");
   const chunks = [];
   let cursor = 0;
   function visit(node) {
@@ -30,13 +28,14 @@ function compactHtml(source) {
     }
     node.children?.forEach(visit);
   }
-  visit(html.parse(source, {}));
+  visit(parse(source, {}));
   return chunks.join("") + source.slice(cursor);
 }
 
-function compactCss(source) {
+async function compactCss(source) {
+  const tokenize = await tool("csso", "syntax.tokenize");
   let output = "";
-  local("csso").syntax.tokenize(source, (_, start, end) => {
+  tokenize(source, (_, start, end) => {
     const text = source.slice(start, end);
     if (/^[\t\r\n\f ]+$/.test(text)) {
       // Leave a separator between selector terms, including before :hover.
@@ -50,9 +49,10 @@ async function minify(extension, source) {
   switch (extension) {
     case ".js":
     case ".mjs":
-    case ".cjs":
+    case ".cjs": {
+      const javascript = await tool("terser", "minify");
       return (
-        await local("terser").minify(source, {
+        await javascript(source, {
           ecma: 2022,
           module: extension === ".mjs",
           compress: false,
@@ -60,6 +60,7 @@ async function minify(extension, source) {
           format: { comments: "all", quote_style: 3, keep_numbers: true, keep_quoted_props: true },
         })
       ).code;
+    }
     case ".html":
       return compactHtml(source);
     case ".css":
@@ -88,7 +89,7 @@ async function inspect(file, measureOnly, edit) {
   const original = await read(file);
   const source = decode(original);
   const compact = Buffer.from(await minify(extension, source.replace(/^\uFEFF/, "")));
-  const { encode } = local("gpt-tokenizer/encoding/o200k_base");
+  const encode = await tool("gpt-tokenizer/encoding/o200k_base", "encode");
   const tokens = (text) => encode(text, { disallowedSpecial: new Set() }).length;
   const before = tokens(source);
   const after = tokens(decode(compact));
@@ -124,7 +125,8 @@ async function expand(file, restore) {
     if (sha256(current) !== hashes.compact) {
       if (hashes.edit !== true)
         throw new Error("Read-only view changed. Use restore to recover the original.");
-      const draft = await local("prettier").format(decode(current), { filepath: file });
+      const format = await tool("prettier", "format");
+      const draft = await format(decode(current), { filepath: file });
       const output = join(folder, "draft" + extension);
       await save(output, Buffer.from(draft), true);
       console.error(
@@ -142,8 +144,7 @@ async function expand(file, restore) {
 async function main([mode, file, ...options]) {
   if (!file || (options.length && !(mode === "compact" && options.length === 1 && options[0] === "--edit")))
     throw new Error(usage);
-  if (mode === "compact" || mode === "measure")
-    return inspect(file, mode === "measure", options.length > 0);
+  if (mode === "compact" || mode === "measure") return inspect(file, mode === "measure", options.length > 0);
   if (mode === "pretty" || mode === "restore") return expand(file, mode === "restore");
   throw new Error(usage);
 }
@@ -151,9 +152,7 @@ async function main([mode, file, ...options]) {
 try {
   console.log(await main(process.argv.slice(2)));
 } catch (error) {
-  if (error.code === "MODULE_NOT_FOUND")
-    console.error("Run npm ci --prefix tools/compact --ignore-scripts.");
-  else if (error.code === "EEXIST") console.error("Output exists. Keep it and start a fresh view.");
+  if (error.code === "EEXIST") console.error("Output exists. Keep it and start a fresh view.");
   else console.error(error.message);
   process.exitCode = 1;
 }

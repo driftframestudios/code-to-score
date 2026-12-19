@@ -88,9 +88,11 @@
       }
       const timer = setTimeout(fail, 12000);
       script.onerror = fail;
-      function collect() {
+      async function collect() {
         try {
-          const data = JSON.parse(script.dataset.pcm || "");
+          const clips = await readSamples(script.dataset.bank || "");
+          if (signal.aborted) return;
+          const data = Object.fromEntries(Array.from(clips, ([key, bytes]) => [key, soundText(bytes)]));
           for (const { pitch } of plan().notes)
             if (typeof data[pitch] !== "string" || data[pitch].length !== book.bank[pitch].length)
               throw Error();
