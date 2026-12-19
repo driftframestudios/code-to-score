@@ -14,6 +14,20 @@ class InstrumentTopic:
 
 
 TOPICS = {
+    "glyphs": InstrumentTopic(
+        card="Write a beat with emoji. One score drives the sound, the spinning record and a cue sheet for a film.",
+        intro="Tap an emoji or paste a sequence. Each symbol gets one beat, including a rest.",
+        concept="Unicode grapheme clusters and event scheduling",
+        comparison=(
+            "The flaming heart combines several Unicode code points. The player reads it as one symbol. "
+            "At 120 beats per minute, each beat spans 24,000 samples at 48 kHz and 12 frames at 24 fps."
+        ),
+        application=(
+            "A caption editor keeps a combined character together when the cursor moves. "
+            "A film editor uses the same time stamps as the audio engine to cut on a beat."
+        ),
+        reference=("How Unicode defines grapheme boundaries", "https://www.unicode.org/reports/tr29/"),
+    ),
     "listening": InstrumentTopic(
         card="Compare two replies over the same guitar and hear what happens when the search leaves a phrase out.",
         intro="Press Play with Pickup selected and listen for the pluck just before the next bar. Select Remove bar 57 from search and listen for the gap.",

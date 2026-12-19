@@ -104,7 +104,7 @@ def page(name, data):
     if name in ("freeplay", "soundscapes"):
         style += "\n" + (WEB / "cassette.css").read_text(encoding="utf8")
     script = (WEB / f"{name}.js").read_text(encoding="utf8")
-    if name in ("freeplay", "sketch", "duet", "listening", "voicing"):
+    if name in ("freeplay", "sketch", "duet", "glyphs", "listening", "voicing"):
         style += "\n" + (WEB / "ai-wait.css").read_text(encoding="utf8")
         player = (WEB / "proposals.js").read_text(encoding="utf8")
         waiting = (WEB / "ai-wait.js").read_text(encoding="utf8")
@@ -166,6 +166,8 @@ def page(name, data):
         script = "\n".join(
             [*((WEB / f"{m}.js").read_text(encoding="utf8") for m in modules), script]
         )
+    if name == "glyphs":
+        script = (WEB / "tapes-bank.js").read_text(encoding="utf8") + "\n" + script
     if name == "patterns":
         script = (WEB / "note.js").read_text(encoding="utf8") + "\n" + script
     if name in ("tour", "arpeggio", "freeplay", "home"):
@@ -190,6 +192,7 @@ def page(name, data):
         "soundscapes",
         "sketch",
         "duet",
+        "glyphs",
         "decisions",
     ):
         script = (WEB / "transport.js").read_text(encoding="utf8") + "\n" + script

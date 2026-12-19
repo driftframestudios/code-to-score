@@ -179,6 +179,9 @@ print([step * 250 for step in plucks])</pre>
 <dt>Gain</dt><dd>The setting that changes a track’s signal level. Compare values in the <a href="planning/song-guide.html#canvas">mixing example</a>.</dd>
 </dl></article>
 </div>
+<details id="glyphs"><summary>How does an emoji become a music and film cue?</summary>
+<p><a href="glyphs.html">Glyphs &amp; Grooves</a> reads each visible symbol as one beat. At 120 BPM a beat lasts half a second. The sound, record and film cue all use that position. The browser can play the whole sequence offline.</p>
+<p>The image comparison uses saved ResNet-50 labels. The example with a musical note shows why a confident label can still be wrong. <a href="score/glyphs.md.html">Read how the player builds the score</a>.</p></details>
 <details id="wheel"><summary>How does the arpeggiator follow a chord?</summary>
 <p>In <a href="arpeggio.html">Turnaround</a>, an iterator steps through eight positions. Change the second step to a rest. Holding the position saves that note for later. Skipping it advances the iterator. Compare both paths in the wheel and piano roll.</p>
 <p>In <a href="freeplay.html?call=036&amp;harmony=Sunrise&amp;arp=16-01213212#arp-rack">Free Play</a>, the same positions follow each chord. The link stores <code>arp=16-01213212</code>. The first number gives the steps per bar. Each digit after the dash picks a chord tone from 0 to 3. Use <code>x</code> for a rest. <strong>Add current loop</strong> carries this pattern into a saved song.</p>

@@ -8,7 +8,7 @@ For silence while the beat keeps moving, open the floating record and turn **Stu
 
 The record also opens Evals Lab and **Sound badges**. Tap a badge to play its short tune. The shelf lasts for this session. Turn on discovery sounds if you want to hear them as you play.
 
-[Open the studio](../README.md#run-the-studio-locally) for all 26 instruments. For the offline version, run `uv run --locked python -m score.home` at the repository root and open **rehearsals/index.html**. Keep the files together. **Play** loads the instrument sounds on its first press.
+[Open the studio](../README.md#run-the-studio-locally) for the full instrument gallery. For the offline version, run `uv run --locked python -m score.home` at the repository root and open **rehearsals/index.html**. Keep the files together. **Play** loads the instrument sounds on its first press.
 
 ## Choose a starting mix
 

@@ -123,6 +123,7 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal
 | Interlock | Scheduling algorithms | Run round robin and earliest deadline first on the same arrivals. | [Scheduling](score/interlock.md) |
 | Signal rack | Queues and feedback | Map queue depth to filter cutoff. | [Map a signal](score/modulation.md) |
 | Seven | Buffering and edit deadlines | Hear which bar can still accept a queued edit. | [Player and timing](docs/transport.md) |
+| Glyphs & Grooves | Unicode segmentation and event scheduling | Turn emoji into a score, compare image labels and export synchronized film cues. | [Follow a symbol](score/glyphs.md) |
 | Trade phrases | Cancellation | Keep playback running while discarding a late answer. | [Play a duet](score/duet.md) |
 | Python session | Optimistic concurrency | Reject a stale edit by checking snapshot identity and revision. | [Reshape an answer](score/exchange.md) |
 | Arrangement desk | Change scope | Protect a part before merging a proposed rewrite. | [Write a piece](score/sketch.md) |

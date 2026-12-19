@@ -25,6 +25,7 @@ READINGS = {
         "freeplay",
         "second_wind",
         "gateway",
+        "glyphs",
         "interlock",
         "listening",
         "orchestrator",

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glyphs &amp; Grooves · Code to Score</title>
+<style>/* style */</style>
+<header>
+ <div class="bar">
+  <strong class="brand"><i aria-hidden="true"></i>Glyphs &amp; Grooves</strong>
+  <button id="play" class="primary">▶ Play</button>
+  <button id="stop">Stop</button>
+  <label class="pass"><input id="repeat-pass" type="checkbox" checked> Loop</label>
+  <output id="clock" aria-live="off"></output>
+ </div>
+</header>
+<main>
+ <!-- instruments -->
+ <section class="ink" id="platter">
+  <h1>Glyphs &amp; Grooves</h1>
+  <p class="instrument-intro"><!-- instrument intro --></p>
+  <svg id="vinyl" viewBox="0 0 520 344" aria-hidden="true">
+   <defs>
+    <pattern id="marks" width="14" height="14" patternUnits="userSpaceOnUse">
+     <circle r="1.5" cx="7" cy="7" fill="#7280a6"/>
+    </pattern>
+    <linearGradient id="shine" x2="1" y2="1">
+     <stop stop-color="#293e86"/><stop offset=".5" stop-color="#0b1027"/><stop offset="1" stop-color="#2942a7"/>
+    </linearGradient>
+   </defs>
+   <rect width="520" height="344" fill="url(#marks)" opacity=".62"/>
+   <g transform="translate(260 172)">
+    <g stroke="#fff5da" fill="none">
+     <circle r="161" fill="url(#shine)" stroke-width="2"/>
+     <path d="M-229 -139 h52 l23 23 M229 139 h-52 l-23 -23" stroke-width="3"/>
+     <circle r="135" stroke-dasharray="2 5" opacity=".65"/>
+     <circle r="85"/><circle r="80" opacity=".36"/><circle r="75" opacity=".36"/>
+    </g>
+    <g id="ridges"></g>
+    <g id="orbit"></g>
+    <path d="M-8 -133 L0 -124 L8 -133Z" fill="var(--gold)"/>
+    <circle r="65" fill="var(--ink)"/>
+    <circle id="label" r="59" fill="var(--gold)"/>
+    <text id="glyph" x="0" y="10" text-anchor="middle" font-size="61"></text>
+    <text id="sound" x="0" y="36" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="700"></text>
+   </g>
+   <circle cx="31" cy="33" r="7" fill="var(--mint)"/>
+   <circle cx="489" cy="311" r="7" fill="var(--coral)"/>
+   <g id="meter" fill="var(--lilac)"></g>
+  </svg>
+  <div id="timeline" aria-hidden="true"></div>
+  <div id="readout" aria-live="off"><b id="chord"></b><span id="position"></span></div>
+  <p id="queue" role="status"></p>
+ </section>
+ <section id="composer">
+  <h2>Your sequence <span id="count"></span></h2>
+  <form id="entry">
+   <label for="tokens">Type or paste up to 16 symbols</label>
+   <div class="line"><input id="tokens" autocomplete="off" spellcheck="false" aria-describedby="feedback"><button id="apply">Apply</button></div>
+  </form>
+  <div class="line edits"><button id="undo">Delete last</button><button id="clear">Clear</button><button id="reset">Restore</button></div>
+  <p id="feedback" role="status"></p>
+  <div id="pads" role="group" aria-label="Add to your sequence"></div>
+  <label class="pass"><input id="solo" type="checkbox"> Solo the symbols</label>
+ </section>
+ <section id="mix">
+  <h2>Backing &amp; reply</h2>
+  <p>Repeat your sequence over eight bars. Change the chords, drums and answering notes together.</p>
+  <div class="line">
+   <button id="quick">Quick mix</button>
+   <button id="previous" hidden>Previous mix</button>
+   <button id="ask" hidden>Ask local AI</button>
+   <button id="cancel" hidden>Cancel</button>
+  </div>
+  <p id="local-scope" class="ai-scope" hidden>Your local model uses the sound names and opening rhythm to suggest a backing and a reply.</p>
+  <div id="ai-wait" hidden></div>
+  <p id="message" role="status"></p>
+  <p id="mix-label"></p>
+ </section>
+ <section id="print">
+  <h2>Cut a reel</h2>
+  <p>Pair a 16-second stereo loop with its cue sheet. Each beat gives you a symbol, a chord and a cut point at 24 frames per second.</p>
+  <div class="line">
+   <button id="wave">Save WAV</button><button id="sheet">Save cues · JSON</button>
+  </div>
+  <p id="saved" role="status"></p>
+ </section>
+ <section id="inspect">
+  <h2>What does a model see?</h2>
+  <p>Compare a symbol’s sound with a classifier’s best guess. These recorded ResNet-50 scores came from the same image on two backgrounds.</p>
+  <div id="examples" role="group" aria-label="Inspect one symbol"></div>
+  <div class="comparison" aria-live="polite">
+   <div><h3>Score</h3><b id="mapping"></b><code id="unicode"></code></div>
+   <div><h3>Light background</h3><b id="light"></b></div>
+   <div class="ink"><h3>Dark background</h3><b id="dark"></b></div>
+  </div>
+  <p>The classifier scored a hook highly for 🎵. Your score still plays a pluck. A lookup table assigns each complete symbol its sound.</p>
+ </section>
+</main>
+<script type="application/json" id="data"><!-- score --></script>
+<script type="module">/* player */</script>
+</html>
