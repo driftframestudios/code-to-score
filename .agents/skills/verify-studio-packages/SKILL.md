@@ -47,10 +47,6 @@ For a packaging-only change, compare the complete set of sound paths and bytes a
 
 If one ZIP fails, follow the first missing link, request or sample to its source. For example, a missing bank should keep controls covered, explain how to restore the folder and allow a retry. Test on a disposable copy. Restore the file and operate the control. Repair the source, regenerate the affected packages and repeat the failing check. A change to the revision requires a fresh matched pair.
 
-## Handoff
-
-Return each ZIP’s name, byte count and SHA-256, the revision, the relevant browser and playback observations, and any outstanding host checks. Distinguish a simulated quota response from live inference and a scheduled signal from physical speaker output. Retain a new CI check when a plausible regression passed the previous check and the added observation distinguishes it.
-
 ## When the audio format or public preview changes
 
 Keep an extracted copy of the last release for comparison. Decode each bank with its matching player. Compare channel count, frame count and sample bytes by sound identity. For a tape, compare the scheduled stereo sections as well. A matching compressed size says little about the sound. Check that a held request cannot start playback after Stop. For small floating-point differences, compare repeated renders of the unchanged player on the same engine first.
@@ -58,3 +54,7 @@ Keep an extracted copy of the last release for comparison. Decode each bank with
 Leave the cache enabled and replay a changed tape. A current bank URL should return the expected bytes. A prior address that has disappeared should leave the song recoverable and the response cache clear. Save the song before reopening the current player.
 
 For a shared link, inspect the initial response with scripts disabled. Match its canonical address, title and preview image to the chosen page. Follow the image URL, check dimensions and MIME type, and confirm the displayed preview excludes session data. Check the public URL again after upload. A provider can cache a card longer than a browser caches the page.
+
+## Handoff
+
+Return each ZIP’s name, byte count and SHA-256, the revision, the relevant browser and playback observations, and any outstanding host checks. Distinguish a simulated quota response from live inference and a scheduled signal from physical speaker output. Retain a new CI check when a plausible regression passed the previous check and the added observation distinguishes it.
