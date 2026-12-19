@@ -3,11 +3,15 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  cpSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,20 +24,109 @@ const tool = fileURLToPath(new URL("../tools/source-view.mjs", import.meta.url))
 function session(t) {
   const root = mkdtempSync(join(tmpdir(), "test source "));
   t.after(() => rmSync(root, { force: true, recursive: true }));
-  function run(...args) {
-    return spawnSync(process.execPath, [tool, ...args], {
+  function invoke(script, ...args) {
+    return spawnSync(process.execPath, [script, ...args], {
       encoding: "utf8",
       cwd: root,
       env: { ...process.env, TMPDIR: root, TEMP: root, TMP: root },
     });
   }
+  const run = (...args) => invoke(tool, ...args);
   function ok(...args) {
     const result = run(...args);
     assert.equal(result.status, 0, result.stderr);
     return result.stdout.trim();
   }
-  return { root, run, ok };
+  return { root, run, ok, invoke };
 }
+
+test("source views and builds reject incomplete, redirected and stale installs", (t) => {
+  const { root, invoke } = session(t);
+  const tools = join(root, "tools");
+  const viewer = join(tools, "source-view.mjs");
+  const build = join(tools, "compact/build.mjs");
+  mkdirSync(join(root, "hosting"));
+  cpSync(join(dirname(tool), "../hosting/runtime.cjs"), join(root, "hosting/runtime.cjs"));
+  cpSync(tool, viewer);
+  cpSync(join(dirname(tool), "compact"), join(tools, "compact"), { recursive: true });
+
+  function ok(...args) {
+    const result = invoke(...args);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  }
+  function reject(...args) {
+    const result = invoke(...args);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /npm ci --prefix tools\/compact --include=dev --ignore-scripts/);
+    assert.equal(result.stdout, "");
+  }
+  function rejectBoth() {
+    reject(viewer, "measure", "piece.js");
+    reject(build, "--check");
+  }
+
+  const original = "const beat = 1;";
+  writeFileSync(join(root, "piece.js"), original);
+  const view = ok(viewer, "compact", "piece.js", "--edit");
+  ok(build, "--check");
+
+  // The exact packages are available, but only through a parent or a redirected path.
+  const local = join(tools, "compact/node_modules");
+  const ancestor = join(root, "node_modules");
+  renameSync(local, ancestor);
+  rejectBoth();
+  assert.equal(readFileSync(ok(viewer, "pretty", view), "utf8"), original);
+  writeFileSync(view, "const beat = 2;");
+  reject(viewer, "pretty", view);
+  assert.equal(readFileSync(ok(viewer, "restore", view), "utf8"), original);
+
+  symlinkSync(ancestor, local, "junction");
+  rejectBoth();
+  rmSync(local);
+  renameSync(ancestor, local);
+
+  // A manifest alone can't start the minifier. Leave a real page untouched on failure.
+  const entry = join(local, "terser/main.js");
+  renameSync(entry, entry + ".saved");
+  const page = "<script>const beat = 1;</script>";
+  writeFileSync(join(root, "page.html"), page);
+  reject(viewer, "compact", "piece.js");
+  reject(build, "--check");
+  reject(build, "page.html");
+  assert.equal(readFileSync(join(root, "page.html"), "utf8"), page);
+  renameSync(entry + ".saved", entry);
+
+  // Empty files import successfully. The build must have actual callable exports.
+  for (const [path, broken] of [
+    ["terser/main.js", ""],
+    ["parse5/dist/index.js", ""],
+    ["csso/lib/index.js", ""],
+    ["terser/main.js", "export const minify = 1;"],
+  ]) {
+    const file = join(local, path);
+    const originalModule = readFileSync(file);
+    writeFileSync(file, broken);
+    reject(build, "--check");
+    if (file === entry) reject(viewer, "measure", "piece.js");
+    writeFileSync(file, originalModule);
+  }
+  ok(build, "--check");
+
+  // Keep the correct name and version while resolving the entry outside its package.
+  const manifest = join(local, "terser/package.json");
+  const saved = readFileSync(manifest);
+  writeFileSync(join(root, "hosting/other.mjs"), "export const minify = code => ({ code });");
+  symlinkSync(join(root, "hosting"), join(local, "terser/other"), "junction");
+  writeFileSync(manifest, JSON.stringify({ ...JSON.parse(saved), exports: "./other/other.mjs" }));
+  rejectBoth();
+  writeFileSync(manifest, saved);
+  ok(build, "--check");
+
+  const transitive = join(local, "acorn/package.json");
+  writeFileSync(transitive, '{"name":"acorn","version":"0.0.0"}');
+  rejectBoth();
+});
 
 test("measuring leaves only the source, untouched views expand byte for byte", (t) => {
   const { root, ok } = session(t);

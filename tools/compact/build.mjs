@@ -2,6 +2,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { compactPage, compactScript } from "./pages.mjs";
 
+// Loading pages.mjs exercises the same local tools as a real build.
+if (process.argv.length === 3 && process.argv[2] === "--check") process.exit(0);
+
 // Python owns the temporary build and sends only its generated pages and tape worker.
 let before = 0;
 let after = 0;

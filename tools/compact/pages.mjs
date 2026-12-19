@@ -1,7 +1,8 @@
-import "../../hosting/runtime.cjs";
-import { parse } from "parse5";
-import { minify as css } from "csso";
-import { minify as javascript } from "terser";
+import { tool } from "./install.mjs";
+
+const parse = await tool("parse5", "parse");
+const css = await tool("csso", "minify");
+const javascript = await tool("terser", "minify");
 
 export async function compactScript(input, module = false) {
   const { code } = await javascript(input, {

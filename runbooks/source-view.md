@@ -17,10 +17,12 @@ From the checkout root, [select Node 22](../docs/development.md#choose-node-for-
 
 ```sh
 node --version
-npm ci --prefix tools/compact --ignore-scripts
+npm ci --prefix tools/compact --include=dev --ignore-scripts
 node tools/source-view.mjs measure score/web/queue.js
 node tools/source-view.mjs measure scores/night-train.json
 ```
+
+`--include=dev` installs the tools even when npm defaults to production. If you change revisions or npm reports an incomplete install, run the install command again. The viewer checks installed package names and versions against the lock and loads tools from `tools/compact/node_modules`. It checks the direct entry points and their required functions. For a release, start with a fresh locked install so npm also verifies the dependency downloads. You can still run `restore` or use `pretty` on an untouched view with Node alone.
 
 `measure` writes no view. These examples count the file text with `gpt-tokenizer` and the `o200k_base` encoding.
 
