@@ -17,6 +17,7 @@ Open `rehearsals/index.html`. Choose **Afterglow** to hear a full arrangement. *
 | Task | Start here | Bring back |
 | --- | --- | --- |
 | A running studio for recorded examples | [Check startup](../AGENTS.md#check-startup-from-a-terminal) | The printed address and the example you opened |
+| A smaller input for code review | [Inspect compact source](source-view.md) | Token counts, encoding and a byte comparison with the original |
 | Help with setup | [Startup checks](../docs/setup.md#fix-local-startup) and [model request codes](../score/diagnostics.md#choose-a-recovery-step) | The first blocked step and the recovery you verified |
 | A restricted worker | [Verify the execution boundary](isolation.md) | Which process ran, what it received and how cleanup ended |
 | A new local model or an A/B comparison | [Soundcheck a model](local-models.md) | Runner, identity evidence, elapsed time and first changed step |

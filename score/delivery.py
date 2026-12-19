@@ -16,7 +16,7 @@ from .compact import bundle, compact
 from .freeplay import VOICE_FILES
 from .home import HOME_AUDIO, ROOMS
 from .identity import install_identity, portable_page, public_origin, public_preview
-from .launcher import build_environment, private_directory
+from .launcher import build_environment, child_environment, private_directory
 from .reading import AGENT_INDEX, approved, guides
 from .release_zip import write_member
 from .routes import addresses, served_page
@@ -27,7 +27,41 @@ ENTRY_BUDGET = 100_000
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def build(site: Path, origin=None, *, hosted=False):
+def tools_ready() -> bool:
+    """Catch a missing or stale install before rendering the scores."""
+    tools = ROOT / "tools/compact"
+    packages = json.loads((tools / "package-lock.json").read_bytes())["packages"]
+    for name, package in packages.items():
+        if name:
+            manifest = tools / name / "package.json"
+            if not manifest.is_file():
+                return False
+            if json.loads(manifest.read_bytes())["version"] != package["version"]:
+                return False
+    return shutil.which("node") is not None
+
+
+def minify_files(*files: Path):
+    """Compact generated code in private staging before assigning digests."""
+    node = shutil.which("node")
+    if not node:
+        raise RuntimeError("Install Node 22 for compact ZIPs or preview with --readable.")
+    with private_directory("cts-pages-") as work:
+        subprocess.run(
+            [
+                node,
+                str(ROOT / "tools/compact/build.mjs"),
+                *(str(file.resolve()) for file in files),
+            ],
+            cwd=work,
+            env=child_environment(work),
+            stdin=subprocess.DEVNULL,
+            check=True,
+            timeout=120,
+        )
+
+
+def build(site: Path, origin=None, *, hosted=False, minify=False):
     """Rebuild from the written scores in isolation. Admit only runtime files."""
     with private_directory("cts-delivery-") as work:
         subprocess.run(
@@ -62,8 +96,10 @@ def build(site: Path, origin=None, *, hosted=False):
         shutil.copyfile(ROOT / "cloudflare/headers.txt", site / "_headers")
     home = site / "index.html"
     install_identity(site, origin, rooms=ROOMS)
-    bank_digests = compact(site)
+    bank_digests = compact(site, prepare_worker=minify_files if minify else None)
     guides(site)
+    if minify:
+        minify_files(*sorted(site.rglob("*.html")))
     entry = len(gzip.compress(home.read_bytes(), mtime=0))
     if entry > ENTRY_BUDGET:
         raise ValueError("Check the opening page for embedded sound or unnecessary data.")
@@ -169,7 +205,16 @@ def main():
         type=public_origin,
         help="Relay from Node to the studio’s api subdomain or a legacy workers.dev address.",
     )
+    parser.add_argument(
+        "--readable",
+        action="store_true",
+        help="Keep inline sources readable in local preview ZIPs. Requires only Python.",
+    )
     args = parser.parse_args()
+    static = args.static_only or args.cloudflare
+    if args.readable and (args.release or static):
+        parser.error("Use --readable with a local ZIP preview. Release ZIPs use compact pages.")
+    minify = not (static or args.readable)
     hosted = args.cloudflare or args.node_with_cloudflare
     if args.node_with_cloudflare and not args.origin:
         parser.error("Give the HTTPS site root for the Worker route with --origin.")
@@ -187,6 +232,11 @@ def main():
         ):
             parser.error("Use a separate Worker address with --node-with-cloudflare.")
         relay = {"site": args.origin, "worker": args.worker_origin}
+    if minify and not tools_ready():
+        parser.error(
+            "Select Node 22 and run npm ci --prefix tools/compact --ignore-scripts. "
+            "For a Python-only ZIP preview, use --readable."
+        )
     revision = review_revision() if args.release else None
     args.output.mkdir(parents=True, exist_ok=True)
     # A previous export can contain a musician's own recordings. Keep it intact.
@@ -202,8 +252,7 @@ def main():
             from .cloud_music import write_catalog
 
             write_catalog()
-        banks = build(site, args.origin, hosted=hosted)
-        static = args.static_only or args.cloudflare
+        banks = build(site, args.origin, hosted=hosted, minify=minify)
         if static:
             previous_players(site)
         (site / "release.json").write_text(

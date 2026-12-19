@@ -1,0 +1,4 @@
+interface:
+  display_name: "Inspect Compact Source"
+  short_description: "Measure code tokens and recover exact source bytes"
+  default_prompt: "Use $inspect-compact-source to compare a selected source file with its compact view and verify the original bytes."

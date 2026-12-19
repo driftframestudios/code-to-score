@@ -42,7 +42,7 @@
   function connectClock() {
     b.clock = clock.checked ? a.clock : { ...b.clock };
   }
-  book.examples.Singleton = connectClock.toString();
+  // End clock example
   for (const name of Object.keys(descriptions)) example.add(new Option(name, name));
   /** @param {string} name */
   function explain(name) {

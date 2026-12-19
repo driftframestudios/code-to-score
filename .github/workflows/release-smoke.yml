@@ -16,13 +16,18 @@ on:
       - "score/routes.py"
       - "score/topics.py"
       - "score/web/afterglow.*"
-      - "score/web/base.css"
+      - "score/web/*.css"
+      - "score/web/families.js"
+      - "score/families.py"
       - "score/web/home.*"
       - "score/web/opening.html"
       - "score/web/playback.js"
       - "score/web/samples.js"
       - "score/web/transport.js"
       - "score/web/unpack.js"
+      - "tools/compact/**"
+      - "tools/source-view.mjs"
+      - "tests/source-view.test.mjs"
       - "tools/betterleaks.sh"
       - "tools/check-release.sh"
       - "tools/release/**"
@@ -52,6 +57,11 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'
+      - name: Check compact pages and reversible source views
+        run: |
+          node --version
+          npm ci --prefix tools/compact --ignore-scripts --no-audit --no-fund
+          node --test tools/compact/*.test.mjs tests/source-view.test.mjs
       - name: Build and extract the reviewed packages
         run: |
           python -m pip install --only-binary=:all: uv==0.13.6

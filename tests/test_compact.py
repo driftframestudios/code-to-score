@@ -24,7 +24,7 @@ def load_tests(loader, suite, pattern):
 
 class PortableStudio(unittest.TestCase):
     def test_one_edit_changes_only_its_immutable_url(self):
-        def publish(note, *, stale=False):
+        def publish(note, *, stale=False, prepare_worker=None):
             site = Path(self.enterContext(tempfile.TemporaryDirectory()))
             def script(name, data=b"fixed"):
                 (site / name).write_bytes(data)
@@ -37,16 +37,25 @@ class PortableStudio(unittest.TestCase):
             ]}
             if stale:
                 (site / "wind-demo.js").write_bytes(b"replaced")
-            compact.address_companions(site, desk, {"cloudUrl": script("patchbay-cloud.js")})
+            compact.address_companions(
+                site, desk, {"cloudUrl": script("patchbay-cloud.js")},
+                prepare_worker=prepare_worker,
+            )
             url = desk["tapes"][0]["bankUrl"]
             self.assertEqual((site / url).read_bytes(), note)
             self.assertEqual(desk["tapes"][0], desk["tapes"][1])
-            return url, family["url"]
+            worker_url = desk["tapes"][0]["workerUrl"]
+            data = (site / worker_url).read_bytes()
+            self.assertEqual(worker_url.split("/")[1], routes.asset_url("worker", data).split("=")[1])
+            return url, family["url"], worker_url
 
-        a, previous = publish(b"lead")
-        b, current = publish(b"bass")
-        self.assertNotEqual(a, b)
-        self.assertEqual(previous, current)
+        a = publish(b"lead")
+        b = publish(b"bass")
+        self.assertNotEqual(a[0], b[0])
+        self.assertEqual(a[1:], b[1:])
+        c = publish(b"bass", prepare_worker=lambda path: path.write_bytes(b"compact"))
+        self.assertEqual(b[:2], c[:2])
+        self.assertNotEqual(b[2], c[2])
         with self.assertRaises(KeyError):
             publish(b"bass", stale=True)
 

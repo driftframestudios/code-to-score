@@ -208,7 +208,7 @@ For a video, use the [film scores](tools/scores/README.md) or [short interludes]
 
 ## Share the studio
 
-- **Send a playable folder.** Run `uv run --locked python -m score.delivery`. Extract `rehearsals/delivery/studio-offline.zip` and open `index.html`. Keep the players, sounds and docs together.
+- **Send a playable folder.** [Build compact ZIPs](docs/delivery.md) or use `uv run --locked python -m score.delivery --readable` for a Python-only preview. Extract `rehearsals/delivery/studio-offline.zip` and open `index.html`. Keep the players, sounds and docs together.
 - **Host the players.** [Choose a static site or a Node ZIP](docs/delivery.md). The browser plays the music and can generate rule-based answers.
 
 ## Make a contribution

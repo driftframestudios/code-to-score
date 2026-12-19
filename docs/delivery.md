@@ -1,10 +1,14 @@
 # Share the studio
 
-Open the studio locally first. For a copy you can move to another computer, run this from the root of the checkout. Python 3.12 and NumPy build the players. The receiving browser needs Web Audio and [DecompressionStream](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream).
+Open the studio locally first. For a copy you can move to another computer, run this from the root of the checkout. Python 3.12 and NumPy build the players. [Node 22](development.md#choose-node-for-the-developer-tools) runs the packaging tools on the build machine. The receiving browser needs Web Audio and [DecompressionStream](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream).
 
 ```sh
+node --version
+npm ci --prefix tools/compact --ignore-scripts
 uv run --locked python -m score.delivery
 ```
+
+For a Python-only preview use `uv run --locked python -m score.delivery --readable`. This keeps the scripts and styles readable in both preview ZIPs. The local studio and static-only builds continue to run with Python.
 
 Open `rehearsals/delivery/site/index.html`. For a second build use a fresh destination, for example `--output rehearsals/second`. The builder leaves existing folders with content intact. Keep the folder together. The sound banks use relative paths so the same pages work on disk and on a server.
 
@@ -21,6 +25,15 @@ Open `rehearsals/delivery/site/index.html`. For a second build use a fresh desti
 The portable ZIP keeps its guides, licenses, icons and revision marker alongside the players. Servers also publish `robots.txt` and `llms.txt`. With `--origin`, the public build includes link previews and artwork. The portable copy still opens from disk with relative links.
 
 The portable studio plays rule-based replies and recorded examples. Start the local studio to use the model and [inspect a request](../score/diagnostics.md). On a phone, check that a swipe across the service blueprint moves between stages while the page scrolls vertically.
+
+## What the ZIPs optimize
+
+The [builder](../score/delivery.py) compacts each generated page once, before it writes links and the hosting inventory. [parse5 locations](https://parse5.js.org/interfaces/parse5.ParserOptions.html) keep changes inside inline styles and executable scripts. [CSSO](https://github.com/css/csso) keeps rule order (`restructure: false`, `forceMediaMerge: false`). [Terser](https://terser.org/docs/options/) keeps names and control flow (`mangle: false`, `compress: false`) and escapes inline script boundaries. The tape worker gets its content address after minification. The player still reads the same JSON. Examples, whitespace between elements and audio data keep their own formats.
+
+- **On disk**, the ZIP compresses files for transport. Relative links work after extraction. The browser can open the players without a server or a dependency install.
+- **On GoDaddy**, Node verifies the published bytes, serves the opening pages with Brotli when requested and offers gzip for text. Hashed sound URLs support long-lived caching. Keep one copy of each bank and let the server negotiate compression.
+
+For a controlled comparison, build once with `--readable` and once with the default settings in separate folders on the same revision. Compare page bytes and both archive sizes. Check the same edits on disk and over loopback. Use the [package checks](#check-a-release) before handing off a release. The [source-view runbook](../runbooks/source-view.md) covers reversible copies for code review.
 
 ## Share a link
 
@@ -47,6 +60,8 @@ If a finding or verification error stops delivery, keep the package private. Che
 Make a clean checkout of the approved commit. Use an empty directory outside the checkout or inside the ignored `rehearsals/` tree.
 
 ```sh
+node --version
+npm ci --prefix tools/compact --ignore-scripts
 uv run --locked python -m score.delivery --release --output rehearsals/host
 cd rehearsals/host
 shasum -a 256 -c SHA256SUMS

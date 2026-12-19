@@ -6,6 +6,8 @@ Start with the decision the user wants to verify. Identify the permitted inputs 
 
 Before running Node, npm or Wrangler, check `node --version` in the same shell. Use the [project runtime](docs/development.md#choose-node-for-the-developer-tools) for automation. Keep the Python-only launcher independent of Node.
 
+For a whole-file review, [inspect compact source](.agents/skills/inspect-compact-source/SKILL.md) measures the token cost and verifies an exact return to the original bytes. Prefer the relevant function when it answers the question. Apply reviewed edits to readable source.
+
 ## Review an AI decision
 
 For changes to retrieval, tool access, ordering or evaluation, [run the local rehearsals](LLMS.md#evaluate-an-agent-locally) from the repository root. LangGraph exercises the registry. AgentEvals checks tool order. The LLM-as-judge replay uses saved votes. The [local LangSmith run](runbooks/langsmith.md) compares their decisions with policy.

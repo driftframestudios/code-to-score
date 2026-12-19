@@ -77,12 +77,17 @@ def bundle(samples):
     return f"document.currentScript.dataset.bank = '{data}';\n".encode()
 
 
-def address_companions(folder: Path, desk: dict, patchbay: dict):
+def address_companions(folder: Path, desk: dict, patchbay: dict, *, prepare_worker=None):
     """Move each published script once. Bind only the manifest fields that own it."""
     paths = {}
     for script in folder.glob("*.js"):
         query = asset_url(script.name, script.read_bytes())
-        target = folder / "sounds" / query.split("?v=")[1] / script.name
+        # Resolve the score's original reference, then address the bytes we ship.
+        published = query
+        if prepare_worker and script.name == "tapes-worker.js":
+            prepare_worker(script)
+            published = asset_url(script.name, script.read_bytes())
+        target = folder / "sounds" / published.split("?v=")[1] / script.name
         target.parent.mkdir(parents=True, exist_ok=True)
         script.rename(target)
         paths[query] = target.relative_to(folder).as_posix()
@@ -95,7 +100,7 @@ def address_companions(folder: Path, desk: dict, patchbay: dict):
     patchbay["cloudUrl"] = paths[patchbay["cloudUrl"]]
 
 
-def compact(folder: Path) -> set[str]:
+def compact(folder: Path, *, prepare_worker=None) -> set[str]:
     """Write the shared banks and return their full digests for release verification."""
     digests = set()
     scores, pages = {}, {}
@@ -111,7 +116,9 @@ def compact(folder: Path) -> set[str]:
     scripts = defaultdict(list)
     banks = folder / "sounds"
     banks.mkdir()
-    address_companions(folder, scores["freeplay"], scores["patchbay"])
+    address_companions(
+        folder, scores["freeplay"], scores["patchbay"], prepare_worker=prepare_worker
+    )
     for rooms, samples in group(scores).items():
         content = bundle(samples)
         digest = hashlib.sha256(content).hexdigest()

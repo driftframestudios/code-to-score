@@ -10,7 +10,7 @@ from textwrap import dedent
 import numpy as np
 
 from .afterglow_voices import RATE, voice
-from .export import encode, page, pcm, publish
+from .export import WEB, encode, page, pcm, publish
 from .reference.instruments import glass, string
 
 CHORD = (66, 70, 73, 77)
@@ -118,6 +118,14 @@ def example(method):
     return ast.unparse(node)
 
 
+def clock_example():
+    """Show the authored function even when the player ships minified."""
+    source = (WEB / "families.js").read_text(encoding="utf8")
+    start = source.index("function connectClock()")
+    end = source.index("\n  // End clock example", start)
+    return source[start:end]
+
+
 def material():
     """Share the source samples. Each player applies the chosen contour at playback."""
     bank = {}
@@ -150,6 +158,7 @@ def material():
             "Abstract Factory": getsource(Afterglow) + "\n" + getsource(family),
             "Builder": example(Builder.build),
             "Prototype": example(Patch.variation),
+            "Singleton": clock_example(),
         },
     }
 

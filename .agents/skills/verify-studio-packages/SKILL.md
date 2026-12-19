@@ -23,6 +23,12 @@ For a handoff, match both ZIP digests to a trusted build record before you run a
 | Portable | Extract `studio-offline.zip`. Open `index.html` from disk with network access blocked. | A clean server route can hide a broken relative link. A cached bank can hide a missing file. |
 | Node with Workers AI | Extract `studio-node-ai.zip` into its own folder. Run the packaged build and serve it on loopback. | A static preview skips Node verification, routing and relay settings. An ordinary `studio-node.zip` serves a different experience. |
 
+### Separate visual changes from packaging
+
+Install the [locked development tools](../../../tools/compact/package-lock.json) with `npm ci --prefix tools/compact --ignore-scripts` in the checked Node shell. Capture a reference before editing. For a minifier change, compare `--readable` and default builds of the same source with the same origins. Keep the baseline, tool versions, viewport and inputs together. Record raw HTML, compressed transfer and archive bytes separately.
+
+Compare an introduction on blue and one on paper, the Singleton code in Two studios, one chord, and a keyboard action on each delivery path. Check playback from the scheduled stereo samples or exported WAV. A moving playhead can accompany silent audio. Isolate the first unexplained difference by comparing the generated page, its code blocks, the addressed sound bytes and the state of the actual player. Rebuild from corrected source before sharing.
+
 ### Account for every file
 
 Compare the archives by path and digest, stripping the Node `site/` prefix for the comparison. Inspect differences by purpose. The [builder](../../../score/delivery.py) selects the players and clips. The [compactor](../../../score/compact.py) groups samples by reader. A bank, tape or worker can load only after a choice. Trace those URLs through the score before removing a file that the first load skipped. Keep licenses, the revision and the guides. The server also needs discovery files, routing, inventory and runtime files. Match each public link card to its image. Keep build reports beside the ZIPs.

@@ -75,6 +75,8 @@ Use this setup when a Node host already serves your pages. The browser sends req
 2. Replace the sample origin below. Build in a clean checkout. The command writes the hosted players, matching Worker catalog, upload ZIP, checksum and a route for review. Keep the installation settings outside Git.
 
 ```sh
+node --version
+npm ci --prefix tools/compact --ignore-scripts
 uv run --locked python -m score.delivery --release --node-with-cloudflare --origin https://studio.example --output rehearsals/node-ai
 ```
 
@@ -93,6 +95,8 @@ Use a signed relay when your hosting provider sends the site’s API traffic to 
 3. Replace the example addresses with your studio and its `api` subdomain. Build the archive and upload `studio-node-ai.zip`.
 
 ```sh
+node --version
+npm ci --prefix tools/compact --ignore-scripts
 uv run --locked python -m score.delivery --release --node-with-cloudflare --origin https://studio.example --worker-origin https://api.studio.example --output rehearsals/relay
 ```
 
