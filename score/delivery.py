@@ -31,13 +31,15 @@ def tools_ready() -> bool:
     """Catch a missing or stale install before rendering the scores."""
     tools = ROOT / "tools/compact"
     packages = json.loads((tools / "package-lock.json").read_bytes())["packages"]
-    for name, package in packages.items():
-        if name:
-            manifest = tools / name / "package.json"
-            if not manifest.is_file():
+    try:
+        for name, package in packages.items():
+            if not name:
+                continue
+            manifest = json.loads((tools / name / "package.json").read_bytes())
+            if manifest.get("version") != package["version"]:
                 return False
-            if json.loads(manifest.read_bytes())["version"] != package["version"]:
-                return False
+    except (OSError, ValueError):
+        return False
     return shutil.which("node") is not None
 
 

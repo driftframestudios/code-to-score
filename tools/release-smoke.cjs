@@ -39,6 +39,9 @@ async function checkIntro(page, room) {
     return { color: getComputedStyle(element).color, background: getComputedStyle(surface).backgroundColor };
   });
   await page.emulateMedia({ forcedColors: "active" });
+  if (background === "rgb(36, 64, 202)" || background === "rgb(25, 39, 151)") {
+    assert.equal(color, "rgb(255, 245, 218)", `${room} introduction should use paper on blue`);
+  }
   function luminance(rgb) {
     const [r, g, b] = rgb.match(/\d+/g).map(channel => {
       const c = Number(channel) / 255;
@@ -75,6 +78,11 @@ async function checkRooms(page, base) {
     await page.goto(url);
     await page.locator("#preparing").waitFor({ state: "hidden" });
     await checkIntro(page, room);
+    if (room === "families") {
+      // The player can work even if the teaching example became one minified line.
+      await page.locator("#example").selectOption("Singleton");
+      assert.match(await page.locator("#code").innerText(), /function connectClock\(\) \{\n +b\.clock =/);
+    }
     assert.equal(await page.locator("main #at-work").innerText(), "Where this comes up", room);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), room);
   }

@@ -18,4 +18,5 @@ for (const file of process.argv.slice(2)) {
     throw new Error("Check generated code in " + file, { cause: error });
   }
 }
-console.log(process.argv.length - 2, "files, bytes before and after compaction", before, after);
+const count = process.argv.length - 2;
+console.log(count === 1 ? "Tape worker" : count + " pages", "· bytes before and after", before, after);

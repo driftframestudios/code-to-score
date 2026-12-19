@@ -2,6 +2,7 @@
 
 import base64
 import doctest
+import hashlib
 import json
 import shutil
 import subprocess
@@ -46,7 +47,7 @@ class PortableStudio(unittest.TestCase):
             self.assertEqual(desk["tapes"][0], desk["tapes"][1])
             worker_url = desk["tapes"][0]["workerUrl"]
             data = (site / worker_url).read_bytes()
-            self.assertEqual(worker_url.split("/")[1], routes.asset_url("worker", data).split("=")[1])
+            self.assertEqual(worker_url.split("/")[1], hashlib.sha256(data).hexdigest()[:24])
             return url, family["url"], worker_url
 
         a = publish(b"lead")
