@@ -4,7 +4,7 @@ Use these plans to trace engineering choices and choose what to try next. Start 
 
 [Play an engineering decision](learning.md) · [Run the local reply](local-reply.md) · [Open the interactive service blueprint](https://infratone.org/planning/ai-systems-service-blueprint?example=window-seat) · [Check the engineering evidence](engineering-evidence.md) · [Compare inference and retrieval choices](inference-and-music.md)
 
-[Writing and checking the controls](studio-copy.md) · [Studio packaging and hosting](../docs/delivery.md) · [Audio test coverage](test-evidence.md) · [Evaluate skills and reference terms](context-study.md) · [Explore the 26 instruments](instrument-arrangements.md) · [Compare the film visuals](visual-instruments.md) · [See the instrument studies](studio.md) · [Explore the pattern catalog](patterns.md) · [Follow the studio issues](https://github.com/driftframestudios/code-to-score/issues/17)
+[Writing and checking the controls](studio-copy.md) · [Studio packaging and hosting](../docs/delivery.md) · [Compare the compact packages](compact-delivery.md) · [Audio test coverage](test-evidence.md) · [Evaluate skills and reference terms](context-study.md) · [Explore the 26 instruments](instrument-arrangements.md) · [Compare the film visuals](visual-instruments.md) · [See the instrument studies](studio.md) · [Explore the pattern catalog](patterns.md) · [Follow the studio issues](https://github.com/driftframestudios/code-to-score/issues/17)
 
 ![Window Seat with two selected bars, a Python operation and controls for auditioning the answer](studio.svg)
 
