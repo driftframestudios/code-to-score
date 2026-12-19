@@ -36,7 +36,7 @@ def tools_ready() -> bool:
             if not name:
                 continue
             manifest = json.loads((tools / name / "package.json").read_bytes())
-            if manifest.get("version") != package["version"]:
+            if not isinstance(manifest, dict) or manifest.get("version") != package["version"]:
                 return False
     except (OSError, ValueError):
         return False
