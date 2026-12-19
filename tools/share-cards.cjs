@@ -37,6 +37,13 @@ async function render() {
   const browser = await chromium.launch({ channel: "chromium" });
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+    if (!process.argv[3] || process.argv[3] === "home") {
+      const cover = resolve("score/web/identity/social.svg");
+      await page.setContent('<style>body{margin:0}svg{display:block}</style>' + readFileSync(cover, "utf8"));
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: resolve("score/web/identity/social.png") });
+      if (process.argv[3] === "home") return;
+    }
     await page.setContent(frame);
     await page.addScriptTag({ path: "score/web/pilot-art.js" });
     await page.addScriptTag({ path: "score/web/room-art.js" });

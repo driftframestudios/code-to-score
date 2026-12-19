@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630"
      font-family="Futura, Century Gothic, system-ui, sans-serif" fill="#fff5da">
-  <title>Code to Score · Window Seat</title>
+  <title>Code to Score · infratone.org</title>
   <defs>
     <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse">
       <path d="M0 38V0H38" stroke="#fff5da" stroke-opacity=".11" stroke-width="2" fill="none"/>
@@ -36,7 +36,7 @@
     <path d="M13 93H515" stroke="#ffca48" stroke-width="22"/>
     <path d="M13 115H515" stroke="#ff714b" stroke-width="22"/>
     <g font-family="Menlo, monospace" font-weight="700" fill="#11182f">
-      <text x="35" y="60" font-size="43" letter-spacing="-1.7">Window Seat</text>
+      <text x="35" y="60" font-size="43" letter-spacing="-1.7">infratone.org</text>
       <text x="460" y="61" font-size="45">A</text>
     </g>
     <rect x="49" y="139" width="430" height="126" rx="63" fill="#11182f"/>
