@@ -24,8 +24,22 @@ a {
 .bar a {
   color: var(--mint);
 }
-h1 {
-  font-size: clamp(2.4rem, 6vw, 5.6rem);
+header h1 {
+  display: flex;
+  font: inherit;
+  letter-spacing: normal;
+}
+/* The wordmark stays compact. The heading also describes the studio to readers. */
+header h1 span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.session-heading h2 {
+  font-size: clamp(34px, 4vw, 62px);
   line-height: 1.05;
   letter-spacing: -0.062em;
 }
@@ -524,7 +538,6 @@ h1 {
   margin-block: 0 1.25rem;
 }
 .session-heading {display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
-.session-heading h1 {font-size:clamp(34px,4vw,62px)}
 .session-heading a {color:var(--gold);padding-block:10px}
 .play-guide,
 .section-guide {
@@ -586,7 +599,7 @@ header .bar {gap: clamp(12px, 1.5vw, 22px); padding-block: 8px}
 }
 /* Give a tap on Free Play feedback even if the page is already at the top. */
 @media (prefers-reduced-motion: no-preference) {
-  #free-play:target h1, #rooms:target, #compare:target .lab-caption h2 {
+  #free-play:target h2, #rooms:target, #compare:target .lab-caption h2 {
     animation: arrive 900ms ease-out;
   }
   @keyframes arrive {
@@ -665,7 +678,7 @@ main:has(#preparing) :is(.bench,#filters,#players,#full-play) {visibility:hidden
   [data-tutorial] {font-size:14px; padding:6px 10px}
 }
 @media (max-width:360px) {
-  .session-heading h1 {font-size:28px}
+  .session-heading h2 {font-size:28px}
   .session-heading {column-gap:5px}
   .session-heading [data-tutorial]::before {content:""}
 }

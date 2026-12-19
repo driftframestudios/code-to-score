@@ -207,8 +207,8 @@ def build(*, local=False, hosted=False):
     # The native controls in noscript play the same takes as the listening room.
     for name in ("49", "57"):
         home = home.replace(
-            f'src="{HOME_AUDIO[name]}"'.encode(),
-            f'src="{data["clips"][name]["audio"]}"'.encode(),
+            f'"{HOME_AUDIO[name]}"'.encode(),
+            f'"{data["clips"][name]["audio"]}"'.encode(),
         )
     publish(path, link_home(icon_links(home), local=local, hosted=hosted))
     install_identity(path.parent)

@@ -15,7 +15,9 @@ from zipfile import ZipFile
 from .compact import compact, legacy_bundle
 from .freeplay import VOICE_FILES
 from .home import HOME_AUDIO, ROOMS
-from .identity import guide_previews, install_identity, portable_page, public_origin, public_preview
+from .identity import (
+    guide_previews, install_identity, portable_page, previous_covers, public_origin, public_preview,
+)
 from .launcher import build_environment, child_environment, private_directory
 from .reading import AGENT_INDEX, approved, guides
 from .release_zip import write_member
@@ -248,6 +250,8 @@ def main():
         banks = build(site, args.origin, hosted=hosted, minify=minify)
         if static:
             previous_players(site)
+            if args.origin:
+                previous_covers(site)
         (site / "release.json").write_text(
             json.dumps({"revision": revision}) + "\n", encoding="utf8"
         )

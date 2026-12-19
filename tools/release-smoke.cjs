@@ -75,7 +75,11 @@ async function checkReading(browser, options, origin) {
   try {
     await page.goto(origin);
     const list = page.locator(".direct-listen");
-    assert.equal(await list.locator("audio[controls]").count(), 2);
+    assert.equal(await page.locator("header h1").textContent(), "Code to Score · Explore code through music");
+    const players = await list.locator("audio[controls]").evaluateAll(items => items.map(item => item.src));
+    const links = await list.locator("a[href*='.wav']").evaluateAll(items => items.map(item => item.href));
+    assert.equal(players.length, 2);
+    assert.deepEqual(links, players);
     await list.locator("ul").getByRole("link", { name: "Glyphs & Grooves" }).click();
     const copy = page.locator(".reading-copy");
     assert.match(await copy.innerText(), /Unicode/);

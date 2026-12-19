@@ -178,6 +178,11 @@ class PortableStudio(unittest.TestCase):
             icon = "identity/favicon.svg"
             self.assertEqual(player.read(icon), server.read("site/" + icon))
 
+        identity.previous_covers(site)
+        for name in ("social", "cards/freeplay", "cards/tour"):
+            relative = f"identity/{name}.png"
+            self.assertEqual((site / relative).read_bytes(), (identity.WEB / relative).read_bytes())
+
     def test_the_tour_and_mono_instruments_keep_different_channel_histories(self):
         clip = "AQAJAAIACAA="
         take = {"audio": clip}

@@ -166,6 +166,14 @@ def install_identity(site: Path, origin: str | None = None, *, rooms=None):
     return cover
 
 
+def previous_covers(site: Path):
+    """Static hosts need a file at the old address. Node resolves it in memory."""
+    for image in (site / "identity").rglob("*.png"):
+        name = re.sub(r"-[a-f0-9]{12}\.png$", ".png", image.name)
+        if name != image.name:
+            publish(image.with_name(name), image.read_bytes())
+
+
 def public_preview(relative: str) -> bool:
     return relative.startswith(("identity/social-", "identity/cards/")) or relative == "identity/social.png"
 

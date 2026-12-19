@@ -157,7 +157,7 @@ Check that `/llms.txt` serves the [agent discovery index](../llms.txt) as plain 
 
 ## Check a shared link
 
-Use `--origin` on a public build. The Node package serves one PNG per design. Each filename includes the first 12 hexadecimal characters of its SHA-256 digest. Earlier links such as `/identity/social.png?v=…` still reach the cover. A shared rhythm keeps its settings in the link. The card identifies the room.
+Use `--origin` on a public build. The Node package serves one PNG per design. Each filename includes the first 12 hexadecimal characters of its SHA-256 digest. Earlier links such as `/identity/social.png?v=…` still reach the cover. The static and standalone Worker builds keep the earlier filenames on disk for those links. A shared rhythm keeps its settings in the link. The card identifies the room.
 
 1. Check the raw response for the home page, an instrument and a guide. The explicit head places Open Graph tags after the title. The canonical and Open Graph addresses identify the page. The secure image and the card image share one absolute HTTPS URL.
 2. Open that URL. Check for a 1200 × 630 PNG and the matching artwork. With scripts disabled, follow the instrument list to Glyphs & Grooves, its cue guide and the developer docs. The two home recordings use native audio controls.
