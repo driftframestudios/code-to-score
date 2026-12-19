@@ -15,8 +15,8 @@ SOCIAL = "social.png"
 PREVIEW_START = "<!-- preview -->"
 PREVIEW_TITLE = "Code to Score · Explore code through music"
 PREVIEW_DESCRIPTION = (
-    "Explore Python and AI engineering through music. Build a rhythm, compare replies "
-    "and hear how a change in code reshapes a song."
+    "Make music in your browser and hear how Python rules and AI decisions shape what you play. "
+    "Turn a loop into a song with Arrangement."
 )
 IMAGE_ALT = (
     "Code to Score. A cassette labeled infratone.org sits above eight steps. "
