@@ -73,9 +73,13 @@ def guides(site: Path, *, local=False):
     icon = icon_links(b'<link rel="icon" href="../identity/favicon.svg">').decode()
     for folder, names in READINGS.items():
         for name in names:
-            title = escape(name.replace("-", " ").replace("_", " ").capitalize())
             reading = f"{folder}/{name}.md"
             text = escape(approved(reading).decode())
+            first = text.partition("\n")[0]
+            title = (
+                first[2:] if first.startswith("# ")
+                else escape(name.replace("-", " ").replace("_", " ").capitalize())
+            )
             if reading == "runbooks/isolation.md":
                 heading = "## Recover a stopped run"
                 text = text.replace(
@@ -87,20 +91,20 @@ def guides(site: Path, *, local=False):
             publish(
                 site / folder / (name + ".md.html"),
                 (
-                    '<!doctype html><html lang="en"><meta charset="utf-8">'
+                    '<!doctype html><html lang="en"><head><meta charset="utf-8">'
                     '<meta name="viewport" content="width=device-width,initial-scale=1">'
                     f"<title>{title} · Code to Score</title>"
                     f"{icon}"
                     "<style>body{background:#fff5da;color:#11182f;line-height:1.6;"
                     "margin:2rem auto;max-width:74ch;padding:0 1rem;font:18px Futura,Century Gothic,system-ui,sans-serif}"
-                    "pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.6 monospace}</style>"
+                    "pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.6 monospace}</style></head><body>"
                     '<nav><a href="../index.html">Studio</a> · '
                     '<a href="../developer.html">Developer docs</a></nav>'
                     f"<main><h1>{title}</h1>"
                     '<p>This copy includes the guide and its examples in Markdown. '
                     'Use the paths in your checkout or '
                     f'<a href="{source}">open the formatted guide on GitHub</a>.</p>'
-                    f"<pre>{text}</pre></main></html>"
+                    f"<pre>{text}</pre></main></body></html>"
                 ).encode(),
             )
     blueprint = "planning/ai-systems-service-blueprint.html"

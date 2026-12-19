@@ -40,6 +40,12 @@ for (const [name, digest] of Object.entries(inventory)) {
     // Query-addressed tabs must request the matching version of a companion.
     if (parts.length === 3) files.set("/" + parts[2], file);
   }
+  // Previously shared cards use the unversioned path with a query string.
+  const cover = /^identity\/(social|cards\/[\w-]+)-([a-f0-9]{12})\.png$/.exec(name);
+  if (cover) {
+    if (cover[2] !== digest.slice(0, 12)) throw new Error("Check the preview image version.");
+    files.set("/identity/" + cover[1] + ".png", file);
+  }
   files.set("/" + name, file);
 }
 if (!files.has("/index.html") || !files.has("/release.json")) {

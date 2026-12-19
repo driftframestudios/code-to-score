@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 from dataclasses import asdict
+from html import escape
 from pathlib import Path
 
 from . import duet, freeplay, glyphs, listening, sketch, voicing, workers
@@ -13,41 +14,44 @@ from .band import instruments
 from .export import link_home, page, publish, wav
 from .identity import icon_links, install_identity
 from .launcher import build_environment, private_directory
-from .reading import guides
+from .reading import READINGS, guides
 from .routes import asset_url
 from .session_store import ORIGINAL
 from .suggestion import Request, matches, propose
-from .topics import TOPICS
+from .topics import TOUR, room_description, room_topic
 
+INSTRUMENTS = {
+    "listening": "Hear the pickup",
+    "phase": "Crossing point",
+    "voicing": "Hold the common tones",
+    "interlock": "Interlock",
+    "stream": "First note in",
+    "arpeggio": "Turnaround",
+    "modulation": "Signal rack",
+    "relay": "Who plays next?",
+    "atlas": "Note Atlas",
+    "windows": "Tape windows",
+    "tapes": "Film tapes",
+    "families": "Build an instrument",
+    "routing": "Who gets the fill?",
+    "patchbay": "Double Take · Patch bay",
+    "afterglow": "Afterglow",
+    "duet": "Trade phrases",
+    "decisions": "Follow a choice",
+    "patterns": "Pattern studio",
+    "soundscapes": "Four soundscapes",
+    "sketch": "Write a piece",
+    "window-seat": "Window Seat",
+    "selector": "Lists and cubes",
+    "rack": "Studio rack · Glass delay",
+    "seven": "Seven",
+    "one-space-left": "One space left",
+    "one-note-early": "One note early",
+    "glyphs": "Glyphs & Grooves",
+}
 ROOMS = {
     "freeplay": ("Free Play", "Tap a rhythm, hear a reply and turn the loop into a song."),
-    "listening": ("Hear the pickup", TOPICS["listening"].card),
-    "phase": ("Crossing point", TOPICS["phase"].card),
-    "voicing": ("Hold the common tones", TOPICS["voicing"].card),
-    "interlock": ("Interlock", TOPICS["interlock"].card),
-    "stream": ("First note in", TOPICS["stream"].card),
-    "arpeggio": ("Turnaround", TOPICS["arpeggio"].card),
-    "modulation": ("Signal rack", TOPICS["modulation"].card),
-    "relay": ("Who plays next?", TOPICS["relay"].card),
-    "atlas": ("Note Atlas", TOPICS["atlas"].card),
-    "windows": ("Tape windows", TOPICS["windows"].card),
-    "tapes": ("Film tapes", TOPICS["tapes"].card),
-    "families": ("Build an instrument", TOPICS["families"].card),
-    "routing": ("Who gets the fill?", TOPICS["routing"].card),
-    "patchbay": ("Double Take · Patch bay", TOPICS["patchbay"].card),
-    "afterglow": ("Afterglow", TOPICS["afterglow"].card),
-    "duet": ("Trade phrases", TOPICS["duet"].card),
-    "decisions": ("Follow a choice", TOPICS["decisions"].card),
-    "patterns": ("Pattern studio", TOPICS["patterns"].card),
-    "soundscapes": ("Four soundscapes", TOPICS["soundscapes"].card),
-    "sketch": ("Write a piece", TOPICS["sketch"].card),
-    "window-seat": ("Window Seat", TOPICS["studio"].card),
-    "selector": ("Lists and cubes", TOPICS["selector"].card),
-    "rack": ("Studio rack · Glass delay", TOPICS["rack"].card),
-    "seven": ("Seven", TOPICS["seven"].card),
-    "one-space-left": ("One space left", TOPICS["queue"].card),
-    "one-note-early": ("One note early", TOPICS["lesson"].card),
-    "glyphs": ("Glyphs & Grooves", TOPICS["glyphs"].card),
+    **{room: (title, room_topic(room).card) for room, title in INSTRUMENTS.items()},
 }
 
 
@@ -133,6 +137,30 @@ def progress(label: str, *, done=False):
     print("\r" + line, end="\n" if done else "", file=sys.stderr, flush=True)
 
 
+def reading_copy(room: str, title: str) -> str:
+    """Keep each studio player useful with scripting disabled."""
+    guide = {"window-seat": "note"}.get(room, room)
+    link = (
+        f'<a href="score/{guide}.md.html">Read the example</a> · '
+        if guide in READINGS["score"] else ""
+    )
+    return (
+        f'<section class="reading-copy"><h1>{escape(title)}</h1>'
+        f"<p>{escape(room_description(room))}</p>"
+        "<p>Enable JavaScript to play this score.</p>"
+        f'<p>{link}<a href="developer.html">Developer docs</a> · '
+        '<a href="index.html#instrument-list">Browse instruments</a></p></section>'
+    )
+
+
+def instrument_list() -> str:
+    """Keep the HTML index in the same order as the instrument cards."""
+    return "\n".join(
+        f'<li><a href="{room}.html">{escape(title)}</a> · {escape(room_topic(room).concept)}</li>'
+        for room, title in INSTRUMENTS.items()
+    )
+
+
 def build(*, local=False, hosted=False):
     if local and hosted:
         raise ValueError("Choose one reply provider per build.")
@@ -147,9 +175,7 @@ def build(*, local=False, hosted=False):
     path = Path("rehearsals/index.html")
     rooms = (*ROOMS, "tour")
     for position, room in enumerate(rooms, 1):
-        title, purpose = ROOMS.get(
-            room, ("Film tour", "Follow the rhythm from a tap to a full arrangement.")
-        )
+        title, _ = ROOMS.get(room, TOUR)
         reel = "|/-\\"[(position - 1) % 4]
         progress(f"[({reel})==({reel})] {position:2}/{len(rooms)}  {title}")
         command = {
@@ -169,21 +195,20 @@ def build(*, local=False, hosted=False):
                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                     env=build_environment(work, Path(__file__).resolve().parents[1]),
                 )
-        summary = (
-            f"<h2>{title}</h2><p>{purpose}</p>"
-            '<p>Enable JavaScript to play and edit. <a href="developer.html">Read the studio guide</a>.</p>'
+        content = player.read_bytes().replace(
+            b"Enable JavaScript to play this score.", reading_copy(room, title).encode(), 1
         )
-        content = player.read_bytes().replace(b"Enable JavaScript to play this score.", summary.encode(), 1)
         publish(player, link_home(content, local=local, hosted=hosted))
     progress("Preparing AI Lab and guides…", done=True)
     data = comparisons(write_to=path.parent)
     guidance = arranger_guidance(local=local, hosted=hosted)
     home = page("home", data).replace(b"<!-- arranger guidance -->", guidance.encode(), 1)
+    home = home.replace(b"<!-- instrument list -->", instrument_list().encode(), 1)
     # The native controls in noscript play the same takes as the listening room.
     for name in ("49", "57"):
         home = home.replace(
-            f'src="{HOME_AUDIO[name]}"'.encode(),
-            f'src="{data["clips"][name]["audio"]}"'.encode(),
+            f'"{HOME_AUDIO[name]}"'.encode(),
+            f'"{data["clips"][name]["audio"]}"'.encode(),
         )
     publish(path, link_home(icon_links(home), local=local, hosted=hosted))
     install_identity(path.parent)

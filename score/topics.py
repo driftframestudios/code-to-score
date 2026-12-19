@@ -340,3 +340,29 @@ TOPICS = {
         reference=("How Python assignment and copy treat shared objects", "https://docs.python.org/3.12/library/copy.html"),
     ),
 }
+
+
+# Three published addresses differ from the module names used by standalone players.
+def room_topic(room: str) -> InstrumentTopic:
+    module = {"window-seat": "studio", "one-space-left": "queue", "one-note-early": "lesson"}
+    return TOPICS[module.get(room, room)]
+
+
+TOUR = (
+    "Film tour",
+    "Follow six Python decisions from a tap to a full arrangement. Compare film scenes to hear which notes change when the code changes.",
+)
+FREE_PLAY = (
+    "Tap a rhythm, hear a reply and turn the loop into a song. "
+    "Layer an arpeggio over the answer, arrange sections and save the song as JSON."
+)
+
+
+def room_description(room: str) -> str:
+    """Describe the same musical choice in link previews and script-free players."""
+    if room == "freeplay":
+        return FREE_PLAY
+    if room == "tour":
+        return TOUR[1]
+    topic = room_topic(room)
+    return f"{topic.card} {topic.comparison}"

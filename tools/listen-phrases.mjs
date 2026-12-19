@@ -51,8 +51,8 @@ async function play(browser, index, plan) {
       return route.fulfill({
         contentType: "text/html",
         body: room.replace(
-          '<html lang="en">',
-          '<html lang="en"><meta name="hosted-ai" content="cloudflare">',
+          "<title>",
+          '<meta name="hosted-ai" content="cloudflare"><title>',
         ),
       });
     if (url.pathname === "/api/compose") {

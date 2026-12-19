@@ -114,14 +114,18 @@ body select:not([multiple]):not([size]):dir(rtl) {
 <div class="duet" role="img" aria-label="A call and reply on an eight-step grid."><strong>Free Play · Offbeats</strong><div class="groove"></div><div class="groove"></div></div></div>
 </header>
 <main>
-<h2>Choose a request to follow</h2>
+<h2 class="choose">Choose a request to follow</h2>
 <div class="paths" role="group" aria-label="Choose a musical example">
 <button id="free-play" aria-pressed="true">Free Play · arrange a reply</button>
 <button id="window-seat" aria-pressed="false">Window Seat · find a rhythm</button>
 </div>
 <p id="scenario">In Free Play, choose one path for a rhythm. Rules run in the browser. Local AI uses the runner you select. Cloudflare AI uses the hosted service. The musician chooses when to send a request.</p>
 <p>Select a stage to see what it receives, who handles it and how to check the result. In Window Seat, select <strong>Retrieval</strong> to follow a source record. In Free Play, select <strong>Check the reply</strong> to see which model settings the player accepts. Use the table to see what each part of the system does at that stage.</p>
-<noscript><p>In Window Seat, the project grants access to source rhythms. The retriever chooses candidates, the tool registry checks access again, and the session stages a preview against the current revision. The editor decides whether to keep it. Use the notes below for a <a href="#reviewers">recorded evaluation</a> or enable JavaScript to explore the map.</p></noscript>
+<noscript>
+<style>.choose,.paths,#scenario + p,#steps,#detail,.controls,#table-help,.scroll {display:none}</style>
+<h2>How the studio checks a reply</h2>
+<p>In Free Play, the player checks the proposed notes and timing before scheduling a reply. In <a href="../score/glyphs.md">Glyphs &amp; Grooves</a>, the emoji keep their beat positions while a model can suggest a different backing.</p>
+<p>In Window Seat, the project grants access to source rhythms. The retriever chooses candidates, the tool registry checks access again, and the session stages a preview against the current revision. The editor decides whether to keep it. Use the notes below for a <a href="#reviewers">recorded evaluation</a> or enable JavaScript to explore the map.</p></noscript>
 <details><summary>Try the example in the studio</summary>
 <h3>See what happens before a note plays</h3>
 <p>Open <a href="../index.html#compare">AI Lab</a> to compare <a href="learning.md">recorded engineering examples</a>. The latency example uses simulated arrival times. To trace a source decision, look at the <a href="../score/context.md">evidence that fits the request</a>, the <a href="../score/ranking.md">ranked phrases</a> and the <a href="../score/tools.md">grants the registry checks</a>.</p>
@@ -134,7 +138,6 @@ body select:not([multiple]):not([size]):dir(rtl) {
 </details>
 <div class="steps" aria-label="Stages" role="group" id="steps"></div>
 <section id="detail" tabindex="-1" aria-live="polite" aria-label="Selected decision">
-<noscript><p><a href="#reviewers">Read the recorded evaluation</a> and run the comparison from a checkout.</p></noscript>
 <div><b id="label"></b><h2 id="title"></h2><p id="decision"></p><button id="find">Show this decision in the map</button></div>
 <div><b id="owner"></b><p id="handoff"></p></div>
 <div><b>How to check it</b><p id="check"></p><div class="line" id="routes"></div></div>

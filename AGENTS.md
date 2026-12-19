@@ -8,6 +8,8 @@ Before running Node, npm or Wrangler, check `node --version` in the same shell. 
 
 For a whole-file review, [inspect compact source](.agents/skills/inspect-compact-source/SKILL.md) measures the token cost and verifies an exact return to the original bytes. Prefer the relevant function when it answers the question. Apply reviewed edits to readable source.
 
+For [Glyphs & Grooves](score/glyphs.md), keep the selected emoji, the recorded classifier comparison and an optional model proposal distinct. Check the [audio and film clocks](LLMS.md#choose-the-smallest-intervention) against the same sequence before changing the renderer.
+
 ## Review an AI decision
 
 For changes to retrieval, tool access, ordering or evaluation, [run the local rehearsals](LLMS.md#evaluate-an-agent-locally) from the repository root. LangGraph exercises the registry. AgentEvals checks tool order. The LLM-as-judge replay uses saved votes. The [local LangSmith run](runbooks/langsmith.md) compares their decisions with policy.

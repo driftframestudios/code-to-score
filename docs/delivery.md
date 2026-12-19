@@ -157,7 +157,11 @@ Check that `/llms.txt` serves the [agent discovery index](../llms.txt) as plain 
 
 ## Check a shared link
 
-Use `--origin` on a public build. Inspect the HTML response before JavaScript runs. The canonical and Open Graph URLs should identify the room. Open the absolute image URL and check the PNG. A shared musical setup keeps its settings in the link. The preview uses the room’s artwork and leaves the session private. A preview service may cache an earlier page.
+Use `--origin` on a public build. The Node package serves one PNG per design. Each filename includes the first 12 hexadecimal characters of its SHA-256 digest. Earlier links such as `/identity/social.png?v=…` still reach the cover. The static and standalone Worker builds keep the earlier filenames on disk for those links. A shared rhythm keeps its settings in the link. The card identifies the room.
+
+1. Check the raw response for the home page, an instrument and a guide. The explicit head places Open Graph tags after the title. The canonical and Open Graph addresses identify the page. The secure image and the card image share one absolute HTTPS URL.
+2. Open that URL. Check for a 1200 × 630 PNG and the matching artwork. With scripts disabled, follow the instrument list to Glyphs & Grooves, its cue guide and the developer docs. The two home recordings use native audio controls.
+3. After upload, repeat the check on the public site and submit the canonical URL to [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/). Compare its title, description and image with the response. A local fetch tests the package. The inspector shows what LinkedIn received or cached. If these differ, check the page and image requests in Cloudflare events and leave protections in place.
 
 The home page and guides share the [cassette cover](../score/web/identity/social.svg). Render that PNG alone with `node tools/share-cards.cjs rehearsals/index.html home`. Check its domain at message size. [Apple Messages](https://developer.apple.com/documentation/technotes/tn3156-create-rich-previews-for-messages) can also use the shared touch icon. Keep that icon relative to the page so a local browser retrieves it from the preview host. The [Open Graph](https://ogp.me/) image uses the public HTTPS address.
 

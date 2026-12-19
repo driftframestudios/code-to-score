@@ -1,5 +1,6 @@
 require("../hosting/runtime.cjs");
 const assert = require("node:assert/strict");
+const { createHash } = require("node:crypto");
 const { once } = require("node:events");
 const { cp, mkdtemp, readFile, rename, rm } = require("node:fs/promises");
 const http = require("node:http");
@@ -25,6 +26,68 @@ async function startNodePackage(directory) {
   }
   await once(server, "listening");
   return { server, origin: `http://127.0.0.1:${server.address().port}/` };
+}
+
+async function checkPreviews(hosted, origin, site) {
+  const routes = JSON.parse(await readFile(join(hosted, "routes.json"), "utf8"));
+  const images = new Set();
+  // A DOM parser supplies an implicit head. Check the bytes a crawler receives first.
+  for (const path of [...Object.values(routes), "/?v=2"]) {
+    const response = await fetch(new URL(path, origin), {
+      headers: { "User-Agent": "LinkedInBot/1.0" }, redirect: "error",
+    });
+    assert.equal(response.status, 200, path);
+    const head = (await response.text()).match(/<head>([\s\S]*?)<\/head>/i)?.[1];
+    assert.ok(head, path + " needs an explicit head");
+    assert.match(head, /<\/title>\s*(?:<!-- preview -->\s*)?<meta property="og:/, path);
+    const tags = new Map(Array.from(head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g),
+      match => [match[1], match[2]]));
+    const canonical = site + new URL(path, origin).pathname;
+    assert.equal(tags.get("og:url"), canonical, path);
+    assert.ok(head.includes('<link rel="canonical" href="' + canonical + '">'), path);
+    const length = key => (tags.get(key) || "").replace(/&[#\w]+;/g, "_").length;
+    assert.ok(length("og:title") >= 15 && length("og:title") <= 250, path);
+    assert.ok(length("og:description") >= 100, path);
+    const image = new URL(tags.get("og:image"));
+    assert.equal(image.origin, site);
+    assert.equal(image.href, tags.get("og:image:secure_url"));
+    assert.equal(image.href, tags.get("twitter:image"));
+    assert.equal(image.href, site + image.pathname);
+    if (images.has(image.pathname)) continue;
+    const version = image.pathname.match(/-([a-f0-9]{12})\.png$/);
+    assert.ok(version, image.pathname);
+    const png = await fetch(new URL(image.pathname, origin), { redirect: "error" });
+    assert.equal(png.status, 200);
+    assert.equal(png.headers.get("content-type"), "image/png");
+    const bytes = Buffer.from(await png.arrayBuffer());
+    assert.equal(createHash("sha256").update(bytes).digest("hex").slice(0, 12), version[1]);
+    assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [1200, 630]);
+    const older = image.pathname.replace(version[0], ".png?v=" + version[1]);
+    const legacy = await fetch(new URL(older, origin));
+    assert.deepEqual(Buffer.from(await legacy.arrayBuffer()), bytes, older);
+    images.add(image.pathname);
+  }
+  console.log("Checked raw previews on", Object.keys(routes).length, "pages and", images.size, "PNGs.");
+}
+
+async function checkReading(browser, options, origin) {
+  const page = await browser.newPage({ ...options, javaScriptEnabled: false });
+  try {
+    await page.goto(origin);
+    const list = page.locator(".direct-listen");
+    assert.equal(await page.locator("header h1").textContent(), "Code to Score · Explore code through music");
+    const players = await list.locator("audio[controls]").evaluateAll(items => items.map(item => item.src));
+    const links = await list.locator("a[href*='.wav']").evaluateAll(items => items.map(item => item.href));
+    assert.equal(players.length, 2);
+    assert.deepEqual(links, players);
+    await list.locator("ul").getByRole("link", { name: "Glyphs & Grooves" }).click();
+    const copy = page.locator(".reading-copy");
+    assert.match(await copy.innerText(), /Unicode/);
+    await copy.getByRole("link", { name: "Read the example" }).click();
+    assert.match(await page.locator("main pre").innerText(), /frame 24, sample 48,000/);
+  } finally {
+    await page.close();
+  }
 }
 
 async function checkIntro(page, room) {
@@ -203,6 +266,7 @@ async function main() {
     assert.equal(response.status, 200);
     assert.equal((await response.json()).revision, revision, "The hosted ZIP matches the intended revision");
 
+    await checkPreviews(hosted, node.origin, site);
     const companion = Object.keys(JSON.parse(await readFile(join(hosted, "inventory.json"), "utf8")))
       .find(name => name.endsWith("/patchbay-cloud.js"));
     assert.ok(companion);
@@ -216,6 +280,7 @@ async function main() {
 
     browser = await firefox.launch();
     const options = { viewport: { width: 390, height: 820 }, reducedMotion: "reduce" };
+    await checkReading(browser, options, node.origin);
     const file = pathToFileURL(offline + "/").href;
     const offlineContext = await browser.newContext({ ...options, offline: true });
     await offlineContext.route(/^https?:/, route => route.abort());

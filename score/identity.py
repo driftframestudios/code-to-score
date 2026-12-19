@@ -8,12 +8,16 @@ from pathlib import Path
 
 from .export import WEB, publish
 from .routes import asset_url
+from .topics import TOUR, room_description
 
 ICONS = ("favicon.svg", "favicon-32.png", "apple-touch-icon.png")
 SOCIAL = "social.png"
 PREVIEW_START = "<!-- preview -->"
 PREVIEW_TITLE = "Code to Score · Explore code through music"
-PREVIEW_DESCRIPTION = "Make music in your browser and hear how Python rules and AI decisions shape what you play."
+PREVIEW_DESCRIPTION = (
+    "Make music in your browser and hear how Python rules and AI decisions shape what you play. "
+    "Turn a loop into a song with Arrangement."
+)
 IMAGE_ALT = (
     "Code to Score. A cassette labeled infratone.org sits above eight steps. "
     "Three mint circles mark the plucks at positions 1, 4 and 7."
@@ -43,9 +47,22 @@ def public_origin(value: str) -> str:
     return value.lower().removesuffix("/")
 
 
+def publish_cover(target: Path, relative: str) -> str:
+    """Fingerprint the exact PNG we publish, even for clients that discard queries."""
+    source = WEB / "identity" / relative
+    if source.is_symlink() or not source.is_file():
+        raise ValueError(f"Restore {relative} with tools/share-cards.cjs.")
+    data = source.read_bytes()
+    key = hashlib.sha256(data).hexdigest()[:12]
+    name = Path(relative).with_name(f"{source.stem}-{key}.png")
+    publish(target / name, data)
+    return name.as_posix()
+
+
 def preview(
     origin,
     target,
+    artwork,
     *,
     room="",
     title=PREVIEW_TITLE,
@@ -53,9 +70,7 @@ def preview(
     guide="",
 ):
     route = f"{room}.html" if room else guide
-    artwork = f"cards/{room}.png" if room else SOCIAL
-    version = hashlib.sha256((target / artwork).read_bytes()).hexdigest()[:12]
-    image = f"{origin}/identity/{artwork}?v={version}"
+    image = f"{origin}/identity/{artwork}"
     alt = (
         f"{title}. A musical diagram and its rhythm in colored steps."
         if room
@@ -68,17 +83,18 @@ def preview(
         )
         relative = "../" * route.count("/") + icon
         touch = f'\n<link rel="apple-touch-icon" sizes="180x180" href="{relative}">'
-    return f"""<link rel="canonical" href="{origin}/{route}">
-<meta property="og:type" content="website">
+    return f"""<meta property="og:type" content="website">
 <meta property="og:site_name" content="Code to Score">
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(description)}">
 <meta property="og:url" content="{origin}/{route}">
 <meta property="og:image" content="{image}">
+<meta property="og:image:secure_url" content="{image}">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{escape(alt)}">
+<link rel="canonical" href="{origin}/{route}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{escape(title)}">
 <meta name="twitter:description" content="{escape(description)}">
@@ -86,12 +102,12 @@ def preview(
 <meta name="twitter:image:alt" content="{escape(alt)}">{touch}"""
 
 
-def guide_previews(site: Path, origin: str):
+def guide_previews(site: Path, origin: str, cover: str):
     """Share the public guide, independent of the selected example or song."""
     descriptions = {
-        "developer.html": "Explore the studio source, run a local model and compare recorded decisions.",
-        "planning/ai-systems-service-blueprint.html": "Trace a request through retrieval, tool permissions, model selection and evaluation.",
-        "planning/song-guide.html": "See how a saved song describes timing, tracks and effects in JSON.",
+        "developer.html": "Trace a note from Python to the browser, compare saved AI replies and learn how to run the studio with a local model.",
+        "planning/ai-systems-service-blueprint.html": "Trace an AI request through retrieval, tool permissions and playback. See which mistakes a model judge and a tool check catch.",
+        "planning/song-guide.html": "See how a saved song describes timing, tracks and effects in JSON. Compare mix levels and follow shared sections through the song.",
     }
     origin = public_origin(origin)
     for page in site.rglob("*.html"):
@@ -105,11 +121,13 @@ def guide_previews(site: Path, origin: str):
         tags = preview(
             origin,
             site / "identity",
+            cover,
             guide=path,
             title=unescape(title),
             description=descriptions.get(
                 path,
-                "Read the studio guide and follow its examples in the source repository.",
+                f"Read “{unescape(title).removesuffix(' · Code to Score')}” in the Code to Score guides. "
+                "Follow the examples in a local checkout or open the source on GitHub.",
             ),
         )
         publish(page, preview_content(html, tags).encode())
@@ -122,39 +140,42 @@ def install_identity(site: Path, origin: str | None = None, *, rooms=None):
     target = site / "identity"
     if target.is_symlink():
         raise ValueError("Use a local identity folder for the studio artwork.")
-    assets = (*ICONS, SOCIAL) if origin else ICONS
-    for relative in (Path("robots.txt"), *(Path("identity") / name for name in assets)):
+    for relative in (Path("robots.txt"), *(Path("identity") / name for name in ICONS)):
         source = WEB / relative
         if source.is_symlink():
             raise ValueError(f"Restore the original {relative} before building the studio.")
         publish(site / relative, source.read_bytes())
 
-    set_preview(site / "index.html", preview(origin, target) if origin else "")
-    if origin and rooms:
-        tour = (
-            "Film tour",
-            "Follow six Python decisions through the studio and hear each change.",
-        )
-        for room, (title, description) in {**rooms, "tour": tour}.items():
-            source = WEB / "identity/cards" / f"{room}.png"
-            if source.is_symlink() or not source.is_file():
-                raise ValueError(
-                    f"Render the missing {room} preview with tools/share-cards.cjs."
-                )
-            publish(target / "cards" / source.name, source.read_bytes())
-            player = site / f"{room}.html"
+    if not origin:
+        set_preview(site / "index.html", "")
+        return None
+
+    cover = publish_cover(target, SOCIAL)
+    set_preview(site / "index.html", preview(origin, target, cover))
+    if rooms:
+        for room, (title, _) in {**rooms, "tour": TOUR}.items():
             tags = preview(
                 origin,
                 target,
+                publish_cover(target, f"cards/{room}.png"),
                 room=room,
                 title=title + " · Code to Score",
-                description=description,
+                description=room_description(room),
             )
-            set_preview(player, tags)
+            set_preview(site / f"{room}.html", tags)
+    return cover
+
+
+def previous_covers(site: Path):
+    """Static hosts need a file at the old address. Node resolves it in memory."""
+    for image in (site / "identity").rglob("*.png"):
+        name = re.sub(r"-[a-f0-9]{12}\.png$", ".png", image.name)
+        if name != image.name:
+            publish(image.with_name(name), image.read_bytes())
 
 
 def public_preview(relative: str) -> bool:
-    return relative == f"identity/{SOCIAL}" or relative.startswith("identity/cards/")
+    return relative.startswith(("identity/social-", "identity/cards/")) or relative == "identity/social.png"
 
 
 def portable_page(data: bytes) -> bytes:

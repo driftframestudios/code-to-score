@@ -129,9 +129,13 @@ class PortableStudio(unittest.TestCase):
         for name in (*ROOMS, "tour"):
             html = (site / f"{name}.html").read_text(encoding="utf8")
             self.assertIn(f'property="og:url" content="{origin}/{name}.html"', html)
-            self.assertEqual(html.count(f"{origin}/identity/cards/{name}.png?v="), 2)
+            original = (identity.WEB / f"identity/cards/{name}.png").read_bytes()
+            digest = hashlib.sha256(original).hexdigest()[:12]
+            path = f"identity/cards/{name}-{digest}.png"
+            self.assertEqual(html.count(f"{origin}/{path}"), 3)
             self.assertIn('href="identity/apple-touch-icon.png?v=', html)
-            png = (site / f"identity/cards/{name}.png").read_bytes()
+            png = (site / path).read_bytes()
+            self.assertEqual(png, original)
             self.assertEqual(png[16:24], (1200).to_bytes(4) + (630).to_bytes(4))
 
     def test_only_the_public_edition_carries_web_previews_and_crawler_files(self):
@@ -144,32 +148,40 @@ class PortableStudio(unittest.TestCase):
             (site / f"{name}.html").write_text("<title>Studio</title>", encoding="utf8")
         origin = "https://studio.example"
         rooms = {"freeplay": ("Free Play", "Write a loop.")}
-        identity.install_identity(site, origin, rooms=rooms)
+        cover = identity.install_identity(site, origin, rooms=rooms)
         reading.guides(site)
-        identity.guide_previews(site, origin)
+        identity.guide_previews(site, origin, cover)
         offline, hosted = root / "offline.zip", root / "hosted.zip"
         archive(site, offline, node=False, origin=origin)
         archive(site, hosted, node=True, origin=origin)
         with ZipFile(offline) as player, ZipFile(hosted) as server:
-            for path in ("robots.txt", reading.AGENT_INDEX, "identity/social.png",
-                         "identity/cards/freeplay.png", "identity/cards/tour.png"):
+            previews = [p for p in server.namelist() if identity.public_preview(p.removeprefix("site/"))]
+            self.assertEqual(len(previews), 3)
+            self.assertFalse(any(map(identity.public_preview, player.namelist())))
+            for path in ("robots.txt", reading.AGENT_INDEX, f"identity/{cover}"):
                 self.assertNotIn(path, player.namelist())
                 self.assertIn("site/" + path, server.namelist())
             for page in ("index.html", "freeplay.html", "tour.html"):
                 self.assertNotIn(origin.encode(), player.read(page))
                 self.assertIn(b'property="og:image"', server.read("site/" + page))
-            cover = server.read("site/identity/social.png")
-            key = hashlib.sha256(cover).hexdigest()[:12]
+            original = (identity.WEB / "identity/social.png").read_bytes()
+            self.assertEqual(server.read(f"site/identity/{cover}"), original)
+            key = hashlib.sha256(original).hexdigest()[:12]
             for path in ("developer", "planning/song-guide", "planning/ai-systems-service-blueprint", "score/tools"):
                 page = path + (".md.html" if path.startswith("score/") else ".html")
                 head = server.read("site/" + page).decode().split("<style>", 1)[0]
                 self.assertIn(f'property="og:url" content="{origin}/{path}"', head)
-                self.assertEqual(head.count(f'{origin}/identity/social.png?v={key}'), 2)
+                self.assertEqual(head.count(f'{origin}/identity/social-{key}.png'), 3)
                 prefix = "../" if "/" in path else ""
                 self.assertIn(f'href="{prefix}identity/apple-touch-icon.png?v=', head)
                 self.assertNotIn(b'property="og:image"', player.read(page))
             icon = "identity/favicon.svg"
             self.assertEqual(player.read(icon), server.read("site/" + icon))
+
+        identity.previous_covers(site)
+        for name in ("social", "cards/freeplay", "cards/tour"):
+            relative = f"identity/{name}.png"
+            self.assertEqual((site / relative).read_bytes(), (identity.WEB / relative).read_bytes())
 
     def test_the_tour_and_mono_instruments_keep_different_channel_histories(self):
         clip = "AQAJAAIACAA="
