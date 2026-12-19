@@ -3,7 +3,6 @@ body {
   background-size: 18px 18px;
 }
 .heading, .transport { justify-content: space-between; flex-wrap: wrap; }
-.heading { margin-bottom: 18px; color: var(--paper); }
 h1 { font-size: clamp(30px, 4vw, 56px); letter-spacing: -.055em; }
 #view { display: flex; background: var(--ink); padding: 4px; border-radius: 16px; }
 #view [aria-pressed=true] { color: var(--ink); background: var(--mint); }

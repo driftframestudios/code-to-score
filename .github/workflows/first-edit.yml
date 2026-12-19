@@ -21,7 +21,7 @@ on:
       - "score/web/tapes-bank.js"
       - "score/web/samples.js"
       - "score/web/unpack.js"
-      - "score/web/cassette.css"
+      - "score/web/cassette*.css"
       - "score/compact.py"
       - "score/web/gallery.js"
       - "score/web/lab.*"

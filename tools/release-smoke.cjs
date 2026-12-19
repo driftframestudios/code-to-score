@@ -27,7 +27,33 @@ async function startNodePackage(directory) {
   return { server, origin: `http://127.0.0.1:${server.address().port}/` };
 }
 
+async function checkIntro(page, room) {
+  const intro = page.locator("main .instrument-intro");
+  await intro.waitFor();
+  await page.emulateMedia({ forcedColors: "none" });
+  const { color, background } = await intro.evaluate(element => {
+    let surface = element;
+    while (surface.parentElement && getComputedStyle(surface).backgroundColor === "rgba(0, 0, 0, 0)") {
+      surface = surface.parentElement;
+    }
+    return { color: getComputedStyle(element).color, background: getComputedStyle(surface).backgroundColor };
+  });
+  await page.emulateMedia({ forcedColors: "active" });
+  function luminance(rgb) {
+    const [r, g, b] = rgb.match(/\d+/g).map(channel => {
+      const c = Number(channel) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  const a = luminance(color), b = luminance(background);
+  const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  assert.ok(contrast >= 4.5, `${room} introduction has ${contrast.toFixed(2)}:1 contrast on ${background}`);
+}
+
 async function checkRooms(page, base) {
+  // A context-wide override in Firefox would also replace the palette during checkIntro.
+  await page.emulateMedia({ forcedColors: "active" });
   await page.goto(base);
   const filters = page.getByRole("group", { name: "Filter instruments" });
   const expected = await page.locator("#data").evaluate(script => Object.keys(JSON.parse(script.textContent).rooms));
@@ -48,7 +74,7 @@ async function checkRooms(page, base) {
     if (room === "freeplay") continue;
     await page.goto(url);
     await page.locator("#preparing").waitFor({ state: "hidden" });
-    await page.locator("main .instrument-intro").waitFor();
+    await checkIntro(page, room);
     assert.equal(await page.locator("main #at-work").innerText(), "Where this comes up", room);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), room);
   }
@@ -170,7 +196,7 @@ async function main() {
     assert.equal((await response.json()).revision, revision, "The hosted ZIP matches the intended revision");
 
     browser = await firefox.launch();
-    const options = { viewport: { width: 390, height: 820 }, forcedColors: "active", reducedMotion: "reduce" };
+    const options = { viewport: { width: 390, height: 820 }, reducedMotion: "reduce" };
     const file = pathToFileURL(offline + "/").href;
     const offlineContext = await browser.newContext({ ...options, offline: true });
     await offlineContext.route(/^https?:/, route => route.abort());

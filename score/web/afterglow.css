@@ -1,7 +1,5 @@
 .heading {
-  color: var(--paper);
   flex-wrap: wrap;
-  justify-content: space-between;
   margin-bottom: 16px;
   gap: 12px 14px;
 }

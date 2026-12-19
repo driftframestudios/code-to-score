@@ -10,7 +10,6 @@ section {
   display: grid;
   gap: 16px;
 }
-h1,
 #meter {
   color: var(--paper);
 }

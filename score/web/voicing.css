@@ -3,8 +3,7 @@ body {
   background-size: 18px 18px;
 }
 .heading, .line, .switches { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.heading, .line { justify-content: space-between; }
-.heading { color: var(--paper); margin-bottom: 18px; }
+.line { justify-content: space-between; }
 h1 { font-size: clamp(30px, 4vw, 55px); letter-spacing: -.055em; }
 h2 { justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
 label { font-weight: 700; }

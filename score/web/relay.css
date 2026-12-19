@@ -2,9 +2,8 @@ body {
   background-image: radial-gradient(circle, #fff2 1px, transparent 1.5px);
   background-size: 22px 22px;
 }
-h1,.lede {color:var(--paper)}
 h1 {font-size:clamp(2.1rem,5vw,4.7rem);line-height:1.08}
-.lede {margin:10px 0 20px;font-size:1.1rem}
+.lede {font-size:1.1rem}
 .modes,.desk {display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .modes button {display:flex;align-items:center;gap:12px;text-align:left;font-size:clamp(1rem,2vw,1.2rem);background:var(--paper);color:var(--ink)}
 .modes i {display:grid;place-items:center;font:700 1rem var(--mono);border-radius:8px;width:2.3em;height:2.3em;background:var(--ink);color:var(--mint)}

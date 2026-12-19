@@ -97,11 +97,14 @@ def page(name, data):
     else:
         header = template.index("<header>")
         template = template[:header] + opening + template[header:]
-    style = (WEB / "base.css").read_text(encoding="utf8") + (WEB / f"{name}.css").read_text(
-        encoding="utf8"
-    )
+    style = (WEB / "base.css").read_text(encoding="utf8")
+    shared_shelf = name in ("freeplay", "soundscapes")
+    if shared_shelf or name in ("home", "patchbay", "rack", "studio"):
+        # Include the grid before room overrides, even for tapes created by JavaScript.
+        style += (WEB / "cassette-layout.css").read_text(encoding="utf8")
+    style += (WEB / f"{name}.css").read_text(encoding="utf8")
     style += "\n" + (WEB / "opening.css").read_text(encoding="utf8")
-    if name in ("freeplay", "soundscapes"):
+    if shared_shelf:
         style += "\n" + (WEB / "cassette.css").read_text(encoding="utf8")
     script = (WEB / f"{name}.js").read_text(encoding="utf8")
     if name in ("freeplay", "sketch", "duet", "glyphs", "listening", "voicing"):

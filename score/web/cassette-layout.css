@@ -1,0 +1,13 @@
+/* Size artwork to its own tape. Room styles can override the label and reel rows. */
+.cassette {
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  flex: none;
+  align-self: center;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 34% 32% 34%;
+  align-items: center;
+  padding: 0;
+}

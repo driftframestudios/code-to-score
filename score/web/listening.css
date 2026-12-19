@@ -24,8 +24,6 @@ input {
   background-color: var(--paper);
 }
 .heading {
-  justify-content: space-between;
-  color: var(--paper);
   margin-bottom: 20px;
 }
 h1 {

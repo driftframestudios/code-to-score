@@ -19,8 +19,6 @@
   accent-color: var(--gold);
 }
 .heading {
-  justify-content: space-between;
-  color: var(--paper);
   margin-bottom: 20px;
   flex-wrap: wrap;
 }
@@ -31,7 +29,6 @@ h1 {
 #status {
   font-weight: 650;
   max-width: 48rem;
-  color: var(--paper);
 }
 #rack,
 .strip,

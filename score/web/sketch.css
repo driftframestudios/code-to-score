@@ -1,8 +1,5 @@
 .heading {
-  color: var(--paper);
   flex-wrap: wrap;
-  justify-content: space-between;
-  margin: 0 0 18px;
 }
 h1 {
   font-size: clamp(38px, 5vw, 70px);

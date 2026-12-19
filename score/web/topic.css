@@ -1,3 +1,11 @@
+/* Titles and notes on the blue canvas. Inside a panel, inherit its foreground. */
+main > :where(h1, .heading, .instrument-intro, .cs-topic) {
+  color: var(--paper);
+}
+:where(main > .heading) {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
 .instrument-intro {
   max-width: 64ch;
   margin-block: .45rem 1rem;
@@ -9,7 +17,6 @@
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid #fff5da66;
-  color: var(--paper);
   overflow-wrap: anywhere;
 }
 .cs-topic h2 {
