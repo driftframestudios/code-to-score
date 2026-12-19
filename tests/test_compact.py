@@ -130,6 +130,7 @@ class PortableStudio(unittest.TestCase):
             html = (site / f"{name}.html").read_text(encoding="utf8")
             self.assertIn(f'property="og:url" content="{origin}/{name}.html"', html)
             self.assertEqual(html.count(f"{origin}/identity/cards/{name}.png?v="), 2)
+            self.assertIn('href="identity/apple-touch-icon.png?v=', html)
             png = (site / f"identity/cards/{name}.png").read_bytes()
             self.assertEqual(png[16:24], (1200).to_bytes(4) + (630).to_bytes(4))
 
@@ -164,7 +165,8 @@ class PortableStudio(unittest.TestCase):
                 head = server.read("site/" + page).decode().split("<style>", 1)[0]
                 self.assertIn(f'property="og:url" content="{origin}/{path}"', head)
                 self.assertEqual(head.count(f'{origin}/identity/social.png?v={key}'), 2)
-                self.assertIn('rel="apple-touch-icon"', head)
+                prefix = "../" if "/" in path else ""
+                self.assertIn(f'href="{prefix}identity/apple-touch-icon.png?v=', head)
                 self.assertNotIn(b'property="og:image"', player.read(page))
             icon = "identity/favicon.svg"
             self.assertEqual(player.read(icon), server.read("site/" + icon))

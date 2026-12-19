@@ -66,7 +66,8 @@ def preview(
         icon = asset_url(
             "identity/apple-touch-icon.png", (target / "apple-touch-icon.png").read_bytes()
         )
-        touch = f'\n<link rel="apple-touch-icon" sizes="180x180" href="{origin}/{icon}">'
+        relative = "../" * route.count("/") + icon
+        touch = f'\n<link rel="apple-touch-icon" sizes="180x180" href="{relative}">'
     return f"""<link rel="canonical" href="{origin}/{route}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Code to Score">
