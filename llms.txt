@@ -10,6 +10,13 @@ The checkout supports recorded rehearsals and local rules. A fresh model reply r
 - [Guide for coding agents](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/LLMS.md): choose a task and find its source, first check and expected return.
 - [Operating instructions](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/AGENTS.md): tool access, model and account authority, local checks and review.
 
+## Follow a decision into playback
+
+- [Glyphs & Grooves](https://infratone.org/glyphs) turns an emoji sequence into a beat, a stereo WAV and timed film cues. The [cue guide](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/score/glyphs.md) separates deterministic sound mapping, recorded image labels and an optional AI mix.
+- [Turnaround](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/score/arpeggio.md) shows how an iterator holds or advances during a rest.
+- [Free Play and Arrangement](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/score/freeplay.md) covers replies, drops and editable song sections. The [song file guide](https://infratone.org/planning/song-guide) explains the JSON used to reopen a song.
+- [AI Systems Service Blueprint](https://infratone.org/planning/ai-systems-service-blueprint) follows permissions, model choices, validation and the recorded evaluation.
+
 ## Inspect and run the code
 
 - [Compose a score from named phrases](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/scores/README.md): Composite example with source, limits and a deterministic trace.
@@ -23,6 +30,7 @@ The checkout supports recorded rehearsals and local rules. A fresh model reply r
 - [Start locally and recover setup](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/docs/setup.md): recorded examples, Python packages, startup and audio recovery.
 - [Check a local model](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/runbooks/local-models.md) covers runner selection and an approved soundcheck.
 - [Read the diagnostic fields](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/score/diagnostics.md) connects a stopped stage and cleanup result to the next check.
+- [Verify a package or shared link](https://raw.githubusercontent.com/driftframestudios/code-to-score/main/docs/delivery.md) covers the portable and Node editions, release checks and previews.
 
 ## Optional
 

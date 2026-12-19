@@ -482,6 +482,9 @@ h1 {
   padding: 1rem;
   line-height: 1.6;
 }
+.direct-listen :is(h2, p, li) {
+  margin-block: 0.75rem;
+}
 .direct-listen audio {
   max-width: 100%;
   margin-block: 1rem;

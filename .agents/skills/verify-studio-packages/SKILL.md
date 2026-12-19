@@ -53,7 +53,9 @@ Keep an extracted copy of the last release for comparison. Decode each bank with
 
 Leave the cache enabled and replay a changed tape. A current bank URL should return the expected bytes. A prior address that has disappeared should leave the song recoverable and the response cache clear. Save the song before reopening the current player.
 
-For a shared link, inspect the initial response with scripts disabled. Match its canonical address, title and preview image to the chosen page. Follow the image URL, check dimensions and MIME type, and confirm the displayed preview excludes session data. Check the public URL again after upload. A provider can cache a card longer than a browser caches the page.
+For [shared links](../../../docs/delivery.md#check-a-shared-link), check both the raw HTML and a browser with scripts disabled. A browser can infer a missing head. A text extractor may instead display the first visible heading. The package smoke test reads only explicit heads, checks the page address and follows the versioned PNG to its bytes. Compare the home link with a query variant. Both should describe the same page and keep shared settings private.
+
+Follow the instrument index to a specific lesson, such as Glyphs & Grooves. Check its guide, the native home recordings and the public `llms.txt` link against the same release. After upload, compare the provider’s preview with the public responses for the page and the image. Report the specific layer checked. A provider can cache a card longer than a browser caches the page.
 
 ## Handoff
 

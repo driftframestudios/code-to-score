@@ -18,6 +18,9 @@ Use this repository to inspect or rehearse AI workflows and Python patterns. Fol
 | Recover local setup | [Startup checks](docs/setup.md#fix-local-startup) and [diagnostic fields](score/diagnostics.md#read-the-terminal-diagnostics) | The first blocked step, the observed outcome, the next action and any unresolved cleanup |
 | Answer a rhythm | [Free Play MCP](score/stdio.md#try-another-free-play-arrangement) | The original link, a comparison link and the first changed pad |
 | Change a section | [Arrangement](score/freeplay.md#arrangement) and [song files](planning/song.schema.json) | A preview with its lead-in, scope and linked repeats |
+| Turn emoji into music and film cues | [Glyphs & Grooves](score/glyphs.md) and [the cue test](tests/test_glyphs.py) | The input sequence, first guitar frame and sample position, and whether the mix used rules or a model |
+| Trace an iterator | [Turnaround](score/arpeggio.md) | The held or skipped position and the next sounding note |
+| Verify a shared link | [Delivery checks](docs/delivery.md#check-a-shared-link) and [package checks](.agents/skills/verify-studio-packages/SKILL.md) | The canonical URL, raw title and image, and what opens with scripts disabled |
 | Score a film | [Film scores](tools/scores/README.md) and [interludes](tools/bumpers/README.md) | A fresh output directory, cue times and a note about any changed parts |
 | Compare takes | [Listening trials](planning/listen-phrases.md) | The requested effect, what changed in the music and any listener votes |
 
@@ -49,7 +52,7 @@ uv run --locked --extra evals python -m tools.langsmith_rehearsal
 | --- | --- | --- |
 | Did the tool honor a permission change? | [LangGraph execution](runbooks/trajectory.md) | The registry refused `answer` after access changed. Return the source and the stop state. |
 | Did the LLM judge catch the violation? | [Saved OpenEvals verdicts](runbooks/judge.md) | In the `evaluation` split, index 2 is the executed refusal. Index 9 is an edited example that continued after withdrawal. The recorded judge accepted both. |
-| Which reviewer matched policy? | [Local LangSmith rehearsal](runbooks/langsmith.md) | The check and the judge miss different violations. Report whether each ruling matches policy and whether it accepts the trace. |
+| Which reviewer matched policy? | [Local LangSmith rehearsal](runbooks/langsmith.md) | On the held-out set, the tool-order check caught five of six violations. The judge caught one, a wrong source. Report acceptance and agreement with policy separately. |
 
 **When a check changes**, compare the request, retrieved records, arguments, grants and final action with the [reference cases](tools/judge_cases.py). Report the first divergence and its consequence. If replay rejects the study digest, compare the model, rubric, demonstrations and cases with the saved trial. Preserve the original votes for comparison.
 
@@ -72,7 +75,9 @@ Start with the question you need to answer. Each skill includes a check you can 
 
 Start with the part the musician wants to keep and the change they want to hear. Return something they can play and undo.
 
-For a cue sheet, [Glyphs & Grooves](score/glyphs.md) maps each accepted symbol to one beat. Preserve grapheme boundaries and the sample clock. Keep recorded image labels separate from the musician’s chosen sequence.
+For a cue sheet, [Glyphs & Grooves](score/glyphs.md) maps each accepted symbol to one beat. Run `uv run --locked python -B -m unittest discover -s tests -p test_glyphs.py` to check the clock locally. In the [instrument](https://infratone.org/glyphs), `❤️‍🔥 ⏸️ 🎸` places the first guitar at frame 24 and sample 48,000. The joined heart occupies one beat. Compare **Save WAV** and **Save cues · JSON** from the same take. The JSON describes film cues. [Arrangement song files](planning/song-guide.html) describe editable sections and tracks.
+
+The symbol table determines each sound. The ResNet-50 labels replay an image study. Quick mix runs locally. A fresh AI mix uses a connected model and a summary of the first active bar. Record which path produced the backing.
 
 For an arpeggio comparison, try `read_mix(arp="Lift")` on a shared mix. Return the original link and the trial link. Identify the first step that changes. The original mix stays selected. Start a new comparison with the trial link to inspect its ending.
 

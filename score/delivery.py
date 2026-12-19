@@ -88,11 +88,11 @@ def build(site: Path, origin=None, *, hosted=False, minify=False):
     if hosted:
         shutil.copyfile(ROOT / "cloudflare/headers.txt", site / "_headers")
     home = site / "index.html"
-    install_identity(site, origin, rooms=ROOMS)
+    cover = install_identity(site, origin, rooms=ROOMS)
     bank_digests = compact(site, prepare_worker=minify_files if minify else None)
     guides(site)
-    if origin:
-        guide_previews(site, origin)
+    if origin and cover:
+        guide_previews(site, origin, cover)
     if minify:
         minify_files(*sorted(site.rglob("*.html")))
     entry = len(gzip.compress(home.read_bytes(), mtime=0))
