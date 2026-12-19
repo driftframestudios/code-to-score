@@ -443,7 +443,7 @@
     {
       key: "songs", label: "Songs and sound", symbol: "♪",
       rooms: [
-        "freeplay", "afterglow", "soundscapes", "window-seat", "seven",
+        "freeplay", "glyphs", "afterglow", "soundscapes", "window-seat", "seven",
         "rack", "patchbay", "families", "tapes",
       ],
     },
@@ -461,7 +461,7 @@
     {
       key: "ai", label: "AI engineering", symbol: "◇",
       rooms: [
-        "freeplay", "listening", "windows", "sketch", "duet", "stream",
+        "freeplay", "listening", "glyphs", "windows", "sketch", "duet", "stream",
         "interlock", "voicing", "relay", "modulation",
       ],
     },

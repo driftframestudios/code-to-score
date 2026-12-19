@@ -43,6 +43,7 @@ async function render() {
     const folder = resolve("score/web/identity/cards");
     mkdirSync(folder, { recursive: true });
     for (const [i, [slug, [title]]] of Object.entries(rooms).entries()) {
+      if (process.argv[3] && slug !== process.argv[3]) continue;
       if (!(await page.evaluate(name => Object.hasOwn(camera, name), slug))) throw Error("Choose a camera for " + slug);
       await page.evaluate(
         ({ title, i, slug }) => {

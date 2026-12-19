@@ -1,0 +1,95 @@
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(14px, 1.6vw, 24px);
+}
+.bar, .line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.brand { margin-right: auto; }
+#stop { border: 2px solid var(--paper); }
+.pass { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; min-height: 44px; }
+.pass input { margin: 0; width: 21px; height: 21px; }
+header .pass input { accent-color: var(--mint); }
+h1 { font-size: clamp(29px, 3.5vw, 50px); }
+section p, section .line, #pads { margin-top: 12px; }
+section p:empty { display: none; }
+#platter { display: flex; flex-direction: column; }
+#vinyl { display: block; width: 100%; margin-block: auto; padding-block: 10px; }
+#vinyl text { font-family: var(--sans); }
+#timeline {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0,1fr));
+  gap: 4px;
+  padding: 4px 2px;
+}
+#timeline span {
+  display: grid;
+  place-content: center;
+  border-radius: 6px;
+  min-height: 28px;
+  color: var(--ink);
+  font-size: clamp(14px,1.6vw,22px);
+  opacity: .67;
+}
+#timeline .here { opacity: 1; outline: 2px solid white; outline-offset: 1px; }
+#readout { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; margin-top: 12px; color: var(--mint); font: 700 clamp(12px, 1.3vw, 16px) var(--mono); }
+#count { font: 700 16px var(--mono); }
+#entry label { display: block; margin-top: 14px; }
+#entry .line { margin-top: 6px; }
+#tokens { flex: 1; min-width: 0; height: 50px; font-size: 23px; border: 2px solid var(--ink); border-radius: 12px; padding-inline: 10px; }
+#apply, #quick { background: var(--blue); }
+.edits button, #examples button { padding: 6px 12px; background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+#feedback, #message { font-weight: 700; }
+#pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+#pads button {
+  padding: 6px 0;
+  border: 2px solid currentColor;
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: clamp(13px,1.4vw,17px);
+}
+#pads button:active { box-shadow: none; }
+#pads span { display: block; font-size: clamp(26px,3vw,36px); line-height: 1.3; }
+#composer .pass { margin-top: 10px; }
+#mix-label { padding: 10px; border-radius: 8px; background: var(--mint); font-weight: 700; }
+#mix .ai-scope { color: var(--ink); }
+#mix .line { align-items: flex-start; }
+#inspect { grid-column: 1 / -1; }
+#examples { display: flex; gap: 8px; flex-wrap: wrap; margin-block: 16px; }
+#examples button { font-size: 24px; }
+#examples [aria-pressed="true"] { background: var(--gold); box-shadow: 0 3px 0 var(--ink); }
+.comparison { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
+.comparison div { border: 2px solid var(--ink); border-radius: 14px; padding: 14px; }
+.comparison div:first-child { background: var(--mint); }
+.comparison h3 { font-size: 16px; margin-bottom: 6px; }
+.comparison b { font-size: clamp(18px, 1.6vw, 24px); }
+.comparison code { font: 14px var(--mono); display: block; margin-top: 8px; }
+@media (max-width:1050px) {
+  #timeline { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .comparison { grid-template-columns: 1fr 1fr; }
+  .comparison div:first-child { grid-column: 1/-1; }
+}
+@media (max-width:800px) {
+  main { grid-template-columns: minmax(0,1fr); }
+  .bar { gap: 6px 12px; }
+  .brand { font-size: 18px; }
+  #vinyl { max-height: 290px; }
+  #timeline { grid-template-columns: repeat(16,minmax(0,1fr)); }
+  #pads { gap: 8px; }
+  .edits { gap: 6px; }
+  .edits button, #examples button { font-size: 14px; padding-inline: 8px; }
+  #examples button { font-size: 20px; }
+}
+@media (max-width:570px) {
+  .brand { order: -2; }
+  #clock { order: -1; }
+  #clock::after { content: ""; flex-basis: 100%; }
+  .bar { display: grid; grid-template-columns: 1fr auto auto; }
+  .brand { grid-column: span 2; }
+  .bar .pass { justify-self: end; }
+  #vinyl { max-height: 204px; padding-block: 0; }
+  #timeline { grid-template-columns: repeat(8, 1fr); }
+  #timeline span { min-height: 20px; }
+  .comparison { grid-template-columns: 1fr; }
+  #readout { font-size: 11px; }
+  .bar #clock { font-size: 11px; white-space: nowrap; }
+}

@@ -72,6 +72,8 @@ Start with the question you need to answer. Each skill includes a check you can 
 
 Start with the part the musician wants to keep and the change they want to hear. Return something they can play and undo.
 
+For a cue sheet, [Glyphs & Grooves](score/glyphs.md) maps each accepted symbol to one beat. Preserve grapheme boundaries and the sample clock. Keep recorded image labels separate from the musician’s chosen sequence.
+
 For an arpeggio comparison, try `read_mix(arp="Lift")` on a shared mix. Return the original link and the trial link. Identify the first step that changes. The original mix stays selected. Start a new comparison with the trial link to inspect its ending.
 
 For a drop, start with [the two chords around the change](score/stdio.md#find-a-landing-for-a-drop). When the musician shares a mix, one read-only `read_drop` call gives the current and following voicings. Set `bars` to 1, 2 or 4. For a two- or four-bar turn with an arpeggio ending, pass `finish: true`. Read the final beat and report its last sounding pitch, or report a rest. Include `approach` for a separate landing pitch. Return the move in semitones. This lookup completes the request to inspect a chord. In Free Play, the musician sets the style, length and optional rest. One model response supplies the motif. The browser develops it across one, two or four bars. Repeat reuses that take locally. [Check the notes and the return](EVALS.md#check-a-composed-drop).

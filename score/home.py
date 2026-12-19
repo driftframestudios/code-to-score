@@ -7,7 +7,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from . import duet, freeplay, listening, sketch, voicing, workers
+from . import duet, freeplay, glyphs, listening, sketch, voicing, workers
 from .arrangement import render, samples
 from .band import instruments
 from .export import link_home, page, publish, wav
@@ -47,6 +47,7 @@ ROOMS = {
     "seven": ("Seven", TOPICS["seven"].card),
     "one-space-left": ("One space left", TOPICS["queue"].card),
     "one-note-early": ("One note early", TOPICS["lesson"].card),
+    "glyphs": ("Glyphs & Grooves", TOPICS["glyphs"].card),
 }
 
 
@@ -140,6 +141,7 @@ def build(*, local=False, hosted=False):
         "sketch": sketch.desk,
         "voicing": voicing.desk,
         "duet": duet.desk,
+        "glyphs": glyphs.desk,
         "listening": listening.desk,
     }
     path = Path("rehearsals/index.html")

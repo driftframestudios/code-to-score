@@ -48,6 +48,7 @@
   /** @type {Record<string, string>} */
   const listeningTips = {
     freeplay: "Tap a rhythm and change Answer view. The picture follows the reply while your part keeps playing.",
+    glyphs: "Add a flaming heart. It takes one beat, even though several characters form the symbol. The cue sheet marks where that beat falls in a film.",
     listening: "Choose Replay rules and compare the two arrangers. Listen for the pickup into bar two.",
     phase: "Switch from Even eighths to Three in four beats. Watch the mint notes meet the gold pulse.",
     voicing: "Compare Nearest motif and Local rule. Listen for a pitch that both versions hold.",

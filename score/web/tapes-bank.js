@@ -549,5 +549,5 @@ const tapesBank = (() => {
     }
     return {section, signal: signals(score), dispose};
   }
-  return { load, signals, arrivalWindow, lead };
+  return { load, signals, arrivalWindow, lead, tone };
 })();
